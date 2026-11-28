@@ -12,7 +12,7 @@ function toCubes(h) {
 }
 
 /** つながった かたちを らんだむに つくる（うかんでいる きゅーぶは ない） */
-function randomHeights({ w, d, maxH, count }) {
+function randomHeights({ w, d, maxH, count, sideRate = 0.55 }) {
   const h = Array.from({ length: w }, () => Array(d).fill(0));
   h[randInt(0, w - 1)][randInt(0, d - 1)] = 1;
   for (let placed = 1; placed < count; placed++) {
@@ -21,7 +21,7 @@ function randomHeights({ w, d, maxH, count }) {
       if (h[x][y] > 0 && h[x][y] < maxH) up.push([x, y]);
       if (h[x][y] === 0 && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => h[x + a]?.[y + b] > 0)) side.push([x, y]);
     }
-    const pool = side.length && (Math.random() < 0.55 || !up.length) ? side : up;
+    const pool = side.length && (Math.random() < sideRate || !up.length) ? side : up;
     if (!pool.length) break;
     const [x, y] = pick(pool);
     h[x][y]++;
@@ -51,6 +51,27 @@ function hiddenShape() {
   return toCubes(h);
 }
 
+/** どの むきから みても みえない きゅーぶ（よこ 4ほうと うえが ぜんぶ ふさがっている）の かず */
+function enclosedCount(h) {
+  let n = 0;
+  for (let x = 0; x < h.length; x++) for (let y = 0; y < h[0].length; y++) {
+    for (let z = 0; z < h[x][y] - 1; z++) {
+      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].every(([a, b]) => (h[x + a]?.[y + b] ?? 0) > z)) n++;
+    }
+  }
+  return n;
+}
+
+/** 4×4 の ひろさ・4だんまで・10〜15こ。かくれた きゅーぶが かならず ある */
+function bigMountain() {
+  for (let i = 0; i < 400; i++) {
+    const h = randomHeights({ w: 4, d: 4, maxH: 4, count: randInt(10, 15), sideRate: 0.45 });
+    if (enclosedCount(h) >= 1 && tallest(h) >= 3) return toCubes(h);
+  }
+  // まんいち つくれなかったら：じゅうじ がたを もとに
+  return toCubes([[0, 1, 1, 0], [1, 3, 2, 1], [1, 2, 1, 0], [0, 1, 0, 0]]);
+}
+
 function question(cubes, hint) {
   let scene = null;
   const n = cubes.length;
@@ -63,7 +84,7 @@ function question(cubes, hint) {
       return () => scene.destroy();
     },
     reveal: () => scene.reveal(),
-    choices: numberChoices(n, 3, 1, 15).map((v) => ({ value: v, label: v })),
+    choices: numberChoices(n, 3, 1, 20).map((v) => ({ value: v, label: v })),
     answer: n,
   };
 }
@@ -85,4 +106,5 @@ runGame("cubes", {
   "2": { questionCount: 5, makeQuestions: make(() => stack({ w: 3, d: 2, maxH: 2, min: 4, max: 6 }, 2), "うしろや したにも あるかな？") },
   "3": { questionCount: 5, makeQuestions: make(hiddenShape, "みえない ところにも かくれているよ") },
   "4": { questionCount: 5, makeQuestions: make(() => stack({ w: 3, d: 3, maxH: 3, min: 7, max: 10 }, 3), TURN) },
+  "5": { questionCount: 5, makeQuestions: make(bigMountain, "かくれた きゅーぶが いっぱい！ まわして みてね") },
 });

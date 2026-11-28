@@ -123,6 +123,50 @@ function driveQuestion() {
   };
 }
 
+/**
+ * にしゃせんの みちを、ひだりからも みぎからも はやい くるまが とおる。
+ * したの しゃせんは ひだり→みぎ、うえの しゃせんは みぎ→ひだり（くるまも そっちを むく）
+ */
+function twoLaneQuestion() {
+  const n = randInt(3, 8);
+  const cars = Array.from({ length: n }, () => ({ color: pick(COLORS).hex, toLeft: Math.random() < 0.5 }));
+  if (cars.every((c) => c.toLeft) || cars.every((c) => !c.toLeft)) cars[0].toLeft = !cars[0].toLeft; // りょうほうから くる
+  const DURATION = 1500;
+  return {
+    speech: "はやい くるまが りょうほうから くるよ。 ぜんぶで なんだい とおるかな？",
+    prompt: `ぜんぶで なんだい とおるかな？<span class="hint">ひだりからも みぎからも くるよ</span>`,
+    deferChoices: true,
+    render(stage, ctx) {
+      const road = el("div", { class: "road two" });
+      const again = el("button", { class: "mini-btn" }, "▶ もういちど みる");
+      stage.append(road, again);
+      let timers = [];
+      const run = () => {
+        timers.forEach(clearTimeout); timers = [];
+        road.innerHTML = "";
+        const w = road.clientWidth;
+        let t = 500;
+        cars.forEach((c) => {
+          timers.push(setTimeout(() => {
+            const car = el("div", { class: "driving lane " + (c.toLeft ? "upper" : "lower") }, carSVG(c.color));
+            road.appendChild(car);
+            const [from, to] = c.toLeft ? [w + 10, -110] : [-110, w + 10];
+            car.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], { duration: DURATION, easing: "linear", fill: "forwards" });
+            timers.push(setTimeout(() => car.remove(), DURATION + 100));
+          }, t));
+          t += randInt(450, 950);
+        });
+        timers.push(setTimeout(() => { ctx.ready(); speak("ぜんぶで なんだい だった？"); }, t + DURATION));
+      };
+      again.addEventListener("click", () => { sound.tap(); run(); });
+      run();
+      return () => timers.forEach(clearTimeout);
+    },
+    choices: numberChoices(n, 3, 1, 10).map((v) => ({ value: v, label: v })),
+    answer: n,
+  };
+}
+
 /** 同じ答えが続きすぎないように作る */
 const make = (fn) => (count) => {
   const qs = [];
@@ -139,4 +183,5 @@ runGame("counting", {
   "2": { questionCount: 5, makeQuestions: make(countQuestion(3, 10)) },
   "3": { questionCount: 5, makeQuestions: make(colorQuestion) },
   "4": { questionCount: 5, makeQuestions: make(driveQuestion) },
+  "5": { questionCount: 5, makeQuestions: make(twoLaneQuestion) },
 });

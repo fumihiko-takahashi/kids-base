@@ -20,6 +20,8 @@ body.theme-counting { --accent: #ff6b6b; }
 body.theme-cubes { --accent: #8b7cf6; }
 body.theme-addition { --accent: #4dabf7; }
 body.theme-prefectures { --accent: #3fb67f; }
+body.theme-clock { --accent: #f59f00; }
+body.theme-world { --accent: #1c9fc4; }
 body.theme-records { --accent: #f5a623; }
 
 * { box-sizing: border-box; }

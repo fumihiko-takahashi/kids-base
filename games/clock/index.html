@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f59f00">
+  <title>とけい | あそんで まなぼう</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/game.css">
+  <style>
+    .stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .clock-box { display: grid; place-items: center; }
+    .clock-box.drag { touch-action: none; cursor: grab; }
+    .clock { display: block; font-family: var(--font); }
+    .clock .rim { fill: var(--accent); }
+    .clock .face { fill: #fff; }
+    .clock text { font-size: 18px; font-weight: 800; fill: var(--ink); }
+    .clock .tick { stroke: #c9bda6; stroke-width: 1.5; }
+    .clock .tick.big { stroke: var(--ink); stroke-width: 3; }
+    .clock .hand { stroke-linecap: round; }
+    .clock .hand.hour { stroke: #3b6fd8; stroke-width: 9; }
+    .clock .hand.minute { stroke: #f0544f; stroke-width: 5; }
+    .clock .pin { fill: var(--ink); }
+    .time-label { font-size: 40px; }
+    .choices.two { grid-template-columns: 1fr 1fr; }
+    .choices.two .choice { min-height: 72px; }
+    .choices.two .choice:last-child:nth-child(odd) { grid-column: span 2; }
+    .choices.two .time-label { font-size: 32px; }
+    .big-time { font-size: 40px; color: var(--accent); margin-right: 4px; }
+    .choices.clocks .choice { display: grid; place-items: center; padding: 6px; }
+    .choices.clocks .choice svg { width: 100%; height: auto; max-width: 110px; }
+    .clock-ctrl { display: flex; align-items: center; gap: 14px; }
+    .now-time { min-width: 110px; text-align: center; font-size: 26px; font-weight: 800; }
+    .mini-btn { width: 56px; height: 56px; border-radius: 50%; background: var(--surface); box-shadow: var(--shadow); font-size: 26px; font-weight: 800; color: var(--accent); }
+    .mini-btn:active { transform: scale(0.92); }
+    .sample {
+      position: absolute; top: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 2px;
+      background: var(--surface); border-radius: 14px; padding: 4px 6px; box-shadow: var(--shadow);
+      font-size: 13px; font-weight: 800; color: var(--ink-soft); animation: pop .4s;
+    }
+  </style>
+</head>
+<body class="theme-clock">
+  <header class="bar">
+    <a id="back" class="btn-icon" href="../../index.html" aria-label="もどる">←</a>
+    <h1>とけい</h1>
+    <div class="star-count"><span class="s">★</span><span id="star-count">0</span></div>
+  </header>
+  <main id="app"></main>
+  <script type="module" src="clock.js"></script>
+</body>
+</html>
