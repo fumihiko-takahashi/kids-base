@@ -123,10 +123,11 @@ export const GAMES = [
     id: "robot",
     name: "ロボット",
     sub: "命令{めいれい}を ならべて 動{うご}かそう",
-    emoji: "🤖",
+    emoji: "svg:robot",
     color: "#5c7cfa",
     path: "games/robot/index.html",
     levels: [
+      { id: "6", name: "前{まえ}と 後{うし}ろ", desc: "「前{まえ}」と「後{うし}ろ」だけで ゴール" },
       { id: "1", name: "動{うご}かしてみよう", desc: "3×3の 小{ちい}さな 盤{ばん}" },
       { id: "2", name: "曲{ま}がって 進{すす}もう", desc: "4×4の 盤{ばん}" },
       { id: "3", name: "壁{かべ}を よけよう", desc: "壁{かべ}の 向{む}こうへ 行{い}けるかな？" },

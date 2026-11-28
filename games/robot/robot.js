@@ -3,7 +3,7 @@ import { speak } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
 import { el } from "../../js/core/util.js";
 import { makePuzzle, step, startState, isGoal, wallList } from "./puzzle.js";
-import { robotSVG } from "./robot-art.js";
+import { robotSVG } from "../../js/data/robot-art.js";
 
 const CMD = {
   F: { icon: "⬆", label: "前{まえ}", say: "まえ" },
@@ -18,6 +18,8 @@ const STEP_MS = 600;
 
 const MOVE = ["F", "B", "R", "L"];
 const LEVELS = {
+  // まえ・うしろ だけ（たての 1れつで ごーるへ）。むきは いつも うえ
+  "6": { size: 3, items: 0, len: [1, 2], cmds: ["F", "B"], startUp: true },
   "1": { size: 3, items: 0, len: [2, 3], cmds: MOVE, startUp: true },
   "2": { size: 4, items: 0, len: [4, 6], cmds: MOVE },
   "3": { size: 4, walls: [3, 5], items: 0, len: [5, 8], cmds: MOVE, wallsMatter: true },

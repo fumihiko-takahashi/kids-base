@@ -35,10 +35,6 @@
     </div>
   </main>
 
-<<<<<<< HEAD
-=======
-  <button id="gear" class="gear" aria-label="おうちのひと むけ せってい（ながおし）">⚙️</button>
->>>>>>> origin/main
   <dialog id="settings" class="settings" data-raw>
     <h2>おうちの方へ（設定）</h2>
     <label>読み上げ <input type="checkbox" id="set-speech"></label>
@@ -58,6 +54,7 @@
     import { load, gameSummary } from "./js/core/storage.js";
     import { setupSettings } from "./js/core/settings.js";
     import "./js/core/text.js";
+    import { iconHTML } from "./js/core/icon.js";
     import "./js/core/pwa.js";
     import { GAMES, COMING_SOON } from "./js/data/games.js";
 
@@ -67,14 +64,14 @@
         GAMES.map((g) => {
           const s = gameSummary(g);
           return `<a class="game-card" href="${g.path}" style="--c:${g.color}">
-            <span class="emoji">${g.emoji}</span>
+            <span class="emoji">${iconHTML(g.emoji)}</span>
             <span class="name">${g.name}</span>
             <span class="sub">${g.sub}</span>
             <span class="progress-mini"><span class="s">★</span> ${s.best} / ${s.maxBest}</span>
           </a>`;
         }).join("") +
         COMING_SOON.map((g) => `<div class="game-card soon">
-            <span class="emoji">${g.emoji}</span>
+            <span class="emoji">${iconHTML(g.emoji)}</span>
             <span class="name">${g.name}</span>
             <span class="sub">準備中{じゅんびちゅう}</span>
           </div>`).join("");

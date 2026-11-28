@@ -66,6 +66,7 @@
   <script type="module">
     import { load, getLevel, gameSummary, accuracy, formatTime } from "./js/core/storage.js";
     import "./js/core/text.js";
+    import { iconHTML } from "./js/core/icon.js";
     import "./js/core/pwa.js";
     import { STICKERS, STARS_PER_STICKER, stickerCount } from "./js/core/stickers.js";
     import { starsHTML } from "./js/core/util.js";
@@ -104,7 +105,7 @@
     for (const g of GAMES) {
       const sum = gameSummary(g);
       const gAcc = accuracy(sum);
-      html += `<section class="panel"><h2 class="game-h"><span>${g.emoji} ${g.name}</span>${sum.ms || gAcc !== null ? `<span class="game-sum">${gAcc !== null ? `正解率{せいかいりつ} <b>${gAcc}%</b>・` : ""}時間{じかん} <b>${formatTime(sum.ms)}</b></span>` : ""}</h2>`;
+      html += `<section class="panel"><h2 class="game-h"><span>${iconHTML(g.emoji)} ${g.name}</span>${sum.ms || gAcc !== null ? `<span class="game-sum">${gAcc !== null ? `正解率{せいかいりつ} <b>${gAcc}%</b>・` : ""}時間{じかん} <b>${formatTime(sum.ms)}</b></span>` : ""}</h2>`;
       g.levels.forEach((lv, i) => {
         const rec = getLevel(g.id, lv.id);
         html += `
