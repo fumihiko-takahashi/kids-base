@@ -1,0 +1,91 @@
+// SVG ちず の きょうつう ぶひん（にほんちず・せかいちず）。
+// ぐるーぷ（ちほう・たいりく）ごとに かくだい・たっぷ・いろづけ ができる。
+const SVGNS = "http://www.w3.org/2000/svg";
+
+/**
+ * createSvgMap(container, {
+ *   viewBox: [x, y, w, h],        // ぜんたいを みせる ときの はんい
+ *   paths: { [code]: d },         // さわれる ところ（けん・くに）
+ *   backdrop?: d,                 // さわれない はいけい（ゲームで つかわない くに など）
+ *   groupOf(code), colorOf(code), // ぐるーぷ と いろ
+ *   noFit?: [code],               // かくだいの はんいを きめる ときに いれない もの（ろしあ など おおきすぎる もの）
+ *   inset?: { rect: [x, y, w, h], group },  // うつした ばしょの わく（おきなわ）
+ *   onTap?(code), label?,
+ * })
+ *  .show(groups | null, { fit? })  … null で ぜんたい。ほかの ぐるーぷは うすく して さわれなく する
+ *  .mark(code, cls) / .unmark(code, cls) / .flashWrong(code)
+ *    cls: "target"（もんだい）, "seen", "right", "wrong", "hint"
+ */
+export function createSvgMap(container, { viewBox, paths: pathData, backdrop, groupOf, colorOf, noFit = [], inset, onTap, label = "ちず" }) {
+  const svg = document.createElementNS(SVGNS, "svg");
+  svg.setAttribute("class", "svg-map");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", label);
+  svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+
+  if (backdrop) {
+    const b = document.createElementNS(SVGNS, "path");
+    b.setAttribute("d", backdrop);
+    b.setAttribute("class", "backdrop");
+    svg.appendChild(b);
+  }
+  let insetEl = null;
+  if (inset) {
+    insetEl = document.createElementNS(SVGNS, "rect");
+    const [ix, iy, iw, ih] = inset.rect;
+    Object.entries({ x: ix, y: iy, width: iw, height: ih, rx: 6, class: "inset" }).forEach(([k, v]) => insetEl.setAttribute(k, v));
+    svg.appendChild(insetEl);
+  }
+
+  const paths = {};
+  for (const [code, d] of Object.entries(pathData)) {
+    const p = document.createElementNS(SVGNS, "path");
+    p.setAttribute("d", d);
+    p.setAttribute("fill-rule", "evenodd");
+    p.setAttribute("class", "area");
+    p.style.setProperty("--fill", colorOf(code));
+    p.dataset.code = code;
+    p.addEventListener("click", () => { if (!p.classList.contains("off") && onTap) onTap(code); });
+    svg.appendChild(p);
+    paths[code] = p;
+  }
+  container.appendChild(svg);
+
+  function show(groups, { fit } = {}) {
+    const active = [];
+    for (const [code, p] of Object.entries(paths)) {
+      const on = !groups || groups.includes(groupOf(code));
+      p.classList.toggle("off", !on);
+      if (on) active.push(code);
+    }
+    if (insetEl) insetEl.classList.toggle("off", !!groups && !groups.includes(inset.group));
+    let vb = viewBox;
+    if (groups) {
+      const ids = fit || active.filter((c) => !noFit.includes(c));
+      let box = null;
+      for (const code of ids) {
+        const b = paths[code].getBBox();
+        box = box
+          ? { x1: Math.min(box.x1, b.x), y1: Math.min(box.y1, b.y), x2: Math.max(box.x2, b.x + b.width), y2: Math.max(box.y2, b.y + b.height) }
+          : { x1: b.x, y1: b.y, x2: b.x + b.width, y2: b.y + b.height };
+      }
+      if (box) {
+        const pad = Math.max(box.x2 - box.x1, box.y2 - box.y1) * 0.05;
+        vb = [box.x1 - pad, box.y1 - pad, box.x2 - box.x1 + pad * 2, box.y2 - box.y1 + pad * 2];
+      }
+    }
+    svg.setAttribute("viewBox", vb.join(" "));
+    // たてながの ばしょ（きゅうしゅう など）は わくを たかく して おおきく みせる。
+    // たかさの じょうげんは css の --map-max（がめんの たかさから きめる）
+    const w = container.clientWidth || 358;
+    container.style.height = `min(${Math.round((w * vb[3]) / vb[2])}px, var(--map-max))`;
+  }
+
+  const mark = (code, cls) => paths[code] && paths[code].classList.add(cls);
+  const unmark = (code, cls) => paths[code] && paths[code].classList.remove(cls);
+  /** たっぷした ところを いっしゅん はいいろに する */
+  const flashWrong = (code) => { mark(code, "wrong"); setTimeout(() => unmark(code, "wrong"), 700); };
+
+  show(null);
+  return { svg, show, mark, unmark, flashWrong };
+}

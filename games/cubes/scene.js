@@ -1,7 +1,7 @@
 // つみあげた きゅーぶを canvas に 3D で えがく（ライブラリなし）。
 // - よこに まわせる（ゆびで どらっぐ / ⟲ ⟳ ぼたん）
 // - reveal() で うえから 1こずつ とりはずして かぞえる
-import { speak, NUMBERS_JA } from "../../js/core/speech.js";
+import { speak, numJa } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
 import { el } from "../../js/core/util.js";
 
@@ -202,7 +202,7 @@ export function createScene(stage, cubes, { startAngle = (25 * Math.PI) / 180 } 
           tray.appendChild(tile);
           trayLabel.textContent = `とった きゅーぶ ${n}こ`;
           sound.tap();
-          speak(NUMBERS_JA[n] || String(n));
+          speak(numJa(n));
           setTimeout(next, 330);
         };
         requestAnimationFrame(anim);

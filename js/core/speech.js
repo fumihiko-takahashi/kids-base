@@ -52,3 +52,11 @@ export function speak(parts) {
 export function stopSpeaking() { try { synth && synth.cancel(); } catch {} }
 
 export const NUMBERS_JA = ["ぜろ", "いち", "に", "さん", "よん", "ご", "ろく", "なな", "はち", "きゅう", "じゅう"];
+
+/** 0〜20 を ひらがなで よむ */
+export function numJa(n) {
+  if (n <= 10) return NUMBERS_JA[n];
+  if (n < 20) return "じゅう" + NUMBERS_JA[n - 10];
+  if (n === 20) return "にじゅう";
+  return String(n);
+}

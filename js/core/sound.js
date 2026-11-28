@@ -34,6 +34,10 @@ export const sound = {
   tap() { tone(660, 0, 0.08, "triangle", 0.15); },
   correct() { tone(988, 0, 0.15, "triangle"); tone(1319, 0.12, 0.3, "triangle"); },
   wrong() { tone(330, 0, 0.18, "sine", 0.18); tone(262, 0.15, 0.25, "sine", 0.18); },
+  /** ものを ひろった（きらきら） */
+  pickup() { [1319, 1568, 2093].forEach((f, i) => tone(f, i * 0.07, 0.18, "triangle", 0.18)); },
+  /** ひろえなかった（ぶぶっ） */
+  miss() { tone(196, 0, 0.12, "square", 0.08); tone(196, 0.15, 0.16, "square", 0.08); },
   fanfare() {
     [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.13, 0.25, "triangle", 0.22));
     tone(1047, 0.55, 0.6, "triangle", 0.22);
