@@ -38,3 +38,27 @@
 .choices.list { gap: 8px; grid-template-columns: 1fr 1fr; }
 .choices.list .choice:last-child:nth-child(odd) { grid-column: span 2; }
 .choices.list .choice { min-height: 56px; font-size: 26px; }
+
+/* ものしり ずかん：したから でてくる かーど */
+.fact-sheet {
+  position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 30;
+  width: min(100%, 560px); max-height: 72dvh; overflow-y: auto;
+  background: var(--surface); border-radius: 22px 22px 0 0; box-shadow: 0 -6px 24px rgba(74, 59, 42, .25);
+  padding: 12px 14px calc(env(safe-area-inset-bottom) + 14px); animation: sheetUp .3s ease;
+  display: flex; flex-direction: column; gap: 8px;
+}
+@keyframes sheetUp { from { transform: translate(-50%, 100%); } }
+.fact-head { display: flex; align-items: center; justify-content: space-between; position: sticky; top: -12px; background: var(--surface); padding: 4px 0; }
+.fact-title { font-size: 24px; font-weight: 800; }
+.fact-close { width: 48px; height: 48px; border-radius: 50%; background: #f3ece0; font-size: 22px; font-weight: 800; }
+.fact-row {
+  display: flex; align-items: center; gap: 12px; text-align: left; width: 100%;
+  padding: 10px 12px; border-radius: 16px; background: #fbf6ec; border: 2px solid var(--line);
+}
+.fact-row:active { transform: translateY(2px); }
+.fact-emoji { font-size: 40px; flex: none; }
+.fact-body { display: flex; flex-direction: column; gap: 2px; }
+.fact-cat { font-size: 13px; font-weight: 800; color: var(--accent); }
+.fact-body b { font-size: 18px; }
+.fact-text { font-size: 14px; color: var(--ink-soft); line-height: 1.5; }
+.fact-cat-big { color: var(--accent); }

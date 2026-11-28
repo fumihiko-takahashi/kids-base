@@ -3,6 +3,7 @@ import { speak } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
 import { el } from "../../js/core/util.js";
 import { makePuzzle, step, startState, isGoal, wallList } from "./puzzle.js";
+import { robotSVG } from "./robot-art.js";
 
 const CMD = {
   F: { icon: "⬆", label: "まえ", say: "まえ" },
@@ -37,7 +38,7 @@ function question(cfg) {
   let showHint = () => {};
   return {
     speech: hasItems ? "ほしを ぜんぶ ひろって、はたの ところまで ろぼっとを うごかそう" : "ろぼっとを はたの ところまで うごかそう",
-    prompt: `${hasItems ? "⭐を ぜんぶ ひろって 🏁へ" : "🤖を 🏁へ うごかそう"}<span class="hint">めいれいを ならべて ▶ を おしてね</span>`,
+    prompt: `${hasItems ? "⭐を ぜんぶ ひろって 🏁へ" : "ろぼっとを 🏁へ うごかそう"}<span class="hint">めいれいを ならべて ▶ を おしてね</span>`,
     choices: [],
     answer: "goal",
     wrongSpeech: (why) => WHY[why] || "",
@@ -57,10 +58,15 @@ function question(cfg) {
         e.style.top = `${((w.y + (w.d === 2 ? 1 : 0)) / p.size) * 100}%`;
         board.appendChild(e);
       }
-      const robot = el("div", { class: "piece robot" }, `<span class="arrow"></span><span class="face">🤖</span>`);
+      const robot = el("div", { class: "piece robot" }, `<span class="arrow"></span><span class="face"></span>`);
       board.appendChild(robot);
       let turns = p.start.dir; // まわした かず（くるっと まわる あにめの ため 0〜3 に まるめない）
-      const place = (s) => { at(robot, s.x, s.y); robot.querySelector(".arrow").style.transform = `rotate(${turns * 90}deg)`; };
+      // むきに あわせて え（うしろすがた・しょうめん・よこがお）を かえる
+      const place = (s) => {
+        at(robot, s.x, s.y);
+        robot.querySelector(".arrow").style.transform = `rotate(${turns * 90}deg)`;
+        robot.querySelector(".face").innerHTML = robotSVG(turns);
+      };
       const reset = () => {
         turns = p.start.dir;
         place(startState(p));

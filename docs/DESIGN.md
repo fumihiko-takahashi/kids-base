@@ -222,10 +222,24 @@
 | 5 | ろぼっと めいじん | 5×5、壁 4〜6本、⭐ 2こ。最短 7〜11手 |
 
 - 命令：⬆ まえ／⬇ うしろ（向きは変えずに後ろへ）／↻ みぎを むく／↺ ひだりを むく／✋ ひろう（レベル4〜）。最大16こ。
-- 実行中は今の命令カードが光り、命令を読み上げる。オレンジの三角がロボットの向き。
+- 実行中は今の命令カードが光り、命令を読み上げる。
+- **ロボットの絵は向きごとに違う**：うえ＝うしろすがた（せなかの ふた）、した＝しょうめん（かお）、みぎ・ひだり＝よこがお（め・はな・うでが すすむ ほう）。オレンジの三角も向きを示す（`games/robot/robot-art.js`）。
 - 失敗のしかた：壁や端にぶつかる（ごつん）／最後まで動いてもゴールにいない／⭐を拾い残した／何もない所で「ひろう」。失敗したらロボットはスタートに戻り、**並べた命令はそのまま残る**ので直して再挑戦できる。
 - 2回まちがえると「おてほん」（最短の命令の並び）を表示。
 - 問題は毎回ランダムに作り、**幅優先探索で解けること・最短手数**を確かめてから出す（`games/robot/puzzle.js`。画面と分けてあるのでテストしやすい）。
+
+### ものしり ずかん・くいず（日本地図・世界地図）
+都道府県と国ごとに **たてもの・ぶんか・しぜん・たべもの** を1つずつ（絵文字・名前・ひらがな1文の説明）。
+
+| ゲーム | れべる（表示順） | 内容 |
+| --- | --- | --- |
+| にほんちず | 2. ものしり ずかん（id "5"） | 地図をさわると下から「ずかん」カードが出る。4つの行をさわると読み上げ。8けん ひらくと クリア |
+| にほんちず | 6. ものしり くいず（id "6"） | 「おかやまけんの たてものは どれ？」→ 3択（絵文字＋名前）。5問で4分類が全部出る |
+| せかいちず | 2. ものしり ずかん（id "6"） | 同じ。6こ ひらくと クリア |
+| せかいちず | 6. ものしり くいず（id "7"） | 同じ |
+
+- データ：`js/data/prefecture-facts.js`・`js/data/country-facts.js`（分類の定義は `js/data/facts-categories.js`）。同じ分類の中で名前が重ならないようにしている。
+- 画面：`js/core/facts.js`（ずかんカードとくいずを両方のゲームで共通に使う）。
 
 ### 地図の共通部品
 - 日本地図と世界地図は `js/core/svgmap.js`（地図の表示・グループごとの拡大・タップ・色付け）と `css/map.css` を共通で使う。
@@ -253,6 +267,7 @@ kids-base/
 │   │   ├── sound.js        # 効果音
 │   │   ├── settings.js     # 保護者向け設定
 │   │   ├── svgmap.js       # 地図の共通部品
+│   │   ├── facts.js        # ものしり ずかん・くいず
 │   │   └── util.js         # 乱数・選択肢・紙吹雪など
 │   └── data/
 │       ├── games.js        # ゲームとレベルの一覧（名前・並び順の唯一の定義元）
@@ -260,7 +275,10 @@ kids-base/
 │       ├── prefectures.js  # 都道府県（ひらがな名・地方・名物）
 │       ├── japan-map.js    # 日本地図の SVG パス（自動生成）
 │       ├── countries.js    # 世界地図の国（ひらがな名・大陸・国旗・有名なもの）
-│       └── world-map.js    # 世界地図の SVG パス（自動生成）
+│       ├── world-map.js    # 世界地図の SVG パス（自動生成）
+│       ├── facts-categories.js  # ものしりの分類（たてもの・ぶんか・しぜん・たべもの）
+│       ├── prefecture-facts.js  # 都道府県の ものしり
+│       └── country-facts.js     # 国の ものしり
 ├── games/
 │   ├── abc/        (index.html, abc.js)
 │   ├── counting/   (index.html, counting.js)
@@ -269,7 +287,7 @@ kids-base/
 │   ├── prefectures/ (index.html, prefectures.js, map.js)
 │   ├── clock/      (index.html, clock.js)
 │   ├── world/      (index.html, world.js)
-│   └── robot/      (index.html, robot.js, puzzle.js)
+│   └── robot/      (index.html, robot.js, puzzle.js, robot-art.js)
 ├── tools/
 │   ├── build_japan_map.py  # 地図データ（Natural Earth）→ js/data/japan-map.js
 │   └── build_world_map.py  # 地図データ（Natural Earth）→ js/data/world-map.js

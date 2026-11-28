@@ -1,0 +1,92 @@
+// ものしり（たてもの・ぶんか・しぜん・たべもの）の ずかん と くいず。にほんちず・せかいちず で つかう。
+import { speak } from "./speech.js";
+import { sound } from "./sound.js";
+import { shuffle, el } from "./util.js";
+import { FACT_CATEGORIES } from "../data/facts-categories.js";
+
+/**
+ * place: { code, kana, ... }、factsOf(code) → [たてもの, ぶんか, しぜん, たべもの]
+ * badge(place) → なまえの まえに だす もの（こっき など）
+ */
+
+/** ずかんの かーど（したから でてくる） */
+function openSheet(stage, place, facts, badge) {
+  stage.querySelector(".fact-sheet")?.remove();
+  const sheet = el("div", { class: "fact-sheet", role: "dialog", "aria-label": `${place.kana}の ずかん` });
+  sheet.innerHTML = `<div class="fact-head"><span class="fact-title">${badge(place)} ${place.kana}</span></div>`;
+  const close = el("button", { class: "fact-close", "aria-label": "とじる" }, "✕");
+  close.addEventListener("click", () => { sound.tap(); sheet.remove(); });
+  sheet.querySelector(".fact-head").appendChild(close);
+  FACT_CATEGORIES.forEach((cat, i) => {
+    const f = facts[i];
+    const row = el("button", { class: "fact-row" }, `
+      <span class="fact-emoji sticker-art">${f.emoji}</span>
+      <span class="fact-body"><span class="fact-cat">${cat.icon} ${cat.name}</span><b>${f.name}</b><span class="fact-text">${f.setsumei}</span></span>`);
+    row.addEventListener("click", () => { sound.tap(); speak(`${cat.name}。 ${f.name}。 ${f.setsumei}`); });
+    sheet.appendChild(row);
+  });
+  stage.appendChild(sheet);
+  return sheet;
+}
+
+/**
+ * ずかん れべる（explore）を つくる。
+ * setupMap(stage, onTap) → map … ちほう/たいりくの たぶ つきの ちずを つくる（げーむ ごと）
+ */
+export function makeZukan({ goal, byCode, factsOf, badge = () => "", setupMap, placeWord }) {
+  return function zukan({ stage, promptText, speakBtn, feedback }, done) {
+    const opened = new Set();
+    let current = null;
+    const show = (code) => {
+      const p = byCode[code];
+      sound.tap();
+      if (current) map.unmark(current.code, "target");
+      current = p;
+      map.mark(code, "target");
+      map.mark(code, "seen");
+      opened.add(code);
+      openSheet(stage, p, factsOf(code), badge);
+      speak(`${p.kana}。 しりたい ものを さわってね`);
+      const left = goal - opened.size;
+      if (left > 0) { feedback.textContent = `あと ${left}${placeWord}`; feedback.className = "feedback"; }
+      else { feedback.textContent = `${opened.size}${placeWord} しらべたよ！`; feedback.className = "feedback good"; }
+      if (left === 0) setTimeout(done, 3500);
+    };
+    const map = setupMap(stage, show);
+    promptText.innerHTML = `ちずを さわって ずかんを ひらこう<span class="hint">たてもの・ぶんか・しぜん・たべものが わかるよ</span>`;
+    speakBtn.onclick = () => speak("ちずを さわって ずかんを ひらこう");
+    feedback.textContent = `あと ${goal}${placeWord}`;
+    speak("ちずを さわって、ずかんを ひらこう！");
+  };
+}
+
+/**
+ * ものしり くいず：「◯◯の たべものは どれ？」
+ * renderMap(stage, place) … その ばしょに いろを つけた ちずを だす
+ */
+export function makeFactQuiz({ places, factsOf, badge = () => "", renderMap }) {
+  return function (n) {
+    const cats = shuffle([0, 1, 2, 3]);
+    return shuffle(places).slice(0, n).map((p, qi) => {
+      const ci = cats[qi % 4];
+      const cat = FACT_CATEGORIES[ci];
+      const answer = factsOf(p.code)[ci];
+      const others = shuffle(places.filter((x) => x !== p)).slice(0, 2).map((x) => ({ place: x, fact: factsOf(x.code)[ci] }));
+      const opts = shuffle([{ place: p, fact: answer }, ...others]);
+      return {
+        speech: `${p.kana}の ${cat.name}は どれかな？`,
+        prompt: `${badge(p)} ${p.kana}の <span class="fact-cat-big">${cat.icon}${cat.name}</span>は どれ？`,
+        choiceClass: "pictures",
+        choices: opts.map((o) => ({ value: o.place.code, label: `<span class="emoji-choice">${o.fact.emoji}</span><span class="choice-name">${o.fact.name}</span>` })),
+        answer: p.code,
+        correctSpeech: `${answer.name}！ ${answer.setsumei}`,
+        correctNote: `<span class="note-emoji">${answer.emoji}</span><span>${p.kana}の ${cat.name}「${answer.name}」<br>${answer.setsumei}</span>`,
+        wrongSpeech: (code) => {
+          const o = opts.find((x) => x.place.code === code);
+          return o ? `${o.fact.name}は ${o.place.kana}の ${cat.name}だよ。` : "";
+        },
+        render(stage) { renderMap(stage, p); },
+      };
+    });
+  };
+}

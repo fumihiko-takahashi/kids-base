@@ -4,6 +4,8 @@ import { sound } from "../../js/core/sound.js";
 import { shuffle, el } from "../../js/core/util.js";
 import { PREFECTURES, REGIONS } from "../../js/data/prefectures.js";
 import { createMap, zoomFor, prefsIn, regionName } from "./map.js";
+import { makeZukan, makeFactQuiz } from "../../js/core/facts.js";
+import { PREFECTURE_FACTS } from "../../js/data/prefecture-facts.js";
 
 const byCode = Object.fromEntries(PREFECTURES.map((p) => [p.code, p]));
 
@@ -15,13 +17,8 @@ const EXPLORE_GOAL = 10;
 function explore({ stage, promptText, speakBtn, feedback }, done) {
   const touched = new Set();
   let current = null;
-  const tabs = el("div", { class: "region-tabs" });
-  const box = el("div", { class: "map-box tall" });
-  stage.append(tabs, box);
-
   const sayPref = (p) => speak(`${p.kana}。 ${p.meibutsu}が ゆうめいだよ。 ${p.setsumei}`);
-  const map = createMap(box, {
-    onTap(code) {
+  const map = mapWithTabs(stage, (code) => {
       const p = byCode[code];
       sound.tap();
       if (current) map.unmark(current.code, "target");
@@ -35,9 +32,20 @@ function explore({ stage, promptText, speakBtn, feedback }, done) {
       if (left > 0) { feedback.textContent = `あと ${left}こ さわってみよう`; feedback.className = "feedback"; }
       else { feedback.textContent = `${touched.size}こ さわったよ！`; feedback.className = "feedback good"; }
       if (left === 0) setTimeout(done, 2600);
-    },
   });
 
+  promptText.innerHTML = `ちずを さわってみよう！<span class="hint">うえの ぼたんで ちほうを おおきく できるよ</span>`;
+  speakBtn.onclick = () => (current ? sayPref(current) : speak("ちずを さわってみよう"));
+  feedback.textContent = `あと ${EXPLORE_GOAL}こ さわってみよう`;
+  speak("ちずを さわってみよう！");
+}
+
+/** ちほうの たぶ つきの ちず（「ちずを みてみよう」と「ものしり ずかん」で つかう） */
+function mapWithTabs(stage, onTap) {
+  const tabs = el("div", { class: "region-tabs" });
+  const box = el("div", { class: "map-box tall" });
+  stage.append(tabs, box);
+  const map = createMap(box, { onTap });
   const tabDefs = [{ id: null, name: "ぜんこく" }, ...REGIONS];
   tabDefs.forEach((r) => {
     const b = el("button", { class: "region-tab" + (r.id ? "" : " on") }, r.name);
@@ -51,11 +59,7 @@ function explore({ stage, promptText, speakBtn, feedback }, done) {
     });
     tabs.appendChild(b);
   });
-
-  promptText.innerHTML = `ちずを さわってみよう！<span class="hint">うえの ぼたんで ちほうを おおきく できるよ</span>`;
-  speakBtn.onclick = () => (current ? sayPref(current) : speak("ちずを さわってみよう"));
-  feedback.textContent = `あと ${EXPLORE_GOAL}こ さわってみよう`;
-  speak("ちずを さわってみよう！");
+  return map;
 }
 
 /** ちほうを かくだいした ちずを stage に だす */
@@ -138,8 +142,20 @@ function meibutsuQuestions(n) {
   });
 }
 
+// 5・6. ものしり ずかん・くいず（たてもの・ぶんか・しぜん・たべもの）
+const factsOf = (code) => PREFECTURE_FACTS[code];
+const zukan = makeZukan({ goal: 8, byCode, factsOf, setupMap: mapWithTabs, placeWord: "けん" });
+const factQuiz = makeFactQuiz({
+  places: PREFECTURES,
+  factsOf,
+  renderMap(stage, p) { regionMap(stage, zoomFor(p.region)).mark(p.code, "target"); },
+});
+
 runGame("prefectures", {
+  // ⚠️ ならびは js/data/games.js（1 → 5 → 2 → 3 → 4 → 6）
   "1": { explore },
+  "5": { explore: zukan },
+  "6": { questionCount: 5, makeQuestions: factQuiz },
   "2": { questionCount: 5, makeQuestions: whereQuestions },
   "3": { questionCount: 5, makeQuestions: nameQuestions },
   "4": { questionCount: 5, makeQuestions: meibutsuQuestions },
