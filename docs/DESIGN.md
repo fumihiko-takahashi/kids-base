@@ -246,11 +246,15 @@
 - 画面：`js/core/facts.js`（ずかんカードとくいずを両方のゲームで共通に使う）。
 
 ### オリジナル アイコン
-絵文字に無いもの・絵文字だと誤解を生むもの（例：CNタワーに東京タワーの絵🗼、キリスト像にモアイ🗿、こけしにマトリョーシカ🪆）は、**絵文字のテイストに合わせたSVGアイコン**を自作して使う。
+日本地図・世界地図で出る絵（めいぶつ・国の有名なもの・ものしり 計355こ）は、**すべて絵文字のテイストに合わせた自作の SVG アイコン**。絵文字だと誤解を生むもの（例：CNタワーに東京タワーの絵、キリスト像にモアイ）を無くし、見た目もそろえるため。
 
-- 定義：`js/data/icons.js`（36こ。viewBox 64×64、ふちどり なしの平らな色＋少しの影）
-- 使い方：データの `emoji` に `"svg:アイコン名"` と書く（例：`F("svg:cn-tower", "しーえぬ たわー", …)`）。表示は `js/core/icon.js` の `iconHTML()` が絵文字と同じ大きさで出す。
-- 主なもの：たてもの（cn-tower, sky-tower, eiffel, christ-statue, pyramid, step-pyramid, onion-domes, sagrada, korean-palace, wat-arun, borobudur, big-ben, colosseum, white-house, opera-house, windmill, great-wall, sapporo-clock, gold-temple, standing-buddha, seated-buddha, dam, pagoda, kintaikyo, shuri-castle, gassho）、しぜん（uluru, table-mountain）、ぶんか・もの（daruma, akabeko, kokeshi, aizome, towel, hot-air-balloon）、たべもの（churros, umeboshi）
+- 部品：`js/data/icon-parts.js`（お城・鳥居・神社・五重塔・つり橋・山・富士山・火山・滝・湖・島・浜・木・花畑・めんのおわん・なべ・おさら・肉・魚・果物・踊る人・お面 など。色や形を引数で変えて使い回す）
+  - 例：`castle({ wall, roof, gold, shachi, stone })` で 姫路城（白）・松本城（黒）・鶴ヶ城（赤瓦）・名古屋城（金のしゃちほこ）・熊本城（石垣）を描き分け
+  - 例：`noodleBowl({ soup, noodle, toppings })` で 喜多方/博多ラーメン・うどん・ちゃんぽん・冷麺・太平燕 を描き分け
+- アイコン：`js/data/icons.js`（最初に作った36こ）・`js/data/icons-japan.js`・`js/data/icons-world.js`
+- 使い方：データの `emoji` に `"svg:アイコン名"` と書く。表示は `js/core/icon.js` の `iconHTML()`（絵文字と同じ大きさ）。
+- テイスト：viewBox 64×64、ふちどり なしの平らな色＋少しの影。必要なものだけ空・水・地面の背景を付ける。
+- チェック：全項目が `svg:` で、そのアイコンが存在し、めいぶつクイズで絵が重ならないことを自動で確認している。
 
 ### 地図の共通部品
 - 日本地図と世界地図は `js/core/svgmap.js`（地図の表示・グループごとの拡大・タップ・色付け）と `css/map.css` を共通で使う。
@@ -291,7 +295,10 @@ kids-base/
 │       ├── facts-categories.js  # ものしりの分類（たてもの・ぶんか・しぜん・たべもの）
 │       ├── prefecture-facts.js  # 都道府県の ものしり
 │       ├── country-facts.js     # 国の ものしり
-│       └── icons.js             # オリジナル アイコン（SVG）
+│       ├── icons.js             # オリジナル アイコン（SVG・最初の36こ）
+│       ├── icon-parts.js        # アイコンの部品（お城・おわん・果物 など）
+│       ├── icons-japan.js       # 日本のアイコン
+│       └── icons-world.js       # 世界のアイコン
 ├── games/
 │   ├── abc/        (index.html, abc.js)
 │   ├── counting/   (index.html, counting.js)
