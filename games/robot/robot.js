@@ -1,0 +1,156 @@
+import { runGame } from "../../js/core/game.js";
+import { speak } from "../../js/core/speech.js";
+import { sound } from "../../js/core/sound.js";
+import { el } from "../../js/core/util.js";
+import { makePuzzle, step, startState, isGoal, wallList } from "./puzzle.js";
+
+const CMD = {
+  F: { icon: "⬆", label: "まえ", say: "まえ" },
+  B: { icon: "⬇", label: "うしろ", say: "うしろ" },
+  R: { icon: "↻", label: "みぎを むく", say: "みぎ" },
+  L: { icon: "↺", label: "ひだりを むく", say: "ひだり" },
+  P: { icon: "✋", label: "ひろう", say: "ひろう" },
+};
+const MAX_PROGRAM = 16;
+const STEP_MS = 600;
+
+const MOVE = ["F", "B", "R", "L"];
+const LEVELS = {
+  "1": { size: 3, items: 0, len: [2, 3], cmds: MOVE, startUp: true },
+  "2": { size: 4, items: 0, len: [4, 6], cmds: MOVE },
+  "3": { size: 4, walls: [3, 5], items: 0, len: [5, 8], cmds: MOVE, wallsMatter: true },
+  "4": { size: 4, walls: [0, 2], items: 1, len: [5, 9], cmds: [...MOVE, "P"] },
+  "5": { size: 5, walls: [4, 6], items: 2, len: [7, 11], cmds: [...MOVE, "P"], wallsMatter: true },
+};
+
+const WHY = {
+  wall: "かべに ぶつかっちゃった。",
+  short: "ごーるに とどかなかったよ。",
+  items: "まだ ひろって いない ものが あるよ。",
+  nothing: "そこには ひろう ものが ないよ。",
+  empty: "めいれいを ならべてね。",
+};
+
+function question(cfg) {
+  const p = makePuzzle(cfg);
+  const hasItems = p.items.length > 0;
+  let showHint = () => {};
+  return {
+    speech: hasItems ? "ほしを ぜんぶ ひろって、はたの ところまで ろぼっとを うごかそう" : "ろぼっとを はたの ところまで うごかそう",
+    prompt: `${hasItems ? "⭐を ぜんぶ ひろって 🏁へ" : "🤖を 🏁へ うごかそう"}<span class="hint">めいれいを ならべて ▶ を おしてね</span>`,
+    choices: [],
+    answer: "goal",
+    wrongSpeech: (why) => WHY[why] || "",
+    hint: () => showHint(),
+    render(stage, ctx) {
+      // ---- ばん ----
+      const board = el("div", { class: "board" });
+      board.style.setProperty("--n", p.size);
+      for (let y = 0; y < p.size; y++) for (let x = 0; x < p.size; x++) board.appendChild(el("div", { class: "cell" }));
+      const at = (e, x, y) => { e.style.left = `${(x / p.size) * 100}%`; e.style.top = `${(y / p.size) * 100}%`; };
+      const goal = el("div", { class: "piece goal" }, "🏁"); at(goal, p.goal.x, p.goal.y); board.appendChild(goal);
+      const itemEls = p.items.map((it) => { const e = el("div", { class: "piece item" }, "⭐"); at(e, it.x, it.y); board.appendChild(e); return e; });
+      for (const w of wallList(p)) {
+        const e = el("div", { class: "wall " + (w.d === 1 ? "v" : "h") });
+        // みぎの かべ：せるの みぎはし / したの かべ：せるの したはし
+        e.style.left = `${((w.x + (w.d === 1 ? 1 : 0)) / p.size) * 100}%`;
+        e.style.top = `${((w.y + (w.d === 2 ? 1 : 0)) / p.size) * 100}%`;
+        board.appendChild(e);
+      }
+      const robot = el("div", { class: "piece robot" }, `<span class="arrow"></span><span class="face">🤖</span>`);
+      board.appendChild(robot);
+      let turns = p.start.dir; // まわした かず（くるっと まわる あにめの ため 0〜3 に まるめない）
+      const place = (s) => { at(robot, s.x, s.y); robot.querySelector(".arrow").style.transform = `rotate(${turns * 90}deg)`; };
+      const reset = () => {
+        turns = p.start.dir;
+        place(startState(p));
+        itemEls.forEach((e) => e.classList.remove("got"));
+        robot.classList.remove("bump", "happy");
+      };
+      reset();
+
+      // ---- ぷろぐらむ ----
+      const program = [];
+      const progBox = el("div", { class: "program" });
+      const drawProgram = (active = -1) => {
+        progBox.innerHTML = program.length
+          ? program.map((c, i) => `<span class="card${i === active ? " active" : ""}">${CMD[c].icon}</span>`).join("")
+          : `<span class="empty-prog">ここに めいれいが ならぶよ</span>`;
+      };
+      drawProgram();
+
+      const palette = el("div", { class: "palette" });
+      for (const c of cfg.cmds) {
+        const b = el("button", { class: "cmd" }, `<span class="ic">${CMD[c].icon}</span><span class="lb">${CMD[c].label}</span>`);
+        b.addEventListener("click", () => {
+          if (running || program.length >= MAX_PROGRAM) return;
+          program.push(c); sound.tap(); speak(CMD[c].say); drawProgram();
+        });
+        palette.appendChild(b);
+      }
+      const ctrl = el("div", { class: "ctrl" });
+      const undo = el("button", { class: "ctl" }, "⌫ けす");
+      const clear = el("button", { class: "ctl" }, "ぜんぶ けす");
+      const run = el("button", { class: "ctl run" }, "▶ じっこう");
+      ctrl.append(undo, clear, run);
+      undo.addEventListener("click", () => { if (running) return; program.pop(); sound.tap(); drawProgram(); });
+      clear.addEventListener("click", () => { if (running) return; program.length = 0; sound.tap(); drawProgram(); reset(); });
+
+      const hintBox = el("div", { class: "robot-hint" });
+      hintBox.hidden = true;
+      showHint = () => {
+        hintBox.innerHTML = `おてほん：${p.solution.map((c) => `<span class="card small">${CMD[c].icon}</span>`).join("")}`;
+        hintBox.hidden = false;
+        setTimeout(() => hintBox.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
+      };
+      stage.append(board, progBox, palette, ctrl, hintBox);
+
+      // ---- じっこう ----
+      let running = false, timers = [];
+      const setRunning = (v) => { running = v; [undo, clear, run, ...palette.children].forEach((b) => (b.disabled = v)); };
+      run.addEventListener("click", () => {
+        if (running) return;
+        if (!program.length) { speak(WHY.empty); return; }
+        sound.tap();
+        reset();
+        setRunning(true);
+        let s = startState(p);
+        let i = 0;
+        const finish = (why) => {
+          drawProgram();
+          setRunning(false);
+          if (!why) { robot.classList.add("happy"); ctx.answer("goal"); return; }
+          ctx.answer(why);
+          // すこし まって ろぼっとを すたーとに もどす（ぷろぐらむは のこす）
+          timers.push(setTimeout(() => { if (!running) reset(); }, 1600));
+        };
+        const tick = () => {
+          if (i >= program.length) { finish(isGoal(p, s) ? null : s.got !== (1 << p.items.length) - 1 && s.x === p.goal.x && s.y === p.goal.y ? "items" : "short"); return; }
+          const c = program[i];
+          drawProgram(i);
+          speak(CMD[c].say);
+          const r = step(p, s, c);
+          if (!r.ok) {
+            robot.classList.remove("bump"); void robot.offsetWidth; robot.classList.add("bump");
+            sound.wrong();
+            finish(r.reason);
+            return;
+          }
+          if (c === "R") turns++;
+          if (c === "L") turns--;
+          if (c === "P") itemEls[p.items.findIndex((it) => it.x === r.state.x && it.y === r.state.y)].classList.add("got");
+          s = r.state;
+          place(s);
+          i++;
+          timers.push(setTimeout(tick, STEP_MS));
+        };
+        timers.push(setTimeout(tick, 300));
+      });
+      return () => timers.forEach(clearTimeout);
+    },
+  };
+}
+
+const make = (cfg) => (n) => Array.from({ length: n }, () => question(cfg));
+
+runGame("robot", Object.fromEntries(Object.entries(LEVELS).map(([id, cfg]) => [id, { questionCount: 5, makeQuestions: make(cfg) }])));

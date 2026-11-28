@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#5c7cfa">
+  <title>ろぼっと | あそんで まなぼう</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/game.css">
+  <style>
+    .play { gap: 10px; }
+    .stage { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+    /* ばん */
+    .board {
+      position: relative; width: min(100%, 300px, calc(100dvh - 430px)); min-width: 220px; aspect-ratio: 1;
+      display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr);
+      background: #e9f1ff; border-radius: 14px; border: 4px solid #b9c8f5; overflow: visible;
+    }
+    .cell { border: 1px dashed #c4d2f5; }
+    .piece {
+      position: absolute; width: calc(100% / var(--n)); height: calc(100% / var(--n));
+      display: grid; place-items: center; font-size: calc(min(300px, 100vw) / var(--n) * 0.55); line-height: 1;
+      transition: left .45s ease, top .45s ease;
+    }
+    .item.got { opacity: 0; transform: scale(1.8); transition: opacity .4s, transform .4s; }
+    .robot { z-index: 2; }
+    .robot .face { position: relative; z-index: 1; }
+    .robot .arrow {
+      position: absolute; inset: 6%; transition: transform .4s ease;
+    }
+    /* むきを しめす さんかく（arrow を まわす） */
+    .robot .arrow::before {
+      content: ""; position: absolute; left: 50%; top: -14%; transform: translateX(-50%);
+      border-left: 13px solid transparent; border-right: 13px solid transparent; border-bottom: 18px solid #ff8a00;
+      filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff);
+    }
+    .robot.bump .face { animation: shake .4s; }
+    .robot.happy .face { animation: jump .5s 2; }
+    @keyframes jump { 50% { transform: translateY(-30%); } }
+    .wall { position: absolute; background: #4a3b2a; border-radius: 3px; z-index: 1; }
+    .wall.v { width: 6px; height: calc(100% / var(--n)); transform: translateX(-3px); }
+    .wall.h { height: 6px; width: calc(100% / var(--n)); transform: translateY(-3px); }
+
+    /* ぷろぐらむ */
+    .program {
+      width: 100%; min-height: 50px; display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
+      padding: 6px 8px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow);
+    }
+    .empty-prog { color: var(--ink-soft); font-size: 15px; font-weight: 800; margin: 0 auto; }
+    .card {
+      width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px;
+      background: #eef2ff; border: 2px solid #b9c8f5; font-size: 22px; font-weight: 800; color: #3b5bdb;
+    }
+    .card.active { background: var(--accent); color: #fff; border-color: var(--accent); transform: scale(1.12); }
+    .card.small { width: 28px; height: 28px; font-size: 17px; display: inline-grid; margin: 2px; }
+
+    .palette { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); gap: 6px; }
+    .cmd {
+      min-height: 64px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); border: 3px solid #b9c8f5;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    }
+    .cmd .ic { font-size: 26px; font-weight: 800; color: #3b5bdb; line-height: 1; }
+    .cmd .lb { font-size: 12px; font-weight: 800; }
+    .cmd:active { transform: translateY(2px); }
+    .ctrl { width: 100%; display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 6px; }
+    .ctl { min-height: 52px; border-radius: 999px; background: var(--surface); border: 2px solid var(--line); font-size: 15px; font-weight: 800; }
+    .ctl.run { background: var(--good); border-color: var(--good); color: #fff; font-size: 19px; }
+    .ctl:disabled, .cmd:disabled { opacity: .5; }
+    .robot-hint { font-size: 15px; font-weight: 800; color: var(--ink-soft); text-align: center; }
+    .robot-hint[hidden] { display: none; }
+  </style>
+</head>
+<body class="theme-robot">
+  <header class="bar">
+    <a id="back" class="btn-icon" href="../../index.html" aria-label="もどる">←</a>
+    <h1>ろぼっと</h1>
+    <div class="star-count"><span class="s">★</span><span id="star-count">0</span></div>
+  </header>
+  <main id="app"></main>
+  <script type="module" src="robot.js"></script>
+</body>
+</html>
