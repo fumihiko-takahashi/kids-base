@@ -150,3 +150,7 @@ dialog.settings .note { font-size: 13px; color: var(--ink-soft); margin: 10px 0 
 /* オリジナル アイコン（js/data/icons.js）：えもじと おなじ おおきさで ならべる */
 .icon-svg { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: -0.25em; line-height: 0; }
 .icon-svg svg { width: 100%; height: 100%; display: block; }
+
+/* トップの たいとる（キッズベース の あいこん つき） */
+.bar h1.brand { display: flex; align-items: center; gap: 10px; }
+.bar h1.brand img { width: 40px; height: 40px; border-radius: 10px; box-shadow: 0 2px 0 rgba(0,0,0,.12); flex: none; }
