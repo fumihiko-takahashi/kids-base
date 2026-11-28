@@ -113,13 +113,7 @@ main { max-width: 720px; margin: 0 auto; padding: 16px 16px calc(env(safe-area-i
 .link-row .records-link { margin-top: 0; font-size: 21px; }
 .records-link.board { background: #f58cba; color: #fff; }
 
-.gear {
-  position: fixed; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 12px);
-  width: 44px; height: 44px; border-radius: 50%; font-size: 22px;
-  background: var(--surface); opacity: 0.6; box-shadow: var(--shadow);
-}
-.gear.holding { animation: hold 1.5s linear forwards; }
-@keyframes hold { to { opacity: 1; transform: scale(1.3) rotate(180deg); } }
+.bar .gear { width: 44px; height: 44px; flex: none; color: inherit; }
 
 dialog.settings {
   border: none; border-radius: var(--radius); padding: 22px; width: min(92vw, 420px);
@@ -158,8 +152,12 @@ dialog.settings .note { font-size: 13px; color: var(--ink-soft); margin: 10px 0 
 .icon-svg svg { width: 100%; height: 100%; display: block; }
 
 /* トップの たいとる（キッズベース の あいこん つき） */
-.bar h1.brand { display: flex; align-items: center; gap: 10px; }
+.bar h1.brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; min-width: 0; }
 .bar h1.brand img { width: 40px; height: 40px; border-radius: 10px; box-shadow: 0 2px 0 rgba(0,0,0,.12); flex: none; }
+@media (max-width: 360px) {
+  .bar h1.brand { font-size: 20px; gap: 6px; letter-spacing: 0; }
+  .bar h1.brand img { width: 32px; height: 32px; }
+}
 
 /* 漢字＋ふりがな */
 ruby { ruby-position: over; }

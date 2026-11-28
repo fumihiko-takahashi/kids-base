@@ -1,4 +1,4 @@
-// おうちのひと向け設定。⚙️ を長押し（1.5秒）で開く。子どもの誤操作防止。
+// おうちのひと向け設定。トップの ★ の となりの 歯車ボタンで開く。
 import { getSettings, setSetting, resetRecords } from "./storage.js";
 import { TEXT_MODES } from "./text.js";
 
@@ -7,15 +7,7 @@ export function setupSettings(onReset) {
   const dialog = document.getElementById("settings");
   if (!gear || !dialog) return;
 
-  let timer = null;
-  const cancel = () => { clearTimeout(timer); gear.classList.remove("holding"); };
-  gear.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    gear.classList.add("holding");
-    timer = setTimeout(() => { cancel(); open(); }, 1500);
-  });
-  ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => gear.addEventListener(ev, cancel));
-  gear.addEventListener("contextmenu", (e) => e.preventDefault());
+  gear.addEventListener("click", open);
 
   function open() {
     const s = getSettings();
