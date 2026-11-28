@@ -12,6 +12,7 @@ const CMD = {
   L: { icon: "↺", label: "ひだりを むく", say: "ひだり" },
   P: { icon: "✋", label: "ひろう", say: "ひろう" },
 };
+const PALETTE_ORDER = ["L", "F", "B", "P", "R"];
 const MAX_PROGRAM = 16;
 const STEP_MS = 600;
 
@@ -86,7 +87,8 @@ function question(cfg) {
       drawProgram();
 
       const palette = el("div", { class: "palette" });
-      for (const c of cfg.cmds) {
+      // ぼたんの ならび：ひだりを むく は いちばん ひだり、みぎを むく は いちばん みぎ
+      for (const c of PALETTE_ORDER.filter((x) => cfg.cmds.includes(x))) {
         const b = el("button", { class: "cmd" }, `<span class="ic">${CMD[c].icon}</span><span class="lb">${CMD[c].label}</span>`);
         b.addEventListener("click", () => {
           if (running || program.length >= MAX_PROGRAM) return;
