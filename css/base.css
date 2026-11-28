@@ -17,6 +17,7 @@
 
 body.theme-abc { --accent: #ff9f43; }
 body.theme-counting { --accent: #ff6b6b; }
+body.theme-cubes { --accent: #8b7cf6; }
 body.theme-records { --accent: #f5a623; }
 
 * { box-sizing: border-box; }

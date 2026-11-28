@@ -22,6 +22,7 @@ const RETRY = ["おしい！ もういちど", "ちがうよ。 もういちど 
  *   choices: [{ value, label }], answer,
  *   render?(stage, ctx), // 絵などを stage に描く。ctx.ready() で選択肢を出す（deferChoices のとき）
  *   deferChoices?
+ *   reveal?() -> Promise // あると「1回だけ こたえる」もーど。こたえたあと これで こたえあわせを みせる
  * }
  */
 export function runGame(gameId, logic) {
@@ -44,6 +45,7 @@ export function runGame(gameId, logic) {
   const starCount = document.getElementById("star-count");
   let mode = "levels";
   let cleanup = null;
+  let session = 0; // 画面を切りかえるたびに増える（とちゅうの たいまーを むしするため）
 
   const updateStarCount = () => { if (starCount) starCount.textContent = load().totalStars; };
   updateStarCount();
@@ -53,6 +55,7 @@ export function runGame(gameId, logic) {
   });
 
   function clear() {
+    session++;
     if (cleanup) { cleanup(); cleanup = null; }
     stopSpeaking();
     app.innerHTML = "";
@@ -129,8 +132,35 @@ export function runGame(gameId, logic) {
 
       const buttons = q.choices.map((c) => {
         const b = el("button", { class: "choice" }, c.label);
-        b.addEventListener("click", () => {
+        b.addEventListener("click", async () => {
           if (locked || b.disabled) return;
+          if (q.reveal) {
+            // 1回だけ こたえて、そのあと こたえあわせ（例：きゅーぶを 1こずつ とって かぞえる）
+            locked = true;
+            const ok = String(c.value) === String(q.answer);
+            if (!ok) mistakes++;
+            b.classList.add("picked");
+            sound.tap();
+            feedback.textContent = "かぞえて みよう！"; feedback.className = "feedback";
+            const mine = session;
+            await q.reveal();
+            if (mine !== session) return; // とちゅうで もどった
+            const right = buttons.find((x, i) => String(q.choices[i].value) === String(q.answer));
+            b.classList.remove("picked");
+            right.classList.add("correct");
+            if (ok) {
+              sound.correct(); confetti(18);
+              feedback.textContent = `せいかい！ ${q.answer}こ`; feedback.className = "feedback good";
+              speak(`せいかい！ ${q.answer}こ だったね`);
+            } else {
+              b.classList.add("wrong");
+              sound.wrong();
+              feedback.textContent = `${q.answer}こ だったね`; feedback.className = "feedback bad";
+              speak(`${q.answer}こ だったね`);
+            }
+            setTimeout(() => { if (mine !== session) return; index++; index < questions.length ? showQuestion() : finish(); }, 2400);
+            return;
+          }
           if (String(c.value) === String(q.answer)) {
             locked = true;
             b.classList.add("correct");
