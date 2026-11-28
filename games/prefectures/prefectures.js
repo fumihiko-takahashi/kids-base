@@ -6,6 +6,9 @@ import { PREFECTURES, REGIONS } from "../../js/data/prefectures.js";
 import { createMap, zoomFor, prefsIn, regionName } from "./map.js";
 
 const byCode = Object.fromEntries(PREFECTURES.map((p) => [p.code, p]));
+
+/** せいかいの あとに みせる めいぶつの せつめい */
+const note = (p) => `<span class="note-emoji">${p.emoji}</span><span>${p.kana}の めいぶつは「${p.meibutsu}」<br>${p.setsumei}</span>`;
 const EXPLORE_GOAL = 10;
 
 // 1. ちずを みてみよう：さわると なまえと めいぶつを おしえてくれる
@@ -13,10 +16,10 @@ function explore({ stage, promptText, speakBtn, feedback }, done) {
   const touched = new Set();
   let current = null;
   const tabs = el("div", { class: "region-tabs" });
-  const box = el("div", { class: "map-box" });
+  const box = el("div", { class: "map-box tall" });
   stage.append(tabs, box);
 
-  const sayPref = (p) => speak(`${p.kana}。 ${p.meibutsu}が ゆうめいだよ`);
+  const sayPref = (p) => speak(`${p.kana}。 ${p.meibutsu}が ゆうめいだよ。 ${p.setsumei}`);
   const map = createMap(box, {
     onTap(code) {
       const p = byCode[code];
@@ -26,7 +29,7 @@ function explore({ stage, promptText, speakBtn, feedback }, done) {
       map.mark(code, "target");
       map.mark(code, "seen");
       touched.add(code);
-      promptText.innerHTML = `<span class="pref-emoji">${p.emoji}</span> ${p.kana}<span class="hint">${p.meibutsu}が ゆうめい</span>`;
+      promptText.innerHTML = `<span class="pref-emoji">${p.emoji}</span> ${p.kana}<span class="hint"><b>${p.meibutsu}</b>：${p.setsumei}</span>`;
       sayPref(p);
       const left = EXPLORE_GOAL - touched.size;
       if (left > 0) { feedback.textContent = `あと ${left}こ さわってみよう`; feedback.className = "feedback"; }
@@ -58,7 +61,8 @@ function explore({ stage, promptText, speakBtn, feedback }, done) {
 /** ちほうを かくだいした ちずを stage に だす */
 function regionMap(stage, regions, onTap) {
   const label = el("div", { class: "region-label" }, `${regions.map(regionName).join("・")} ちほう`);
-  const box = el("div", { class: "map-box" });
+  // ちずを さわって こたえる もんだい（せんたくしが ない）は ちずを おおきく
+  const box = el("div", { class: "map-box" + (onTap ? " tall" : "") });
   stage.append(label, box);
   const map = createMap(box, { onTap });
   map.show(regions);
@@ -76,6 +80,8 @@ function whereQuestions(n) {
       answer: p.code,
       wrongSpeech: (code) => `そこは ${byCode[code].kana}。`,
       hint: () => map.mark(p.code, "hint"),
+      correctNote: note(p),
+      correctSpeech: `${p.meibutsu}が ゆうめいだよ。 ${p.setsumei}`,
       render(stage, ctx) {
         map = regionMap(stage, zoomFor(p.region), (code) => {
           if (ctx.answer(code)) { map.unmark(p.code, "hint"); map.mark(code, "right"); }
@@ -101,7 +107,8 @@ function nameQuestions(n) {
     choiceClass: "list",
     choices: shuffle([p, ...others(p, 2)]).map((x) => ({ value: x.code, label: x.kana })),
     answer: p.code,
-    correctSpeech: `${p.kana}！`,
+    correctSpeech: `${p.kana}！ ${p.meibutsu}が ゆうめいだよ。 ${p.setsumei}`,
+    correctNote: note(p),
     wrongSpeech: (code) => `${byCode[code].kana}じゃ ないよ。`,
     render(stage) {
       const map = regionMap(stage, zoomFor(p.region));
@@ -117,9 +124,11 @@ function meibutsuQuestions(n) {
     return {
       speech: `${p.kana}で ゆうめいな ものは どれかな？`,
       prompt: `${p.kana}で ゆうめいな ものは どれ？`,
-      choices: shuffle([p, ...wrong]).map((x) => ({ value: x.code, label: `<span class="emoji-choice">${x.emoji}</span>` })),
+      choiceClass: "pictures",
+      choices: shuffle([p, ...wrong]).map((x) => ({ value: x.code, label: `<span class="emoji-choice">${x.emoji}</span><span class="choice-name">${x.meibutsu}</span>` })),
       answer: p.code,
-      correctSpeech: `${p.meibutsu}！`,
+      correctSpeech: `${p.meibutsu}！ ${p.setsumei}`,
+      correctNote: note(p),
       wrongSpeech: (code) => `${byCode[code].meibutsu}は ${byCode[code].kana}。`,
       render(stage) {
         const map = regionMap(stage, zoomFor(p.region));

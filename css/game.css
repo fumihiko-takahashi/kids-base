@@ -89,3 +89,12 @@
 .choices.hidden-empty { display: none; }
 .choices.list { grid-template-columns: 1fr; }
 .choices.list .choice { min-height: 68px; font-size: 30px; }
+
+.note-box {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  background: var(--surface); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
+  font-size: 19px; font-weight: 800; line-height: 1.6; text-align: center; animation: pop 0.4s;
+}
+.note-box[hidden] { display: none; }
+.note-box .note-emoji { font-size: 44px; line-height: 1; }
+.note-box .btn { min-width: 200px; }

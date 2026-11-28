@@ -25,6 +25,7 @@ const RETRY = ["おしい！ もういちど", "ちがうよ。 もういちど 
  *   reveal?() -> Promise // あると「1回だけ こたえる」もーど。こたえたあと これで こたえあわせを みせる
  *   // render の ctx.answer(value) で、ぼたん いがい（ちずの たっぷ など）からも こたえられる
  *   choiceClass?: "list"  // なまえ など ながい もじの せんたくしを たてに ならべる
+ *   correctNote?         // せいかいの あとに みせる せつめい（HTML）。「つぎへ」ぼたんで すすむ
  *   correctSpeech?, wrongSpeech?(value), hint?()  // せいかい/まちがい の よみあげ を たす、2かい まちがえたときの ひんと
  * }
  */
@@ -104,7 +105,9 @@ export function runGame(gameId, logic) {
     const stage = el("div", { class: "stage" });
     const choices = el("div", { class: "choices" });
     const feedback = el("div", { class: "feedback", "aria-live": "polite" });
-    wrap.append(dots, prompt, stage, choices, feedback);
+    const noteBox = el("div", { class: "note-box" });
+    noteBox.hidden = true;
+    wrap.append(dots, prompt, stage, choices, feedback, noteBox);
     app.appendChild(wrap);
 
     if (lv.explore) {
@@ -128,6 +131,7 @@ export function runGame(gameId, logic) {
       dots.innerHTML = questions.map((_, i) => `<i class="${i < index ? "done" : i === index ? "now" : ""}"></i>`).join("");
       promptText.innerHTML = q.prompt;
       feedback.textContent = ""; feedback.className = "feedback";
+      noteBox.hidden = true; noteBox.innerHTML = "";
       stage.innerHTML = "";
       choices.innerHTML = "";
       choices.className = "choices" + (q.choiceClass ? " " + q.choiceClass : "") + (q.deferChoices ? " hidden" : "");
@@ -185,7 +189,18 @@ export function runGame(gameId, logic) {
           feedback.textContent = word; feedback.className = "feedback good";
           speak(q.correctSpeech ? `${word} ${q.correctSpeech}` : word);
           const mine = session;
-          setTimeout(() => { if (mine !== session) return; index++; index < questions.length ? showQuestion() : finish(); }, q.correctSpeech ? 2200 : 1400);
+          const advance = () => { if (mine !== session) return; index++; index < questions.length ? showQuestion() : finish(); };
+          if (q.correctNote) {
+            // せつめいを みせて、「つぎへ」で すすむ（よみあげを さいごまで きけるように）
+            noteBox.innerHTML = q.correctNote;
+            const next = el("button", { class: "btn" }, "つぎへ ▶");
+            next.addEventListener("click", () => { sound.tap(); advance(); });
+            noteBox.appendChild(next);
+            noteBox.hidden = false;
+            setTimeout(() => noteBox.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
+          } else {
+            setTimeout(advance, q.correctSpeech ? 2200 : 1400);
+          }
           return true;
         }
         mistakes++; wrongHere++;

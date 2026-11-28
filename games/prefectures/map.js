@@ -51,10 +51,16 @@ export function createMap(container, { onTap } = {}) {
         : { x1: b.x, y1: b.y, x2: b.x + b.width, y2: b.y + b.height };
     }
     inset.classList.toggle("off", !!regionIds && !regionIds.includes("kyushu"));
-    if (!box) { svg.setAttribute("viewBox", VIEWBOX.join(" ")); return; }
-    const pad = Math.max(box.x2 - box.x1, box.y2 - box.y1) * 0.08;
-    svg.setAttribute("viewBox", [box.x1 - pad, box.y1 - pad, box.x2 - box.x1 + pad * 2, box.y2 - box.y1 + pad * 2].join(" "));
-    // ちいさく かくだい したら せんを ほそく
+    let vb = VIEWBOX;
+    if (box) {
+      const pad = Math.max(box.x2 - box.x1, box.y2 - box.y1) * 0.04;
+      vb = [box.x1 - pad, box.y1 - pad, box.x2 - box.x1 + pad * 2, box.y2 - box.y1 + pad * 2];
+    }
+    svg.setAttribute("viewBox", vb.join(" "));
+    // たてながの ちほう（きゅうしゅう など）は わくを たかく して おおきく みせる。
+    // たかさの じょうげんは css の --map-max（がめんの たかさから きめる）
+    const w = container.clientWidth || 358;
+    container.style.height = `min(${Math.round((w * vb[3]) / vb[2])}px, var(--map-max))`;
   }
 
   const mark = (code, cls) => paths[code] && paths[code].classList.add(cls);
