@@ -6,6 +6,7 @@ import { el, starsHTML, confetti, pick } from "./util.js";
 import { newStickers } from "./stickers.js";
 import { getGame } from "../data/games.js";
 import "./text.js"; // がめんの もじを せっていの ひょうきに する
+import "./pwa.js"; // アプリとして いれられるように
 
 const PRAISE = ["正解{せいかい}！", "すごい！", "やったね！", "よくできました！", "ピンポーン！"];
 const RETRY = ["おしい！ もう一度{いちど}", "ちがうよ。 もう一度{いちど} 見{み}てね"];
@@ -30,23 +31,45 @@ const RETRY = ["おしい！ もう一度{いちど}", "ちがうよ。 もう�
  *   correctSpeech?, wrongSpeech?(value), hint?()  // せいかい/まちがい の よみあげ を たす、2かい まちがえたときの ひんと
  * }
  */
-const MAX_ROUND_MS = 30 * 60 * 1000; // 1かい ぶんは ながくても 30ぷん（あけっぱなし たいさく）
+// あそんだ じかんの はかりかた：
+// - さわったり（タップ・キー）、がめんが かわったり（つぎの もんだい・けっか など）したら「あそんでいる」とみなす
+// - さいごに うごきが あってから IDLE_MS たっても なにも なければ、そこから先は かぞえない（あけっぱなし たいさく）
+// - がめんが かくれている あいだも かぞえない
+const IDLE_MS = 10 * 60 * 1000;
 
-/** あそんで いる じかんを はかる（がめんが かくれて いる あいだは とめる） */
-function makeClock() {
-  let total = 0, since = document.visibilityState === "visible" ? performance.now() : null;
-  const onVis = () => {
-    if (document.visibilityState === "visible") since = performance.now();
-    else if (since !== null) { total += performance.now() - since; since = null; }
+/** あそんで いる じかんを はかる */
+function makeClock(screen) {
+  const now = () => performance.now();
+  let total = 0;
+  let since = document.visibilityState === "visible" ? now() : null; // いま かぞえはじめた とき（かくれている ときは null）
+  let last = now(); // さいごに うごきが あった とき
+  /** t までの ぶんを たす（ただし さいごの うごきから IDLE_MS まで） */
+  const close = (t) => { if (since !== null) total += Math.max(0, Math.min(t, last + IDLE_MS) - since); };
+  const active = () => {
+    const t = now();
+    if (since !== null && t - last > IDLE_MS) { close(t); since = t; } // ながく とまっていた ぶんは とばす
+    last = t;
   };
+  const onVis = () => {
+    const t = now();
+    if (document.visibilityState === "visible") { since = t; last = t; }
+    else { close(t); since = null; }
+  };
+  const events = ["pointerdown", "keydown", "wheel"];
+  for (const e of events) window.addEventListener(e, active, { capture: true, passive: true });
   document.addEventListener("visibilitychange", onVis);
+  // がめんの なかみが かわったら（つぎの もんだい など）うごきと みなす。こまかい あにめーしょんは むし
+  const mo = new MutationObserver((list) => { if (list.some((m) => m.target === screen || m.target.parentElement === screen)) active(); });
+  if (screen) mo.observe(screen, { childList: true, subtree: true });
   return {
     /** はかるのを やめて、はかった じかん（ms）を かえす */
     stop() {
+      for (const e of events) window.removeEventListener(e, active, { capture: true });
       document.removeEventListener("visibilitychange", onVis);
-      if (since !== null) total += performance.now() - since;
+      mo.disconnect();
+      close(now());
       since = null;
-      return Math.min(Math.round(total), MAX_ROUND_MS);
+      return Math.round(total);
     },
   };
 }
@@ -143,7 +166,7 @@ export function runGame(gameId, logic) {
     noteBox.hidden = true;
     wrap.append(dots, prompt, stage, choices, feedback, noteBox);
     app.appendChild(wrap);
-    clock = makeClock();
+    clock = makeClock(wrap);
     clockLevel = lv.id;
 
     if (lv.explore) {

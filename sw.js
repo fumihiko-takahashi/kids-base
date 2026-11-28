@@ -1,0 +1,103 @@
+// キッズベースの サービスワーカー（アプリとして いれたときに、でんぱが なくても あそべるように）
+// - さいしょに ぜんぶの ファイルを ほぞん（ASSETS）
+// - つながって いるときは いつも あたらしい ファイルを とりにいき、だめなら ほぞんした ものを つかう
+// ⚠️ ASSETS と VERSION は tools/build_sw.py が つくる。ファイルを ふやしたら うごかす。
+// BUILD:START
+const VERSION = "b2990b3ab2";
+const ASSETS = [
+  "./",
+  "board.html",
+  "css/base.css",
+  "css/game.css",
+  "css/map.css",
+  "games/abc/abc.js",
+  "games/abc/index.html",
+  "games/addition/addition.js",
+  "games/addition/index.html",
+  "games/clock/clock.js",
+  "games/clock/index.html",
+  "games/counting/counting.js",
+  "games/counting/index.html",
+  "games/cubes/cubes.js",
+  "games/cubes/index.html",
+  "games/cubes/scene.js",
+  "games/prefectures/index.html",
+  "games/prefectures/map.js",
+  "games/prefectures/prefectures.js",
+  "games/robot/index.html",
+  "games/robot/puzzle.js",
+  "games/robot/robot-art.js",
+  "games/robot/robot.js",
+  "games/world/index.html",
+  "games/world/world.js",
+  "icon-180.png",
+  "icon.svg",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/maskable-512.png",
+  "index.html",
+  "js/core/facts.js",
+  "js/core/game.js",
+  "js/core/icon.js",
+  "js/core/pwa.js",
+  "js/core/settings.js",
+  "js/core/sound.js",
+  "js/core/speech.js",
+  "js/core/stickers.js",
+  "js/core/storage.js",
+  "js/core/svgmap.js",
+  "js/core/text.js",
+  "js/core/util.js",
+  "js/data/alphabet.js",
+  "js/data/countries.js",
+  "js/data/country-facts.js",
+  "js/data/facts-categories.js",
+  "js/data/games.js",
+  "js/data/icon-parts.js",
+  "js/data/icons-japan.js",
+  "js/data/icons-world.js",
+  "js/data/icons.js",
+  "js/data/japan-map.js",
+  "js/data/prefecture-facts.js",
+  "js/data/prefectures.js",
+  "js/data/world-map.js",
+  "manifest.webmanifest",
+  "records.html",
+];
+// BUILD:END
+const CACHE = `kids-base-${VERSION}`;
+const FONTS = "kids-base-fonts";
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== FONTS).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin === location.origin) {
+    // あたらしい ものを さきに。つながらなければ ほぞんした もの
+    e.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+          return res;
+        })
+        .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || (req.mode === "navigate" ? caches.match("./index.html") : Response.error()))),
+    );
+  } else if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") {
+    // もじの フォントは ほぞんした ものを さきに
+    e.respondWith(
+      caches.open(FONTS).then((c) => c.match(req).then((hit) => hit || fetch(req).then((res) => { if (res.ok || res.type === "opaque") c.put(req, res.clone()); return res; }))),
+    );
+  }
+});

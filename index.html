@@ -9,6 +9,10 @@
   <title>キッズベース</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
@@ -37,7 +41,7 @@
       <legend>文字の表記</legend>
       <div id="set-text"></div>
     </fieldset>
-    <p class="note">記録はこの端末のブラウザ内にだけ保存されます。ブラウザのデータを消すと記録も消えます。</p>
+    <p class="note">記録はこの端末のブラウザ内にだけ保存されます。ブラウザのデータを消すと記録も消えます。iPhone では、ホーム画面に追加したアプリと Safari とで記録が別々になります。</p>
     <div class="row">
       <button class="btn danger" id="set-reset">記録をリセット</button>
       <button class="btn" id="set-close">閉じる</button>
@@ -48,6 +52,7 @@
     import { load, gameSummary } from "./js/core/storage.js";
     import { setupSettings } from "./js/core/settings.js";
     import "./js/core/text.js";
+    import "./js/core/pwa.js";
     import { GAMES, COMING_SOON } from "./js/data/games.js";
 
     function render() {
