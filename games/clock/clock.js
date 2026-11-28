@@ -113,8 +113,41 @@ const setLevel = (n) => times(n, true).map((target) => ({
       now.textContent = minOf(t) % 30 === 0 ? showTime(t) : "";
     };
     draw();
-    back.addEventListener("click", () => { sound.tap(); total = (total + 720 - 30) % 720; draw(); });
-    fwd.addEventListener("click", () => { sound.tap(); total = (total + 30) % 720; draw(); });
+
+    // ⟲ ⟳：30ぷん ずつ。はりが うごいていく ようすを みせる（つづけて おすと たまっていく）
+    const ANIM_MS = 600;
+    const mod = (t) => ((t % 720) + 720) % 720;
+    let anim = null, raf = 0;
+    const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+    const frame = (nowMs) => {
+      const k = Math.min(1, (nowMs - anim.start) / ANIM_MS);
+      const t = anim.from + (anim.to - anim.from) * ease(k);
+      anim.shown = t;
+      box.innerHTML = clockSVG(mod(t));
+      if (k < 1) { raf = requestAnimationFrame(frame); return; }
+      total = mod(anim.to);
+      anim = null;
+      draw();
+    };
+    const turnBy = (delta) => {
+      sound.tap();
+      now.textContent = "";
+      const from = anim ? anim.shown : total;
+      const to = (anim ? anim.to : total) + delta;
+      anim = { from, to, shown: from, start: performance.now() };
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(frame);
+    };
+    /** うごいている とちゅうでも、さいごの じかんで かんがえる */
+    const settle = () => {
+      if (!anim) return;
+      cancelAnimationFrame(raf);
+      total = mod(anim.to);
+      anim = null;
+      draw();
+    };
+    back.addEventListener("click", () => turnBy(-30));
+    fwd.addEventListener("click", () => turnBy(30));
 
     // ながい はりを ゆびで まわす（1しゅう で 1じかん すすむ）
     let lastAngle = null;
@@ -122,7 +155,7 @@ const setLevel = (n) => times(n, true).map((target) => ({
       const r = box.getBoundingClientRect();
       return (Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180) / Math.PI;
     };
-    box.addEventListener("pointerdown", (e) => { lastAngle = angleAt(e); box.setPointerCapture(e.pointerId); });
+    box.addEventListener("pointerdown", (e) => { settle(); lastAngle = angleAt(e); box.setPointerCapture(e.pointerId); });
     box.addEventListener("pointermove", (e) => {
       if (lastAngle === null) return;
       const a = angleAt(e);
@@ -143,9 +176,11 @@ const setLevel = (n) => times(n, true).map((target) => ({
     box.addEventListener("pointercancel", end);
 
     done.addEventListener("click", () => {
+      settle();
       const t = Math.round(total / 5) * 5 % 720;
       if (ctx.answer(t)) done.disabled = true;
     });
+    return () => cancelAnimationFrame(raf);
   },
 }));
 
