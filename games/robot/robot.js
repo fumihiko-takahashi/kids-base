@@ -68,11 +68,48 @@ function question(cfg) {
         robot.querySelector(".arrow").style.transform = `rotate(${turns * 90}deg)`;
         robot.querySelector(".face").innerHTML = robotSVG(turns);
       };
+      // ひろった かず（⭐が ある れべるだけ）
+      const counter = el("div", { class: "pick-counter" });
+      const drawCounter = (n) => { counter.innerHTML = `ひろった ⭐ <b>${n}</b> / ${p.items.length}`; };
+      if (hasItems) drawCounter(0);
+
+      // ---- えふぇくと ----
+      const cellCenter = (x, y) => ({ left: `${((x + 0.5) / p.size) * 100}%`, top: `${((y + 0.5) / p.size) * 100}%` });
+      /** ふきだし（ろぼっとの うえに でて きえる） */
+      const popup = (x, y, text, kind) => {
+        const e = el("div", { class: `fx-pop ${kind}` }, text);
+        Object.assign(e.style, { left: cellCenter(x, y).left, top: `${(y / p.size) * 100}%` });
+        board.appendChild(e);
+        setTimeout(() => e.remove(), 1300);
+      };
+      /** きらきら（ひろえた とき） */
+      const sparkle = (x, y) => {
+        const c = cellCenter(x, y);
+        for (let k = 0; k < 10; k++) {
+          const a = (k / 10) * Math.PI * 2;
+          const e = el("div", { class: "fx-spark" });
+          Object.assign(e.style, c);
+          e.style.setProperty("--dx", `${Math.cos(a) * 34}px`);
+          e.style.setProperty("--dy", `${Math.sin(a) * 34}px`);
+          e.style.background = k % 2 ? "#ffd43b" : "#ff9f43";
+          board.appendChild(e);
+          setTimeout(() => e.remove(), 700);
+        }
+      };
+      /** ばつ（ひろえなかった とき） */
+      const cross = (x, y) => {
+        const e = el("div", { class: "piece fx-cross" }, "✕");
+        at(e, x, y);
+        board.appendChild(e);
+        setTimeout(() => e.remove(), 1200);
+      };
+
       const reset = () => {
         turns = p.start.dir;
         place(startState(p));
         itemEls.forEach((e) => e.classList.remove("got"));
         robot.classList.remove("bump", "happy");
+        if (hasItems) drawCounter(0);
       };
       reset();
 
@@ -111,6 +148,7 @@ function question(cfg) {
         hintBox.hidden = false;
         setTimeout(() => hintBox.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
       };
+      if (hasItems) stage.append(counter);
       stage.append(board, progBox, palette, ctrl, hintBox);
 
       // ---- じっこう ----
@@ -136,21 +174,40 @@ function question(cfg) {
           if (i >= program.length) { finish(isGoal(p, s) ? null : s.got !== (1 << p.items.length) - 1 && s.x === p.goal.x && s.y === p.goal.y ? "items" : "short"); return; }
           const c = program[i];
           drawProgram(i);
-          speak(CMD[c].say);
           const r = step(p, s, c);
+          if (c !== "P") speak(CMD[c].say);
           if (!r.ok) {
             robot.classList.remove("bump"); void robot.offsetWidth; robot.classList.add("bump");
-            sound.wrong();
-            finish(r.reason);
+            if (r.reason === "nothing") {
+              // ひろう ものが なかった：✕ と ふきだしを みせてから おわる
+              cross(s.x, s.y);
+              popup(s.x, s.y, "✋ なにも ないよ", "bad");
+              sound.miss();
+              speak("なにも ないよ");
+              timers.push(setTimeout(() => finish(r.reason), 1000));
+            } else {
+              sound.wrong();
+              finish(r.reason);
+            }
             return;
           }
           if (c === "R") turns++;
           if (c === "L") turns--;
-          if (c === "P") itemEls[p.items.findIndex((it) => it.x === r.state.x && it.y === r.state.y)].classList.add("got");
+          if (c === "P") {
+            // ひろえた：⭐が はじけて、かずが ふえる
+            itemEls[p.items.findIndex((it) => it.x === r.state.x && it.y === r.state.y)].classList.add("got");
+            sparkle(r.state.x, r.state.y);
+            popup(r.state.x, r.state.y, "げっと！ ⭐", "good");
+            sound.pickup();
+            speak("ひろった！");
+            const n = p.items.filter((_, k) => r.state.got & (1 << k)).length;
+            drawCounter(n);
+            counter.classList.remove("bump"); void counter.offsetWidth; counter.classList.add("bump");
+          }
           s = r.state;
           place(s);
           i++;
-          timers.push(setTimeout(tick, STEP_MS));
+          timers.push(setTimeout(tick, c === "P" ? STEP_MS + 300 : STEP_MS));
         };
         timers.push(setTimeout(tick, 300));
       });
