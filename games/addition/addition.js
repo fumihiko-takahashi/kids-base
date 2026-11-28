@@ -53,7 +53,8 @@ function question(nums, { pics = true, frame = false, max }) {
   let stageRef = null, shown = pics;
   return {
     speech: `${said} は いくつ？`,
-    prompt: `<span class="big"${nums.length > 2 ? ' style="font-size:46px"' : ""}>${nums.join(" + ")}</span><span class="hint">${pics ? "くだものを さわって かぞえても いいよ" : "わからなかったら えが でるよ"}</span>`,
+    // ながい しき（みっつの かず・2けた）は もじを ちいさく して 1ぎょうに おさめる
+    prompt: `<span class="big"${nums.join("").length > 2 ? ' style="font-size:46px"' : ""}>${nums.join(" + ")}</span><span class="hint">${pics ? "くだものを さわって かぞえても いいよ" : "わからなかったら えが でるよ"}</span>`,
     choices: numberChoices(sum, 3, 1, max).map((v) => ({ value: v, label: v })),
     answer: sum,
     correctSpeech: `${said} は ${numJa(sum)}！`,
@@ -87,6 +88,8 @@ const make = (gen, opts) => (count) => {
 
 const upTo = (max) => () => { const s = randInt(2, max); const a = randInt(1, s - 1); return [a, s - a]; };
 const carry = () => { const a = randInt(3, 9); const b = randInt(Math.max(2, 11 - a), 9); return [a, b]; };
+/** ふたつの かず（どちらも 10まで、こたえ 11〜20） */
+const upTo20 = () => { const s = randInt(11, 20); const a = randInt(s - 10, 10); return [a, s - a]; };
 /** みっつの かず（こたえ 6〜20） */
 const three = () => {
   for (;;) {
@@ -101,5 +104,7 @@ runGame("addition", {
   "2": { questionCount: 5, makeQuestions: make(upTo(10), { max: 11 }) },
   "3": { questionCount: 5, makeQuestions: make(upTo(10), { pics: false, max: 11 }) },
   "4": { questionCount: 5, makeQuestions: make(carry, { frame: true, max: 19 }) },
+  // ⚠️ レベルの ならびは js/data/games.js で きめる（4 → 6 → 5 の じゅん）
+  "6": { questionCount: 5, makeQuestions: make(upTo20, { pics: false, max: 21 }) },
   "5": { questionCount: 5, makeQuestions: make(three, { pics: false, max: 21 }) },
 });

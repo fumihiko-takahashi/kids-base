@@ -49,6 +49,10 @@
     /* にしゃせん（レベル5）：うごきは js の animate() で つける */
     .road.two { height: 170px; background: linear-gradient(#a7e07b 0 9%, #6b7280 9% 93%, #a7e07b 93%); }
     .road.two::after { top: 50%; margin-top: -3px; }
+    /* いっしゃせん（はやい くるま）：みちの まんなかを はしる */
+    .road.two.one { height: 120px; }
+    .road.two.one::after { display: none; }
+    .road.two.one .driving.lower { bottom: 26px; }
     .driving.lane { animation: none; width: 100px; transform: translateX(-200px); }
     .driving.lower { bottom: 18px; }
     .driving.upper { bottom: 92px; }

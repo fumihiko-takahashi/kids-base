@@ -123,21 +123,33 @@ function driveQuestion() {
   };
 }
 
+/** くるまの はやさ（DURATION：がめんを よこぎる じかん、GAP：つぎの くるままでの あいだ） */
+const SPEED = {
+  normal: { duration: 3000, gap: [1100, 1700] },
+  fast: { duration: 1500, gap: [450, 950] },
+};
+
 /**
- * にしゃせんの みちを、ひだりからも みぎからも はやい くるまが とおる。
- * したの しゃせんは ひだり→みぎ、うえの しゃせんは みぎ→ひだり（くるまも そっちを むく）
+ * はしる くるまを かぞえる（レベル5〜7）。
+ * lanes: 1 … ひだり→みぎ だけ / 2 … したの しゃせんは ひだり→みぎ、うえの しゃせんは みぎ→ひだり（くるまも そっちを むく）
  */
-function twoLaneQuestion() {
-  const n = randInt(3, 8);
-  const cars = Array.from({ length: n }, () => ({ color: pick(COLORS).hex, toLeft: Math.random() < 0.5 }));
-  if (cars.every((c) => c.toLeft) || cars.every((c) => !c.toLeft)) cars[0].toLeft = !cars[0].toLeft; // りょうほうから くる
-  const DURATION = 1500;
+const laneQuestion = ({ lanes, speed, count }) => () => {
+  const n = randInt(count[0], count[1]);
+  const two = lanes === 2;
+  const cars = Array.from({ length: n }, () => ({ color: pick(COLORS).hex, toLeft: two && Math.random() < 0.5 }));
+  if (two && (cars.every((c) => c.toLeft) || cars.every((c) => !c.toLeft))) cars[0].toLeft = !cars[0].toLeft; // りょうほうから くる
+  const DURATION = SPEED[speed].duration;
+  const fastWord = speed === "fast" ? "はやい " : "";
   return {
-    speech: "はやい くるまが りょうほうから くるよ。 ぜんぶで なんだい とおるかな？",
-    prompt: `ぜんぶで なんだい とおるかな？<span class="hint">ひだりからも みぎからも くるよ</span>`,
+    speech: two
+      ? `${fastWord}くるまが りょうほうから くるよ。 ぜんぶで なんだい とおるかな？`
+      : `${fastWord}くるまが なんだい とおるかな？ よく みててね`,
+    prompt: two
+      ? `ぜんぶで なんだい とおるかな？<span class="hint">ひだりからも みぎからも くるよ</span>`
+      : `くるまが なんだい とおるかな？<span class="hint">${speed === "fast" ? "はやいよ！ よく みててね" : "よく みててね"}</span>`,
     deferChoices: true,
     render(stage, ctx) {
-      const road = el("div", { class: "road two" });
+      const road = el("div", { class: "road two" + (two ? "" : " one") });
       const again = el("button", { class: "mini-btn" }, "▶ もういちど みる");
       stage.append(road, again);
       let timers = [];
@@ -154,7 +166,7 @@ function twoLaneQuestion() {
             car.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${to}px)` }], { duration: DURATION, easing: "linear", fill: "forwards" });
             timers.push(setTimeout(() => car.remove(), DURATION + 100));
           }, t));
-          t += randInt(450, 950);
+          t += randInt(SPEED[speed].gap[0], SPEED[speed].gap[1]);
         });
         timers.push(setTimeout(() => { ctx.ready(); speak("ぜんぶで なんだい だった？"); }, t + DURATION));
       };
@@ -165,7 +177,7 @@ function twoLaneQuestion() {
     choices: numberChoices(n, 3, 1, 10).map((v) => ({ value: v, label: v })),
     answer: n,
   };
-}
+};
 
 /** 同じ答えが続きすぎないように作る */
 const make = (fn) => (count) => {
@@ -183,5 +195,8 @@ runGame("counting", {
   "2": { questionCount: 5, makeQuestions: make(countQuestion(3, 10)) },
   "3": { questionCount: 5, makeQuestions: make(colorQuestion) },
   "4": { questionCount: 5, makeQuestions: make(driveQuestion) },
-  "5": { questionCount: 5, makeQuestions: make(twoLaneQuestion) },
+  // ⚠️ レベルの ならびは js/data/games.js で きめる（4 → 6 → 7 → 5 の じゅん）
+  "6": { questionCount: 5, makeQuestions: make(laneQuestion({ lanes: 1, speed: "fast", count: [3, 6] })) },
+  "7": { questionCount: 5, makeQuestions: make(laneQuestion({ lanes: 2, speed: "normal", count: [3, 7] })) },
+  "5": { questionCount: 5, makeQuestions: make(laneQuestion({ lanes: 2, speed: "fast", count: [3, 8] })) },
 });
