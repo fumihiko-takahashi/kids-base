@@ -12,7 +12,7 @@ const defaults = () => ({
   plays: 0,        // 遊んだ回数
   games: {},       // { [gameId]: { levels: { [levelId]: { best, cleared, plays, lastPlayed } } } }
   settings: { speech: true, sound: true },
-  board: { bg: "sky", items: [] }, // しーるちょう：はった しーる { i: しーるの ばんごう, x, y: 0〜1, s: おおきさ, r: かくど }
+  board: { bg: "sky", items: [] }, // しーるちょう：はった しーる { i: しーるの ばんごう, x, y: 0〜1, r: かくど }
 });
 
 let data = null;
