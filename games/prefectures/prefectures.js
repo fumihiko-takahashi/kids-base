@@ -11,14 +11,14 @@ import { PREFECTURE_FACTS } from "../../js/data/prefecture-facts.js";
 const byCode = Object.fromEntries(PREFECTURES.map((p) => [p.code, p]));
 
 /** せいかいの あとに みせる めいぶつの せつめい */
-const note = (p) => `<span class="note-emoji">${iconHTML(p.emoji)}</span><span>${p.kana}の めいぶつは「${p.meibutsu}」<br>${p.setsumei}</span>`;
+const note = (p) => `<span class="note-emoji">${iconHTML(p.emoji)}</span><span>${p.kana}の 名物{めいぶつ}は「${p.meibutsu}」<br>${p.setsumei}</span>`;
 const EXPLORE_GOAL = 10;
 
 // 1. ちずを みてみよう：さわると なまえと めいぶつを おしえてくれる
 function explore({ stage, promptText, speakBtn, feedback }, done) {
   const touched = new Set();
   let current = null;
-  const sayPref = (p) => speak(`${p.kana}。 ${p.meibutsu}が ゆうめいだよ。 ${p.setsumei}`);
+  const sayPref = (p) => speak(`${p.kana}。 ${p.meibutsu}が 有名{ゆうめい}だよ。 ${p.setsumei}`);
   const map = mapWithTabs(stage, (code) => {
       const p = byCode[code];
       sound.tap();
@@ -30,14 +30,14 @@ function explore({ stage, promptText, speakBtn, feedback }, done) {
       promptText.innerHTML = `<span class="pin-emoji">${iconHTML(p.emoji)}</span> ${p.kana}<span class="hint"><b>${p.meibutsu}</b>：${p.setsumei}</span>`;
       sayPref(p);
       const left = EXPLORE_GOAL - touched.size;
-      if (left > 0) { feedback.textContent = `あと ${left}こ さわってみよう`; feedback.className = "feedback"; }
-      else { feedback.textContent = `${touched.size}こ さわったよ！`; feedback.className = "feedback good"; }
+      if (left > 0) { feedback.textContent = `あと ${left}個{こ} さわってみよう`; feedback.className = "feedback"; }
+      else { feedback.textContent = `${touched.size}個{こ} さわったよ！`; feedback.className = "feedback good"; }
       if (left === 0) setTimeout(done, 2600);
   });
 
-  promptText.innerHTML = `ちずを さわってみよう！<span class="hint">うえの ぼたんで ちほうを おおきく できるよ</span>`;
+  promptText.innerHTML = `地図{ちず}を さわってみよう！<span class="hint">上{うえ}の ボタンで 地方{ちほう}を 大{おお}きく できるよ</span>`;
   speakBtn.onclick = () => (current ? sayPref(current) : speak("ちずを さわってみよう"));
-  feedback.textContent = `あと ${EXPLORE_GOAL}こ さわってみよう`;
+  feedback.textContent = `あと ${EXPLORE_GOAL}個{こ} さわってみよう`;
   speak("ちずを さわってみよう！");
 }
 
@@ -47,7 +47,7 @@ function mapWithTabs(stage, onTap) {
   const box = el("div", { class: "map-box tall" });
   stage.append(tabs, box);
   const map = createMap(box, { onTap });
-  const tabDefs = [{ id: null, name: "ぜんこく" }, ...REGIONS];
+  const tabDefs = [{ id: null, name: "全国{ぜんこく}" }, ...REGIONS];
   tabDefs.forEach((r) => {
     const b = el("button", { class: "region-tab" + (r.id ? "" : " on") }, r.name);
     if (r.id) b.style.setProperty("--c", r.color);
@@ -65,7 +65,7 @@ function mapWithTabs(stage, onTap) {
 
 /** ちほうを かくだいした ちずを stage に だす */
 function regionMap(stage, regions, onTap) {
-  const label = el("div", { class: "region-label" }, `${regions.map(regionName).join("・")} ちほう`);
+  const label = el("div", { class: "region-label" }, `${regions.map(regionName).join("・")} 地方{ちほう}`);
   // ちずを さわって こたえる もんだい（せんたくしが ない）は ちずを おおきく
   const box = el("div", { class: "map-box" + (onTap ? " tall" : "") });
   stage.append(label, box);
@@ -80,13 +80,13 @@ function whereQuestions(n) {
     let map;
     return {
       speech: `${p.kana}は どこかな？`,
-      prompt: `${p.kana}は どこ？<span class="hint">ちずを さわってね</span>`,
+      prompt: `${p.kana}は どこ？<span class="hint">地図{ちず}を さわってね</span>`,
       choices: [],
       answer: p.code,
       wrongSpeech: (code) => `そこは ${byCode[code].kana}。`,
       hint: () => map.mark(p.code, "hint"),
       correctNote: note(p),
-      correctSpeech: `${p.meibutsu}が ゆうめいだよ。 ${p.setsumei}`,
+      correctSpeech: `${p.meibutsu}が 有名{ゆうめい}だよ。 ${p.setsumei}`,
       render(stage, ctx) {
         map = regionMap(stage, zoomFor(p.region), (code) => {
           if (ctx.answer(code)) { map.unmark(p.code, "hint"); map.mark(code, "right"); }
@@ -108,11 +108,11 @@ function others(p, count) {
 function nameQuestions(n) {
   return shuffle(PREFECTURES).slice(0, n).map((p) => ({
     speech: "いろが ついている ところは どこかな？",
-    prompt: `いろが ついている ところは どこ？`,
+    prompt: `色{いろ}が ついている ところは どこ？`,
     choiceClass: "list",
     choices: shuffle([p, ...others(p, 2)]).map((x) => ({ value: x.code, label: x.kana })),
     answer: p.code,
-    correctSpeech: `${p.kana}！ ${p.meibutsu}が ゆうめいだよ。 ${p.setsumei}`,
+    correctSpeech: `${p.kana}！ ${p.meibutsu}が 有名{ゆうめい}だよ。 ${p.setsumei}`,
     correctNote: note(p),
     wrongSpeech: (code) => `${byCode[code].kana}じゃ ないよ。`,
     render(stage) {
@@ -128,7 +128,7 @@ function meibutsuQuestions(n) {
     const wrong = shuffle(PREFECTURES.filter((x) => x !== p)).slice(0, 2);
     return {
       speech: `${p.kana}で ゆうめいな ものは どれかな？`,
-      prompt: `${p.kana}で ゆうめいな ものは どれ？`,
+      prompt: `${p.kana}で 有名{ゆうめい}な ものは どれ？`,
       choiceClass: "pictures",
       choices: shuffle([p, ...wrong]).map((x) => ({ value: x.code, label: `<span class="emoji-choice">${iconHTML(x.emoji)}</span><span class="choice-name">${x.meibutsu}</span>` })),
       answer: p.code,
@@ -145,7 +145,7 @@ function meibutsuQuestions(n) {
 
 // 5・6. ものしり ずかん・くいず（たてもの・ぶんか・しぜん・たべもの）
 const factsOf = (code) => PREFECTURE_FACTS[code];
-const zukan = makeZukan({ goal: 8, byCode, factsOf, setupMap: mapWithTabs, placeWord: "けん" });
+const zukan = makeZukan({ goal: 8, byCode, factsOf, setupMap: mapWithTabs, placeWord: "県{けん}" });
 const factQuiz = makeFactQuiz({
   places: PREFECTURES,
   factsOf,

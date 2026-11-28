@@ -1,5 +1,6 @@
 // 読み上げ（Web Speech API）。非対応の端末では何もしない。
 import { getSettings } from "./storage.js";
+import { toSpeech } from "./text.js";
 
 const synth = typeof window !== "undefined" ? window.speechSynthesis : null;
 let voices = [];
@@ -33,10 +34,10 @@ export function speak(parts) {
   try {
     synth.cancel();
     for (const p of parts) {
-      let text = p.text, lang = p.lang || "ja-JP";
+      let text = toSpeech(p.text), lang = p.lang || "ja-JP";
       if (!lang.startsWith("ja") && !hasLang(lang)) {
         if (!p.fallback) continue;
-        text = p.fallback; lang = "ja-JP";
+        text = toSpeech(p.fallback); lang = "ja-JP";
       }
       const u = new SpeechSynthesisUtterance(text);
       u.lang = lang;
