@@ -50,48 +50,41 @@ function explore({ stage, promptText, speakBtn, feedback }, done) {
   feedback.textContent = `あと ${ALPHABET.length}こ`;
 }
 
-runGame({
-  id: "abc",
-  levels: [
-    {
-      id: "1", name: "もじを みてみよう", desc: "さわると よんでくれるよ",
-      explore,
-    },
-    {
-      id: "2", name: "どれかな？", desc: "きこえた もじを えらぼう",
-      questionCount: 5,
-      makeQuestions: (n) => deck(n).map((a) => ({
-        speech: [say(a), { text: "は どれかな？" }],
-        prompt: `<span class="big">？</span> <span class="hint">🔊を おすと もういちど きけるよ</span>`,
-        choices: withOthers(a).map((x) => ({ value: x.letter, label: x.letter })),
-        answer: a.letter,
-      })),
-    },
-    {
-      id: "3", name: "おおきい もじ ちいさい もじ", desc: "おなじ もじの ちいさい もじは どれ？",
-      questionCount: 5,
-      makeQuestions: (n) => deck(n).map((a) => ({
-        speech: [say(a), { text: "の ちいさい もじは どれかな？" }],
-        prompt: `<span class="big">${a.letter}</span> <span class="hint">ちいさい もじは どれかな？</span>`,
-        choices: withOthers(a).map((x) => ({ value: x.letter, label: x.letter.toLowerCase() })),
-        answer: a.letter,
-      })),
-    },
-    {
-      id: "4", name: "つぎは なにかな？", desc: "ABCの じゅんばん",
-      questionCount: 5,
-      makeQuestions: (n) => shuffle(ALPHABET.slice(0, 24).map((_, i) => i)).slice(0, n).map((start) => {
-        const seq = ALPHABET.slice(start, start + 3);
-        const hole = Math.floor(Math.random() * 3);
-        const ans = seq[hole];
-        const shown = seq.map((x, i) => (i === hole ? "？" : x.letter)).join(" ");
-        return {
-          speech: [...seq.map((x, i) => (i === hole ? { text: "なにかな" } : say(x)))],
-          prompt: `<span class="big">${shown}</span> <span class="hint">？に はいる もじは どれ？</span>`,
-          choices: withOthers(ans, 3, seq).map((x) => ({ value: x.letter, label: x.letter })),
-          answer: ans.letter,
-        };
-      }),
-    },
-  ],
+runGame("abc", {
+  "1": {
+    explore,
+  },
+  "2": {
+    questionCount: 5,
+    makeQuestions: (n) => deck(n).map((a) => ({
+      speech: [say(a), { text: "は どれかな？" }],
+      prompt: `<span class="big">？</span> <span class="hint">🔊を おすと もういちど きけるよ</span>`,
+      choices: withOthers(a).map((x) => ({ value: x.letter, label: x.letter })),
+      answer: a.letter,
+    })),
+  },
+  "3": {
+    questionCount: 5,
+    makeQuestions: (n) => deck(n).map((a) => ({
+      speech: [say(a), { text: "の ちいさい もじは どれかな？" }],
+      prompt: `<span class="big">${a.letter}</span> <span class="hint">ちいさい もじは どれかな？</span>`,
+      choices: withOthers(a).map((x) => ({ value: x.letter, label: x.letter.toLowerCase() })),
+      answer: a.letter,
+    })),
+  },
+  "4": {
+    questionCount: 5,
+    makeQuestions: (n) => shuffle(ALPHABET.slice(0, 24).map((_, i) => i)).slice(0, n).map((start) => {
+      const seq = ALPHABET.slice(start, start + 3);
+      const hole = Math.floor(Math.random() * 3);
+      const ans = seq[hole];
+      const shown = seq.map((x, i) => (i === hole ? "？" : x.letter)).join(" ");
+      return {
+        speech: [...seq.map((x, i) => (i === hole ? { text: "なにかな" } : say(x)))],
+        prompt: `<span class="big">${shown}</span> <span class="hint">？に はいる もじは どれ？</span>`,
+        choices: withOthers(ans, 3, seq).map((x) => ({ value: x.letter, label: x.letter })),
+        answer: ans.letter,
+      };
+    }),
+  },
 });

@@ -134,12 +134,9 @@ const make = (fn) => (count) => {
   return qs;
 };
 
-runGame({
-  id: "counting",
-  levels: [
-    { id: "1", name: "いくつ あるかな？", desc: "くるまを かぞえよう（5まで）", questionCount: 5, makeQuestions: make(countQuestion(1, 5)) },
-    { id: "2", name: "10まで かぞえよう", desc: "たくさんの くるま", questionCount: 5, makeQuestions: make(countQuestion(3, 10)) },
-    { id: "3", name: "いろで かぞえよう", desc: "あかい くるまは なんだい？", questionCount: 5, makeQuestions: make(colorQuestion) },
-    { id: "4", name: "はしる くるま", desc: "とおった くるまを かぞえよう", questionCount: 5, makeQuestions: make(driveQuestion) },
-  ],
+runGame("counting", {
+  "1": { questionCount: 5, makeQuestions: make(countQuestion(1, 5)) },
+  "2": { questionCount: 5, makeQuestions: make(countQuestion(3, 10)) },
+  "3": { questionCount: 5, makeQuestions: make(colorQuestion) },
+  "4": { questionCount: 5, makeQuestions: make(driveQuestion) },
 });

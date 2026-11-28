@@ -144,6 +144,7 @@ kids-base/
 │   │   ├── settings.js     # 保護者向け設定
 │   │   └── util.js         # 乱数・選択肢・紙吹雪など
 │   └── data/
+│       ├── games.js        # ゲームとレベルの一覧（名前・並び順の唯一の定義元）
 │       └── alphabet.js
 ├── games/
 │   ├── abc/        (index.html, abc.js)
@@ -152,24 +153,44 @@ kids-base/
 ```
 
 ### ゲームの追加方法
-`runGame()` にレベルの定義を渡すだけで、れべる一覧・進行・星・記録・結果画面は共通部品がやる。
+ゲームとレベルの **名前・説明・並び順は `js/data/games.js` の1か所だけ** に書く。
+トップ画面・きろく画面・れべる一覧はすべてここから作られる。
 
-```js
-runGame({
-  id: "addition",
-  levels: [{
-    id: "1", name: "りんごで たしざん", desc: "5まで",
-    questionCount: 5,
-    makeQuestions: (n) => [...Array(n)].map(() => ({
-      speech: "1 たす 2 は？",          // 読み上げ
-      prompt: "<span class='big'>1 + 2</span>", // 表示
-      render: (stage, ctx) => {},          // 絵（任意）
-      choices: [{ value: 3, label: 3 }, ...], answer: 3,
-    })),
-  }],
-});
-```
-追加したら `index.html` のカードと `records.html` の `GAMES` にも登録する。
+1. `js/data/games.js` の `GAMES` に追加（`COMING_SOON` にあれば消す）
+   ```js
+   { id: "addition", name: "たしざん", sub: "いくつに なる？", emoji: "➕", color: "#4dabf7",
+     path: "games/addition/index.html",
+     levels: [{ id: "1", name: "りんごで たしざん", desc: "5まで" }] }
+   ```
+2. `games/addition/index.html` と `addition.js` を作り、レベル id ごとに中身を書く
+   ```js
+   runGame("addition", {
+     "1": {
+       questionCount: 5,
+       makeQuestions: (n) => [...Array(n)].map(() => ({
+         speech: "1 たす 2 は？",
+         prompt: "<span class='big'>1 + 2</span>",
+         render: (stage, ctx) => {},        // 絵（任意）
+         choices: [{ value: 3, label: 3 }, /* ... */], answer: 3,
+       })),
+     },
+   });
+   ```
+れべる一覧・進行・星・記録・結果画面は共通部品（`js/core/game.js`）がやる。
+
+### 記録を引き継ぐためのルール ⚠️
+記録は「ゲームの id ＋ レベルの id」にひもづいて保存される。次を守れば、機能を追加・削除しても星やしーるは引き継がれる。
+
+| やりたいこと | ルール |
+| --- | --- |
+| レベルを追加 | 並び順のどこに入れてもよいが、**id は新しい番号**にする（画面の番号は並び順で自動で決まる） |
+| レベルを削除 | `games.js` から消すだけ。その **id は二度と使わない**（記録は残るが表示・集計されない） |
+| ゲームを追加・削除 | 自由。ゲームの **id は一度公開したら変えない** |
+| しーるを追加 | `STICKERS` の**最後に足す**（並び替え・途中の削除をすると持っている絵柄が入れ替わる） |
+| しーるのルール | `STARS_PER_STICKER` を変えると持っている枚数が変わる |
+| 保存の形を変更 | `kids-base:v1` は変えず、`load()` で古い形を新しい形に直す |
+
+あつめた星の合計・遊んだ回数・しーるは、ゲームやレベルとは別に保存しているので、ゲームやレベルを消しても減らない。
 
 ---
 

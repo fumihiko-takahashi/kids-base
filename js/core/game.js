@@ -4,18 +4,18 @@ import { speak, stopSpeaking } from "./speech.js";
 import { sound } from "./sound.js";
 import { el, starsHTML, confetti, pick } from "./util.js";
 import { newStickers } from "./stickers.js";
+import { getGame } from "../data/games.js";
 
 const PRAISE = ["せいかい！", "すごい！", "やったね！", "よくできました！", "ぴんぽーん！"];
 const RETRY = ["おしい！ もういちど", "ちがうよ。 もういちど みてね"];
 
 /**
- * cfg = {
- *   id, levels: [{
- *     id, name, desc,
- *     questionCount, makeQuestions(count) -> Question[]      // くいず
- *     or explore(stage, prompt, done)                        // じゆうに さわる もーど
- *   }]
- * }
+ * runGame(gameId, logic)
+ *   gameId: js/data/games.js の id。レベルの名前・説明・並び順はそちらで決める。
+ *   logic:  レベル id ごとの中身
+ *     { [levelId]: { questionCount, makeQuestions(count) -> Question[] }   // くいず
+ *                | { explore(parts, done) }                                // じゆうに さわる もーど
+ *     }
  * Question = {
  *   speech,            // 読み上げ（speak() に渡す形）
  *   prompt,            // もんだい文の HTML
@@ -24,7 +24,21 @@ const RETRY = ["おしい！ もういちど", "ちがうよ。 もういちど 
  *   deferChoices?
  * }
  */
-export function runGame(cfg) {
+export function runGame(gameId, logic) {
+  const meta = getGame(gameId);
+  const cfg = {
+    id: meta.id,
+    levels: meta.levels
+      .filter((l) => {
+        if (logic[l.id]) return true;
+        console.warn(`${gameId}: レベル "${l.id}" の中身がないので表示しません`);
+        return false;
+      })
+      .map((l) => ({ ...l, ...logic[l.id] })),
+  };
+  for (const id of Object.keys(logic)) {
+    if (!meta.levels.some((l) => l.id === id)) console.warn(`${gameId}: レベル "${id}" が games.js にありません`);
+  }
   const app = document.getElementById("app");
   const back = document.getElementById("back");
   const starCount = document.getElementById("star-count");

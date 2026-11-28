@@ -1,4 +1,10 @@
 // きろく（記録）の保存。localStorage が使えない環境でも動くようにメモリに保持する。
+//
+// ⚠️ 記録を引き継ぐためのルール
+//   - KEY は変えない（変えると全員の記録が消えたように見える）。
+//   - 保存の形を変えるときは KEY はそのままで、load() の中で古い形を新しい形に直す。
+//   - totalStars（あつめた星）はゲーム・レベルとは別に足していくので、
+//     ゲームやレベルを追加・削除しても減らない。
 const KEY = "kids-base:v1";
 
 const defaults = () => ({
@@ -32,13 +38,19 @@ export function getLevel(gameId, levelId) {
   return (g && g.levels && g.levels[levelId]) || { best: 0, cleared: false, plays: 0 };
 }
 
-/** ゲームごとの集計（クリアしたレベル数・ベストの星合計） */
-export function gameSummary(gameId, levelCount) {
-  const g = load().games[gameId];
-  const levels = (g && g.levels) || {};
+/**
+ * ゲームごとの集計（クリアしたレベル数・ベストの星合計）。
+ * game は js/data/games.js の1件。いま一覧にあるレベルだけを数える
+ * （削除したレベルの記録は保存されたまま残るが、ここでは数えない）。
+ */
+export function gameSummary(game) {
   let cleared = 0, best = 0;
-  for (const l of Object.values(levels)) { if (l.cleared) cleared++; best += l.best || 0; }
-  return { cleared, best, maxBest: levelCount * 3 };
+  for (const l of game.levels) {
+    const rec = getLevel(game.id, l.id);
+    if (rec.cleared) cleared++;
+    best += rec.best || 0;
+  }
+  return { cleared, best, maxBest: game.levels.length * 3, levelCount: game.levels.length };
 }
 
 /** 1回遊んだ結果を記録して、達成したこと（はじめてクリア・さいこう記録など）を返す */

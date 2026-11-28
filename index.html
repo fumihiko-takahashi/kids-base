@@ -18,30 +18,7 @@
   </header>
   <main>
     <p class="hello">なにで あそぶ？</p>
-    <div class="game-grid">
-      <a class="game-card" href="games/abc/index.html" style="--c:#ff9f43">
-        <span class="emoji">🔤</span>
-        <span class="name">ABC</span>
-        <span class="sub">えーびーしー</span>
-        <span class="progress-mini" data-game="abc" data-levels="4"></span>
-      </a>
-      <a class="game-card" href="games/counting/index.html" style="--c:#ff6b6b">
-        <span class="emoji">🚗</span>
-        <span class="name">かぞえよう</span>
-        <span class="sub">くるまは なんだい？</span>
-        <span class="progress-mini" data-game="counting" data-levels="4"></span>
-      </a>
-      <div class="game-card soon">
-        <span class="emoji">➕</span>
-        <span class="name">たしざん</span>
-        <span class="sub">じゅんびちゅう</span>
-      </div>
-      <div class="game-card soon">
-        <span class="emoji">🗾</span>
-        <span class="name">にほんちず</span>
-        <span class="sub">じゅんびちゅう</span>
-      </div>
-    </div>
+    <div class="game-grid" id="game-grid"></div>
     <a class="records-link" href="records.html">🏆 きろくを みる</a>
   </main>
 
@@ -60,13 +37,25 @@
   <script type="module">
     import { load, gameSummary } from "./js/core/storage.js";
     import { setupSettings } from "./js/core/settings.js";
+    import { GAMES, COMING_SOON } from "./js/data/games.js";
 
     function render() {
       document.getElementById("star-count").textContent = load().totalStars;
-      document.querySelectorAll(".progress-mini").forEach((e) => {
-        const s = gameSummary(e.dataset.game, Number(e.dataset.levels));
-        e.innerHTML = `<span class="s">★</span> ${s.best} / ${s.maxBest}`;
-      });
+      document.getElementById("game-grid").innerHTML =
+        GAMES.map((g) => {
+          const s = gameSummary(g);
+          return `<a class="game-card" href="${g.path}" style="--c:${g.color}">
+            <span class="emoji">${g.emoji}</span>
+            <span class="name">${g.name}</span>
+            <span class="sub">${g.sub}</span>
+            <span class="progress-mini"><span class="s">★</span> ${s.best} / ${s.maxBest}</span>
+          </a>`;
+        }).join("") +
+        COMING_SOON.map((g) => `<div class="game-card soon">
+            <span class="emoji">${g.emoji}</span>
+            <span class="name">${g.name}</span>
+            <span class="sub">じゅんびちゅう</span>
+          </div>`).join("");
     }
     render();
     setupSettings(render);
