@@ -98,3 +98,5 @@
 .note-box[hidden] { display: none; }
 .note-box .note-emoji { font-size: 44px; line-height: 1; }
 .note-box .btn { min-width: 200px; }
+.result .stat-line { margin: 0; font-size: 15px; font-weight: 800; color: var(--ink-soft); }
+.result .stat-line b { color: var(--ink); }

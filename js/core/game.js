@@ -1,5 +1,5 @@
 // 全ゲーム共通の流れ： れべるえらび → もんだい ×N → けっか（ほし・きろく）
-import { getLevel, recordResult, load } from "./storage.js";
+import { getLevel, recordResult, addPlayTime, formatTime, load } from "./storage.js";
 import { speak, stopSpeaking } from "./speech.js";
 import { sound } from "./sound.js";
 import { el, starsHTML, confetti, pick } from "./util.js";
@@ -29,6 +29,27 @@ const RETRY = ["おしい！ もういちど", "ちがうよ。 もういちど 
  *   correctSpeech?, wrongSpeech?(value), hint?()  // せいかい/まちがい の よみあげ を たす、2かい まちがえたときの ひんと
  * }
  */
+const MAX_ROUND_MS = 30 * 60 * 1000; // 1かい ぶんは ながくても 30ぷん（あけっぱなし たいさく）
+
+/** あそんで いる じかんを はかる（がめんが かくれて いる あいだは とめる） */
+function makeClock() {
+  let total = 0, since = document.visibilityState === "visible" ? performance.now() : null;
+  const onVis = () => {
+    if (document.visibilityState === "visible") since = performance.now();
+    else if (since !== null) { total += performance.now() - since; since = null; }
+  };
+  document.addEventListener("visibilitychange", onVis);
+  return {
+    /** はかるのを やめて、はかった じかん（ms）を かえす */
+    stop() {
+      document.removeEventListener("visibilitychange", onVis);
+      if (since !== null) total += performance.now() - since;
+      since = null;
+      return Math.min(Math.round(total), MAX_ROUND_MS);
+    },
+  };
+}
+
 export function runGame(gameId, logic) {
   const meta = getGame(gameId);
   const cfg = {
@@ -50,6 +71,16 @@ export function runGame(gameId, logic) {
   let mode = "levels";
   let cleanup = null;
   let session = 0; // 画面を切りかえるたびに増える（とちゅうの たいまーを むしするため）
+  let clock = null, clockLevel = null; // いま あそんで いる れべるの じかん
+
+  /** とちゅうで やめた ときも、あそんだ じかんは のこす */
+  const flushClock = () => {
+    if (!clock) return 0;
+    const ms = clock.stop();
+    clock = null;
+    return ms;
+  };
+  window.addEventListener("pagehide", () => { const ms = flushClock(); if (ms && clockLevel) addPlayTime(cfg.id, clockLevel, ms); });
 
   const updateStarCount = () => { if (starCount) starCount.textContent = load().totalStars; };
   updateStarCount();
@@ -60,6 +91,8 @@ export function runGame(gameId, logic) {
 
   function clear() {
     session++;
+    // あそんで いる とちゅうで ほかの がめんへ → じかんだけ きろく
+    if (clock) { const ms = flushClock(); if (clockLevel) addPlayTime(cfg.id, clockLevel, ms); }
     if (cleanup) { cleanup(); cleanup = null; }
     stopSpeaking();
     app.innerHTML = "";
@@ -109,6 +142,8 @@ export function runGame(gameId, logic) {
     noteBox.hidden = true;
     wrap.append(dots, prompt, stage, choices, feedback, noteBox);
     app.appendChild(wrap);
+    clock = makeClock();
+    clockLevel = lv.id;
 
     if (lv.explore) {
       dots.remove(); choices.remove();
@@ -116,13 +151,14 @@ export function runGame(gameId, logic) {
       lv.explore({ stage, promptText, speakBtn, feedback }, () => {
         if (finished) return;
         finished = true;
-        setTimeout(() => showResult(levelIndex, 3, { total: 0, mistakes: 0, explore: true }), 900);
+        const mine = session;
+        setTimeout(() => { if (mine === session) showResult(levelIndex, 3, { total: 0, mistakes: 0, explore: true, ms: flushClock() }); }, 900);
       });
       return;
     }
 
     const questions = lv.makeQuestions(lv.questionCount);
-    let index = 0, mistakes = 0;
+    let index = 0, mistakes = 0, firstTry = 0; // firstTry：1かいめで せいかい した もんだいの かず
 
     function showQuestion() {
       if (cleanup) { cleanup(); cleanup = null; }
@@ -145,7 +181,7 @@ export function runGame(gameId, logic) {
             // 1回だけ こたえて、そのあと こたえあわせ（例：きゅーぶを 1こずつ とって かぞえる）
             locked = true;
             const ok = String(c.value) === String(q.answer);
-            if (!ok) mistakes++;
+            if (!ok) mistakes++; else firstTry++;
             b.classList.add("picked");
             sound.tap();
             feedback.textContent = "かぞえて みよう！"; feedback.className = "feedback";
@@ -180,6 +216,7 @@ export function runGame(gameId, logic) {
         const rightBtn = buttons.find((x, i) => String(q.choices[i].value) === String(q.answer));
         if (String(value) === String(q.answer)) {
           locked = true;
+          if (wrongHere === 0) firstTry++;
           if (b) b.classList.add("correct");
           else if (rightBtn) rightBtn.classList.add("correct");
           buttons.forEach((x) => x.classList.remove("hint"));
@@ -226,7 +263,7 @@ export function runGame(gameId, logic) {
 
     function finish() {
       const stars = mistakes === 0 ? 3 : mistakes <= 2 ? 2 : 1;
-      showResult(levelIndex, stars, { total: questions.length, mistakes });
+      showResult(levelIndex, stars, { total: questions.length, mistakes, firstTry, ms: flushClock() });
     }
 
     showQuestion();
@@ -237,7 +274,7 @@ export function runGame(gameId, logic) {
     clear();
     mode = "result";
     const lv = cfg.levels[levelIndex];
-    const rec = recordResult(cfg.id, lv.id, stars);
+    const rec = recordResult(cfg.id, lv.id, stars, { q: info.total, ok: info.firstTry || 0, ms: info.ms });
     updateStarCount();
     const stickers = newStickers(rec.starsBefore, rec.starsAfter);
     const next = cfg.levels[levelIndex + 1];
@@ -250,7 +287,8 @@ export function runGame(gameId, logic) {
     box.innerHTML = `
       <h2>やったね！</h2>
       <div class="big-stars">${[0, 1, 2].map((i) => `<span class="${i < stars ? "on" : ""}" style="animation-delay:${0.3 + i * 0.35}s">★</span>`).join("")}</div>
-      <p class="msg">${msg}</p>`;
+      <p class="msg">${msg}</p>
+      <p class="stat-line">${info.total ? `せいかいりつ <b>${Math.round((info.firstTry / info.total) * 100)}%</b>（${info.total}もん ちゅう ${info.firstTry}もん）・` : ""}じかん <b>${formatTime(info.ms)}</b></p>`;
 
     const news = el("div", { class: "news" });
     const items = [];

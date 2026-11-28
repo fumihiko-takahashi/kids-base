@@ -10,7 +10,9 @@ const KEY = "kids-base:v1";
 const defaults = () => ({
   totalStars: 0,   // これまでに集めた星の合計（遊ぶたびに増える）
   plays: 0,        // 遊んだ回数
-  games: {},       // { [gameId]: { levels: { [levelId]: { best, cleared, plays, lastPlayed } } } }
+  ms: 0,           // 遊んだ時間の合計（ミリ秒）
+  games: {},       // { [gameId]: { levels: { [levelId]: { best, cleared, plays, lastPlayed, q, ok, ms } } } }
+                   //   q: こたえた もんだいの かず / ok: 1かいめで せいかい した かず / ms: あそんだ じかん
   settings: { speech: true, sound: true },
   board: { bg: "sky", items: [] }, // しーるちょう：はった しーる { i: しーるの ばんごう, x, y: 0〜1, r: かくど }
 });
@@ -40,26 +42,62 @@ export function getLevel(gameId, levelId) {
   return (g && g.levels && g.levels[levelId]) || { best: 0, cleared: false, plays: 0 };
 }
 
+/** せいかいりつ（%）。もんだいを まだ といて いなければ null */
+export const accuracy = (rec) => (rec && rec.q ? Math.round((rec.ok / rec.q) * 100) : null);
+
+/** じかんを ひらがなで（れい：「3ぷん 20びょう」「1じかん 5ふん」） */
+export function formatTime(ms) {
+  const sec = Math.round((ms || 0) / 1000);
+  if (sec < 60) return `${sec}びょう`;
+  const min = Math.floor(sec / 60);
+  const fun = (m) => `${m}${[1, 3, 4, 6, 8, 10].includes(m % 10 === 0 ? 10 : m % 10) ? "ぷん" : "ふん"}`;
+  if (min < 60) return min < 10 && sec % 60 ? `${fun(min)} ${sec % 60}びょう` : fun(min);
+  const h = Math.floor(min / 60), m = min % 60;
+  return m ? `${h}じかん ${fun(m)}` : `${h}じかん`;
+}
+
 /**
  * ゲームごとの集計（クリアしたレベル数・ベストの星合計）。
  * game は js/data/games.js の1件。いま一覧にあるレベルだけを数える
  * （削除したレベルの記録は保存されたまま残るが、ここでは数えない）。
  */
 export function gameSummary(game) {
-  let cleared = 0, best = 0;
+  let cleared = 0, best = 0, q = 0, ok = 0, ms = 0;
   for (const l of game.levels) {
     const rec = getLevel(game.id, l.id);
     if (rec.cleared) cleared++;
     best += rec.best || 0;
+    q += rec.q || 0; ok += rec.ok || 0; ms += rec.ms || 0;
   }
-  return { cleared, best, maxBest: game.levels.length * 3, levelCount: game.levels.length };
+  return { cleared, best, maxBest: game.levels.length * 3, levelCount: game.levels.length, q, ok, ms };
 }
 
 /** 1回遊んだ結果を記録して、達成したこと（はじめてクリア・さいこう記録など）を返す */
-export function recordResult(gameId, levelId, stars) {
-  const d = load();
+const levelRec = (d, gameId, levelId) => {
   const g = (d.games[gameId] ||= { levels: {} });
-  const l = (g.levels[levelId] ||= { best: 0, cleared: false, plays: 0 });
+  return (g.levels[levelId] ||= { best: 0, cleared: false, plays: 0 });
+};
+
+/** あそんだ じかんを たす（とちゅうで やめた とき も） */
+export function addPlayTime(gameId, levelId, ms) {
+  if (!(ms > 0)) return;
+  const d = load();
+  const l = levelRec(d, gameId, levelId);
+  l.ms = (l.ms || 0) + ms;
+  d.ms = (d.ms || 0) + ms;
+  save();
+}
+
+/**
+ * 1かい あそんだ けっかを きろく する。
+ * stat: { q: もんだいの かず, ok: 1かいめで せいかい した かず, ms: じかん }（ずかん など もんだいが ない ものは q: 0）
+ */
+export function recordResult(gameId, levelId, stars, stat = {}) {
+  const d = load();
+  const l = levelRec(d, gameId, levelId);
+  l.q = (l.q || 0) + (stat.q || 0);
+  l.ok = (l.ok || 0) + (stat.ok || 0);
+  if (stat.ms > 0) { l.ms = (l.ms || 0) + stat.ms; d.ms = (d.ms || 0) + stat.ms; }
   const result = {
     firstClear: !l.cleared,
     newBest: l.plays > 0 && stars > l.best,
