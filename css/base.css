@@ -154,10 +154,13 @@ dialog.settings .note { font-size: 13px; color: var(--ink-soft); margin: 10px 0 
 /* トップの たいとる（キッズベース の あいこん つき） */
 .bar h1.brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; min-width: 0; }
 .bar h1.brand img { width: 40px; height: 40px; border-radius: 10px; box-shadow: 0 2px 0 rgba(0,0,0,.12); flex: none; }
+<<<<<<< HEAD
 @media (max-width: 360px) {
   .bar h1.brand { font-size: 20px; gap: 6px; letter-spacing: 0; }
   .bar h1.brand img { width: 32px; height: 32px; }
 }
+=======
+>>>>>>> origin/main
 
 /* 漢字＋ふりがな */
 ruby { ruby-position: over; }
