@@ -20,11 +20,16 @@
     .meter { height: 18px; border-radius: 9px; background: var(--star-off); overflow: hidden; margin-top: 6px; }
     .meter i { display: block; height: 100%; background: var(--star); border-radius: 9px; }
     .sticker-book { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-    .sticker-book span {
-      aspect-ratio: 1; display: grid; place-items: center; font-size: 36px;
-      border-radius: 50%; background: #fff4d6; border: 3px solid var(--star);
+    .sticker-book { background: #fdf3df; border-radius: 16px; padding: 10px; }
+    .sticker-book > span { aspect-ratio: 1; display: grid; place-items: center; font-size: 40px; }
+    .sticker-book > span:nth-child(3n+1) .sticker-art { transform: rotate(-8deg); }
+    .sticker-book > span:nth-child(3n+2) .sticker-art { transform: rotate(6deg); }
+    .sticker-book > span.empty { border-radius: 50%; border: 3px dashed #e6d7b8; color: #d8ccb4; font-size: 22px; margin: 6px; }
+    .board-link {
+      margin-top: 12px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 64px; border-radius: 999px; background: #f58cba; color: #fff; font-size: 21px; font-weight: 800; box-shadow: var(--shadow);
     }
-    .sticker-book span.empty { background: #f5efe2; border: 3px dashed var(--line); color: #d8ccb4; font-size: 22px; }
+    .board-link:active { transform: translateY(3px); }
     .level-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 2px dashed var(--line); }
     .level-row:first-of-type { border-top: none; }
     .level-row .n { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; }
@@ -64,8 +69,9 @@
       <section class="panel">
         <h2>しーる ${have} / ${STICKERS.length}</h2>
         <div class="sticker-book">
-          ${STICKERS.map((s, i) => (i < have ? `<span>${s}</span>` : `<span class="empty">？</span>`)).join("")}
+          ${STICKERS.map((s, i) => (i < have ? `<span><span class="sticker-art">${s}</span></span>` : `<span class="empty">？</span>`)).join("")}
         </div>
+        <a class="board-link" href="board.html">🖼️ しーるを はりに いく</a>
       </section>`;
 
     for (const g of GAMES) {

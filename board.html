@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f58cba">
+  <title>しーるちょう | あそんで まなぼう</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <style>
+    body { --accent: #f58cba; }
+    main { display: flex; flex-direction: column; gap: 10px; }
+
+    .bg-picker { display: flex; justify-content: center; gap: 10px; }
+    .bg-btn {
+      width: 46px; height: 46px; border-radius: 50%; font-size: 23px;
+      border: 4px solid #fff; box-shadow: var(--shadow);
+    }
+    .bg-btn.on { border-color: var(--accent); transform: scale(1.1); }
+
+    .board {
+      position: relative; width: 100%; max-width: 480px; margin: 0 auto;
+      aspect-ratio: 3 / 4; max-height: max(260px, calc(100dvh - 345px));
+      border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+      container-type: size; touch-action: none;
+      border: 4px solid #fff;
+    }
+    .board[data-bg="sky"] { background: radial-gradient(circle at 82% 14%, #ffe58a 0 8%, transparent 8.5%), linear-gradient(#a9dcff, #e6f6ff 66%, #a6dc86 66%, #84c866); }
+    .board[data-bg="sea"] { background: linear-gradient(#d6f1ff 0 34%, #7ccbf0 34%, #3a9ad6 75%, #f4dca0 75%); }
+    .board[data-bg="forest"] { background: radial-gradient(circle at 20% 70%, #6fbf5a 0 18%, transparent 18.5%), radial-gradient(circle at 75% 76%, #5aae4a 0 22%, transparent 22.5%), linear-gradient(#e4f6d6, #c3e8a6 60%, #8fd06d 60%); }
+    .board[data-bg="night"] {
+      background:
+        radial-gradient(circle at 78% 16%, #fff7c2 0 7%, transparent 7.5%),
+        radial-gradient(#fff 1px, transparent 1.5px) 0 0 / 38px 38px,
+        linear-gradient(#1c2557, #3b4c8e);
+    }
+
+    .placed {
+      position: absolute; transform: translate(-50%, -50%) rotate(var(--r));
+      font-size: 15cqw; line-height: 1; padding: 0.08em; cursor: grab; touch-action: none;
+    }
+    .placed.selected { outline: 3px dashed var(--accent); outline-offset: 2px; border-radius: 12px; }
+    .placed.pop { animation: stick 0.35s; }
+    @keyframes stick { 0% { transform: translate(-50%, -50%) rotate(var(--r)) scale(1.5); } 100% { transform: translate(-50%, -50%) rotate(var(--r)); } }
+
+    .tools { display: flex; justify-content: center; gap: 8px; min-height: 56px; flex-wrap: wrap; }
+    .tools[hidden] { display: none; }
+    .tool {
+      min-width: 56px; height: 56px; padding: 0 14px; border-radius: 999px;
+      background: var(--surface); box-shadow: var(--shadow); font-size: 18px; font-weight: 800;
+    }
+    .tool:active { transform: translateY(2px); }
+    .tool.peel { background: #ffe1e1; }
+    .hint-line { text-align: center; font-size: 16px; font-weight: 800; color: var(--ink-soft); min-height: 56px; display: flex; align-items: center; justify-content: center; }
+
+    .hint-line[hidden] { display: none; }
+    .tray-panel { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px; }
+    .tray-panel h2 { margin: 0 0 8px; font-size: 18px; }
+    .tray { display: flex; gap: 10px; overflow-x: auto; padding: 6px 2px 10px; scrollbar-width: none; }
+    .tray button { flex: none; font-size: 40px; width: 58px; height: 58px; display: grid; place-items: center; }
+    .tray button:active { transform: scale(0.9); }
+    .tray-empty { font-size: 16px; color: var(--ink-soft); font-weight: 800; padding: 6px 0; }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <a class="btn-icon" href="index.html" aria-label="もどる">←</a>
+    <h1>しーるちょう</h1>
+    <a class="star-count" href="records.html"><span class="s">★</span><span id="star-count">0</span></a>
+  </header>
+  <main>
+    <div class="bg-picker" id="bg-picker"></div>
+    <div class="board" id="board" aria-label="しーるを はる ところ"></div>
+    <div class="tools" id="tools" hidden>
+      <button class="tool" data-act="turn" aria-label="まわす">↻</button>
+      <button class="tool peel" data-act="peel">はがす</button>
+      <button class="tool" data-act="done" aria-label="できた">✓</button>
+    </div>
+    <div class="hint-line" id="hint-line">しーるを ゆびで うごかせるよ</div>
+    <section class="tray-panel">
+      <h2 id="tray-title">はれる しーる</h2>
+      <div class="tray" id="tray"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { load, getBoard, saveBoard } from "./js/core/storage.js";
+    import { STICKERS, STARS_PER_STICKER, stickerCount } from "./js/core/stickers.js";
+    import { sound } from "./js/core/sound.js";
+    import { speak } from "./js/core/speech.js";
+
+    const BGS = [
+      { id: "sky", icon: "🌤️", name: "そら" },
+      { id: "sea", icon: "🌊", name: "うみ" },
+      { id: "forest", icon: "🌳", name: "もり" },
+      { id: "night", icon: "🌙", name: "よる" },
+    ];
+    const boardEl = document.getElementById("board");
+    const trayEl = document.getElementById("tray");
+    const toolsEl = document.getElementById("tools");
+    const hintEl = document.getElementById("hint-line");
+    const board = getBoard();
+    const have = stickerCount(load().totalStars);
+    document.getElementById("star-count").textContent = load().totalStars;
+
+    // もっている しーるだけ（きろくを りせっと した ときなど）
+    board.items = board.items.filter((it) => it.i < have);
+    // まえの ばーじょんで おおきさを かえた しーるも、おなじ おおきさに もどす
+    board.items.forEach((it) => delete it.s);
+    let selected = null; // board.items の ようそ
+
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+    // ---- はいけい ----
+    const picker = document.getElementById("bg-picker");
+    BGS.forEach((b) => {
+      const btn = document.createElement("button");
+      btn.className = "bg-btn"; btn.textContent = b.icon; btn.setAttribute("aria-label", b.name);
+      btn.addEventListener("click", () => { board.bg = b.id; sound.tap(); speak(b.name); saveBoard(); renderBg(); });
+      picker.appendChild(btn);
+      b.el = btn;
+    });
+    function renderBg() {
+      boardEl.dataset.bg = board.bg;
+      BGS.forEach((b) => b.el.classList.toggle("on", b.id === board.bg));
+    }
+
+    // ---- はった しーる ----
+    function render(popItem) {
+      boardEl.querySelectorAll(".placed").forEach((e) => e.remove());
+      for (const it of board.items) {
+        const e = document.createElement("div");
+        e.className = "placed sticker-art" + (it === selected ? " selected" : "") + (it === popItem ? " pop" : "");
+        e.textContent = STICKERS[it.i];
+        e.style.left = it.x * 100 + "%";
+        e.style.top = it.y * 100 + "%";
+        e.style.setProperty("--r", it.r + "deg");
+        e.addEventListener("pointerdown", (ev) => startDrag(ev, it, e));
+        boardEl.appendChild(e);
+      }
+      toolsEl.hidden = !selected;
+      hintEl.hidden = !!selected;
+      renderTray();
+    }
+
+    function renderTray() {
+      const placed = new Set(board.items.map((it) => it.i));
+      trayEl.innerHTML = "";
+      const title = document.getElementById("tray-title");
+      if (!have) {
+        title.textContent = "しーる";
+        trayEl.innerHTML = `<div class="tray-empty">ほしを ${STARS_PER_STICKER}こ あつめると しーるが もらえるよ</div>`;
+        hintEl.textContent = "ゲームで あそんで しーるを あつめよう！";
+        return;
+      }
+      const left = STICKERS.slice(0, have).map((s, i) => i).filter((i) => !placed.has(i));
+      title.textContent = left.length ? `はれる しーる（${left.length}まい）` : "はれる しーる";
+      if (!left.length) {
+        trayEl.innerHTML = `<div class="tray-empty">ぜんぶ はったよ！ ほしを あつめると もっと もらえるよ</div>`;
+      }
+      for (const i of left) {
+        const b = document.createElement("button");
+        b.className = "sticker-art"; b.textContent = STICKERS[i]; b.setAttribute("aria-label", "しーるを はる");
+        b.addEventListener("click", () => place(i));
+        trayEl.appendChild(b);
+      }
+      hintEl.textContent = board.items.length ? "しーるを ゆびで うごかせるよ" : "したの しーるを さわると はれるよ";
+    }
+
+    function place(i) {
+      const it = { i, x: 0.5 + (Math.random() - 0.5) * 0.3, y: 0.45 + (Math.random() - 0.5) * 0.3, r: Math.round((Math.random() - 0.5) * 24) };
+      board.items.push(it);
+      selected = it;
+      sound.tap();
+      speak("ぺたっ");
+      saveBoard();
+      render(it);
+    }
+
+    // ---- ゆびで うごかす ----
+    function startDrag(ev, it, e) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      // えらんだ しーるを いちばん うえに
+      board.items.splice(board.items.indexOf(it), 1);
+      board.items.push(it);
+      const changedSel = selected !== it;
+      selected = it;
+      if (changedSel) { render(); e = [...boardEl.querySelectorAll(".placed")].at(-1); }
+      else { boardEl.appendChild(e); }
+      const rect = boardEl.getBoundingClientRect();
+      const offX = ev.clientX - (rect.left + it.x * rect.width);
+      const offY = ev.clientY - (rect.top + it.y * rect.height);
+      e.setPointerCapture(ev.pointerId);
+      const move = (m) => {
+        it.x = clamp((m.clientX - offX - rect.left) / rect.width, 0.04, 0.96);
+        it.y = clamp((m.clientY - offY - rect.top) / rect.height, 0.04, 0.96);
+        e.style.left = it.x * 100 + "%";
+        e.style.top = it.y * 100 + "%";
+      };
+      const up = () => {
+        e.removeEventListener("pointermove", move);
+        e.removeEventListener("pointerup", up);
+        e.removeEventListener("pointercancel", up);
+        saveBoard();
+      };
+      e.addEventListener("pointermove", move);
+      e.addEventListener("pointerup", up);
+      e.addEventListener("pointercancel", up);
+    }
+    boardEl.addEventListener("pointerdown", (ev) => {
+      if (ev.target === boardEl && selected) { selected = null; render(); }
+    });
+
+    // ---- おおきさ・むき・はがす ----
+    toolsEl.addEventListener("click", (ev) => {
+      const act = ev.target.closest("[data-act]")?.dataset.act;
+      if (!act || !selected) return;
+      sound.tap();
+      if (act === "turn") selected.r = (selected.r + 15) % 360;
+      if (act === "peel") { board.items.splice(board.items.indexOf(selected), 1); selected = null; speak("はがしたよ"); }
+      if (act === "done") selected = null;
+      saveBoard();
+      render();
+    });
+
+    renderBg();
+    render();
+  </script>
+</body>
+</html>

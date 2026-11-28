@@ -258,7 +258,7 @@ export function runGame(gameId, logic) {
     const allCleared = cfg.levels.every((l) => getLevel(cfg.id, l.id).cleared);
     if (rec.firstClear && allCleared) items.push(`🏆 ぜんぶの もんだいを くりあ！`);
     else if (rec.firstClear) items.push(`⭕ はじめて くりあ！`);
-    for (const s of stickers) items.push(`<span class="sticker">${s}</span>しーるを もらったよ！`);
+    for (const s of stickers) items.push(`<span class="sticker sticker-art">${s}</span>しーるを もらったよ！`);
     items.forEach((t, i) => { const d = el("div", {}, t); d.style.animationDelay = 1.3 + i * 0.3 + "s"; news.appendChild(d); });
     box.appendChild(news);
 
