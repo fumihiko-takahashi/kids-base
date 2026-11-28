@@ -12,6 +12,7 @@ const defaults = () => ({
   plays: 0,        // 遊んだ回数
   games: {},       // { [gameId]: { levels: { [levelId]: { best, cleared, plays, lastPlayed } } } }
   settings: { speech: true, sound: true },
+  board: { bg: "sky", items: [] }, // しーるちょう：はった しーる { i: しーるの ばんごう, x, y: 0〜1, s: おおきさ, r: かくど }
 });
 
 let data = null;
@@ -26,6 +27,7 @@ export function load() {
   data = { ...defaults(), ...(parsed || {}) };
   data.settings = { ...defaults().settings, ...(data.settings || {}) };
   data.games = data.games || {};
+  data.board = { ...defaults().board, ...(data.board || {}) };
   return data;
 }
 
@@ -75,6 +77,10 @@ export function recordResult(gameId, levelId, stars) {
 }
 
 export function getSettings() { return load().settings; }
+
+/** しーるちょう（はった しーるの いち）。かえたら saveBoard() */
+export function getBoard() { return load().board; }
+export function saveBoard() { save(); }
 export function setSetting(key, value) { load().settings[key] = value; save(); }
 
 export function resetRecords() {

@@ -75,7 +75,7 @@
   background: var(--surface); border-radius: var(--radius); padding: 12px 16px;
   font-size: 19px; font-weight: 800; box-shadow: var(--shadow); animation: pop 0.5s both;
 }
-.news .sticker { font-size: 56px; display: block; }
+.news .sticker { font-size: 56px; display: block; width: fit-content; margin: 4px auto 6px; transform: rotate(-6deg); }
 .result .actions { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 360px; margin-top: 6px; }
 
 /* ---------- confetti ---------- */

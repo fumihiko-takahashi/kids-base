@@ -106,6 +106,9 @@ main { max-width: 720px; margin: 0 auto; padding: 16px 16px calc(env(safe-area-i
   background: var(--star); color: var(--ink); font-size: 24px; font-weight: 800; box-shadow: var(--shadow);
 }
 .records-link:active { transform: translateY(3px); }
+.link-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+.link-row .records-link { margin-top: 0; font-size: 21px; }
+.records-link.board { background: #f58cba; color: #fff; }
 
 .gear {
   position: fixed; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 12px);
@@ -130,4 +133,13 @@ dialog.settings .note { font-size: 13px; color: var(--ink-soft); margin: 10px 0 
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------- しーる（しろい ふちどり ＋ かげ で しーるらしく） ---------- */
+.sticker-art {
+  display: inline-block; line-height: 1;
+  filter:
+    drop-shadow(0.06em 0 0 #fff) drop-shadow(-0.06em 0 0 #fff)
+    drop-shadow(0 0.06em 0 #fff) drop-shadow(0 -0.06em 0 #fff)
+    drop-shadow(0 0.05em 0.06em rgba(74, 59, 42, 0.35));
 }
