@@ -17,9 +17,6 @@
 .level-card .lname { font-size: 21px; font-weight: 800; }
 .level-card .ldesc { font-size: 14px; color: var(--ink-soft); margin-top: 2px; }
 .level-card .medal { font-size: 30px; flex: none; }
-.level-card.locked { border-color: var(--line); background: #f7f1e4; }
-.level-card.locked .num { background: #cfc4ae; }
-.level-card.locked .lname, .level-card.locked .ldesc { color: #b3a68f; }
 
 /* ---------- play ---------- */
 .play { display: flex; flex-direction: column; gap: 14px; }

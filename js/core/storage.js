@@ -32,10 +32,6 @@ export function getLevel(gameId, levelId) {
   return (g && g.levels && g.levels[levelId]) || { best: 0, cleared: false, plays: 0 };
 }
 
-export function isUnlocked(gameId, levels, index) {
-  return index === 0 || getLevel(gameId, levels[index - 1].id).cleared;
-}
-
 /** ゲームごとの集計（クリアしたレベル数・ベストの星合計） */
 export function gameSummary(gameId, levelCount) {
   const g = load().games[gameId];

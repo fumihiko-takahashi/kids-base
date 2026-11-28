@@ -31,7 +31,6 @@
     .level-row .nm { flex: 1; font-size: 17px; font-weight: 800; }
     .level-row .nm small { display: block; font-size: 13px; color: var(--ink-soft); font-weight: 500; }
     .level-row .md { width: 32px; text-align: center; font-size: 24px; }
-    .level-row.locked { color: #b9ad97; }
   </style>
 </head>
 <body class="theme-records">
@@ -80,11 +79,10 @@
       html += `<section class="panel"><h2>${g.name}</h2>`;
       g.levels.forEach((name, i) => {
         const rec = getLevel(g.id, String(i + 1));
-        const unlocked = i === 0 || getLevel(g.id, String(i)).cleared;
         html += `
-          <div class="level-row ${unlocked ? "" : "locked"}">
-            <span class="n" style="background:${unlocked ? g.color : "#cfc4ae"}">${unlocked ? i + 1 : "🔒"}</span>
-            <span class="nm">${name}<small>${rec.plays ? `${rec.plays}かい あそんだ` : unlocked ? "まだ あそんでないよ" : "まだ あそべないよ"}</small></span>
+          <div class="level-row">
+            <span class="n" style="background:${g.color}">${i + 1}</span>
+            <span class="nm">${name}<small>${rec.plays ? `${rec.plays}かい あそんだ` : "まだ あそんでないよ"}</small></span>
             ${starsHTML(rec.best)}
             <span class="md">${rec.best === 3 ? "🏅" : rec.cleared ? "⭕" : ""}</span>
           </div>`;

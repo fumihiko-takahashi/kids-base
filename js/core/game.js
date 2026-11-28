@@ -1,5 +1,5 @@
 // 全ゲーム共通の流れ： れべるえらび → もんだい ×N → けっか（ほし・きろく）
-import { getLevel, isUnlocked, recordResult, load } from "./storage.js";
+import { getLevel, recordResult, load } from "./storage.js";
 import { speak, stopSpeaking } from "./speech.js";
 import { sound } from "./sound.js";
 import { el, starsHTML, confetti, pick } from "./util.js";
@@ -53,17 +53,15 @@ export function runGame(cfg) {
     const list = el("div", { class: "level-list" });
     cfg.levels.forEach((lv, i) => {
       const rec = getLevel(cfg.id, lv.id);
-      const unlocked = isUnlocked(cfg.id, cfg.levels, i);
-      const card = el("button", { class: "level-card" + (unlocked ? "" : " locked") }, `
-        <span class="num">${unlocked ? i + 1 : "🔒"}</span>
+      const card = el("button", { class: "level-card" }, `
+        <span class="num">${i + 1}</span>
         <span class="body">
           <span class="lname">${lv.name}</span><br>
-          ${unlocked ? starsHTML(rec.best) : `<span class="ldesc">まえの もんだいを くりあ すると あそべるよ</span>`}
-          ${unlocked ? `<span class="ldesc">${lv.desc}</span>` : ""}
+          ${starsHTML(rec.best)}
+          <span class="ldesc">${lv.desc}</span>
         </span>
         <span class="medal">${rec.best === 3 ? "🏅" : rec.cleared ? "⭕" : ""}</span>`);
       card.addEventListener("click", () => {
-        if (!unlocked) { sound.wrong(); speak("まえの もんだいを くりあ すると あそべるよ"); return; }
         sound.tap();
         play(i);
       });
@@ -181,8 +179,9 @@ export function runGame(cfg) {
     const news = el("div", { class: "news" });
     const items = [];
     if (rec.newBest) items.push(`🎉 さいこう きろく！`);
-    if (rec.firstClear && next) items.push(`🔓 「${next.name}」で あそべるように なったよ！`);
-    if (rec.firstClear && !next) items.push(`🏆 ぜんぶの もんだいを くりあ！`);
+    const allCleared = cfg.levels.every((l) => getLevel(cfg.id, l.id).cleared);
+    if (rec.firstClear && allCleared) items.push(`🏆 ぜんぶの もんだいを くりあ！`);
+    else if (rec.firstClear) items.push(`⭕ はじめて くりあ！`);
     for (const s of stickers) items.push(`<span class="sticker">${s}</span>しーるを もらったよ！`);
     items.forEach((t, i) => { const d = el("div", {}, t); d.style.animationDelay = 1.3 + i * 0.3 + "s"; news.appendChild(d); });
     box.appendChild(news);

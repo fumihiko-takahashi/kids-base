@@ -11,13 +11,15 @@ const COLORS = [
 ];
 
 function carSVG(color) {
-  return `<svg viewBox="0 0 120 72" aria-hidden="true">
+  // 絵は左向きに描いて、右向き（ひだり→みぎに はしる むき）に反転する
+  return `<svg viewBox="0 0 120 72" aria-hidden="true"><g transform="translate(124 0) scale(-1 1)">
     <path d="M8 46 Q8 36 20 34 L34 31 L46 15 Q50 10 57 10 L82 10 Q89 10 93 16 L104 31 Q116 33 116 44 L116 52 Q116 57 111 57 L13 57 Q8 57 8 52Z" fill="${color}" stroke="rgba(0,0,0,.25)" stroke-width="2"/>
     <path d="M40 31 L50 17 Q52 15 56 15 L67 15 L67 31Z M72 15 L82 15 Q86 15 88 18 L98 31 L72 31Z" fill="#d6f0ff"/>
-    <circle cx="112" cy="42" r="3.5" fill="#fff6b0"/>
+    <circle cx="12" cy="42" r="3.5" fill="#fff6b0"/>
+    <rect x="112" y="38" width="4" height="7" rx="2" fill="#c0262d"/>
     <circle cx="32" cy="57" r="11" fill="#333"/><circle cx="32" cy="57" r="4.5" fill="#bbb"/>
     <circle cx="90" cy="57" r="11" fill="#333"/><circle cx="90" cy="57" r="4.5" fill="#bbb"/>
-  </svg>`;
+  </g></svg>`;
 }
 
 /** ちゅうしゃじょうに くるまを ならべる。さわると「いち、に…」と かぞえてくれる */
