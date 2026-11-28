@@ -1,5 +1,11 @@
-# kids-base
+# あそんで まなぼう (kids-base)
 
-遊びながら学べる子ども向け学習サイト（GitHub Pages で公開予定）。
+ようちえんの子どもが遊びながら学べるサイト。GitHub Pages で公開。
+
+- 🔤 ABC
+- 🚗 かぞえよう
+- 🏆 きろく（クリアしたレベル・あつめた星・しーる）
+
+ローカルで確認: `python3 -m http.server` → http://localhost:8000/
 
 設計書: [docs/DESIGN.md](docs/DESIGN.md)

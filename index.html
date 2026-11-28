@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffc531">
+  <meta name="description" content="ようちえんの こどもが あそびながら まなべる さいと">
+  <title>あそんで まなぼう</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+</head>
+<body class="theme-records">
+  <header class="bar">
+    <h1>あそんで まなぼう</h1>
+    <a class="star-count" href="records.html"><span class="s">★</span><span id="star-count">0</span></a>
+  </header>
+  <main>
+    <p class="hello">なにで あそぶ？</p>
+    <div class="game-grid">
+      <a class="game-card" href="games/abc/index.html" style="--c:#ff9f43">
+        <span class="emoji">🔤</span>
+        <span class="name">ABC</span>
+        <span class="sub">えーびーしー</span>
+        <span class="progress-mini" data-game="abc" data-levels="4"></span>
+      </a>
+      <a class="game-card" href="games/counting/index.html" style="--c:#ff6b6b">
+        <span class="emoji">🚗</span>
+        <span class="name">かぞえよう</span>
+        <span class="sub">くるまは なんだい？</span>
+        <span class="progress-mini" data-game="counting" data-levels="4"></span>
+      </a>
+      <div class="game-card soon">
+        <span class="emoji">➕</span>
+        <span class="name">たしざん</span>
+        <span class="sub">じゅんびちゅう</span>
+      </div>
+      <div class="game-card soon">
+        <span class="emoji">🗾</span>
+        <span class="name">にほんちず</span>
+        <span class="sub">じゅんびちゅう</span>
+      </div>
+    </div>
+    <a class="records-link" href="records.html">🏆 きろくを みる</a>
+  </main>
+
+  <button id="gear" class="gear" aria-label="おうちのひと むけ せってい（ながおし）">⚙️</button>
+  <dialog id="settings" class="settings">
+    <h2>おうちの方へ（設定）</h2>
+    <label>読み上げ <input type="checkbox" id="set-speech"></label>
+    <label>効果音 <input type="checkbox" id="set-sound"></label>
+    <p class="note">記録はこの端末のブラウザ内にだけ保存されます。ブラウザのデータを消すと記録も消えます。</p>
+    <div class="row">
+      <button class="btn danger" id="set-reset">記録をリセット</button>
+      <button class="btn" id="set-close">閉じる</button>
+    </div>
+  </dialog>
+
+  <script type="module">
+    import { load, gameSummary } from "./js/core/storage.js";
+    import { setupSettings } from "./js/core/settings.js";
+
+    function render() {
+      document.getElementById("star-count").textContent = load().totalStars;
+      document.querySelectorAll(".progress-mini").forEach((e) => {
+        const s = gameSummary(e.dataset.game, Number(e.dataset.levels));
+        e.innerHTML = `<span class="s">★</span> ${s.best} / ${s.maxBest}`;
+      });
+    }
+    render();
+    setupSettings(render);
+    window.addEventListener("pageshow", render); // 戻るボタンで戻ったときも更新
+  </script>
+</body>
+</html>
