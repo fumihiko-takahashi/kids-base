@@ -52,13 +52,38 @@ export const GAMES = [
       { id: "4", name: "たかい やま", desc: "たくさん つんだ きゅーぶ" },
     ],
   },
+  {
+    id: "addition",
+    name: "たしざん",
+    sub: "あわせて いくつ？",
+    emoji: "➕",
+    color: "#4dabf7",
+    path: "games/addition/index.html",
+    levels: [
+      { id: "1", name: "くだもので たしざん", desc: "こたえが 5まで" },
+      { id: "2", name: "10までの たしざん", desc: "えを みて かぞえよう" },
+      { id: "3", name: "すうじで たしざん", desc: "えが なくても できるかな？" },
+      { id: "4", name: "くりあがり", desc: "こたえが 10より おおきい" },
+    ],
+  },
+  {
+    id: "prefectures",
+    name: "にほんちず",
+    sub: "とどうふけん",
+    emoji: "🗾",
+    color: "#3fb67f",
+    path: "games/prefectures/index.html",
+    levels: [
+      { id: "1", name: "ちずを みてみよう", desc: "さわると おしえてくれるよ" },
+      { id: "2", name: "どこかな？", desc: "ちずを さわって こたえよう" },
+      { id: "3", name: "これは どこ？", desc: "いろの ついた ところの なまえ" },
+      { id: "4", name: "めいぶつ くいず", desc: "なにが ゆうめいかな？" },
+    ],
+  },
 ];
 
 /** トップ画面に「じゅんびちゅう」として出すもの（記録はない） */
-export const COMING_SOON = [
-  { name: "たしざん", emoji: "➕" },
-  { name: "にほんちず", emoji: "🗾" },
-];
+export const COMING_SOON = [];
 
 export function getGame(id) {
   const g = GAMES.find((x) => x.id === id);

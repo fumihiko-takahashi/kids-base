@@ -23,6 +23,9 @@ const RETRY = ["おしい！ もういちど", "ちがうよ。 もういちど 
  *   render?(stage, ctx), // 絵などを stage に描く。ctx.ready() で選択肢を出す（deferChoices のとき）
  *   deferChoices?
  *   reveal?() -> Promise // あると「1回だけ こたえる」もーど。こたえたあと これで こたえあわせを みせる
+ *   // render の ctx.answer(value) で、ぼたん いがい（ちずの たっぷ など）からも こたえられる
+ *   choiceClass?: "list"  // なまえ など ながい もじの せんたくしを たてに ならべる
+ *   correctSpeech?, wrongSpeech?(value), hint?()  // せいかい/まちがい の よみあげ を たす、2かい まちがえたときの ひんと
  * }
  */
 export function runGame(gameId, logic) {
@@ -127,7 +130,7 @@ export function runGame(gameId, logic) {
       feedback.textContent = ""; feedback.className = "feedback";
       stage.innerHTML = "";
       choices.innerHTML = "";
-      choices.className = "choices" + (q.deferChoices ? " hidden" : "");
+      choices.className = "choices" + (q.choiceClass ? " " + q.choiceClass : "") + (q.deferChoices ? " hidden" : "");
       speakBtn.onclick = () => speak(q.speech);
 
       const buttons = q.choices.map((c) => {
@@ -161,32 +164,46 @@ export function runGame(gameId, logic) {
             setTimeout(() => { if (mine !== session) return; index++; index < questions.length ? showQuestion() : finish(); }, 2400);
             return;
           }
-          if (String(c.value) === String(q.answer)) {
-            locked = true;
-            b.classList.add("correct");
-            buttons.forEach((x) => x.classList.remove("hint"));
-            sound.correct();
-            confetti(18);
-            const word = pick(PRAISE);
-            feedback.textContent = word; feedback.className = "feedback good";
-            speak(word);
-            setTimeout(() => { index++; index < questions.length ? showQuestion() : finish(); }, 1400);
-          } else {
-            mistakes++; wrongHere++;
-            b.classList.add("wrong"); b.disabled = true;
-            sound.wrong();
-            const word = pick(RETRY);
-            feedback.textContent = word; feedback.className = "feedback bad";
-            speak(word);
-            if (wrongHere >= 2) buttons.find((x, i) => String(q.choices[i].value) === String(q.answer)).classList.add("hint");
-          }
+          judge(c.value, b);
         });
         choices.appendChild(b);
         return b;
       });
 
+      /** こたえを はんてい する。b は おされた ぼたん（ちずを たっぷ した ときなどは なし） */
+      function judge(value, b) {
+        if (locked) return false;
+        const rightBtn = buttons.find((x, i) => String(q.choices[i].value) === String(q.answer));
+        if (String(value) === String(q.answer)) {
+          locked = true;
+          if (b) b.classList.add("correct");
+          else if (rightBtn) rightBtn.classList.add("correct");
+          buttons.forEach((x) => x.classList.remove("hint"));
+          sound.correct();
+          confetti(18);
+          const word = pick(PRAISE);
+          feedback.textContent = word; feedback.className = "feedback good";
+          speak(q.correctSpeech ? `${word} ${q.correctSpeech}` : word);
+          const mine = session;
+          setTimeout(() => { if (mine !== session) return; index++; index < questions.length ? showQuestion() : finish(); }, q.correctSpeech ? 2200 : 1400);
+          return true;
+        }
+        mistakes++; wrongHere++;
+        if (b) { b.classList.add("wrong"); b.disabled = true; }
+        sound.wrong();
+        const word = pick(RETRY);
+        feedback.textContent = word; feedback.className = "feedback bad";
+        speak(q.wrongSpeech ? `${q.wrongSpeech(value)} ${word}` : word);
+        if (wrongHere >= 2) {
+          if (rightBtn) rightBtn.classList.add("hint");
+          if (q.hint) q.hint();
+        }
+        return false;
+      }
+
+      if (!q.choices.length) choices.className = "choices hidden-empty";
       if (q.render) {
-        const ctx = { ready: () => choices.classList.remove("hidden") };
+        const ctx = { ready: () => choices.classList.remove("hidden"), answer: (v) => judge(v, null) };
         cleanup = q.render(stage, ctx) || null;
       }
       speak(q.speech);

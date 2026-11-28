@@ -86,3 +86,6 @@
 @keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(720deg); } }
 
 .choice.picked { border-color: var(--accent); background: #fff4e0; transform: scale(1.06); }
+.choices.hidden-empty { display: none; }
+.choices.list { grid-template-columns: 1fr; }
+.choices.list .choice { min-height: 68px; font-size: 30px; }

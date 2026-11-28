@@ -1,0 +1,137 @@
+import { runGame } from "../../js/core/game.js";
+import { speak } from "../../js/core/speech.js";
+import { sound } from "../../js/core/sound.js";
+import { shuffle, el } from "../../js/core/util.js";
+import { PREFECTURES, REGIONS } from "../../js/data/prefectures.js";
+import { createMap, zoomFor, prefsIn, regionName } from "./map.js";
+
+const byCode = Object.fromEntries(PREFECTURES.map((p) => [p.code, p]));
+const EXPLORE_GOAL = 10;
+
+// 1. ちずを みてみよう：さわると なまえと めいぶつを おしえてくれる
+function explore({ stage, promptText, speakBtn, feedback }, done) {
+  const touched = new Set();
+  let current = null;
+  const tabs = el("div", { class: "region-tabs" });
+  const box = el("div", { class: "map-box" });
+  stage.append(tabs, box);
+
+  const sayPref = (p) => speak(`${p.kana}。 ${p.meibutsu}が ゆうめいだよ`);
+  const map = createMap(box, {
+    onTap(code) {
+      const p = byCode[code];
+      sound.tap();
+      if (current) map.unmark(current.code, "target");
+      current = p;
+      map.mark(code, "target");
+      map.mark(code, "seen");
+      touched.add(code);
+      promptText.innerHTML = `<span class="pref-emoji">${p.emoji}</span> ${p.kana}<span class="hint">${p.meibutsu}が ゆうめい</span>`;
+      sayPref(p);
+      const left = EXPLORE_GOAL - touched.size;
+      if (left > 0) { feedback.textContent = `あと ${left}こ さわってみよう`; feedback.className = "feedback"; }
+      else { feedback.textContent = `${touched.size}こ さわったよ！`; feedback.className = "feedback good"; }
+      if (left === 0) setTimeout(done, 2600);
+    },
+  });
+
+  const tabDefs = [{ id: null, name: "ぜんこく" }, ...REGIONS];
+  tabDefs.forEach((r) => {
+    const b = el("button", { class: "region-tab" + (r.id ? "" : " on") }, r.name);
+    if (r.id) b.style.setProperty("--c", r.color);
+    b.addEventListener("click", () => {
+      sound.tap();
+      tabs.querySelectorAll(".region-tab").forEach((x) => x.classList.remove("on"));
+      b.classList.add("on");
+      map.show(r.id ? zoomFor(r.id).slice(0, 1) : null);
+      speak(r.id ? `${r.name} ちほう` : "にほん ぜんこく");
+    });
+    tabs.appendChild(b);
+  });
+
+  promptText.innerHTML = `ちずを さわってみよう！<span class="hint">うえの ぼたんで ちほうを おおきく できるよ</span>`;
+  speakBtn.onclick = () => (current ? sayPref(current) : speak("ちずを さわってみよう"));
+  feedback.textContent = `あと ${EXPLORE_GOAL}こ さわってみよう`;
+  speak("ちずを さわってみよう！");
+}
+
+/** ちほうを かくだいした ちずを stage に だす */
+function regionMap(stage, regions, onTap) {
+  const label = el("div", { class: "region-label" }, `${regions.map(regionName).join("・")} ちほう`);
+  const box = el("div", { class: "map-box" });
+  stage.append(label, box);
+  const map = createMap(box, { onTap });
+  map.show(regions);
+  return map;
+}
+
+// 2. どこかな？：ちずを さわって こたえる
+function whereQuestions(n) {
+  return shuffle(PREFECTURES).slice(0, n).map((p) => {
+    let map;
+    return {
+      speech: `${p.kana}は どこかな？`,
+      prompt: `${p.kana}は どこ？<span class="hint">ちずを さわってね</span>`,
+      choices: [],
+      answer: p.code,
+      wrongSpeech: (code) => `そこは ${byCode[code].kana}。`,
+      hint: () => map.mark(p.code, "hint"),
+      render(stage, ctx) {
+        map = regionMap(stage, zoomFor(p.region), (code) => {
+          if (ctx.answer(code)) { map.unmark(p.code, "hint"); map.mark(code, "right"); }
+          else map.flashWrong(code);
+        });
+      },
+    };
+  });
+}
+
+/** 正解と、おなじ ちほうから ちがう けんを えらぶ（たりなければ となりから） */
+function others(p, count) {
+  const near = shuffle(prefsIn(zoomFor(p.region)).filter((x) => x !== p));
+  const far = shuffle(PREFECTURES.filter((x) => x !== p && !near.includes(x)));
+  return [...near, ...far].slice(0, count);
+}
+
+// 3. これは どこ？：いろの ついた けんの なまえを えらぶ
+function nameQuestions(n) {
+  return shuffle(PREFECTURES).slice(0, n).map((p) => ({
+    speech: "いろが ついている ところは どこかな？",
+    prompt: `いろが ついている ところは どこ？`,
+    choiceClass: "list",
+    choices: shuffle([p, ...others(p, 2)]).map((x) => ({ value: x.code, label: x.kana })),
+    answer: p.code,
+    correctSpeech: `${p.kana}！`,
+    wrongSpeech: (code) => `${byCode[code].kana}じゃ ないよ。`,
+    render(stage) {
+      const map = regionMap(stage, zoomFor(p.region));
+      map.mark(p.code, "target");
+    },
+  }));
+}
+
+// 4. めいぶつ くいず：その けんで ゆうめいな ものを えらぶ
+function meibutsuQuestions(n) {
+  return shuffle(PREFECTURES).slice(0, n).map((p) => {
+    const wrong = shuffle(PREFECTURES.filter((x) => x !== p)).slice(0, 2);
+    return {
+      speech: `${p.kana}で ゆうめいな ものは どれかな？`,
+      prompt: `${p.kana}で ゆうめいな ものは どれ？`,
+      choices: shuffle([p, ...wrong]).map((x) => ({ value: x.code, label: `<span class="emoji-choice">${x.emoji}</span>` })),
+      answer: p.code,
+      correctSpeech: `${p.meibutsu}！`,
+      wrongSpeech: (code) => `${byCode[code].meibutsu}は ${byCode[code].kana}。`,
+      render(stage) {
+        const map = regionMap(stage, zoomFor(p.region));
+        map.mark(p.code, "target");
+      },
+    };
+  });
+}
+
+runGame("prefectures", {
+  "1": { explore },
+  "2": { questionCount: 5, makeQuestions: whereQuestions },
+  "3": { questionCount: 5, makeQuestions: nameQuestions },
+  "4": { questionCount: 5, makeQuestions: meibutsuQuestions },
+});
