@@ -29,7 +29,7 @@ function explore({ stage, promptText, speakBtn, feedback }, done) {
       map.mark(code, "target");
       map.mark(code, "seen");
       touched.add(code);
-      promptText.innerHTML = `<span class="pref-emoji">${p.emoji}</span> ${p.kana}<span class="hint"><b>${p.meibutsu}</b>：${p.setsumei}</span>`;
+      promptText.innerHTML = `<span class="pin-emoji">${p.emoji}</span> ${p.kana}<span class="hint"><b>${p.meibutsu}</b>：${p.setsumei}</span>`;
       sayPref(p);
       const left = EXPLORE_GOAL - touched.size;
       if (left > 0) { feedback.textContent = `あと ${left}こ さわってみよう`; feedback.className = "feedback"; }
