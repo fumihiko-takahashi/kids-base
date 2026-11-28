@@ -1,9 +1,9 @@
 // ものしり（ずかん・くいず）の ぶんるい。じゅんばんは でーたの ならびと おなじ。
 export const FACT_CATEGORIES = [
-  { id: "building", name: "たてもの", icon: "🏛️" },
-  { id: "culture", name: "ぶんか", icon: "🎎" },
-  { id: "nature", name: "しぜん", icon: "🌳" },
-  { id: "food", name: "たべもの", icon: "🍙" },
+  { id: "building", name: "たてもの" },
+  { id: "culture", name: "ぶんか" },
+  { id: "nature", name: "しぜん" },
+  { id: "food", name: "たべもの" },
 ];
 
 /** [えもじ, なまえ, せつめい] → { emoji, name, setsumei } */

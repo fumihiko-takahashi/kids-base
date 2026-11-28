@@ -21,7 +21,7 @@ function openSheet(stage, place, facts, badge) {
     const f = facts[i];
     const row = el("button", { class: "fact-row" }, `
       <span class="fact-emoji sticker-art">${f.emoji}</span>
-      <span class="fact-body"><span class="fact-cat">${cat.icon} ${cat.name}</span><b>${f.name}</b><span class="fact-text">${f.setsumei}</span></span>`);
+      <span class="fact-body"><span class="fact-cat">${cat.name}</span><b>${f.name}</b><span class="fact-text">${f.setsumei}</span></span>`);
     row.addEventListener("click", () => { sound.tap(); speak(`${cat.name}。 ${f.name}。 ${f.setsumei}`); });
     sheet.appendChild(row);
   });
@@ -75,7 +75,7 @@ export function makeFactQuiz({ places, factsOf, badge = () => "", renderMap }) {
       const opts = shuffle([{ place: p, fact: answer }, ...others]);
       return {
         speech: `${p.kana}の ${cat.name}は どれかな？`,
-        prompt: `${badge(p)} ${p.kana}の <span class="fact-cat-big">${cat.icon}${cat.name}</span>は どれ？`,
+        prompt: `${badge(p)} ${p.kana}の <span class="fact-cat-big">${cat.name}</span>は どれ？`,
         choiceClass: "pictures",
         choices: opts.map((o) => ({ value: o.place.code, label: `<span class="emoji-choice">${o.fact.emoji}</span><span class="choice-name">${o.fact.name}</span>` })),
         answer: p.code,
