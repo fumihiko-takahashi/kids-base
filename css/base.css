@@ -132,6 +132,8 @@ dialog.settings .mode-opt { display: flex; justify-content: flex-start; gap: 10p
 dialog.settings .mode-opt input { width: 22px; height: 22px; flex: none; }
 dialog.settings .mode-opt span { display: flex; flex-direction: column; }
 dialog.settings .mode-opt small { color: var(--ink-soft); font-size: 14px; }
+dialog.settings.confirm h2 { color: var(--bad); }
+dialog.settings .warn { font-size: 16px; line-height: 1.6; margin: 0; }
 dialog.settings .note { font-size: 13px; color: var(--ink-soft); margin: 10px 0 0; }
 
 @media (prefers-reduced-motion: reduce) {

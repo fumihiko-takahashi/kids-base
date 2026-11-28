@@ -1,5 +1,5 @@
 // おうちのひと向け設定。トップの ★ の となりの 歯車ボタンで開く。
-import { getSettings, setSetting, resetRecords } from "./storage.js";
+import { getSettings, setSetting, resetRecords, load } from "./storage.js";
 import { TEXT_MODES } from "./text.js";
 
 export function setupSettings(onReset) {
@@ -32,11 +32,19 @@ export function setupSettings(onReset) {
     });
   }
   dialog.querySelector("#set-close").addEventListener("click", () => dialog.close());
+  // りせっとは かならず かくにんの がめんを はさむ（ブラウザの confirm は でない ばあいが あるので じぶんで つくる）
+  const ask = document.getElementById("reset-confirm");
   dialog.querySelector("#set-reset").addEventListener("click", () => {
-    if (confirm("記録（星・クリアしたレベル・シール）をすべて消します。よろしいですか？")) {
-      resetRecords();
-      dialog.close();
-      onReset && onReset();
-    }
+    if (!ask) return;
+    ask.querySelector("#rc-stars").textContent = load().totalStars || 0;
+    ask.showModal();
+    ask.querySelector("#rc-cancel").focus();
+  });
+  ask?.querySelector("#rc-cancel").addEventListener("click", () => ask.close());
+  ask?.querySelector("#rc-ok").addEventListener("click", () => {
+    resetRecords();
+    ask.close();
+    dialog.close();
+    onReset && onReset();
   });
 }

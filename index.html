@@ -50,6 +50,15 @@
     </div>
   </dialog>
 
+  <dialog id="reset-confirm" class="settings confirm" data-raw>
+    <h2>本当に記録をリセットしますか？</h2>
+    <p class="warn">集めた星 <b id="rc-stars">0</b> こ・クリアしたレベル・シール・遊んだ時間が<b>すべて消えます</b>。<br>元に戻すことはできません。</p>
+    <div class="row">
+      <button class="btn" id="rc-cancel" autofocus>やめる</button>
+      <button class="btn danger" id="rc-ok">リセットする</button>
+    </div>
+  </dialog>
+
   <script type="module">
     import { load, gameSummary } from "./js/core/storage.js";
     import { setupSettings } from "./js/core/settings.js";
