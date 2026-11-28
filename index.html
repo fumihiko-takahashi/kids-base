@@ -43,9 +43,12 @@
       <legend>文字の表記</legend>
       <div id="set-text"></div>
     </fieldset>
+    <div class="set-row">
+      <span>記録のリセット</span>
+      <button class="mini" id="set-reset">リセット…</button>
+    </div>
     <p class="note">記録はこの端末のブラウザ内にだけ保存されます。ブラウザのデータを消すと記録も消えます。iPhone では、ホーム画面に追加したアプリと Safari とで記録が別々になります。</p>
     <div class="row">
-      <button class="btn danger" id="set-reset">記録をリセット</button>
       <button class="btn" id="set-close">閉じる</button>
     </div>
   </dialog>
@@ -53,9 +56,9 @@
   <dialog id="reset-confirm" class="settings confirm" data-raw>
     <h2>本当に記録をリセットしますか？</h2>
     <p class="warn">集めた星 <b id="rc-stars">0</b> こ・クリアしたレベル・シール・遊んだ時間が<b>すべて消えます</b>。<br>元に戻すことはできません。</p>
-    <div class="row">
+    <div class="col">
       <button class="btn" id="rc-cancel" autofocus>やめる</button>
-      <button class="btn danger" id="rc-ok">リセットする</button>
+      <button class="mini" id="rc-ok">記録を消してリセットする</button>
     </div>
   </dialog>
 

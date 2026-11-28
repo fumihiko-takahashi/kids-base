@@ -124,7 +124,6 @@ dialog.settings h2 { margin: 0 0 12px; font-size: 20px; }
 dialog.settings label { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; font-size: 17px; border-bottom: 1px solid var(--line); }
 dialog.settings input[type=checkbox] { width: 26px; height: 26px; }
 dialog.settings .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
-dialog.settings .danger { background: var(--bad); }
 dialog.settings .btn { min-height: 48px; font-size: 17px; padding: 0 18px; }
 dialog.settings fieldset.text-mode { border: none; padding: 10px 0 0; margin: 0; border-bottom: 1px solid var(--line); }
 dialog.settings fieldset.text-mode legend { font-size: 17px; padding: 0; }
@@ -132,7 +131,13 @@ dialog.settings .mode-opt { display: flex; justify-content: flex-start; gap: 10p
 dialog.settings .mode-opt input { width: 22px; height: 22px; flex: none; }
 dialog.settings .mode-opt span { display: flex; flex-direction: column; }
 dialog.settings .mode-opt small { color: var(--ink-soft); font-size: 14px; }
-dialog.settings.confirm h2 { color: var(--bad); }
+dialog.settings .set-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; font-size: 17px; border-bottom: 1px solid var(--line); }
+dialog.settings .mini {
+  min-height: 40px; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 700;
+  background: var(--surface); color: var(--ink); border: 2px solid var(--line);
+}
+dialog.settings .col { display: flex; flex-direction: column; align-items: stretch; gap: 22px; margin-top: 20px; }
+dialog.settings .col .mini { align-self: center; }
 dialog.settings .warn { font-size: 16px; line-height: 1.6; margin: 0; }
 dialog.settings .note { font-size: 13px; color: var(--ink-soft); margin: 10px 0 0; }
 
