@@ -132,6 +132,12 @@ dialog.settings input[type=checkbox] { width: 26px; height: 26px; }
 dialog.settings .row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
 dialog.settings .danger { background: var(--bad); }
 dialog.settings .btn { min-height: 48px; font-size: 17px; padding: 0 18px; }
+dialog.settings fieldset.text-mode { border: none; padding: 10px 0 0; margin: 0; border-bottom: 1px solid var(--line); }
+dialog.settings fieldset.text-mode legend { font-size: 17px; padding: 0; }
+dialog.settings .mode-opt { display: flex; justify-content: flex-start; gap: 10px; padding: 8px 0; border: none; }
+dialog.settings .mode-opt input { width: 22px; height: 22px; flex: none; }
+dialog.settings .mode-opt span { display: flex; flex-direction: column; }
+dialog.settings .mode-opt small { color: var(--ink-soft); font-size: 14px; }
 dialog.settings .note { font-size: 13px; color: var(--ink-soft); margin: 10px 0 0; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -154,3 +160,8 @@ dialog.settings .note { font-size: 13px; color: var(--ink-soft); margin: 10px 0 
 /* トップの たいとる（キッズベース の あいこん つき） */
 .bar h1.brand { display: flex; align-items: center; gap: 10px; }
 .bar h1.brand img { width: 40px; height: 40px; border-radius: 10px; box-shadow: 0 2px 0 rgba(0,0,0,.12); flex: none; }
+
+/* 漢字＋ふりがな */
+ruby { ruby-position: over; }
+rt { font-size: 0.48em; font-weight: 700; letter-spacing: 0; }
+html[data-text="furigana"] body { line-height: 1.75; }

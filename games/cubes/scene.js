@@ -30,7 +30,7 @@ function shade(hex, k) {
  */
 export function createScene(stage, cubes, { startAngle = (25 * Math.PI) / 180 } = {}) {
   const wrap = el("div", { class: "cube-wrap" });
-  const canvas = el("canvas", { class: "cube-canvas", "aria-label": "つみあげた きゅーぶ" });
+  const canvas = el("canvas", { class: "cube-canvas", "aria-label": "つみあげた キューブ" });
   const left = el("button", { class: "rot-btn left", "aria-label": "ひだりに まわす" }, "⟲");
   const right = el("button", { class: "rot-btn right", "aria-label": "みぎに まわす" }, "⟳");
   wrap.append(canvas, left, right);
@@ -181,7 +181,7 @@ export function createScene(stage, cubes, { startAngle = (25 * Math.PI) / 180 } 
       .map((c, i) => ({ c, i }))
       .sort((a, b) => b.c.z - a.c.z || project(a.c.x + 0.5, a.c.y + 0.5, a.c.z + 0.5).depth - project(b.c.x + 0.5, b.c.y + 0.5, b.c.z + 0.5).depth);
     let n = 0;
-    trayLabel.textContent = "とった きゅーぶ 0こ";
+    trayLabel.textContent = "取{と}った キューブ 0個{こ}";
     return new Promise((resolve) => {
       const next = () => {
         if (!alive) return resolve();
@@ -200,7 +200,7 @@ export function createScene(stage, cubes, { startAngle = (25 * Math.PI) / 180 } 
           const tile = el("span", { class: "tray-cube" }, n);
           tile.style.background = c.color;
           tray.appendChild(tile);
-          trayLabel.textContent = `とった きゅーぶ ${n}こ`;
+          trayLabel.textContent = `取{と}った キューブ ${n}個{こ}`;
           sound.tap();
           speak(numJa(n));
           setTimeout(next, 330);

@@ -4,10 +4,10 @@ import { sound } from "../../js/core/sound.js";
 import { randInt, shuffle, numberChoices, el, pick } from "../../js/core/util.js";
 
 const COLORS = [
-  { id: "red", hex: "#ef4444", adj: "あかい" },
-  { id: "blue", hex: "#3b82f6", adj: "あおい" },
-  { id: "yellow", hex: "#facc15", adj: "きいろい" },
-  { id: "green", hex: "#22c55e", adj: "みどりの" },
+  { id: "red", hex: "#ef4444", adj: "赤{あか}い" },
+  { id: "blue", hex: "#3b82f6", adj: "青{あお}い" },
+  { id: "yellow", hex: "#facc15", adj: "黄色{きいろ}い" },
+  { id: "green", hex: "#22c55e", adj: "緑{みどり}の" },
 ];
 
 function carSVG(color) {
@@ -49,7 +49,7 @@ function parking(stage, cars, slots = 12) {
     }
     lot.appendChild(cell);
   });
-  const reset = el("button", { class: "mini-btn" }, "↺ かぞえなおす");
+  const reset = el("button", { class: "mini-btn" }, "↺ 数{かぞ}えなおす");
   reset.addEventListener("click", () => {
     counted = 0;
     marks.splice(0).forEach((c) => { delete c.dataset.n; c.querySelector(".badge")?.remove(); });
@@ -63,7 +63,7 @@ const countQuestion = (min, max) => () => {
   const cars = Array.from({ length: n }, () => pick(COLORS).hex);
   return {
     speech: "くるまは なんだい あるかな？",
-    prompt: `くるまは なんだい？<span class="hint">くるまを さわって かぞえてね</span>`,
+    prompt: `車{くるま}は 何台{なんだい}？<span class="hint">車{くるま}を さわって 数{かぞ}えてね</span>`,
     render: (stage) => parking(stage, cars),
     choices: numberChoices(n, 3, 1, max).map((v) => ({ value: v, label: v })),
     answer: n,
@@ -80,7 +80,7 @@ function colorQuestion() {
   ]);
   return {
     speech: `${target.adj} くるまは なんだい あるかな？`,
-    prompt: `<span class="color-chip" style="background:${target.hex}"></span>${target.adj} くるまは なんだい？<span class="hint">ほかの いろは かぞえないよ</span>`,
+    prompt: `<span class="color-chip" style="background:${target.hex}"></span>${target.adj} 車{くるま}は 何台{なんだい}？<span class="hint">ほかの 色{いろ}は 数{かぞ}えないよ</span>`,
     render: (stage) => parking(stage, cars),
     choices: numberChoices(n, 3, 1, 9).map((v) => ({ value: v, label: v })),
     answer: n,
@@ -93,11 +93,11 @@ function driveQuestion() {
   const colors = Array.from({ length: n }, () => pick(COLORS).hex);
   return {
     speech: "くるまが なんだい とおるかな？ よく みててね",
-    prompt: `くるまが なんだい とおるかな？<span class="hint">よく みててね</span>`,
+    prompt: `車{くるま}が 何台{なんだい} 通{とお}るかな？<span class="hint">よく 見{み}ててね</span>`,
     deferChoices: true,
     render(stage, ctx) {
       const road = el("div", { class: "road" });
-      const again = el("button", { class: "mini-btn" }, "▶ もういちど みる");
+      const again = el("button", { class: "mini-btn" }, "▶ もう一度{いちど} 見{み}る");
       stage.append(road, again);
       let timers = [];
       const run = () => {
@@ -145,12 +145,12 @@ const laneQuestion = ({ lanes, speed, count }) => () => {
       ? `${fastWord}くるまが りょうほうから くるよ。 ぜんぶで なんだい とおるかな？`
       : `${fastWord}くるまが なんだい とおるかな？ よく みててね`,
     prompt: two
-      ? `ぜんぶで なんだい とおるかな？<span class="hint">ひだりからも みぎからも くるよ</span>`
-      : `くるまが なんだい とおるかな？<span class="hint">${speed === "fast" ? "はやいよ！ よく みててね" : "よく みててね"}</span>`,
+      ? `全部{ぜんぶ}で 何台{なんだい} 通{とお}るかな？<span class="hint">左{ひだり}からも 右{みぎ}からも 来{く}るよ</span>`
+      : `車{くるま}が 何台{なんだい} 通{とお}るかな？<span class="hint">${speed === "fast" ? "速{はや}いよ！ よく 見{み}ててね" : "よく 見{み}ててね"}</span>`,
     deferChoices: true,
     render(stage, ctx) {
       const road = el("div", { class: "road two" + (two ? "" : " one") });
-      const again = el("button", { class: "mini-btn" }, "▶ もういちど みる");
+      const again = el("button", { class: "mini-btn" }, "▶ もう一度{いちど} 見{み}る");
       stage.append(road, again);
       let timers = [];
       const run = () => {

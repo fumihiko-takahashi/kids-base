@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5a623">
-  <title>きろく | キッズベース</title>
+  <title>記録{きろく} | キッズベース</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,12 +54,13 @@
 <body class="theme-records">
   <header class="bar">
     <a class="btn-icon" href="index.html" aria-label="もどる">←</a>
-    <h1>きろく</h1>
+    <h1>記録{きろく}</h1>
   </header>
   <main id="app"></main>
 
   <script type="module">
     import { load, getLevel, gameSummary, accuracy, formatTime } from "./js/core/storage.js";
+    import "./js/core/text.js";
     import { STICKERS, STARS_PER_STICKER, stickerCount } from "./js/core/stickers.js";
     import { starsHTML } from "./js/core/util.js";
     import { GAMES } from "./js/data/games.js";
@@ -72,41 +73,41 @@
 
     let html = `
       <section class="panel total">
-        <div>あつめた ほし</div>
+        <div>集{あつ}めた 星{ほし}</div>
         <div class="num"><span class="s">★</span> ${d.totalStars}</div>
-        <div class="meta"><span>あそんだ かず ${d.plays}かい</span><span>あそんだ じかん ${formatTime(d.ms)}</span><span>くりあ ${clearedLevels} / ${allLevels}</span></div>
+        <div class="meta"><span>遊{あそ}んだ 回数{かいすう} ${d.plays}回{かい}</span><span>遊{あそ}んだ 時間{じかん} ${formatTime(d.ms)}</span><span>クリア ${clearedLevels} / ${allLevels}</span></div>
         ${have < STICKERS.length ? `
-          <div class="next-sticker">つぎの しーるまで あと ★${toNext}</div>
-          <div class="meter"><i style="width:${((STARS_PER_STICKER - toNext) / STARS_PER_STICKER) * 100}%"></i></div>` : `<div class="next-sticker">しーるを ぜんぶ あつめたよ！</div>`}
+          <div class="next-sticker">次{つぎ}の シールまで あと ★${toNext}</div>
+          <div class="meter"><i style="width:${((STARS_PER_STICKER - toNext) / STARS_PER_STICKER) * 100}%"></i></div>` : `<div class="next-sticker">シールを 全部{ぜんぶ} 集{あつ}めたよ！</div>`}
       </section>
       <section class="panel">
-        <h2>しーる ${have} / ${STICKERS.length}</h2>
+        <h2>シール ${have} / ${STICKERS.length}</h2>
         <div class="sticker-book">
           ${STICKERS.map((s, i) => (i < have ? `<span><span class="sticker-art">${s}</span></span>` : `<span class="empty">？</span>`)).join("")}
         </div>
-        <a class="board-link" href="board.html">🖼️ しーるを はりに いく</a>
+        <a class="board-link" href="board.html">🖼️ シールを はりに 行{い}く</a>
       </section>`;
 
     /** せいかいりつ の ひょうじ（ばー つき）。まだ ない ときは なし */
     const accHTML = (pct) => {
       if (pct === null) return "";
       const cls = pct >= 80 ? "" : pct >= 50 ? "mid" : "low";
-      return `<span class="acc">せいかいりつ <b>${pct}%</b><span class="acc-bar"><i class="${cls}" style="width:${pct}%"></i></span></span>`;
+      return `<span class="acc">正解率{せいかいりつ} <b>${pct}%</b><span class="acc-bar"><i class="${cls}" style="width:${pct}%"></i></span></span>`;
     };
 
     for (const g of GAMES) {
       const sum = gameSummary(g);
       const gAcc = accuracy(sum);
-      html += `<section class="panel"><h2 class="game-h"><span>${g.emoji} ${g.name}</span>${sum.ms || gAcc !== null ? `<span class="game-sum">${gAcc !== null ? `せいかいりつ <b>${gAcc}%</b>・` : ""}じかん <b>${formatTime(sum.ms)}</b></span>` : ""}</h2>`;
+      html += `<section class="panel"><h2 class="game-h"><span>${g.emoji} ${g.name}</span>${sum.ms || gAcc !== null ? `<span class="game-sum">${gAcc !== null ? `正解率{せいかいりつ} <b>${gAcc}%</b>・` : ""}時間{じかん} <b>${formatTime(sum.ms)}</b></span>` : ""}</h2>`;
       g.levels.forEach((lv, i) => {
         const rec = getLevel(g.id, lv.id);
         html += `
           <div class="level-row">
             <span class="n" style="background:${g.color}">${i + 1}</span>
-            <span class="nm">${lv.name}<small>${rec.plays ? `${rec.plays}かい あそんだ` : rec.ms ? "とちゅうまで あそんだ" : "まだ あそんでないよ"}</small></span>
+            <span class="nm">${lv.name}<small>${rec.plays ? `${rec.plays}回{かい} 遊{あそ}んだ` : rec.ms ? "途中{とちゅう}まで 遊{あそ}んだ" : "まだ 遊{あそ}んでないよ"}</small></span>
             ${starsHTML(rec.best)}
             <span class="md">${rec.best === 3 ? "🏅" : rec.cleared ? "⭕" : ""}</span>
-            ${rec.plays || rec.ms ? `<span class="stats">${accHTML(accuracy(rec))}${rec.ms ? `<span>じかん <b>${formatTime(rec.ms)}</b></span>` : ""}</span>` : ""}
+            ${rec.plays || rec.ms ? `<span class="stats">${accHTML(accuracy(rec))}${rec.ms ? `<span>時間{じかん} <b>${formatTime(rec.ms)}</b></span>` : ""}</span>` : ""}
           </div>`;
       });
       html += `</section>`;

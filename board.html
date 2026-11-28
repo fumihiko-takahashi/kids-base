@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f58cba">
-  <title>しーるちょう | キッズベース</title>
+  <title>シール帳{ちょう} | キッズベース</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -69,35 +69,36 @@
 <body>
   <header class="bar">
     <a class="btn-icon" href="index.html" aria-label="もどる">←</a>
-    <h1>しーるちょう</h1>
+    <h1>シール帳{ちょう}</h1>
     <a class="star-count" href="records.html"><span class="s">★</span><span id="star-count">0</span></a>
   </header>
   <main>
     <div class="bg-picker" id="bg-picker"></div>
-    <div class="board" id="board" aria-label="しーるを はる ところ"></div>
+    <div class="board" id="board" aria-label="シールを はる ところ"></div>
     <div class="tools" id="tools" hidden>
       <button class="tool" data-act="turn" aria-label="まわす">↻</button>
       <button class="tool peel" data-act="peel">はがす</button>
       <button class="tool" data-act="done" aria-label="できた">✓</button>
     </div>
-    <div class="hint-line" id="hint-line">しーるを ゆびで うごかせるよ</div>
+    <div class="hint-line" id="hint-line">シールを 指{ゆび}で 動{うご}かせるよ</div>
     <section class="tray-panel">
-      <h2 id="tray-title">はれる しーる</h2>
+      <h2 id="tray-title">はれる シール</h2>
       <div class="tray" id="tray"></div>
     </section>
   </main>
 
   <script type="module">
     import { load, getBoard, saveBoard } from "./js/core/storage.js";
+    import "./js/core/text.js";
     import { STICKERS, STARS_PER_STICKER, stickerCount } from "./js/core/stickers.js";
     import { sound } from "./js/core/sound.js";
     import { speak } from "./js/core/speech.js";
 
     const BGS = [
-      { id: "sky", icon: "🌤️", name: "そら" },
-      { id: "sea", icon: "🌊", name: "うみ" },
-      { id: "forest", icon: "🌳", name: "もり" },
-      { id: "night", icon: "🌙", name: "よる" },
+      { id: "sky", icon: "🌤️", name: "空{そら}" },
+      { id: "sea", icon: "🌊", name: "海{うみ}" },
+      { id: "forest", icon: "🌳", name: "森{もり}" },
+      { id: "night", icon: "🌙", name: "夜{よる}" },
     ];
     const boardEl = document.getElementById("board");
     const trayEl = document.getElementById("tray");
@@ -152,23 +153,23 @@
       trayEl.innerHTML = "";
       const title = document.getElementById("tray-title");
       if (!have) {
-        title.textContent = "しーる";
-        trayEl.innerHTML = `<div class="tray-empty">ほしを ${STARS_PER_STICKER}こ あつめると しーるが もらえるよ</div>`;
-        hintEl.textContent = "ゲームで あそんで しーるを あつめよう！";
+        title.textContent = "シール";
+        trayEl.innerHTML = `<div class="tray-empty">星{ほし}を ${STARS_PER_STICKER}個{こ} 集{あつ}めると シールが もらえるよ</div>`;
+        hintEl.textContent = "ゲームで 遊{あそ}んで シールを 集{あつ}めよう！";
         return;
       }
       const left = STICKERS.slice(0, have).map((s, i) => i).filter((i) => !placed.has(i));
-      title.textContent = left.length ? `はれる しーる（${left.length}まい）` : "はれる しーる";
+      title.textContent = left.length ? `はれる シール（${left.length}枚{まい}）` : "はれる シール";
       if (!left.length) {
-        trayEl.innerHTML = `<div class="tray-empty">ぜんぶ はったよ！ ほしを あつめると もっと もらえるよ</div>`;
+        trayEl.innerHTML = `<div class="tray-empty">全部{ぜんぶ} はったよ！ 星{ほし}を 集{あつ}めると もっと もらえるよ</div>`;
       }
       for (const i of left) {
         const b = document.createElement("button");
-        b.className = "sticker-art"; b.textContent = STICKERS[i]; b.setAttribute("aria-label", "しーるを はる");
+        b.className = "sticker-art"; b.textContent = STICKERS[i]; b.setAttribute("aria-label", "シールを はる");
         b.addEventListener("click", () => place(i));
         trayEl.appendChild(b);
       }
-      hintEl.textContent = board.items.length ? "しーるを ゆびで うごかせるよ" : "したの しーるを さわると はれるよ";
+      hintEl.textContent = board.items.length ? "シールを 指{ゆび}で 動{うご}かせるよ" : "下{した}の シールを さわると はれるよ";
     }
 
     function place(i) {

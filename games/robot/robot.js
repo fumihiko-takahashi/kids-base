@@ -6,11 +6,11 @@ import { makePuzzle, step, startState, isGoal, wallList } from "./puzzle.js";
 import { robotSVG } from "./robot-art.js";
 
 const CMD = {
-  F: { icon: "⬆", label: "まえ", say: "まえ" },
-  B: { icon: "⬇", label: "うしろ", say: "うしろ" },
-  R: { icon: "↻", label: "みぎを むく", say: "みぎ" },
-  L: { icon: "↺", label: "ひだりを むく", say: "ひだり" },
-  P: { icon: "✋", label: "ひろう", say: "ひろう" },
+  F: { icon: "⬆", label: "前{まえ}", say: "まえ" },
+  B: { icon: "⬇", label: "後{うし}ろ", say: "うしろ" },
+  R: { icon: "↻", label: "右{みぎ}を 向{む}く", say: "みぎ" },
+  L: { icon: "↺", label: "左{ひだり}を 向{む}く", say: "ひだり" },
+  P: { icon: "✋", label: "拾{ひろ}う", say: "ひろう" },
 };
 const PALETTE_ORDER = ["L", "F", "B", "P", "R"];
 const MAX_PROGRAM = 16;
@@ -26,11 +26,11 @@ const LEVELS = {
 };
 
 const WHY = {
-  wall: "かべに ぶつかっちゃった。",
-  short: "ごーるに とどかなかったよ。",
-  items: "まだ ひろって いない ものが あるよ。",
-  nothing: "そこには ひろう ものが ないよ。",
-  empty: "めいれいを ならべてね。",
+  wall: "壁{かべ}に ぶつかっちゃった。",
+  short: "ゴールに とどかなかったよ。",
+  items: "まだ 拾{ひろ}って いない ものが あるよ。",
+  nothing: "そこには 拾{ひろ}う ものが ないよ。",
+  empty: "命令{めいれい}を ならべてね。",
 };
 
 function question(cfg) {
@@ -39,7 +39,7 @@ function question(cfg) {
   let showHint = () => {};
   return {
     speech: hasItems ? "ほしを ぜんぶ ひろって、はたの ところまで ろぼっとを うごかそう" : "ろぼっとを はたの ところまで うごかそう",
-    prompt: `${hasItems ? "⭐を ぜんぶ ひろって 🏁へ" : "ろぼっとを 🏁へ うごかそう"}<span class="hint">めいれいを ならべて ▶ を おしてね</span>`,
+    prompt: `${hasItems ? "⭐を 全部{ぜんぶ} 拾{ひろ}って 🏁へ" : "ロボットを 🏁へ 動{うご}かそう"}<span class="hint">命令{めいれい}を ならべて ▶ を おしてね</span>`,
     choices: [],
     answer: "goal",
     wrongSpeech: (why) => WHY[why] || "",
@@ -70,7 +70,7 @@ function question(cfg) {
       };
       // ひろった かず（⭐が ある れべるだけ）
       const counter = el("div", { class: "pick-counter" });
-      const drawCounter = (n) => { counter.innerHTML = `ひろった ⭐ <b>${n}</b> / ${p.items.length}`; };
+      const drawCounter = (n) => { counter.innerHTML = `拾{ひろ}った ⭐ <b>${n}</b> / ${p.items.length}`; };
       if (hasItems) drawCounter(0);
 
       // ---- えふぇくと ----
@@ -119,7 +119,7 @@ function question(cfg) {
       const drawProgram = (active = -1) => {
         progBox.innerHTML = program.length
           ? program.map((c, i) => `<span class="card${i === active ? " active" : ""}">${CMD[c].icon}</span>`).join("")
-          : `<span class="empty-prog">ここに めいれいが ならぶよ</span>`;
+          : `<span class="empty-prog">ここに 命令{めいれい}が ならぶよ</span>`;
       };
       drawProgram();
 
@@ -134,9 +134,9 @@ function question(cfg) {
         palette.appendChild(b);
       }
       const ctrl = el("div", { class: "ctrl" });
-      const undo = el("button", { class: "ctl" }, "⌫ けす");
-      const clear = el("button", { class: "ctl" }, "ぜんぶ けす");
-      const run = el("button", { class: "ctl run" }, "▶ じっこう");
+      const undo = el("button", { class: "ctl" }, "⌫ 消{け}す");
+      const clear = el("button", { class: "ctl" }, "全部{ぜんぶ} 消{け}す");
+      const run = el("button", { class: "ctl run" }, "▶ 実行{じっこう}");
       ctrl.append(undo, clear, run);
       undo.addEventListener("click", () => { if (running) return; program.pop(); sound.tap(); drawProgram(); });
       clear.addEventListener("click", () => { if (running) return; program.length = 0; sound.tap(); drawProgram(); reset(); });
@@ -144,7 +144,7 @@ function question(cfg) {
       const hintBox = el("div", { class: "robot-hint" });
       hintBox.hidden = true;
       showHint = () => {
-        hintBox.innerHTML = `おてほん：${p.solution.map((c) => `<span class="card small">${CMD[c].icon}</span>`).join("")}`;
+        hintBox.innerHTML = `お手本{てほん}：${p.solution.map((c) => `<span class="card small">${CMD[c].icon}</span>`).join("")}`;
         hintBox.hidden = false;
         setTimeout(() => hintBox.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
       };
@@ -181,7 +181,7 @@ function question(cfg) {
             if (r.reason === "nothing") {
               // ひろう ものが なかった：✕ と ふきだしを みせてから おわる
               cross(s.x, s.y);
-              popup(s.x, s.y, "✋ なにも ないよ", "bad");
+              popup(s.x, s.y, "✋ 何{なに}も ないよ", "bad");
               sound.miss();
               speak("なにも ないよ");
               timers.push(setTimeout(() => finish(r.reason), 1000));
@@ -197,7 +197,7 @@ function question(cfg) {
             // ひろえた：⭐が はじけて、かずが ふえる
             itemEls[p.items.findIndex((it) => it.x === r.state.x && it.y === r.state.y)].classList.add("got");
             sparkle(r.state.x, r.state.y);
-            popup(r.state.x, r.state.y, "げっと！ ⭐", "good");
+            popup(r.state.x, r.state.y, "ゲット！ ⭐", "good");
             sound.pickup();
             speak("ひろった！");
             const n = p.items.filter((_, k) => r.state.got & (1 << k)).length;

@@ -5,9 +5,10 @@ import { sound } from "./sound.js";
 import { el, starsHTML, confetti, pick } from "./util.js";
 import { newStickers } from "./stickers.js";
 import { getGame } from "../data/games.js";
+import "./text.js"; // がめんの もじを せっていの ひょうきに する
 
-const PRAISE = ["せいかい！", "すごい！", "やったね！", "よくできました！", "ぴんぽーん！"];
-const RETRY = ["おしい！ もういちど", "ちがうよ。 もういちど みてね"];
+const PRAISE = ["正解{せいかい}！", "すごい！", "やったね！", "よくできました！", "ピンポーン！"];
+const RETRY = ["おしい！ もう一度{いちど}", "ちがうよ。 もう一度{いちど} 見{み}てね"];
 
 /**
  * runGame(gameId, logic)
@@ -103,7 +104,7 @@ export function runGame(gameId, logic) {
   function showLevels() {
     clear();
     mode = "levels";
-    app.appendChild(el("h2", { class: "screen-title" }, "どれで あそぶ？"));
+    app.appendChild(el("h2", { class: "screen-title" }, "どれで 遊{あそ}ぶ？"));
     const list = el("div", { class: "level-list" });
     cfg.levels.forEach((lv, i) => {
       const rec = getLevel(cfg.id, lv.id);
@@ -184,7 +185,7 @@ export function runGame(gameId, logic) {
             if (!ok) mistakes++; else firstTry++;
             b.classList.add("picked");
             sound.tap();
-            feedback.textContent = "かぞえて みよう！"; feedback.className = "feedback";
+            feedback.textContent = "数{かぞ}えて みよう！"; feedback.className = "feedback";
             const mine = session;
             await q.reveal();
             if (mine !== session) return; // とちゅうで もどった
@@ -193,13 +194,13 @@ export function runGame(gameId, logic) {
             right.classList.add("correct");
             if (ok) {
               sound.correct(); confetti(18);
-              feedback.textContent = `せいかい！ ${q.answer}こ`; feedback.className = "feedback good";
-              speak(`せいかい！ ${q.answer}こ だったね`);
+              feedback.textContent = `正解{せいかい}！ ${q.answer}個{こ}`; feedback.className = "feedback good";
+              speak(`正解{せいかい}！ ${q.answer}個{こ} だったね`);
             } else {
               b.classList.add("wrong");
               sound.wrong();
-              feedback.textContent = `${q.answer}こ だったね`; feedback.className = "feedback bad";
-              speak(`${q.answer}こ だったね`);
+              feedback.textContent = `${q.answer}個{こ} だったね`; feedback.className = "feedback bad";
+              speak(`${q.answer}個{こ} だったね`);
             }
             setTimeout(() => { if (mine !== session) return; index++; index < questions.length ? showQuestion() : finish(); }, 2400);
             return;
@@ -230,7 +231,7 @@ export function runGame(gameId, logic) {
           if (q.correctNote) {
             // せつめいを みせて、「つぎへ」で すすむ（よみあげを さいごまで きけるように）
             noteBox.innerHTML = q.correctNote;
-            const next = el("button", { class: "btn" }, "つぎへ ▶");
+            const next = el("button", { class: "btn" }, "次{つぎ}へ ▶");
             next.addEventListener("click", () => { sound.tap(); advance(); });
             noteBox.appendChild(next);
             noteBox.hidden = false;
@@ -279,37 +280,37 @@ export function runGame(gameId, logic) {
     const stickers = newStickers(rec.starsBefore, rec.starsAfter);
     const next = cfg.levels[levelIndex + 1];
 
-    const msg = info.explore ? "ぜんぶ さわれたね！"
-      : info.mistakes === 0 ? "ぜんもん せいかい！"
-      : stars === 2 ? "よく できました！" : "さいごまで できたね！";
+    const msg = info.explore ? "全部{ぜんぶ} さわれたね！"
+      : info.mistakes === 0 ? "全問{ぜんもん} 正解{せいかい}！"
+      : stars === 2 ? "よく できました！" : "最後{さいご}まで できたね！";
 
     const box = el("div", { class: "result" });
     box.innerHTML = `
       <h2>やったね！</h2>
       <div class="big-stars">${[0, 1, 2].map((i) => `<span class="${i < stars ? "on" : ""}" style="animation-delay:${0.3 + i * 0.35}s">★</span>`).join("")}</div>
       <p class="msg">${msg}</p>
-      <p class="stat-line">${info.total ? `せいかいりつ <b>${Math.round((info.firstTry / info.total) * 100)}%</b>（${info.total}もん ちゅう ${info.firstTry}もん）・` : ""}じかん <b>${formatTime(info.ms)}</b></p>`;
+      <p class="stat-line">${info.total ? `正解率{せいかいりつ} <b>${Math.round((info.firstTry / info.total) * 100)}%</b>（${info.total}問{もん} 中{ちゅう} ${info.firstTry}問{もん}）・` : ""}時間{じかん} <b>${formatTime(info.ms)}</b></p>`;
 
     const news = el("div", { class: "news" });
     const items = [];
-    if (rec.newBest) items.push(`🎉 さいこう きろく！`);
+    if (rec.newBest) items.push(`🎉 最高{さいこう} 記録{きろく}！`);
     const allCleared = cfg.levels.every((l) => getLevel(cfg.id, l.id).cleared);
-    if (rec.firstClear && allCleared) items.push(`🏆 ぜんぶの もんだいを くりあ！`);
-    else if (rec.firstClear) items.push(`⭕ はじめて くりあ！`);
-    for (const s of stickers) items.push(`<span class="sticker sticker-art">${s}</span>しーるを もらったよ！`);
+    if (rec.firstClear && allCleared) items.push(`🏆 全部{ぜんぶ}の 問題{もんだい}を クリア！`);
+    else if (rec.firstClear) items.push(`⭕ はじめて クリア！`);
+    for (const s of stickers) items.push(`<span class="sticker sticker-art">${s}</span>シールを もらったよ！`);
     items.forEach((t, i) => { const d = el("div", {}, t); d.style.animationDelay = 1.3 + i * 0.3 + "s"; news.appendChild(d); });
     box.appendChild(news);
 
     const actions = el("div", { class: "actions" });
-    if (next) actions.appendChild(el("button", { class: "btn", onclick: () => { sound.tap(); play(levelIndex + 1); } }, "つぎの もんだい ▶"));
-    actions.appendChild(el("button", { class: "btn" + (next ? " sub" : ""), onclick: () => { sound.tap(); play(levelIndex); } }, "もういちど"));
-    actions.appendChild(el("button", { class: "btn sub", onclick: () => { sound.tap(); showLevels(); } }, "もどる"));
+    if (next) actions.appendChild(el("button", { class: "btn", onclick: () => { sound.tap(); play(levelIndex + 1); } }, "次{つぎ}の 問題{もんだい} ▶"));
+    actions.appendChild(el("button", { class: "btn" + (next ? " sub" : ""), onclick: () => { sound.tap(); play(levelIndex); } }, "もう一度{いちど}"));
+    actions.appendChild(el("button", { class: "btn sub", onclick: () => { sound.tap(); showLevels(); } }, "戻{もど}る"));
     box.appendChild(actions);
     app.appendChild(box);
 
     sound.fanfare();
     confetti(60);
-    speak(`やったね！ ほしが ${stars}こ。 ${msg}`);
+    speak(`やったね！ 星{ほし}が ${stars}個{こ}。 ${msg}`);
   }
 
   showLevels();

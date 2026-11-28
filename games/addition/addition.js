@@ -38,7 +38,7 @@ function pictures(stage, nums, { frame = false } = {}) {
     if (i) wrap.appendChild(el("span", { class: "plus" }, "+"));
     wrap.appendChild(group(n, pick(FRUITS)));
   });
-  const reset = el("button", { class: "mini-btn" }, "↺ かぞえなおす");
+  const reset = el("button", { class: "mini-btn" }, "↺ 数{かぞ}えなおす");
   reset.addEventListener("click", () => {
     counted = 0;
     items.splice(0).forEach((it) => { delete it.dataset.n; it.querySelector(".badge")?.remove(); });
@@ -54,7 +54,7 @@ function question(nums, { pics = true, frame = false, max }) {
   return {
     speech: `${said} は いくつ？`,
     // ながい しき（みっつの かず・2けた）は もじを ちいさく して 1ぎょうに おさめる
-    prompt: `<span class="big"${nums.join("").length > 2 ? ' style="font-size:46px"' : ""}>${nums.join(" + ")}</span><span class="hint">${pics ? "くだものを さわって かぞえても いいよ" : "わからなかったら えが でるよ"}</span>`,
+    prompt: `<span class="big"${nums.join("").length > 2 ? ' style="font-size:46px"' : ""}>${nums.join(" + ")}</span><span class="hint">${pics ? "果物{くだもの}を さわって 数{かぞ}えても いいよ" : "わからなかったら 絵{え}が 出{で}るよ"}</span>`,
     choices: numberChoices(sum, 3, 1, max).map((v) => ({ value: v, label: v })),
     answer: sum,
     correctSpeech: `${said} は ${numJa(sum)}！`,

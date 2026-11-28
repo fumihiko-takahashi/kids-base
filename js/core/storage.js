@@ -48,12 +48,12 @@ export const accuracy = (rec) => (rec && rec.q ? Math.round((rec.ok / rec.q) * 1
 /** じかんを ひらがなで（れい：「3ぷん 20びょう」「1じかん 5ふん」） */
 export function formatTime(ms) {
   const sec = Math.round((ms || 0) / 1000);
-  if (sec < 60) return `${sec}びょう`;
+  if (sec < 60) return `${sec}秒{びょう}`;
   const min = Math.floor(sec / 60);
-  const fun = (m) => `${m}${[1, 3, 4, 6, 8, 10].includes(m % 10 === 0 ? 10 : m % 10) ? "ぷん" : "ふん"}`;
-  if (min < 60) return min < 10 && sec % 60 ? `${fun(min)} ${sec % 60}びょう` : fun(min);
+  const fun = (m) => `${m}${[1, 3, 4, 6, 8, 10].includes(m % 10 === 0 ? 10 : m % 10) ? "分{ぷん}" : "分{ふん}"}`;
+  if (min < 60) return min < 10 && sec % 60 ? `${fun(min)} ${sec % 60}秒{びょう}` : fun(min);
   const h = Math.floor(min / 60), m = min % 60;
-  return m ? `${h}じかん ${fun(m)}` : `${h}じかん`;
+  return m ? `${h}時間{じかん} ${fun(m)}` : `${h}時間{じかん}`;
 }
 
 /**

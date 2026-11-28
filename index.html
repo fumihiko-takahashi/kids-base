@@ -20,19 +20,23 @@
     <a class="star-count" href="records.html"><span class="s">★</span><span id="star-count">0</span></a>
   </header>
   <main>
-    <p class="hello">なにで あそぶ？</p>
+    <p class="hello">なにで 遊{あそ}ぶ？</p>
     <div class="game-grid" id="game-grid"></div>
     <div class="link-row">
-      <a class="records-link" href="records.html">🏆 きろく</a>
-      <a class="records-link board" href="board.html">🖼️ しーるちょう</a>
+      <a class="records-link" href="records.html">🏆 記録{きろく}</a>
+      <a class="records-link board" href="board.html">🖼️ シール帳{ちょう}</a>
     </div>
   </main>
 
   <button id="gear" class="gear" aria-label="おうちのひと むけ せってい（ながおし）">⚙️</button>
-  <dialog id="settings" class="settings">
+  <dialog id="settings" class="settings" data-raw>
     <h2>おうちの方へ（設定）</h2>
     <label>読み上げ <input type="checkbox" id="set-speech"></label>
     <label>効果音 <input type="checkbox" id="set-sound"></label>
+    <fieldset class="text-mode">
+      <legend>文字の表記</legend>
+      <div id="set-text"></div>
+    </fieldset>
     <p class="note">記録はこの端末のブラウザ内にだけ保存されます。ブラウザのデータを消すと記録も消えます。</p>
     <div class="row">
       <button class="btn danger" id="set-reset">記録をリセット</button>
@@ -43,6 +47,7 @@
   <script type="module">
     import { load, gameSummary } from "./js/core/storage.js";
     import { setupSettings } from "./js/core/settings.js";
+    import "./js/core/text.js";
     import { GAMES, COMING_SOON } from "./js/data/games.js";
 
     function render() {
@@ -60,7 +65,7 @@
         COMING_SOON.map((g) => `<div class="game-card soon">
             <span class="emoji">${g.emoji}</span>
             <span class="name">${g.name}</span>
-            <span class="sub">じゅんびちゅう</span>
+            <span class="sub">準備中{じゅんびちゅう}</span>
           </div>`).join("");
     }
     render();

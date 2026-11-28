@@ -78,7 +78,7 @@ function question(cubes, hint) {
   const startAngle = ((randInt(15, 70) + 90 * randInt(0, 3)) * Math.PI) / 180;
   return {
     speech: "きゅーぶは いくつ あるかな？",
-    prompt: `きゅーぶは いくつ あるかな？<span class="hint">${hint}</span>`,
+    prompt: `キューブは いくつ あるかな？<span class="hint">${hint}</span>`,
     render(stage) {
       scene = createScene(stage, cubes, { startAngle });
       return () => scene.destroy();
@@ -99,12 +99,12 @@ const make = (gen, hint) => (count) => {
   return qs;
 };
 
-const TURN = "ゆびで よこに うごかすと まわるよ";
+const TURN = "指{ゆび}で 横{よこ}に 動{うご}かすと 回{まわ}るよ";
 
 runGame("cubes", {
   "1": { questionCount: 5, makeQuestions: make(() => stack({ w: 2, d: 2, maxH: 2, min: 2, max: 4 }, 1), TURN) },
-  "2": { questionCount: 5, makeQuestions: make(() => stack({ w: 3, d: 2, maxH: 2, min: 4, max: 6 }, 2), "うしろや したにも あるかな？") },
-  "3": { questionCount: 5, makeQuestions: make(hiddenShape, "みえない ところにも かくれているよ") },
+  "2": { questionCount: 5, makeQuestions: make(() => stack({ w: 3, d: 2, maxH: 2, min: 4, max: 6 }, 2), "後{うし}ろや 下{した}にも あるかな？") },
+  "3": { questionCount: 5, makeQuestions: make(hiddenShape, "見{み}えない ところにも かくれているよ") },
   "4": { questionCount: 5, makeQuestions: make(() => stack({ w: 3, d: 3, maxH: 3, min: 7, max: 10 }, 3), TURN) },
-  "5": { questionCount: 5, makeQuestions: make(bigMountain, "かくれた きゅーぶが いっぱい！ まわして みてね") },
+  "5": { questionCount: 5, makeQuestions: make(bigMountain, "かくれた キューブが いっぱい！ 回{まわ}して 見{み}てね") },
 });

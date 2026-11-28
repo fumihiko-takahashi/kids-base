@@ -47,17 +47,17 @@ export function makeZukan({ goal, byCode, factsOf, badge = () => "", setupMap, p
       map.mark(code, "seen");
       opened.add(code);
       openSheet(stage, p, factsOf(code), badge);
-      speak(`${p.kana}。 しりたい ものを さわってね`);
+      speak(`${p.kana}。 知{し}りたい ものを さわってね`);
       const left = goal - opened.size;
       if (left > 0) { feedback.textContent = `あと ${left}${placeWord}`; feedback.className = "feedback"; }
-      else { feedback.textContent = `${opened.size}${placeWord} しらべたよ！`; feedback.className = "feedback good"; }
+      else { feedback.textContent = `${opened.size}${placeWord} 調{しら}べたよ！`; feedback.className = "feedback good"; }
       if (left === 0) setTimeout(done, 3500);
     };
     const map = setupMap(stage, show);
-    promptText.innerHTML = `ちずを さわって ずかんを ひらこう<span class="hint">たてもの・ぶんか・しぜん・たべものが わかるよ</span>`;
-    speakBtn.onclick = () => speak("ちずを さわって ずかんを ひらこう");
+    promptText.innerHTML = `地図{ちず}を さわって 図鑑{ずかん}を 開{ひら}こう<span class="hint">建物{たてもの}・文化{ぶんか}・自然{しぜん}・食{た}べ物{もの}が わかるよ</span>`;
+    speakBtn.onclick = () => speak("地図{ちず}を さわって 図鑑{ずかん}を 開{ひら}こう");
     feedback.textContent = `あと ${goal}${placeWord}`;
-    speak("ちずを さわって、ずかんを ひらこう！");
+    speak("地図{ちず}を さわって、図鑑{ずかん}を 開{ひら}こう！");
   };
 }
 

@@ -10,7 +10,7 @@ const minOf = (t) => t % 60;
 /** よみかた（ひらがな） */
 const sayTime = (t) => HOURS_JA[hourOf(t)] + (minOf(t) === 30 ? "はん" : "");
 /** ひょうじ（すうじ＋ひらがな） */
-const showTime = (t) => `${hourOf(t)}じ${minOf(t) === 30 ? "はん" : ""}`;
+const showTime = (t) => `${hourOf(t)}時{じ}${minOf(t) === 30 ? "半{はん}" : ""}`;
 
 /** とけいの え（SVG）。t：じかん */
 function clockSVG(t, { size = 220, cls = "" } = {}) {
@@ -62,7 +62,7 @@ function times(n, halves) {
 // 1・2：とけいを みて よむ
 const readLevel = (halves) => (n) => times(n, halves).map((t) => ({
   speech: "この とけいは なんじ かな？",
-  prompt: `なんじ かな？<span class="hint">${halves ? "ながい はりが ましたを むいていたら「はん」だよ" : "みじかい はりが さしている すうじを みてね"}</span>`,
+  prompt: `何時{なんじ} かな？<span class="hint">${halves ? "長{なが}い 針{はり}が 真下{ました}を 向{む}いていたら「半{はん}」だよ" : "短{みじか}い 針{はり}が さしている 数字{すうじ}を 見{み}てね"}</span>`,
   choiceClass: halves ? "two" : "",
   choices: shuffle([t, ...otherTimes(t, 2, halves)]).map((x) => ({ value: x, label: `<span class="time-label">${showTime(x)}</span>` })),
   answer: t,
@@ -74,7 +74,7 @@ const readLevel = (halves) => (n) => times(n, halves).map((t) => ({
 // 3：いわれた じかんの とけいを えらぶ
 const pickLevel = (n) => times(n, true).map((t) => ({
   speech: `${sayTime(t)}の とけいは どれかな？`,
-  prompt: `<span class="big-time">${showTime(t)}</span>の とけいは どれ？`,
+  prompt: `<span class="big-time">${showTime(t)}</span>の 時計{とけい}は どれ？`,
   choiceClass: "clocks",
   choices: shuffle([t, ...otherTimes(t, 2, true)]).map((x) => ({ value: x, label: clockSVG(x, { size: 96 }) })),
   answer: t,
@@ -84,7 +84,7 @@ const pickLevel = (n) => times(n, true).map((t) => ({
 // 4：はりを うごかして あわせる
 const setLevel = (n) => times(n, true).map((target) => ({
   speech: `はりを うごかして ${sayTime(target)}に してね`,
-  prompt: `<span class="big-time">${showTime(target)}</span>に しよう<span class="hint">ながい はりを ゆびで まわしてね</span>`,
+  prompt: `<span class="big-time">${showTime(target)}</span>に しよう<span class="hint">長{なが}い 針{はり}を 指{ゆび}で 回{まわ}してね</span>`,
   choices: [],
   answer: target,
   wrongSpeech: (x) => (minOf(x) % 30 === 0 ? `いまは ${sayTime(x)}。` : "ながい はりを よく みてね。"),
@@ -93,7 +93,7 @@ const setLevel = (n) => times(n, true).map((target) => ({
     // 2かい まちがえたら おてほんの とけいを みせる
     const stage = document.querySelector(".stage");
     if (!stage || stage.querySelector(".sample")) return;
-    stage.appendChild(el("div", { class: "sample" }, `<span>おてほん</span>${clockSVG(target, { size: 70 })}`));
+    stage.appendChild(el("div", { class: "sample" }, `<span>お手本{てほん}</span>${clockSVG(target, { size: 70 })}`));
   },
   render(stage, ctx) {
     // はじめの じかん：こたえから 1〜5じかん ずらす
