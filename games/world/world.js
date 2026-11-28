@@ -1,4 +1,5 @@
 import { runGame } from "../../js/core/game.js";
+import { iconHTML } from "../../js/core/icon.js";
 import { speak } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
 import { shuffle, el } from "../../js/core/util.js";
@@ -34,7 +35,7 @@ function zoom(map, c) {
 const zoomLabel = (c) => (c.code === "RUS" ? "よーろっぱ・あじあ" : continentName(c.continent));
 
 /** せいかいの あとに みせる せつめい */
-const note = (c) => `<span class="note-emoji">${c.flag} ${c.emoji}</span><span>${c.kana}で ゆうめいなのは「${c.meibutsu}」<br>${c.setsumei}</span>`;
+const note = (c) => `<span class="note-emoji">${c.flag} ${iconHTML(c.emoji)}</span><span>${c.kana}で ゆうめいなのは「${c.meibutsu}」<br>${c.setsumei}</span>`;
 
 // 1. ちずを みてみよう
 function explore({ stage, promptText, speakBtn, feedback }, done) {
@@ -49,7 +50,7 @@ function explore({ stage, promptText, speakBtn, feedback }, done) {
     map.mark(code, "target");
     map.mark(code, "seen");
     touched.add(code);
-    promptText.innerHTML = `<span class="pin-emoji">${c.flag}</span> ${c.kana}<span class="hint">${c.emoji} <b>${c.meibutsu}</b>：${c.setsumei}</span>`;
+    promptText.innerHTML = `<span class="pin-emoji">${c.flag}</span> ${c.kana}<span class="hint">${iconHTML(c.emoji)} <b>${c.meibutsu}</b>：${c.setsumei}</span>`;
     sayCountry(c);
     const left = EXPLORE_GOAL - touched.size;
     if (left > 0) { feedback.textContent = `あと ${left}こ さわってみよう`; feedback.className = "feedback"; }
@@ -150,7 +151,7 @@ function meibutsuQuestions(n) {
       speech: `${c.kana}で ゆうめいな ものは どれかな？`,
       prompt: `${c.flag} ${c.kana}で ゆうめいな ものは どれ？`,
       choiceClass: "pictures",
-      choices: shuffle([c, ...wrong]).map((x) => ({ value: x.code, label: `<span class="emoji-choice">${x.emoji}</span><span class="choice-name">${x.meibutsu}</span>` })),
+      choices: shuffle([c, ...wrong]).map((x) => ({ value: x.code, label: `<span class="emoji-choice">${iconHTML(x.emoji)}</span><span class="choice-name">${x.meibutsu}</span>` })),
       answer: c.code,
       correctSpeech: `${c.meibutsu}！ ${c.setsumei}`,
       correctNote: note(c),

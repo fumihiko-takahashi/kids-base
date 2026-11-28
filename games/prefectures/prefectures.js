@@ -1,4 +1,5 @@
 import { runGame } from "../../js/core/game.js";
+import { iconHTML } from "../../js/core/icon.js";
 import { speak } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
 import { shuffle, el } from "../../js/core/util.js";
@@ -10,7 +11,7 @@ import { PREFECTURE_FACTS } from "../../js/data/prefecture-facts.js";
 const byCode = Object.fromEntries(PREFECTURES.map((p) => [p.code, p]));
 
 /** せいかいの あとに みせる めいぶつの せつめい */
-const note = (p) => `<span class="note-emoji">${p.emoji}</span><span>${p.kana}の めいぶつは「${p.meibutsu}」<br>${p.setsumei}</span>`;
+const note = (p) => `<span class="note-emoji">${iconHTML(p.emoji)}</span><span>${p.kana}の めいぶつは「${p.meibutsu}」<br>${p.setsumei}</span>`;
 const EXPLORE_GOAL = 10;
 
 // 1. ちずを みてみよう：さわると なまえと めいぶつを おしえてくれる
@@ -26,7 +27,7 @@ function explore({ stage, promptText, speakBtn, feedback }, done) {
       map.mark(code, "target");
       map.mark(code, "seen");
       touched.add(code);
-      promptText.innerHTML = `<span class="pin-emoji">${p.emoji}</span> ${p.kana}<span class="hint"><b>${p.meibutsu}</b>：${p.setsumei}</span>`;
+      promptText.innerHTML = `<span class="pin-emoji">${iconHTML(p.emoji)}</span> ${p.kana}<span class="hint"><b>${p.meibutsu}</b>：${p.setsumei}</span>`;
       sayPref(p);
       const left = EXPLORE_GOAL - touched.size;
       if (left > 0) { feedback.textContent = `あと ${left}こ さわってみよう`; feedback.className = "feedback"; }
@@ -129,7 +130,7 @@ function meibutsuQuestions(n) {
       speech: `${p.kana}で ゆうめいな ものは どれかな？`,
       prompt: `${p.kana}で ゆうめいな ものは どれ？`,
       choiceClass: "pictures",
-      choices: shuffle([p, ...wrong]).map((x) => ({ value: x.code, label: `<span class="emoji-choice">${x.emoji}</span><span class="choice-name">${x.meibutsu}</span>` })),
+      choices: shuffle([p, ...wrong]).map((x) => ({ value: x.code, label: `<span class="emoji-choice">${iconHTML(x.emoji)}</span><span class="choice-name">${x.meibutsu}</span>` })),
       answer: p.code,
       correctSpeech: `${p.meibutsu}！ ${p.setsumei}`,
       correctNote: note(p),

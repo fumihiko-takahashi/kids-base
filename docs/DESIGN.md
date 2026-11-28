@@ -241,6 +241,13 @@
 - データ：`js/data/prefecture-facts.js`・`js/data/country-facts.js`（分類の定義は `js/data/facts-categories.js`）。同じ分類の中で名前が重ならないようにしている。
 - 画面：`js/core/facts.js`（ずかんカードとくいずを両方のゲームで共通に使う）。
 
+### オリジナル アイコン
+絵文字に無いもの・絵文字だと誤解を生むもの（例：CNタワーに東京タワーの絵🗼、キリスト像にモアイ🗿、こけしにマトリョーシカ🪆）は、**絵文字のテイストに合わせたSVGアイコン**を自作して使う。
+
+- 定義：`js/data/icons.js`（36こ。viewBox 64×64、ふちどり なしの平らな色＋少しの影）
+- 使い方：データの `emoji` に `"svg:アイコン名"` と書く（例：`F("svg:cn-tower", "しーえぬ たわー", …)`）。表示は `js/core/icon.js` の `iconHTML()` が絵文字と同じ大きさで出す。
+- 主なもの：たてもの（cn-tower, sky-tower, eiffel, christ-statue, pyramid, step-pyramid, onion-domes, sagrada, korean-palace, wat-arun, borobudur, big-ben, colosseum, white-house, opera-house, windmill, great-wall, sapporo-clock, gold-temple, standing-buddha, seated-buddha, dam, pagoda, kintaikyo, shuri-castle, gassho）、しぜん（uluru, table-mountain）、ぶんか・もの（daruma, akabeko, kokeshi, aizome, towel, hot-air-balloon）、たべもの（churros, umeboshi）
+
 ### 地図の共通部品
 - 日本地図と世界地図は `js/core/svgmap.js`（地図の表示・グループごとの拡大・タップ・色付け）と `css/map.css` を共通で使う。
 
@@ -268,6 +275,7 @@ kids-base/
 │   │   ├── settings.js     # 保護者向け設定
 │   │   ├── svgmap.js       # 地図の共通部品
 │   │   ├── facts.js        # ものしり ずかん・くいず
+│   │   ├── icon.js         # 絵文字 / オリジナルアイコンの表示
 │   │   └── util.js         # 乱数・選択肢・紙吹雪など
 │   └── data/
 │       ├── games.js        # ゲームとレベルの一覧（名前・並び順の唯一の定義元）
@@ -278,7 +286,8 @@ kids-base/
 │       ├── world-map.js    # 世界地図の SVG パス（自動生成）
 │       ├── facts-categories.js  # ものしりの分類（たてもの・ぶんか・しぜん・たべもの）
 │       ├── prefecture-facts.js  # 都道府県の ものしり
-│       └── country-facts.js     # 国の ものしり
+│       ├── country-facts.js     # 国の ものしり
+│       └── icons.js             # オリジナル アイコン（SVG）
 ├── games/
 │   ├── abc/        (index.html, abc.js)
 │   ├── counting/   (index.html, counting.js)

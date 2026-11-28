@@ -1,5 +1,6 @@
 // ものしり（たてもの・ぶんか・しぜん・たべもの）の ずかん と くいず。にほんちず・せかいちず で つかう。
 import { speak } from "./speech.js";
+import { iconHTML } from "./icon.js";
 import { sound } from "./sound.js";
 import { shuffle, el } from "./util.js";
 import { FACT_CATEGORIES } from "../data/facts-categories.js";
@@ -20,7 +21,7 @@ function openSheet(stage, place, facts, badge) {
   FACT_CATEGORIES.forEach((cat, i) => {
     const f = facts[i];
     const row = el("button", { class: "fact-row" }, `
-      <span class="fact-emoji sticker-art">${f.emoji}</span>
+      <span class="fact-emoji sticker-art">${iconHTML(f.emoji)}</span>
       <span class="fact-body"><span class="fact-cat">${cat.name}</span><b>${f.name}</b><span class="fact-text">${f.setsumei}</span></span>`);
     row.addEventListener("click", () => { sound.tap(); speak(`${cat.name}。 ${f.name}。 ${f.setsumei}`); });
     sheet.appendChild(row);
@@ -77,10 +78,10 @@ export function makeFactQuiz({ places, factsOf, badge = () => "", renderMap }) {
         speech: `${p.kana}の ${cat.name}は どれかな？`,
         prompt: `${badge(p)} ${p.kana}の <span class="fact-cat-big">${cat.name}</span>は どれ？`,
         choiceClass: "pictures",
-        choices: opts.map((o) => ({ value: o.place.code, label: `<span class="emoji-choice">${o.fact.emoji}</span><span class="choice-name">${o.fact.name}</span>` })),
+        choices: opts.map((o) => ({ value: o.place.code, label: `<span class="emoji-choice">${iconHTML(o.fact.emoji)}</span><span class="choice-name">${o.fact.name}</span>` })),
         answer: p.code,
         correctSpeech: `${answer.name}！ ${answer.setsumei}`,
-        correctNote: `<span class="note-emoji">${answer.emoji}</span><span>${p.kana}の ${cat.name}「${answer.name}」<br>${answer.setsumei}</span>`,
+        correctNote: `<span class="note-emoji">${iconHTML(answer.emoji)}</span><span>${p.kana}の ${cat.name}「${answer.name}」<br>${answer.setsumei}</span>`,
         wrongSpeech: (code) => {
           const o = opts.find((x) => x.place.code === code);
           return o ? `${o.fact.name}は ${o.place.kana}の ${cat.name}だよ。` : "";
