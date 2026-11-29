@@ -236,7 +236,7 @@ export function runGame(gameId, logic) {
           buttons[i].classList.remove("reading");
         }
       };
-      speakBtn.onclick = () => { speak(q.speech); readAll(); };
+      speakBtn.onclick = () => { speak(q.speech); readAll(); if (q.replay) q.replay(); }; // replay：おとの もんだいの おとを もう いちど
 
       const buttons = q.choices.map((c) => {
         const b = el("button", { class: "choice" }, c.label);

@@ -341,6 +341,15 @@
 - 絵：子どもと動物は、目に光を入れた丸い顔・ほっぺ・丸い体のやさしい絵（くまは鼻のまわりを明るく、耳の内側をピンク）。
 - 物語を足すときは、場面3つ・`order`・`next`・`what`・`why`（`at`＝何枚目まで見せて聞くか）・`feel`（任意）を書く。
 
+### 5.14 🔍 よく みよう・よく きこう（知覚・観察）
+`games/look/look.js`。絵は既存のオリジナルアイコンのうち、**かげにしても形でわかるもの**（背景の四角があるものは使わない）と、トークン（`js/core/tokens.js`）。
+
+- 似た形の組（くま・いぬ・ライオン、りんご・いちご など `LOOKALIKE`）は同じ問題に入れない。むずかしい問題でだけ、わざと1つまぜる。
+- かくれんぼ・どこがちがう は絵が多いので、選択肢を画面の下に固定しない（上の見本がかくれないように）。
+- なにが かくれてる？：はじめに1まい、あとは1.8秒ごとに1まいふたが開く（最後の1まいは開けない）。まちがえても進む。
+- 音の問題は読み上げが終わってから鳴らし、鳴り終わってから選択肢を出す。大きい 👂 ボタン・🔊 ボタンでもう一度聞ける（`replay`）。**効果音の設定にかかわらず鳴らす**（音が問題そのものなので）。手拍子はノイズ、高い・低いは三角波。
+- リズムは「となり＝短い間（0.3秒）」「1つとばす＝長い間（0.8秒）」。選択肢の ● の間も同じように見せる。
+
 ### ものしり ずかん・くいず（日本地図・世界地図）
 都道府県と国ごとに **たてもの・ぶんか・しぜん・たべもの** を1つずつ（絵文字・名前・ひらがな1文の説明）。
 
@@ -419,7 +428,8 @@ kids-base/
 │   ├── prefectures/ (index.html, prefectures.js, map.js)
 │   ├── clock/      (index.html, clock.js)
 │   ├── world/      (index.html, world.js)
-│   └── robot/      (index.html, robot.js, puzzle.js。絵は js/data/robot-art.js)
+│   ├── robot/      (index.html, robot.js, puzzle.js。絵は js/data/robot-art.js)
+│   └── look/       (index.html, look.js)
 ├── tools/
 │   ├── build_japan_map.py  # 地図データ（Natural Earth）→ js/data/japan-map.js
 │   └── build_world_map.py  # 地図データ（Natural Earth）→ js/data/world-map.js
