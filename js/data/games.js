@@ -254,7 +254,8 @@ GAMES.push({
     { id: "3", name: "どこが ちがう？", desc: "2つの 絵{え}を くらべよう", skills: S(["perception.visual_discrimination", "executive.selective_attention"], ["perception.visual_search", "memory.visual"]) },
     { id: "4", name: "かげは どれ？", desc: "かたちだけで わかるかな", skills: S(["perception.feature_extraction", "perception.figure_ground"], ["perception.visual_discrimination"]) },
     { id: "5", name: "なにが かくれてる？", desc: "すこしずつ 見{み}えて くるよ", skills: S(["perception.visual_closure"], ["reasoning.induction", "executive.inhibition"]) },
-    { id: "6", name: "たかい おと・ひくい おと", desc: "ことりかな？ ぞうかな？", skills: S(["perception.auditory_discrimination"], ["executive.selective_attention"]) },
+    // id "6"（たかい おと・ひくい おと：1つの おとで きいていた）は くらべない と きまらないので けした。id は つかいまわさない
+    { id: "8", name: "どっちが たかい おと？", desc: "2つの ベルの おとを くらべよう", skills: S(["perception.auditory_discrimination"], ["executive.selective_attention", "memory.auditory"]) },
     { id: "7", name: "おなじ リズム", desc: "聞{き}こえた リズムは どれ？", skills: S(["perception.auditory_discrimination", "memory.auditory"], ["reasoning.pattern", "executive.sustained_attention"]) },
   ],
 });
