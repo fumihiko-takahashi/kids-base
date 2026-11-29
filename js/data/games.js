@@ -134,6 +134,7 @@ export const GAMES = [
       { id: "6", name: "前{まえ}と 後{うし}ろ", desc: "「前{まえ}」と「後{うし}ろ」だけで ゴール", skills: S(["executive.planning", "spatial.orientation"], ["reasoning.seriation"]) },
       { id: "1", name: "動{うご}かしてみよう", desc: "3×3の 小{ちい}さな 盤{ばん}", skills: S(["executive.planning", "spatial.orientation"], ["creativity_inquiry.trial_error"]) },
       { id: "2", name: "曲{ま}がって 進{すす}もう", desc: "4×4の 盤{ばん}", skills: S(["spatial.orientation", "executive.planning"], ["executive.working_memory"]) },
+      { id: "7", name: "バグを なおそう", desc: "まちがいが 1つ ある 命令{めいれい}を なおすよ", skills: S(["executive.self_monitoring", "executive.problem_solving"], ["spatial.orientation", "reasoning.deduction", "creativity_inquiry.trial_error"]) },
       { id: "3", name: "壁{かべ}を よけよう", desc: "壁{かべ}の 向{む}こうへ 行{い}けるかな？", skills: S(["executive.problem_solving", "spatial.route"], ["executive.planning"]) },
       { id: "4", name: "星{ほし}を 拾{ひろ}おう", desc: "「拾{ひろ}う」命令{めいれい}が ふえるよ", skills: S(["executive.planning", "executive.problem_solving"], ["reasoning.seriation"]) },
       { id: "5", name: "ロボット 名人{めいじん}", desc: "5×5・壁{かべ}・星{ほし} 2個{こ}", skills: S(["executive.planning", "executive.problem_solving"], ["executive.working_memory", "creativity_inquiry.trial_error"]) },

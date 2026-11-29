@@ -29,6 +29,7 @@ const RETRY = ["おしい！ もう一度{いちど}", "ちがうよ。 もう�
  *   choiceClass?: "list"  // なまえ など ながい もじの せんたくしを たてに ならべる
  *   correctNote?         // せいかいの あとに みせる せつめい（HTML）。「つぎへ」ぼたんで すすむ
  *   correctSpeech?, wrongSpeech?(value), hint?()  // せいかい/まちがい の よみあげ を たす、2かい まちがえたときの ひんと
+ *   onWrong?(n)   // まちがえる たびに よばれる（n＝その もんだいで なんかいめ）。あれば hint の かわりに つかう（だんかいてきな ひんと）
  * }
  */
 // あそんだ じかんの はかりかた：
@@ -270,7 +271,8 @@ export function runGame(gameId, logic) {
         const word = pick(RETRY);
         feedback.textContent = word; feedback.className = "feedback bad";
         speak(q.wrongSpeech ? `${q.wrongSpeech(value)} ${word}` : word);
-        if (wrongHere >= 2) {
+        if (q.onWrong) q.onWrong(wrongHere); // だんかいてきな ひんと（なんかいめの まちがいか を わたす）
+        else if (wrongHere >= 2) {
           if (rightBtn) rightBtn.classList.add("hint");
           if (q.hint) q.hint();
         }

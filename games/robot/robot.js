@@ -2,7 +2,7 @@ import { runGame } from "../../js/core/game.js";
 import { speak } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
 import { el } from "../../js/core/util.js";
-import { makePuzzle, step, startState, isGoal, wallList } from "./puzzle.js";
+import { makePuzzle, step, startState, isGoal, wallList, firstMistake, makeBuggy, runProgram, oneEditFix } from "./puzzle.js";
 import { robotSVG } from "../../js/data/robot-art.js";
 
 const CMD = {
@@ -22,6 +22,8 @@ const LEVELS = {
   "6": { size: 3, items: 0, len: [1, 2], cmds: ["F", "B"], startUp: true },
   "1": { size: 3, items: 0, len: [2, 3], cmds: MOVE, startUp: true },
   "2": { size: 4, items: 0, len: [4, 6], cmds: MOVE },
+  // ばぐを なおそう：まちがいが 1つ ある めいれいが さいしょから ならんでいる
+  "7": { size: 4, items: 0, len: [4, 6], cmds: MOVE, bug: true },
   "3": { size: 4, walls: [3, 5], items: 0, len: [5, 8], cmds: MOVE, wallsMatter: true },
   "4": { size: 4, walls: [0, 2], items: 1, len: [5, 9], cmds: [...MOVE, "P"] },
   "5": { size: 5, walls: [4, 6], items: 2, len: [7, 11], cmds: [...MOVE, "P"], wallsMatter: true },
@@ -38,14 +40,19 @@ const WHY = {
 function question(cfg) {
   const p = makePuzzle(cfg);
   const hasItems = p.items.length > 0;
-  let showHint = () => {};
+  const buggy = cfg.bug ? makeBuggy(p, cfg.cmds) : null;
+  let onWrong = () => {};
   return {
-    speech: hasItems ? "ほしを ぜんぶ ひろって、はたの ところまで ろぼっとを うごかそう" : "ろぼっとを はたの ところまで うごかそう",
-    prompt: `${hasItems ? "⭐を 全部{ぜんぶ} 拾{ひろ}って 🏁へ" : "ロボットを 🏁へ 動{うご}かそう"}<span class="hint">命令{めいれい}を ならべて ▶ を おしてね</span>`,
+    speech: buggy
+      ? "めいれいに まちがいが ひとつ あるよ。まず うごかして みて、なおしてね"
+      : hasItems ? "ほしを ぜんぶ ひろって、はたの ところまで ろぼっとを うごかそう" : "ろぼっとを はたの ところまで うごかそう",
+    prompt: buggy
+      ? `命令{めいれい}の まちがいを なおそう<span class="hint">▶ で 動{うご}かして みてね。カードを おすと えらべるよ</span>`
+      : `${hasItems ? "⭐を 全部{ぜんぶ} 拾{ひろ}って 🏁へ" : "ロボットを 🏁へ 動{うご}かそう"}<span class="hint">命令{めいれい}を ならべて ▶ を おしてね</span>`,
     choices: [],
     answer: "goal",
     wrongSpeech: (why) => WHY[why] || "",
-    hint: () => showHint(),
+    onWrong: (n) => onWrong(n),
     render(stage, ctx) {
       // ---- ばん ----
       const board = el("div", { class: "board" });
@@ -116,13 +123,27 @@ function question(cfg) {
       reset();
 
       // ---- ぷろぐらむ ----
-      const program = [];
+      const program = buggy ? buggy.slice() : [];
+      let sel = -1; // えらんだ かーど（おきかえ・けす ため）
+      let mark = null; // ひんとの しるし { index, kind: "crash" | "suspect", better? }
       const progBox = el("div", { class: "program" });
       const drawProgram = (active = -1) => {
-        progBox.innerHTML = program.length
-          ? program.map((c, i) => `<span class="card${i === active ? " active" : ""}">${CMD[c].icon}</span>`).join("")
-          : `<span class="empty-prog">ここに 命令{めいれい}が ならぶよ</span>`;
+        const cls = (i) => [i === active && "active", i === sel && "sel", mark && mark.index === i && mark.kind].filter(Boolean).join(" ");
+        const cards = program.map((c, i) => `<button class="card ${cls(i)}" data-i="${i}">${CMD[c].icon}</button>`).join("");
+        // たりない ときは、さいごに「？」の ますを みせる
+        const tail = mark && mark.index >= program.length ? `<span class="card ghost ${mark.kind}">${mark.better ? CMD[mark.better].icon : "？"}</span>` : "";
+        progBox.innerHTML = program.length || tail ? cards + tail : `<span class="empty-prog">ここに 命令{めいれい}が ならぶよ</span>`;
       };
+      progBox.addEventListener("click", (e) => {
+        const b = e.target.closest("button.card");
+        if (!b || running) return;
+        const i = Number(b.dataset.i);
+        sel = sel === i ? -1 : i;
+        sound.tap(); drawProgram();
+      });
+      /** めいれいを かえたら ひんとの しるしは けす */
+      // （お手本は みながら ならべなおせるように のこす）
+      const edited = () => { mark = null; if (!showingModel) hintBox.hidden = true; endMark.hidden = true; drawProgram(); };
       drawProgram();
 
       const palette = el("div", { class: "palette" });
@@ -130,8 +151,11 @@ function question(cfg) {
       for (const c of PALETTE_ORDER.filter((x) => cfg.cmds.includes(x))) {
         const b = el("button", { class: "cmd" }, `<span class="ic">${CMD[c].icon}</span><span class="lb">${CMD[c].label}</span>`);
         b.addEventListener("click", () => {
-          if (running || program.length >= MAX_PROGRAM) return;
-          program.push(c); sound.tap(); speak(CMD[c].say); drawProgram();
+          if (running) return;
+          if (sel >= 0) { program[sel] = c; sel = -1; } // えらんだ かーどを おきかえる
+          else if (program.length >= MAX_PROGRAM) return;
+          else program.push(c);
+          sound.tap(); speak(CMD[c].say); edited();
         });
         palette.appendChild(b);
       }
@@ -140,15 +164,67 @@ function question(cfg) {
       const clear = el("button", { class: "ctl" }, "全部{ぜんぶ} 消{け}す");
       const run = el("button", { class: "ctl run" }, "▶ 実行{じっこう}");
       ctrl.append(undo, clear, run);
-      undo.addEventListener("click", () => { if (running) return; program.pop(); sound.tap(); drawProgram(); });
-      clear.addEventListener("click", () => { if (running) return; program.length = 0; sound.tap(); drawProgram(); reset(); });
+      // ⌫：えらんだ かーどが あれば それを、なければ さいごを けす
+      undo.addEventListener("click", () => {
+        if (running) return;
+        if (sel >= 0) { program.splice(sel, 1); sel = -1; } else program.pop();
+        sound.tap(); edited();
+      });
+      clear.addEventListener("click", () => { if (running) return; program.length = 0; sel = -1; sound.tap(); edited(); reset(); });
 
+      // ---- だんかいてきな ひんと ----
+      // 1かいめ：どこで とまったか / 2かいめ：さいしょに まちがえた めいれいを ひからせる
+      // 3かいめ：そこで つかうと よい めいれいを みせる / 4かいめ：お手本
       const hintBox = el("div", { class: "robot-hint" });
       hintBox.hidden = true;
-      showHint = () => {
-        hintBox.innerHTML = `お手本{てほん}：${p.solution.map((c) => `<span class="card small">${CMD[c].icon}</span>`).join("")}`;
+      const endMark = el("div", { class: "piece end-mark" }, "ここ");
+      endMark.hidden = true;
+      board.appendChild(endMark);
+      let lastRun = null; // { program, crashAt, end }
+      let showingModel = false; // お手本を みせて いる
+      const say = (html, text) => {
+        hintBox.innerHTML = html;
         hintBox.hidden = false;
         setTimeout(() => hintBox.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
+        if (text) setTimeout(() => speak(text), 1700);
+      };
+      const icon = (c) => `<span class="card small">${CMD[c].icon}</span>`;
+      onWrong = (n) => {
+        if (!lastRun) return;
+        if (n === 1) {
+          at(endMark, lastRun.end.x, lastRun.end.y);
+          endMark.hidden = false;
+          if (lastRun.crashAt >= 0) mark = { index: lastRun.crashAt, kind: "crash" };
+          drawProgram();
+          say(lastRun.crashAt >= 0 ? "赤{あか}い カードの ところで うまく いかなかったよ" : "ロボットは「ここ」で 止{と}まったよ。🏁まで 行{い}けるかな？",
+            lastRun.crashAt >= 0 ? "あかい かーどの ところで うまく いかなかったよ" : "ろぼっとが とまった ところを みてね");
+          return;
+        }
+        const m = firstMistake(p, lastRun.program, cfg.cmds);
+        if (n === 2) {
+          mark = { index: m.index, kind: "suspect" };
+          drawProgram();
+          say(m.index < lastRun.program.length ? "光{ひか}って いる カードを 見{み}なおしてみよう" : "命令{めいれい}が たりないみたい。最後{さいご}に 何{なに}を たす？",
+            m.index < lastRun.program.length ? "ひかって いる かーどを みなおして みよう" : "めいれいが たりないみたい");
+          return;
+        }
+        // 3かいめ：1かしょ なおせば うまく いく なら、その ばしょと なおしかたを おしえる
+        const fix = n === 3 ? oneEditFix(p, lastRun.program, cfg.cmds, m.index) : null;
+        if (fix && fix.kind === "delete") {
+          mark = { index: fix.index, kind: "suspect" };
+          drawProgram();
+          say(`${fix.index + 1}番目{ばんめ}の カードを えらんで ⌫ で 消{け}して みよう`, `${fix.index + 1}ばんめの かーどを けして みよう`);
+          return;
+        }
+        if (fix) { m.index = fix.index; m.better = fix.cmd; }
+        if (n === 3 && m.better) {
+          mark = { index: m.index, kind: "suspect", better: m.better };
+          drawProgram();
+          say(`${m.index + 1}番目{ばんめ}は ${icon(m.better)} かな？`, `${m.index + 1}ばんめは ${CMD[m.better].say} かな`);
+          return;
+        }
+        showingModel = true;
+        say(`お手本{てほん}：${p.solution.map(icon).join("")}`, "おてほんを みてね");
       };
       if (hasItems) stage.append(counter);
       stage.append(board, progBox, palette, ctrl, hintBox);
@@ -160,11 +236,13 @@ function question(cfg) {
         if (running) return;
         if (!program.length) { speak(WHY.empty); return; }
         sound.tap();
+        sel = -1; mark = null; endMark.hidden = true; drawProgram();
         reset();
         setRunning(true);
         let s = startState(p);
         let i = 0;
-        const finish = (why) => {
+        const finish = (why, crashAt = -1) => {
+          lastRun = { program: program.slice(), crashAt, end: { x: s.x, y: s.y } };
           drawProgram();
           setRunning(false);
           if (!why) { robot.classList.add("happy"); ctx.answer("goal"); return; }
@@ -186,10 +264,10 @@ function question(cfg) {
               popup(s.x, s.y, "✋ 何{なに}も ないよ", "bad");
               sound.miss();
               speak("なにも ないよ");
-              timers.push(setTimeout(() => finish(r.reason), 1000));
+              timers.push(setTimeout(() => finish(r.reason, i), 1000));
             } else {
               sound.wrong();
-              finish(r.reason);
+              finish(r.reason, i);
             }
             return;
           }

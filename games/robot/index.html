@@ -64,7 +64,18 @@
       background: #eef2ff; border: 2px solid #b9c8f5; font-size: 22px; font-weight: 800; color: #3b5bdb;
     }
     .card.active { background: var(--accent); color: #fff; border-color: var(--accent); transform: scale(1.12); }
-    .card.small { width: 28px; height: 28px; font-size: 17px; display: inline-grid; margin: 2px; }
+    .card.small { width: 28px; height: 28px; font-size: 17px; display: inline-grid; margin: 2px; vertical-align: middle; }
+    button.card { width: 42px; height: 42px; padding: 0; font-family: inherit; }
+    /* えらんだ かーど（つぎに おした めいれいで おきかわる・⌫ で きえる） */
+    .card.sel { background: #fff; border: 3px solid #3b5bdb; transform: translateY(-4px); box-shadow: 0 4px 0 #b9c8f5; }
+    /* ひんと：ぶつかった かーど・みなおす かーど・たりない ところ */
+    .card.crash { background: #ffe3e3; border-color: #ff6b6b; color: #e03131; }
+    .card.suspect { border-color: #f59f00; background: #fff3bf; animation: suspect 1s ease-in-out infinite; }
+    .card.ghost { border-style: dashed; background: transparent; }
+    @keyframes suspect { 50% { transform: scale(1.15); box-shadow: 0 0 0 4px rgba(245,159,0,.25); } }
+    .end-mark { z-index: 1; font-size: 13px !important; font-weight: 800; color: #e03131; }
+    .end-mark::before { content: ""; position: absolute; inset: 8%; border: 3px dashed #ff6b6b; border-radius: 12px; }
+    .end-mark[hidden] { display: none; }
 
     .palette { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); gap: 6px; }
     .cmd {
