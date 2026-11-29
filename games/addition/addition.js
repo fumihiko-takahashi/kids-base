@@ -3,7 +3,8 @@ import { speak, numJa } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
 import { randInt, numberChoices, pick, el } from "../../js/core/util.js";
 
-const FRUITS = ["🍎", "🍊", "🍓", "🍌", "🍇", "🍑", "🍒", "🍋"];
+// さくらんぼは 1つの 絵に 実が 2つ あって 数えまちがえやすいので 使わない
+const FRUITS = ["🍎", "🍊", "🍓", "🍌", "🍇", "🍑", "🍋"];
 
 /**
  * くだものの え。さわると「いち、に、さん…」と ぜんぶを とおして かぞえてくれる。

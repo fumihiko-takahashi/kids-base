@@ -78,9 +78,9 @@ function ruleIcon(rule) {
 /**
  * わけよう の 1かい ぶん。はこ2つ（あかい まる／あおい ほし など）に、いろと かたちが ぎゃくの カード（あおい まる など）を いれる。
  * ルールが いろ なら いろが おなじ はこ、かたち なら かたちが おなじ はこ。
- * framed：カードに わくが ある（ふたつの ルールの とき、わくあり＝かたち）
+ * sign：カードの うえに ルールの かんばんを だす（ふたつの ルール：まいかい かんばんを みて きりかえる）
  */
-function sortTrial({ rule, announce, framed = false, intro = "", hideRule = false }) {
+function sortTrial({ rule, announce, intro = "", sign = false }) {
   const [c1, c2] = shuffle(COLORS).slice(0, 2).map((c) => c.id);
   const [s1, s2] = shuffle(SHAPES).slice(0, 2).map((s) => s.id);
   const boxes = [tok({ color: c1, shape: s1 }), tok({ color: c2, shape: s2 })];
@@ -89,10 +89,10 @@ function sortTrial({ rule, announce, framed = false, intro = "", hideRule = fals
   const card = tok({ color: boxes[k].color, shape: boxes[1 - k].shape });
   const answer = rule === "color" ? k : 1 - k;
   return {
-    speech: intro || (announce ? `こんどは ${RULE_SAY[rule]}で わけよう！` : ""),
-    // ふたつの ルール：どちらの ルールかは かかない（わくを みて じぶんで きめる）
-    prompt: hideRule
-      ? `どっちの ルール？<span class="legend"><span class="sort-card mini">${tokSVG(tok({ color: "green", shape: "circle", size: 1 }))}</span>わく なし ＝ ${RULE_NAME.color}　<span class="sort-card mini framed">${tokSVG(tok({ color: "green", shape: "circle", size: 1 }))}</span>わく あり ＝ ${RULE_NAME.shape}</span>`
+    speech: intro || (announce ? `こんどは ${RULE_SAY[rule]}で わけよう！` : sign ? `${RULE_SAY[rule]}！` : ""),
+    // ふたつの ルール：もんだいぶんでは なく、カードの うえの かんばんで ルールを しらせる
+    prompt: sign
+      ? `かんばんの ルールで わけよう<span class="hint">いろ の かんばん → 同{おな}じ 色{いろ}へ／かたち の かんばん → 同{おな}じ 形{かたち}へ</span>`
       : `${ruleIcon(rule)}<span>${RULE_NAME[rule]}で わけよう</span>${announce ? `<span class="hint switch">ルールが かわったよ！</span>` : `<span class="hint">同{おな}じ ${RULE_NAME[rule]}の はこに 入{い}れてね</span>`}`,
     choiceClass: "boxes",
     choices: boxes.map((b, i) => ({ value: i, label: `<span class="box">${tokSVG(b)}</span>` })),
@@ -100,27 +100,67 @@ function sortTrial({ rule, announce, framed = false, intro = "", hideRule = fals
     quiet: true,
     wrongSpeech: () => `${RULE_SAY[rule]}で わけるよ`,
     render(stage) {
-      stage.append(el("div", { class: "card-area" }, `<span class="sort-card${framed ? " framed" : ""}">${tokSVG(card)}</span>`));
+      stage.append(el("div", { class: "card-area" }, `${sign ? ruleSign(rule) : ""}<span class="sort-card">${tokSVG(card)}</span>`));
       if (announce) { const pl = stage.closest(".play"); pl?.classList.add("flash-rule"); setTimeout(() => pl?.classList.remove("flash-rule"), 1600); }
     },
   };
 }
 
-// ---------- あべこべ（おひさま と つき） ----------
-const SUN = `<svg viewBox="0 0 60 60" aria-hidden="true"><g stroke="#f59f00" stroke-width="4" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<line x1="30" y1="5" x2="30" y2="12" transform="rotate(${a} 30 30)"/>`).join("")}</g><circle cx="30" cy="30" r="13" fill="#ffd43b"/></svg>`;
-const MOON = `<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M38 8 A23 23 0 1 0 52 40 A18 18 0 1 1 38 8 Z" fill="#ffe066" stroke="#f2c94c" stroke-width="2"/><circle cx="14" cy="14" r="2" fill="#ffe066"/><circle cx="50" cy="12" r="1.6" fill="#ffe066"/></svg>`;
-function oppositeTrial({ first }) {
-  const show = pick(["sun", "moon"]);
+// ---------- あべこべ（はんたいを おす） ----------
+// 「おおきい ⇄ ちいさい」「うえ ⇄ した」「ひだり ⇄ みぎ」「たくさん ⇄ ひとつ」。
+// でた ものと おなじ ものを おしたく なる きもちを おさえて、はんたいを おす。くみあわせは まいかい かわる。
+const ARROW = (rot) => `<svg viewBox="0 0 60 60" aria-hidden="true"><g transform="rotate(${rot} 30 30)"><path d="M30 6 L50 28 L37 28 L37 54 L23 54 L23 28 L10 28 Z" fill="#4dabf7" stroke="#1c7ed6" stroke-width="2" stroke-linejoin="round"/></g></svg>`;
+const DOTS = (n) => `<svg viewBox="0 0 60 60" aria-hidden="true">${(n === 1 ? [[30, 30]] : [[16, 16], [44, 16], [30, 30], [16, 44], [44, 44]]).map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${n === 1 ? 11 : 9}" fill="#f783ac"/>`).join("")}</svg>`;
+const BALL = (r) => `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="${r}" fill="#ffa94d" stroke="#e8590c" stroke-width="2"/></svg>`;
+const PAIRS = [
+  { id: "size", a: { word: "おおきい", art: BALL(26) }, b: { word: "ちいさい", art: BALL(10) } },
+  { id: "updown", a: { word: "うえ", art: ARROW(0) }, b: { word: "した", art: ARROW(180) } },
+  { id: "leftright", a: { word: "ひだり", art: ARROW(-90) }, b: { word: "みぎ", art: ARROW(90) } }, // ひだりの ボタンは ひだりに おく
+  { id: "many", a: { word: "たくさん", art: DOTS(5) }, b: { word: "ひとつ", art: DOTS(1) } },
+];
+function oppositeTrial({ first, pair }) {
+  const showA = Math.random() < 0.5;
+  const shown = showA ? pair.a : pair.b, other = showA ? pair.b : pair.a;
   return {
-    speech: first ? "おひさまが でたら つきを、つきが でたら おひさまを おしてね。 はんたいだよ！" : "",
-    prompt: `あべこべ！ はんたいを おそう<span class="hint">おひさま → つき、つき → おひさま</span>`,
-    choiceClass: "sky",
-    choices: [{ value: "sun", label: `<span class="sky-btn day">${SUN}</span>` }, { value: "moon", label: `<span class="sky-btn night">${MOON}</span>` }],
-    answer: show === "sun" ? "moon" : "sun",
+    speech: first ? `でた ものの はんたいを おしてね。${pair.a.word} が でたら ${pair.b.word}。 ${shown.word}！` : `${shown.word}！`,
+    prompt: `あべこべ！ はんたいを おそう<span class="hint">${pair.a.word} ⇄ ${pair.b.word}</span>`,
+    choiceClass: "opp",
+    choices: [pair.a, pair.b].map((x) => ({ value: x.word, label: `<span class="opp-btn">${x.art}<b>${x.word}</b></span>` })),
+    answer: other.word,
     quiet: true,
-    wrongSpeech: () => "はんたいだよ",
-    render(stage) { stage.append(el("div", { class: "sky-card " + (show === "sun" ? "day" : "night") }, show === "sun" ? SUN : MOON)); },
+    quietText: `〇 ${shown.word} の はんたいは ${other.word}`,
+    wrongSpeech: () => `${shown.word} の はんたいは ${other.word} だよ`,
+    render(stage) { stage.append(el("div", { class: "opp-card" }, `${shown.art}<b>${shown.word}</b>`)); },
   };
+}
+/** くみあわせを まぜる（おなじ くみあわせが 3かい つづかない） */
+function oppositeSet(n) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    let p;
+    do { p = pick(PAIRS); } while (out.length >= 2 && out[out.length - 1] === p && out[out.length - 2] === p);
+    out.push(p);
+  }
+  return out.map((pair, i) => oppositeTrial({ first: i === 0 || pair !== out[i - 1], pair }));
+}
+
+// ---------- ルールの かんばん（ふたつの ルール） ----------
+/** カードの うえに だす かんばん：いろ（いろの まる3つ）／かたち（はいいろの かたち3つ） */
+function ruleSign(rule) {
+  return `<span class="rule-sign ${rule}">${ruleIcon(rule)}<b>${rule === "color" ? "いろ" : "かたち"}</b></span>`;
+}
+
+/** ルール チェンジ：10かいの うちに 2〜3かい ルールが かわる（1つの まとまりは 2かい いじょう） */
+function changeSet(n = 10) {
+  const switches = randInt(2, 3);
+  const cuts = new Set();
+  while (cuts.size < switches) { const c = randInt(2, n - 2); if ([...cuts].every((x) => Math.abs(x - c) >= 2)) cuts.add(c); }
+  let rule = pick(["color", "shape"]);
+  return Array.from({ length: n }, (_, i) => {
+    const announce = cuts.has(i);
+    if (announce) rule = rule === "color" ? "shape" : "color";
+    return sortTrial({ rule, announce, intro: i === 0 ? `まずは ${RULE_SAY[rule]}で わけよう。とちゅうで ルールが かわるよ` : "" });
+  });
 }
 
 // ---------- れべる ----------
@@ -130,15 +170,17 @@ runGame("rules", {
   "2": { questionCount: TRIALS, makeQuestions: seq((i) => signalTrial({ mode: "gonogo", first: i === 0 })) },
   "3": { questionCount: TRIALS, makeQuestions: seq((i) => sortTrial({ rule: "color", intro: i === 0 ? "いろが おなじ はこに いれてね" : "" })) },
   "4": { questionCount: TRIALS, makeQuestions: seq((i) => sortTrial({ rule: "shape", intro: i === 0 ? "かたちが おなじ はこに いれてね" : "" })) },
-  // さいしょは いろ、5かいめから かたちに きりかわる
-  "5": { questionCount: TRIALS, makeQuestions: seq((i) => sortTrial({ rule: i < 4 ? "color" : "shape", announce: i === 4, intro: i === 0 ? "まずは いろで わけよう" : "" })) },
-  "6": { questionCount: TRIALS, makeQuestions: seq((i) => oppositeTrial({ first: i === 0 })) },
-  // わくが ある カードは かたち、わくが ない カードは いろ
+  // 10かいの うちに 2〜3かい ルールが かわる
+  "5": { questionCount: 10, makeQuestions: () => changeSet(10) },
+  "6": { questionCount: TRIALS, makeQuestions: () => oppositeSet(TRIALS) },
+  // カードの うえの かんばんで ルールが きまる（まいかい かわる かも）
   "7": {
     questionCount: TRIALS,
-    makeQuestions: seq((i) => {
-      const framed = i === 0 ? false : i === 1 ? true : Math.random() < 0.5;
-      return sortTrial({ rule: framed ? "shape" : "color", framed, hideRule: true, intro: i === 0 ? "わくの ない カードは いろで、わくの ある カードは かたちで わけてね" : "" });
-    }),
+    makeQuestions: () => {
+      // かんばんが かわる かいすうを 3かい いじょうに する
+      let rules;
+      do { rules = Array.from({ length: TRIALS }, () => pick(["color", "shape"])); } while (rules.filter((r, i) => i && r !== rules[i - 1]).length < 3);
+      return rules.map((rule, i) => sortTrial({ rule, sign: true, intro: i === 0 ? `カードの うえの かんばんを みてね。いろ なら おなじ いろ、かたち なら おなじ かたちの はこに いれよう。${RULE_SAY[rule]}！` : "" }));
+    },
   },
 });

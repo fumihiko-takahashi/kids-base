@@ -51,15 +51,21 @@
     .choices.boxes .choice { min-height: 120px; padding: 8px; background: #fff4e6; border-color: #ffd8a8; }
     .box { display: grid; place-items: center; }
     .box .tok { width: 70px; height: 70px; }
+    /* ルールの かんばん（ふたつの ルール） */
+    .card-area { display: flex; flex-direction: column; align-items: center; gap: 0; }
+    .rule-sign { display: flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 16px 16px 6px 6px; font-size: 26px; font-weight: 800; color: #fff; box-shadow: var(--shadow); position: relative; z-index: 1; margin-bottom: -6px; animation: pop .3s; }
+    .rule-sign.color { background: #e8590c; }
+    .rule-sign.shape { background: #5f3dc4; }
+    .rule-sign .rule-icon { background: #fff; border-radius: 10px; padding: 3px 5px; }
+    .rule-sign .rule-icon .tok { width: 24px; height: 24px; }
     /* あべこべ */
-    .sky-card { width: 150px; height: 150px; border-radius: 24px; display: grid; place-items: center; box-shadow: var(--shadow); }
-    .sky-card svg { width: 110px; height: 110px; }
-    .day { background: #a5d8ff; }
-    .night { background: #364fc7; }
-    .choices.sky { grid-template-columns: 1fr 1fr; }
-    .choices.sky .choice { padding: 6px; min-height: 110px; }
-    .sky-btn { display: grid; place-items: center; border-radius: 16px; width: 100%; height: 100%; }
-    .sky-btn svg { width: 74px; height: 74px; }
+    .opp-card { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 150px; padding: 12px; border-radius: 24px; background: var(--surface); box-shadow: var(--shadow); }
+    .opp-card svg { width: 100px; height: 100px; }
+    .opp-card b, .opp-btn b { font-size: 22px; }
+    .choices.opp { grid-template-columns: 1fr 1fr; }
+    .choices.opp .choice { padding: 8px; min-height: 120px; }
+    .opp-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .opp-btn svg { width: 64px; height: 64px; }
   </style>
 </head>
 <body class="theme-rules">

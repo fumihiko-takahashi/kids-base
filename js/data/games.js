@@ -180,9 +180,9 @@ export const GAMES = [
       { id: "2", name: "赤{あか}は とまれ", desc: "赤{あか}の ときは がまん", skills: S(["executive.inhibition", "executive.selective_attention"], ["reasoning.conditional"]) },
       { id: "3", name: "色{いろ}で わけよう", desc: "同{おな}じ 色{いろ}の はこへ", skills: S(["executive.selective_attention", "reasoning.classification"], ["perception.visual_discrimination"]) },
       { id: "4", name: "形{かたち}で わけよう", desc: "同{おな}じ 形{かたち}の はこへ", skills: S(["executive.selective_attention", "reasoning.classification"], ["perception.visual_discrimination"]) },
-      { id: "5", name: "ルール チェンジ", desc: "とちゅうで 色{いろ}から 形{かたち}に かわるよ", skills: S(["executive.flexibility"], ["executive.inhibition", "executive.working_memory"]) },
-      { id: "6", name: "あべこべ", desc: "おひさまなら つき、つきなら おひさま", skills: S(["executive.inhibition"], ["executive.working_memory"]) },
-      { id: "7", name: "ふたつの ルール", desc: "わくが あったら 形{かたち}、なかったら 色{いろ}", skills: S(["executive.flexibility", "executive.working_memory"], ["reasoning.conditional", "executive.inhibition"]) },
+      { id: "5", name: "ルール チェンジ", desc: "とちゅうで ルールが 2〜3かい かわるよ", skills: S(["executive.flexibility"], ["executive.inhibition", "executive.working_memory"]) },
+      { id: "6", name: "あべこべ", desc: "おおきい なら ちいさい。はんたいを おそう", skills: S(["executive.inhibition"], ["executive.working_memory"]) },
+      { id: "7", name: "ふたつの ルール", desc: "かんばんの ルールで わけよう", skills: S(["executive.flexibility", "executive.working_memory"], ["reasoning.conditional", "executive.inhibition"]) },
     ],
   },
   {
