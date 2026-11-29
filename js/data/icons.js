@@ -7,6 +7,16 @@ import { front as robotFront } from "./robot-art.js";
 const svg = (body) => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 
 export const ICONS = {
+  // ことば：ふきだしと「あ」
+  words: svg(`
+    <path d="M8 10 H56 Q60 10 60 14 V42 Q60 46 56 46 H26 L14 56 L16 46 H8 Q4 46 4 42 V14 Q4 10 8 10 Z" fill="#1971c2"/>
+    <path d="M22 21 H40 M31 16 V39 M38 26 Q20 26 21 35 Q22 41 30 38 Q40 34 41 27 Q47 31 43 37" stroke="#fff" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`),
+  // おはなし：ひらいた えほん
+  story: svg(`
+    <path d="M32 16 Q20 8 5 11 V51 Q20 48 32 56 Z" fill="#f3d9fa" stroke="#9c36b5" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M32 16 Q44 8 59 11 V51 Q44 48 32 56 Z" fill="#fff" stroke="#9c36b5" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="18" cy="26" r="5" fill="#ffd43b"/><path d="M9 44 Q15 34 21 40 Q25 36 29 42 V48 Q20 46 9 47 Z" fill="#69db7c"/>
+    <path d="M38 22 H53 M38 29 H53 M38 36 H50 M38 43 H52" stroke="#cc5de8" stroke-width="2.5" stroke-linecap="round"/>`),
   // きおく：ふせた カードと めくれた カード
   memory: svg(`
     <rect x="6" y="14" width="24" height="34" rx="5" fill="#d6336c" transform="rotate(-8 18 31)"/>
