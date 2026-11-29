@@ -25,6 +25,7 @@ const RETRY = ["おしい！ もう一度{いちど}", "ちがうよ。 もう�
  *   render?(stage, ctx), // 絵などを stage に描く。ctx.ready() で選択肢を出す（deferChoices のとき）
  *   deferChoices?
  *   reveal?() -> Promise // あると「1回だけ こたえる」もーど。こたえたあと これで こたえあわせを みせる
+ *   revealText?: { during, ok, ng, wait? } // reveal もーどの ことば（なければ「かぞえて みよう」「N個だったね」）
  *   // render の ctx.answer(value) で、ぼたん いがい（ちずの たっぷ など）からも こたえられる
  *   choiceClass?: "list"  // なまえ など ながい もじの せんたくしを たてに ならべる
  *   correctNote?         // せいかいの あとに みせる せつめい（HTML）。「つぎへ」ぼたんで すすむ
@@ -209,12 +210,22 @@ export function runGame(gameId, logic) {
             if (!ok) mistakes++; else firstTry++;
             b.classList.add("picked");
             sound.tap();
-            feedback.textContent = "数{かぞ}えて みよう！"; feedback.className = "feedback";
+            const rt = q.revealText || {}; // こたえあわせの ことば（なければ かぞえる もんだい よう）
+            feedback.textContent = rt.during || "数{かぞ}えて みよう！"; feedback.className = "feedback";
             const mine = session;
             await q.reveal();
             if (mine !== session) return; // とちゅうで もどった
             const right = buttons.find((x, i) => String(q.choices[i].value) === String(q.answer));
             b.classList.remove("picked");
+            if (rt.ok) {
+              right.classList.add("correct");
+              if (ok) { sound.correct(); confetti(18); feedback.className = "feedback good"; }
+              else { b.classList.add("wrong"); sound.wrong(); feedback.className = "feedback bad"; }
+              feedback.textContent = ok ? rt.ok : rt.ng;
+              speak(ok ? rt.ok : rt.ng);
+              setTimeout(() => { if (mine !== session) return; index++; index < questions.length ? showQuestion() : finish(); }, rt.wait || 2600);
+              return;
+            }
             right.classList.add("correct");
             if (ok) {
               sound.correct(); confetti(18);
