@@ -29,7 +29,8 @@ const I = {
   apple: item(apple(20, 22, 9)),
   flowers: item(appleTree(20, 40, 0)),
   castle: item(sandCastle(20, 34)),
-  wave: item(wave(26, 30, false)),
+  // うみ と まるく まく おおきな なみ（ちいさい えでも なみと わかる ように）
+  wave: item(`<rect x="0" y="28" width="40" height="12" fill="#74c0fc"/><path d="M3 30 C6 12 22 4 33 12 C35 14 35 18 32 19 C29 15 22 15 21 21 C20 25 24 28 28 28 L38 28 L38 34 L3 34 Z" fill="#339af0"/><path d="M12 15 C18 9 27 8 32 13" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M6 36 q3 -2 6 0 q3 2 6 0 M22 37 q3 -2 6 0 q3 2 6 0" fill="none" stroke="#fff" stroke-width="1.3"/>`),
 };
 
 // ⚠️ order：じゅんばんが 1つに きまる おはなし だけ true（もとに もどらない へんか：めが でる・とける・たべて へる・あける…）。
@@ -202,7 +203,14 @@ export const STORIES = [
 const WHO = { bear: "くまさん", rabbit: "うさぎさん", cat: "ねこさん" };
 const THING = { ball: { name: "ボール", draw: (x, y) => ball(x, y, "#fa5252", 6) }, cookie: { name: "クッキー", draw: cookie }, fish: { name: "おさかな", draw: fish } };
 // in：ものを いれた ときの たかさ（いれものの ふちから すこし みえる ところ）
-const CONT = { basket: { name: "かご", draw: basket, in: 51 }, box: { name: "はこ", draw: box, in: 50 }, jar: { name: "びん", draw: jar, in: 43 } };
+const CONT = { basket: { name: "かご", draw: basket, in: 51 }, box: { name: "はこ", draw: box, in: 50 }, jar: { name: "つぼ", draw: jar, in: 43 } };
+/** うごかした みち（てんせん ＋ さきに やじるし） */
+function moveArrow(x1, x2) {
+  const mx = (x1 + x2) / 2, ex = x2 + (x2 > x1 ? -4 : 4), ey = 33; // ものの すこし てまえで とまる
+  const dx = ex - mx, dy = ey - 18, l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l; // さきの むき
+  const bx = ex - ux * 6, by = ey - uy * 6, px = -uy * 4, py = ux * 4;
+  return `<path d="M${x1} 40 Q${mx} 18 ${bx} ${by}" fill="none" stroke="#495057" stroke-width="1.6" stroke-dasharray="2 2"/><path d="M${ex} ${ey} L${bx + px} ${by + py} L${bx - px} ${by - py} Z" fill="#495057"/>`;
+}
 export function beliefStory(a, b, thing, c1, c2, swap = Math.random() < 0.5) {
   const T = THING[thing], C1 = CONT[c1], C2 = CONT[c2];
   // いれものの ひだり・みぎは ランダム（「いつも ひだりが せいかい」に ならない ように）
@@ -211,7 +219,7 @@ export function beliefStory(a, b, thing, c1, c2, swap = Math.random() < 0.5) {
     id: `belief-${a}-${b}-${thing}-${c1}-${c2}`,
     scenes: [
       { art: scene("room", animal(a, 30, 46) + T.draw(x1, C1.in) + C1.draw(x1, 58) + C2.draw(x2, 58)), say: `${WHO[a]}が ${T.name}を ${C1.name}に いれて、おそとへ でかけたよ。` },
-      { art: scene("room", animal(b, 30, 46) + T.draw(x2, C2.in) + C1.draw(x1, 58) + C2.draw(x2, 58) + `<path d="M${x1} 44 Q${(x1 + x2) / 2} 26 ${x2} 44" fill="none" stroke="#495057" stroke-width="1.6" stroke-dasharray="2 2"/>`), say: `${WHO[a]}が いない あいだに、${WHO[b]}が ${T.name}を ${C2.name}に うつしたよ。` },
+      { art: scene("room", animal(b, 30, 46) + T.draw(x2, C2.in) + C1.draw(x1, 58) + C2.draw(x2, 58) + moveArrow(x1, x2)), say: `${WHO[a]}が いない あいだに、${WHO[b]}が ${T.name}を ${C2.name}に うつしたよ。` },
       { art: scene("room", animal(a, 30, 46) + C1.draw(x1, 58) + C2.draw(x2, 58) + `<text x="40" y="22" font-size="14" font-weight="bold" fill="#9c36b5">？</text>`), say: `${WHO[a]}が かえって きたよ。${T.name}で あそぼう。` },
     ],
     belief: { q: `${WHO[a]}は どこを さがすかな？`, choices: [c1, c2], answer: c1, note: `${WHO[a]}は、${T.name}を うごかした ところを みて いないね。だから ${C1.name}を さがすよ` },
