@@ -7,6 +7,15 @@ import { front as robotFront } from "./robot-art.js";
 const svg = (body) => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 
 export const ICONS = {
+  // きまりを みつけよう：くりかえしの ならび と ？
+  pattern: svg(`
+    <rect x="3" y="14" width="58" height="36" rx="9" fill="#e6fcf5" stroke="#12b886" stroke-width="2.5"/>
+    <circle cx="14" cy="32" r="7" fill="#ef4444"/>
+    <path d="M26 39 L32 25 L38 39 Z" fill="#3b82f6"/>
+    <circle cx="50" cy="32" r="7" fill="#ef4444"/>
+    <rect x="42" y="2" width="20" height="16" rx="5" fill="#12b886"/>
+    <path d="M49 7.5 Q49 5 52 5 Q55 5 55 7.5 Q55 9.5 52.5 10.5 L52.5 12" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <circle cx="52.5" cy="15" r="1.3" fill="#fff"/>`),
   // ロボット ゲームの しょうめんの ロボット（ゲームの なかと おなじ え）
   robot: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${robotFront()}</svg>`,
   // ---------- たてもの（せかい） ----------

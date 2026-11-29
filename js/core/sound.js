@@ -32,6 +32,8 @@ function tone(freq, start, dur, type = "sine", vol = 0.25) {
 
 export const sound = {
   tap() { tone(660, 0, 0.08, "triangle", 0.15); },
+  /** 音の 高さを 指定して 鳴らす（ならべた ものごとに ちがう 音） */
+  note(freq) { tone(freq, 0, 0.16, "triangle", 0.16); },
   correct() { tone(988, 0, 0.15, "triangle"); tone(1319, 0.12, 0.3, "triangle"); },
   wrong() { tone(330, 0, 0.18, "sine", 0.18); tone(262, 0.15, 0.25, "sine", 0.18); },
   /** ものを ひろった（きらきら） */

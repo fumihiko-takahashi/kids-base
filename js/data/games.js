@@ -150,6 +150,24 @@ export const GAMES = [
       { id: "5", name: "ロボット 名人{めいじん}", desc: "5×5・壁{かべ}・星{ほし} 2個{こ}", skills: S(["executive.planning", "executive.problem_solving"], ["executive.working_memory", "creativity_inquiry.trial_error"]) },
     ],
   },
+  {
+    id: "patterns",
+    name: "きまりを 見{み}つけよう",
+    sub: "つぎは 何{なに}かな？",
+    emoji: "svg:pattern",
+    color: "#12b886",
+    path: "games/patterns/index.html",
+    levels: [
+      { id: "1", name: "つぎの 色{いろ}", desc: "あか あお あか あお…つぎは？", skills: S(["reasoning.pattern"], ["perception.visual_discrimination", "executive.working_memory"]) },
+      { id: "2", name: "つぎの 形{かたち}", desc: "形{かたち}の くりかえし", skills: S(["reasoning.pattern"], ["perception.visual_discrimination", "executive.working_memory"]) },
+      { id: "3", name: "ぬけているのは？", desc: "まんなかの ？に 入{はい}るのは どれ？", skills: S(["reasoning.induction", "reasoning.pattern"], ["executive.working_memory"]) },
+      { id: "4", name: "だんだん かわる", desc: "大{おお}きく なる・ふえる きまり", skills: S(["reasoning.seriation", "reasoning.induction"], ["numerical.comparison", "numerical.counting"]) },
+      { id: "5", name: "なかまはずれ", desc: "1つだけ ちがうのは どれ？", skills: S(["reasoning.classification"], ["perception.feature_extraction", "executive.flexibility"]) },
+      { id: "6", name: "同{おな}じ へんか", desc: "上{うえ}と 同{おな}じ ように かわると？", skills: S(["reasoning.analogy"], ["perception.feature_extraction"]) },
+      { id: "7", name: "ちがう もので 同{おな}じ きまり", desc: "色{いろ}の きまりと 同{おな}じ 形{かたち}の ならび", skills: S(["reasoning.abstraction", "reasoning.pattern"], ["reasoning.analogy"]) },
+      { id: "8", name: "きまりを つくろう", desc: "自分{じぶん}で くりかえしを つくる", skills: S(["creativity_inquiry.construction", "reasoning.pattern"], ["creativity_inquiry.self_directed", "creativity_inquiry.trial_error"]) },
+    ],
+  },
 ];
 
 /** トップ画面に「じゅんびちゅう」として出すもの（記録はない） */
