@@ -7,6 +7,12 @@ import { front as robotFront } from "./robot-art.js";
 const svg = (body) => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 
 export const ICONS = {
+  // きおく：ふせた カードと めくれた カード
+  memory: svg(`
+    <rect x="6" y="14" width="24" height="34" rx="5" fill="#d6336c" transform="rotate(-8 18 31)"/>
+    <path d="M12 24 L24 24 M12 31 L24 31 M12 38 L24 38" stroke="#faa2c1" stroke-width="2.5" stroke-linecap="round" transform="rotate(-8 18 31)"/>
+    <rect x="32" y="12" width="26" height="36" rx="5" fill="#fff" stroke="#d6336c" stroke-width="3" transform="rotate(8 45 30)"/>
+    <path d="M45 21 L48.5 28.5 L56.5 29.3 L50.5 34.6 L52.3 42.5 L45 38.4 L37.7 42.5 L39.5 34.6 L33.5 29.3 L41.5 28.5 Z" fill="#facc15" transform="rotate(8 45 30)"/>`),
   // しんごうと ルール：あおが ついた しんごう
   signal: svg(`
     <rect x="28" y="40" width="8" height="22" rx="2" fill="#6b7280"/>
