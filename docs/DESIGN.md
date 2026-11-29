@@ -1,5 +1,7 @@
 # kids-base 設計書
 
+> 教育設計方針は [LEARNING_DESIGN.md](LEARNING_DESIGN.md)、ゲームと対象能力の対応は [GAME_CATALOG.md](GAME_CATALOG.md) を参照。この文書は技術設計。
+
 遊びながら学べる子ども向け学習サイト「キッズベース」。GitHub Pages（`https://<user>.github.io/kids-base/`）で公開する。
 
 ---
