@@ -61,16 +61,28 @@ export function createSvgMap(container, { viewBox, paths: pathData, backdrop, gr
     if (!ctm) return;
     const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
     const scale = Math.hypot(ctm.a, ctm.b) || 1; // svg の 1 が がめんで なん px か
-    let best = null, bestD = Infinity;
+    // そとがわの しかく（bbox）は しまの ある くにでは とても おおきいので、ふるい おとし だけに つかう。
+    // ほんとうの きょりは、ふとい ふちどりを いちじてきに つけて、その ふちに タップが はいるか（isPointInStroke）で しらべる。
+    const near = [];
     for (const [code, p] of Object.entries(paths)) {
       if (p.classList.contains("off")) continue;
-      const b = p.getBBox();
-      const dx = Math.max(b.x - pt.x, 0, pt.x - (b.x + b.width));
-      const dy = Math.max(b.y - pt.y, 0, pt.y - (b.y + b.height));
-      const d = Math.hypot(dx, dy) * scale;
-      if (d < bestD) { bestD = d; best = code; }
+      const bb = p.getBBox();
+      const dx = Math.max(bb.x - pt.x, 0, pt.x - (bb.x + bb.width));
+      const dy = Math.max(bb.y - pt.y, 0, pt.y - (bb.y + bb.height));
+      if (Math.hypot(dx, dy) * scale <= NEAR_PX) near.push([code, p]);
     }
-    if (best && bestD <= NEAR_PX) onTap(best);
+    if (!near.length) return;
+    const sp = svg.createSVGPoint(); sp.x = pt.x; sp.y = pt.y;
+    for (const r of [6, 12, 18, NEAR_PX]) { // ちかい じゅんに しらべる
+      for (const [code, p] of near) {
+        const old = p.style.strokeWidth;
+        p.style.strokeWidth = String((2 * r) / scale);
+        let hit = false;
+        try { hit = p.isPointInFill(sp) || p.isPointInStroke(sp); } catch {}
+        p.style.strokeWidth = old;
+        if (hit) { onTap(code); return; }
+      }
+    }
   });
 
   function show(groups, { fit } = {}) {

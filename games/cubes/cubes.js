@@ -1,8 +1,9 @@
 import { runGame } from "../../js/core/game.js";
 import { sound } from "../../js/core/sound.js";
+import { speak } from "../../js/core/speech.js";
 import { randInt, numberChoices, pick, shuffle } from "../../js/core/util.js";
 import { createScene } from "./scene.js";
-import { el } from "../../js/core/util.js";
+import { el, later } from "../../js/core/util.js";
 
 const COLORS = ["#ff8a80", "#ffd54f", "#81d4fa", "#a5d6a7", "#ce93d8", "#ffab91", "#90caf9"];
 
@@ -284,13 +285,19 @@ function buildQuestion(i) {
   let model = null, me = null;
   return {
     key: keyOf(target),
-    speech: "おてほんと おなじ かたちを つくろう。マスを おすと キューブが のるよ",
+    goal: JSON.stringify(h),
+    // はじめの もんだい だけ、ボタンの つかいかたも よむ
+    speech: i === 0 ? "おてほんと おなじ かたちを つくろう。マスを おすと キューブが のるよ。まちがえたら、へらす を おしてから マスを おすと とれるよ。できたら、できた を おしてね" : "おてほんと おなじ かたちを つくろう",
     prompt: `お手本{てほん}と 同{おな}じ 形{かたち}を つくろう<span class="hint">マスを 押{お}すと キューブが 1こ のるよ</span>`,
     choices: [],
     answer: "ok",
     correctSpeech: "おなじ かたちが できたね",
     wrongSpeech: () => "ちがう ところが あるよ。よく くらべて みてね",
-    onWrong(n) { if (n >= 2) { const t = document.querySelector(".build-hint"); if (t) { t.hidden = false; } } },
+    onWrong(n) {
+      if (n < 2) return;
+      const t = document.querySelector(".build-hint");
+      if (t) { t.hidden = false; later(() => { speak(t.textContent); t.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 1500); }
+    },
     render(stage, ctx) {
       const pair = el("div", { class: "build-pair" });
       const left = el("div", { class: "build-view" }), right = el("div", { class: "build-view mine" });
@@ -304,7 +311,7 @@ function buildQuestion(i) {
       right.querySelector(".cube-wrap").append(el("span", { class: "label-tag" }, "つくった 形{かたち}"));
 
       const grid = el("div", { class: "build-grid", style: `grid-template-columns:repeat(${size}, 1fr);width:min(100%, ${size === 2 ? 160 : 216}px)`, "data-goal": JSON.stringify(h) }); // data-goal は てすと よう
-      let removing = false;
+      let removing = false, finished = false;
       const cells = [];
       const refresh = () => {
         me.setCubes(withColor(heightsToList(mine), color));
@@ -318,7 +325,15 @@ function buildQuestion(i) {
       for (let y = size - 1; y >= 0; y--) for (let x = 0; x < size; x++) {
         const b = el("button", { class: "bcell", "aria-label": "マス" });
         b.addEventListener("click", () => {
-          if (removing) { if (!mine[x][y]) return; mine[x][y]--; }
+          if (finished) return; // せいかい したら もう かえない
+          if (removing && !mine[x][y]) {
+            // へらす ままで からの マスを おした → つむ に もどす（「へらす」の まま こまらない ように）
+            removing = false; minus.classList.remove("on"); grid.classList.remove("removing");
+            speak("へらす は おわり。また つめるよ");
+            sound.tap();
+            return;
+          }
+          if (removing) { mine[x][y]--; }
           else { if (mine[x][y] >= BUILD_MAX) return; mine[x][y]++; }
           sound.tap();
           refresh();
@@ -329,9 +344,16 @@ function buildQuestion(i) {
       const minus = el("button", { class: "bbtn minus" }, "− へらす");
       minus.addEventListener("click", () => { removing = !removing; minus.classList.toggle("on", removing); grid.classList.toggle("removing", removing); sound.tap(); });
       const done = el("button", { class: "bbtn done" }, "できた！");
+      let lastTry = null;
       done.addEventListener("click", () => {
+        if (finished) return;
         const now = heightsToList(mine);
-        ctx.answer(now.length && sameShape(now, target) ? "ok" : "ng");
+        // まだ なにも つんで いない・まえと おなじ かたちの ときは まちがいに かぞえない
+        if (!now.length) { speak("まず マスを おして キューブを つもう"); return; }
+        const k = keyOf(now);
+        if (k === lastTry) { speak("さっきと おなじ かたち だよ。どこか かえて みよう"); return; }
+        lastTry = k;
+        if (sameShape(now, target)) { finished = true; ctx.answer("ok"); } else ctx.answer("ng");
       });
       const row = el("div", { class: "build-row" });
       row.append(minus, done);
@@ -350,5 +372,5 @@ runGame("cubes", {
   "5": { questionCount: 5, makeQuestions: make(bigMountain, "かくれた キューブが いっぱい！ 回{まわ}して 見{み}てね") },
   "6": { questionCount: 5, makeQuestions: (n) => Array.from({ length: n }, (_, i) => rotationQuestion(i < 2 ? { min: 4, max: 4 } : { min: 4, max: 5 })) },
   "7": { questionCount: 5, makeQuestions: (n) => Array.from({ length: n }, (_, i) => topViewQuestion(i < 2 ? { min: 4, max: 5 } : { min: 5, max: 7 })) },
-  "8": { questionCount: 5, makeQuestions: (n) => Array.from({ length: n }, (_, i) => buildQuestion(i)) },
+  "8": { questionCount: 5, makeQuestions: (n) => { const out = []; for (let g = 0; out.length < n && g < 200; g++) { const q = buildQuestion(out.length); if (!out.some((o) => sameShape(heightsToList(JSON.parse(o.goal)), heightsToList(JSON.parse(q.goal))))) out.push(q); } return out; } },
 });

@@ -111,7 +111,7 @@ function missingQuestion() {
   return {
     key: `m${total}:${a}`,
     speech: `${numJa(a)}こ と、はこの なか。ぜんぶで ${numJa(total)}こ だよ。はこの なかは いくつ かな？`,
-    prompt: `<span class="big" style="font-size:44px;white-space:nowrap">${a} + <span class="qbox">？</span> = ${total}</span><span class="hint">ぜんぶで ${total}こ。はこの なかは いくつ？</span>`,
+    prompt: `<span class="big" style="font-size:clamp(28px, 10vw, 44px);white-space:nowrap">${a} + <span class="qbox">？</span> = ${total}</span><span class="hint">ぜんぶで ${total}こ。はこの なかは いくつ？</span>`,
     choices: numberChoices(b, 3, 1, 10).map((v) => ({ value: v, label: v })),
     answer: b,
     correctSpeech: `${numJa(a)} たす ${numJa(b)} は ${numJa(total)}！`,
@@ -136,7 +136,7 @@ function takeAwayQuestion() {
   const n = randInt(3, 7), k = randInt(1, n - 1), left = n - k;
   const fruit = pick(FRUITS);
   let plate = null;
-  return {
+  const q = {
     key: `t${n}:${k}`,
     speech: `${numJa(n)}こ あるよ。ふたを するね。`,
     prompt: `<span class="big">${n} − ${k}</span><span class="hint">${n}こ から ${k}こ とんで いったら、のこりは いくつ？</span>`,
@@ -163,7 +163,11 @@ function takeAwayQuestion() {
         fly.appendChild(f);
         sound.tap(); speak(numJa(i + 1));
       }, 3000 + i * 700)));
-      ts.push(setTimeout(() => { speak(`${numJa(k)}こ とんで いったよ。のこりは いくつ？`); ctx.ready(); }, 3000 + k * 700 + 400));
+      ts.push(setTimeout(() => {
+        q.speech = `${numJa(k)}こ とんで いったよ。のこりは いくつ？`; // 🔊 で きき なおすと しつもんを よむ
+        // しつもんを よみおわってから えらべる ように する
+        speak(q.speech).then(() => { if (plate.isConnected) ctx.ready(); });
+      }, 3000 + k * 700 + 400));
       return () => ts.forEach(clearTimeout);
     },
     onCorrect() {
@@ -171,6 +175,7 @@ function takeAwayQuestion() {
       [...plate.querySelectorAll(".dot:not(.gone)")].forEach((d, i) => d.appendChild(el("span", { class: "badge" }, i + 1)));
     },
   };
+  return q;
 }
 
 function pickTwo(arr) { const a = pick(arr); let b; do { b = pick(arr); } while (b === a); return [a, b]; }

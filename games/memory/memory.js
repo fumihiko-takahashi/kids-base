@@ -175,7 +175,7 @@ function errandQ(k) {
   const want = shuffle(shelf).slice(0, k);
   const listen = getSettings().speech && typeof window !== "undefined" && "speechSynthesis" in window;
   const words = want.map(tokSay).join("と、");
-  let items = [], picked = new Set(), sayList = () => {}, done = false;
+  let items = [], picked = new Set(), sayList = () => {}, replayList = () => {}, done = false;
   return {
     speech: listen ? `おつかいを たのむね。${words}を かってきてね` : "",
     prompt: `おつかい：${k}つ かってきてね<span class="hint">${listen ? "よく きいて おぼえてね" : "見{み}せる ものを おぼえてね"}</span>`,
@@ -202,9 +202,18 @@ function errandQ(k) {
       const again = el("button", { class: "mini-btn" }, listen ? "👂 もう 一回{いっかい} きく" : "👀 もう 一回{いっかい} 見{み}る");
       stage.append(memo, shelfEl, again);
       const timers = [];
+      // いまの よみあげが ほんとうに おわって 1びょう してから たなを だす。
+      // （とちゅうで 🔊 や「もう 一回」で よみなおすと、まえの よみあげは とちゅうで おわる ので、あたらしい ほうを まつ）
+      let gen = 0;
+      const openAfterSpeech = () => {
+        const my = ++gen;
+        const wait = () => { const p = speechDone(); p.then(() => { if (my !== gen) return; if (speechDone() !== p) return wait(); later(() => { if (my === gen && speechDone() === p) shelfEl.classList.add("input"); }, 1000); }); };
+        wait();
+      };
+      replayList = () => { if (done || !listen) return; shelfEl.classList.remove("input"); later(openAfterSpeech, 60); };
       sayList = () => {
         picked.clear(); items.forEach((it) => (it.className = "shelf-item"));
-        if (listen) { shelfEl.classList.remove("input"); speak(`${words}を かってきてね`).then(() => later(() => shelfEl.classList.add("input"), 1000)); return; }
+        if (listen) { shelfEl.classList.remove("input"); speak(`${words}を かってきてね`); later(openAfterSpeech, 60); return; }
         // よみあげが ない ときは メモを みせて かくす
         memo.innerHTML = want.map(tokSVG).join(""); memo.classList.add("show"); shelfEl.classList.remove("input");
         timers.push(setTimeout(() => { memo.classList.remove("show"); memo.innerHTML = ""; shelfEl.classList.add("input"); }, 1500 + k * 700));
@@ -213,10 +222,11 @@ function errandQ(k) {
       again.addEventListener("click", () => { if (used++ >= 1 || done) return; again.disabled = true; sound.tap(); sayList(); });
       // よみあげが おわって 1びょう してから えらべる（きいている あいだに えらぶと おぼえる ひつようが なく なる）
       // （もんだいの よみあげは がめんを かいた あとに はじまるので、すこし まってから「よみおわり」を まつ）
-      if (listen) { later(() => speechDone().then(() => later(() => shelfEl.classList.add("input"), 1000)), 60); } else sayList();
+      if (listen) later(openAfterSpeech, 60); else sayList();
       return () => timers.forEach(clearTimeout);
     },
     onWrong() { later(() => sayList(), 1800); },
+    replay: () => replayList(), // 🔊 で よみなおす あいだも たなを かくす
   };
 }
 

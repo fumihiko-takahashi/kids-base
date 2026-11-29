@@ -114,6 +114,7 @@ export function runGame(gameId, logic) {
   let cleanup = null;
   let session = 0; // 画面を切りかえるたびに増える（とちゅうの たいまーを むしするため）
   let clock = null, clockLevel = null; // いま あそんで いる れべるの じかん
+  let savedMs = 0; // この れべるで とちゅうに きろく した ぶん（けっか がめんの「じかん」に たす）
 
   /** とちゅうで やめた ときも、あそんだ じかんは のこす */
   const flushClock = () => {
@@ -124,7 +125,7 @@ export function runGame(gameId, logic) {
   };
   // とちゅうの じかんを こまめに きろくへ（あぷりが うらで けされても きえないように）。
   // かくれた とき・ぺーじを はなれる とき・1ぷん ごと。はかるのは つづける（もどる ぼたんで もどって きた とき＝bfcache も そのまま つづく）
-  const saveSoFar = () => { if (!clock || !clockLevel) return; const ms = clock.take(); if (ms) addPlayTime(cfg.id, clockLevel, ms); };
+  const saveSoFar = () => { if (!clock || !clockLevel) return; const ms = clock.take(); if (ms) { addPlayTime(cfg.id, clockLevel, ms); savedMs += ms; } };
   window.addEventListener("pagehide", saveSoFar);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveSoFar(); });
   setInterval(saveSoFar, 60 * 1000);
@@ -195,6 +196,7 @@ export function runGame(gameId, logic) {
     app.appendChild(wrap);
     clock = makeClock(wrap);
     clockLevel = lv.id;
+    savedMs = 0;
 
     if (lv.explore) {
       dots.remove(); choices.remove();
@@ -376,7 +378,7 @@ export function runGame(gameId, logic) {
       <h2>やったね！</h2>
       <div class="big-stars">${[0, 1, 2].map((i) => `<span class="${i < stars ? "on" : ""}" style="animation-delay:${0.3 + i * 0.35}s">★</span>`).join("")}</div>
       <p class="msg">${msg}</p>
-      <p class="stat-line">${info.total ? `正解率{せいかいりつ} <b>${Math.round((info.firstTry / info.total) * 100)}%</b>（${info.total}問{もん} 中{ちゅう} ${info.firstTry}問{もん}）・` : ""}時間{じかん} <b>${formatTime(info.ms)}</b></p>`;
+      <p class="stat-line">${info.total ? `正解率{せいかいりつ} <b>${Math.round((info.firstTry / info.total) * 100)}%</b>（${info.total}問{もん} 中{ちゅう} ${info.firstTry}問{もん}）・` : ""}時間{じかん} <b>${formatTime((info.ms || 0) + savedMs)}</b></p>`;
 
     const news = el("div", { class: "news" });
     const items = [];

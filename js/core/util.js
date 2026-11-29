@@ -38,7 +38,7 @@ export function el(tag, attrs = {}, html = "") {
     else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
     else e.setAttribute(k, v);
   }
-  if (html) e.innerHTML = html;
+  if (html !== "" && html != null) e.innerHTML = html; // 0 も だす（「0」の ボタンが からに ならない ように）
   return e;
 }
 

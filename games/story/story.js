@@ -81,7 +81,7 @@ function orderQ(story) {
   const order = shuffle([0, 1, 2]);
   let picked = [];
   return {
-    speech: "おはなしの じゅんばんに、えを おしてね",
+    speech: "おはなしの じゅんばんに、えを おしてね。おすと その えの おはなしを よむよ",
     prompt: `じゅんばんに ならべよう<span class="hint">さいしょの え から じゅんに おしてね</span>`,
     choices: [],
     answer: "ok",
@@ -95,6 +95,7 @@ function orderQ(story) {
           if (c.classList.contains("chosen")) return;
           sound.tap();
           picked.push(k); c.classList.add("chosen"); c.querySelector(".num").textContent = picked.length;
+          if (picked.length < 3) speak(story.scenes[k].say); // もじが よめなくても、おした え の ばめんを きいて たしかめられる
           if (picked.length === 3) {
             const ok = picked.every((v, i) => v === i);
             if (ok) { ctx.answer("ok"); return; }

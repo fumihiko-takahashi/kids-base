@@ -9,6 +9,8 @@ import { iconHTML } from "../../js/core/icon.js";
 import { SHAPES, COLORS, tok, tokSVG, tokKey } from "../../js/core/tokens.js";
 
 const sampleN = (arr, n) => shuffle(arr).slice(0, n);
+/** せつめいを ききおわってから えらべる ように する（deferChoices と いっしょに つかう） */
+const readyAfterSpeech = (ctx) => later(() => speechDone().then(() => ctx.ready()), 60);
 /** れべるの なかで おなじ もんだいが つづかない ように つくる */
 const many = (fn) => (n) => {
   const out = [];
@@ -22,11 +24,12 @@ const many = (fn) => (n) => {
 
 // ---------- え ----------
 // かげに しても かたちで わかる アイコン（はいけいの しかくが ある ものは いれない）
-const PICS = ["elephant", "kangaroo", "penguin", "bicycle", "car", "tulip", "pineapple", "crab", "dinosaur", "glasses", "gelato", "dango",
-  "deer", "corn", "croissant", "alpaca", "lion", "bear", "grapes", "strawberry", "apple", "boomerang", "tokyo-tower", "kabuto",
+// （ぞう・カンガルー・きょうりゅう・しか・アルパカは じめんの おびが かげに でるので いれない）
+const PICS = ["penguin", "bicycle", "car", "tulip", "pineapple", "crab", "glasses", "gelato", "dango",
+  "corn", "croissant", "lion", "bear", "grapes", "strawberry", "apple", "boomerang", "tokyo-tower", "kabuto",
   "matryoshka", "cheese", "lobster", "maple-syrup", "akita-dog", "pretzel", "taco"];
 // かげが にている もの（おなじ もんだいの せんたくしに しない。むずかしい もんだいで だけ わざと まぜる）
-const LOOKALIKE = [["bear", "akita-dog", "lion"], ["apple", "strawberry", "matryoshka", "grapes"], ["deer", "alpaca", "dinosaur", "kangaroo"], ["crab", "lobster"], ["gelato", "corn", "pineapple"], ["cheese", "taco", "croissant"]];
+const LOOKALIKE = [["bear", "akita-dog", "lion"], ["apple", "strawberry", "matryoshka", "grapes"], ["crab", "lobster"], ["matryoshka", "corn"], ["lion", "apple"], ["gelato", "corn", "pineapple"], ["cheese", "taco", "croissant"]];
 const alike = (a, b) => a === b || LOOKALIKE.some((g) => g.includes(a) && g.includes(b));
 const twinOf = (a) => (LOOKALIKE.find((g) => g.includes(a)) || []).filter((x) => x !== a);
 const pic = (name, cls = "") => `<span class="lpic ${cls}">${iconHTML(`svg:${name}`)}</span>`;
@@ -84,25 +87,36 @@ function clap(a, t) {
  * play(a, t0) は おとを ならして、ながさ（びょう）を かえす。
  */
 function soundQuestion(play) {
-  let btn = null, busy = false, firstDone = null;
+  let btn = null, busy = false, firstDone = null, alive = true;
   const run = () => {
-    if (busy) return;
+    if (busy || !alive) return;
     const a = audio();
     busy = true;
     if (btn) btn.classList.add("on");
     const sec = a ? play(a, a.currentTime + 0.05) : 1;
     later(() => { busy = false; if (btn) btn.classList.remove("on"); if (firstDone) { firstDone(); firstDone = null; } }, sec * 1000 + 250);
   };
+  /** いまの よみあげが ほんとうに おわってから ならす（とちゅうで べつの よみあげが はじまったら、それを まつ） */
+  const afterSpeech = (wait) => {
+    const p = speechDone();
+    p.then(() => {
+      if (!alive) return;
+      if (speechDone() !== p) return afterSpeech(wait); // あたらしい よみあげが はじまった
+      later(run, wait);
+    });
+  };
   return {
     render(stage, ctx) {
+      alive = true;
       btn = el("button", { class: "listen", "aria-label": "もう いちど きく", "data-raw": "" }, "👂");
       btn.addEventListener("click", run);
       stage.append(btn, el("div", { class: "listen-note" }, "おすと もう 一度{いちど} 聞{き}けるよ"));
       firstDone = ctx.ready;
       // よみあげが おわってから ならす（よみあげ の おとと かさならない ように）
-      later(() => speechDone().then(() => later(run, 400)), 60);
+      later(() => afterSpeech(400), 60);
+      return () => { alive = false; }; // もどる ぼたんで ぬけたら ならさない
     },
-    replay: () => later(() => speechDone().then(() => later(run, 300)), 60),
+    replay: () => later(() => afterSpeech(300), 60),
   };
 }
 
@@ -131,9 +145,10 @@ function sameQ(i) {
     speech: "これと 同{おな}じ ものは どれ？",
     prompt: "これと 同{おな}じ ものは どれ？",
     choiceClass: "toks two",
+    deferChoices: i < 2, // はじめの 2もんは、きいてから えらぶ
     choices: opts.map((t) => ({ value: tokKey(t), label: tokSVG(t) })),
     answer: tokKey(target),
-    render(stage) { stage.append(el("div", { class: "target" }, `${tokSVG(target)}<span>これと 同{おな}じ</span>`)); },
+    render(stage, ctx) { stage.append(el("div", { class: "target" }, `${tokSVG(target)}<span>これと 同{おな}じ</span>`)); if (i < 2) readyAfterSpeech(ctx); },
   };
 }
 
@@ -170,12 +185,14 @@ function spotQ(i) {
   else right[at].count = 2;
   return {
     key: left.map(tokKey).join(",") + at,
-    speech: "上{うえ}と 下{した}で 1つだけ ちがう ところが あるよ。下{した}の どこが ちがう？",
+    speech: i < 2 ? "上{うえ}と 下{した}で 1つだけ ちがう ところが あるよ。下{した}の どこが ちがう？" : "どこが ちがう？",
     prompt: "1つだけ ちがう ところは どこ？",
     choiceClass: "spot",
+    deferChoices: i < 2, // はじめの 2もんは、せつめいを きいてから
     choices: right.map((t, k) => ({ value: k, label: tokSVG(t) })),
     answer: at,
-    render(stage) {
+    render(stage, ctx) {
+      if (i < 2) readyAfterSpeech(ctx);
       const box = el("div", { class: "sample", style: "grid-template-columns:repeat(3, 56px)" }, left.map((t) => `<span>${tokSVG(t)}</span>`).join(""));
       stage.append(el("div", { class: "spot-label" }, "上{うえ}の 絵{え}"), box, el("div", { class: "spot-label" }, "下{した}の 絵{え}の ちがう ところを さわってね ▼"));
     },
@@ -223,7 +240,8 @@ function peekQ() {
     render(stage) {
       const box = el("div", { class: "peek" }, `${pic(target)}<div class="tiles">${"<i></i>".repeat(9)}</div>`);
       stage.append(box);
-      tiles = shuffle([...box.querySelectorAll(".tiles i")]);
+      const all = [...box.querySelectorAll(".tiles i")];
+      tiles = [all[4], ...shuffle(all.filter((_, k) => k !== 4))]; // え の ある まんなか から あける
       // はじめに 1まい あけて、あとは すこしずつ（はやく わかった ほうが たのしい。まちがえても すすむ）
       let k = 0;
       const step = () => { if (k < tiles.length - 1) { tiles[k++].classList.add("off"); t = setTimeout(step, 1800); } };
@@ -235,8 +253,8 @@ function peekQ() {
 }
 
 // ---------- 6 たかい おと・ひくい おと ----------
-function pitchQ(i) {
-  const high = i % 2 === 0 ? Math.random() < 0.5 : Math.random() < 0.5;
+function pitchQ(i, order) {
+  const high = order[i];
   // はじめは ことりの さえずり と ぞうの ひくい こえ。あとは ただの「ぽー」の たかさ だけ
   const plain = i >= 3;
   const play = (a, t) => {
@@ -275,7 +293,9 @@ function rhythmQ(i) {
   if (i < 2) set = shuffle([[0, 1], [0, 1, 2], [0, 1, 2, 3]]); // かずが ちがう
   else {
     const n = i < 4 ? 3 : 4; // かずは おなじ で まの とりかたが ちがう
-    set = sampleN(RHYTHMS.filter((r) => r.length === n), 3);
+    // （●●● と ● ● ● は はやさが ちがう だけで おなじ リズムに きこえるので いっしょに しない）
+    do set = sampleN(RHYTHMS.filter((r) => r.length === n), 3);
+    while (set.some((r) => rKey(r) === "012") && set.some((r) => rKey(r) === "024"));
   }
   const ans = pick(set);
   const play = (a, t) => {
@@ -301,6 +321,7 @@ runGame("look", {
   "3": { questionCount: 5, makeQuestions: many((i) => spotQ(i)) },
   "4": { questionCount: 5, makeQuestions: many((i) => shadowQ(i)) },
   "5": { questionCount: 5, makeQuestions: many(() => peekQ()) },
-  "6": { questionCount: 6, makeQuestions: many((i) => pitchQ(i)) },
+  // たかい・ひくい は はんぶんずつ（ぜんぶ おなじ こたえ に ならない ように）
+  "6": { questionCount: 6, makeQuestions: (n) => { const order = shuffle(Array.from({ length: n }, (_, k) => k % 2 === 0)); return Array.from({ length: n }, (_, i) => pitchQ(i, order)); } },
   "7": { questionCount: 5, makeQuestions: many((i) => rhythmQ(i)) },
 });
