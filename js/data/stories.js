@@ -1,6 +1,6 @@
 // おはなしの データ。ばめんは 3つ（え と よみあげる ぶん）。
-// what：なにが おきた？／why：どうして？（ばめん cause の あとに きく）／feel：どんな きもち？（ばめん at まで みせて きく）
-import { kid, animal, sun, umbrella, icecream, ball, basket, box, present, plant, can, tower, fish, cookie, jar, snowman, snowflakes, cake, fork, table, paper, crayons, balloon, pop, egg, nest, appleTree, apple, sandCastle, wave, bucket, scene, item, moodFace } from "./story-art.js";
+// what：なにが おきた？／why：どうして？（ばめん cause の あとに きく）
+import { kid, animal, sun, umbrella, icecream, ball, basket, box, present, plant, can, tower, fish, cookie, jar, snowman, snowflakes, cake, fork, table, paper, crayons, balloon, pop, egg, nest, appleTree, apple, sandCastle, wave, bucket, scene, item } from "./story-art.js";
 
 // えらぶ ための こもの（40×40 の なかに おさまる ように おく）
 const I = {
@@ -48,8 +48,6 @@ export const STORIES = [
     what: { q: "なにが さいた？", choices: ["flower", "ball", "icecream"], answer: "flower" },
     why: { at: 2, q: "どうして おはなが さいたの？", choices: ["can", "ball", "cat"], answer: "can", note: "まいにち みずを あげたからだね" },
     // きもち：かおは ふつうに して、できごと だけで かんがえる。ok は どれも せいかい（きもちは ひとつ とは かぎらない）
-    feel: { who: "このこ", ok: ["happy"], choices: ["happy", "sad", "angry"], note: "そだてた おはなが さいたら、うれしいね",
-      art: scene("sky", sun(18, 15) + plant(72, 66, 2) + kid(44, 42, { shirt: "#ff922b" })), say: "まいにち みずを あげて そだてた たねから、おはなが さいたよ。" },
   },
   {
     id: "snowman", order: true, next: true,
@@ -61,8 +59,6 @@ export const STORIES = [
     ],
     what: { q: "なにを つくった？", choices: ["snowman", "cake", "present"], answer: "snowman" },
     why: { at: 2, q: "どうして ゆきだるまが とけたの？", choices: ["sun", "cat", "cake"], answer: "sun", note: "おひさまで あたたかく なったからだね" },
-    feel: { who: "このこ", ok: ["sad"], choices: ["happy", "sad", "angry"], note: "つくった ゆきだるまが とけたら、かなしいね",
-      art: scene("melt", sun(104, 14) + snowman(76, 70, true) + kid(40, 42, { shirt: "#e64980" })), say: "がんばって つくった ゆきだるまが、とけて なくなっちゃった。" },
   },
   {
     id: "icecream", order: true, next: true,
@@ -73,9 +69,7 @@ export const STORIES = [
       { art: scene("sky", kid(50, 42, { mood: "sad" }) + icecream(68, 66, true)), say: "アイスが じめんに おちちゃった。" },
     ],
     what: { q: "なにを おとした？", choices: ["icecream", "ball", "fish"], answer: "icecream" },
-    why: { at: 2, q: "どうして かなしい かお なの？", choices: ["dropped", "sun", "present"], answer: "dropped", note: "アイスを おとしちゃったからだね" },
-    feel: { who: "おとこのこ", ok: ["sad"], choices: ["happy", "sad", "angry"], note: "たのしみに していた アイスを おとしたら、かなしいね",
-      art: scene("sky", kid(50, 42) + icecream(68, 66, true)), say: "アイスは じめんに おちて、もう たべられない。" },
+    why: { at: 2, q: "どうして アイスが なくなったの？", choices: ["dropped", "sun", "present"], answer: "dropped", note: "アイスを おとしちゃったからだね" },
   },
   {
     id: "cake", order: true, next: true,
@@ -87,8 +81,6 @@ export const STORIES = [
     ],
     what: { q: "なにを たべた？", choices: ["cake", "fish", "ball"], answer: "cake" },
     why: { at: 2, q: "どうして おなかが いっぱい なの？", choices: ["cake", "umbrella", "ball"], answer: "cake", note: "おおきな ケーキを ぜんぶ たべたからだね" },
-    feel: { who: "おとこのこ", ok: ["happy"], choices: ["happy", "sad", "angry"], note: "おいしい ケーキで おなかが いっぱい。うれしいね",
-      art: scene("room", table(74, 60) + cake(74, 56, 0) + kid(36, 42, { shirt: "#40c057" })), say: "おいしい ケーキを ぜんぶ たべて、おなかが いっぱいに なったよ。" },
   },
   {
     id: "present", order: true, next: true,
@@ -100,8 +92,6 @@ export const STORIES = [
     ],
     what: { q: "なにが はいって いた？", choices: ["ball", "icecream", "fish"], answer: "ball" },
     why: { at: 2, q: "どうして ボールで あそべたの？", choices: ["present", "sun", "cat"], answer: "present", note: "くまさんが プレゼントを くれたからだね" },
-    feel: { who: "このこ", ok: ["happy", "surprised"], choices: ["happy", "sad", "angry"], note: "プレゼントを もらって いっしょに あそべたら、うれしいね",
-      art: scene("sky", present(18, 70, true) + kid(42, 42, { shirt: "#f06595" }) + animal("bear", 92, 46) + ball(66, 26, "#fab005", 7)), say: "くまさんが くれた ボールで、いっしょに あそんだよ。" },
   },
   {
     id: "drawing", order: true, next: true,
@@ -113,8 +103,6 @@ export const STORIES = [
     ],
     what: { q: "なにで かいた？", choices: ["crayons", "fork", "umbrella"], answer: "crayons" },
     why: { at: 2, q: "どうして えが できたの？", choices: ["crayons", "fish", "cat"], answer: "crayons", note: "クレヨンで かいたからだね" },
-    feel: { who: "このこ", ok: ["happy"], choices: ["happy", "sad", "angry"], note: "じぶんで かいた えが できたら、うれしいね",
-      art: scene("room", table(76, 60) + paper(76, 46, 2) + crayons(92, 56) + kid(36, 42, { shirt: "#7950f2" })), say: "じぶんで かいた えが、できあがったよ。" },
   },
   {
     id: "balloon", order: true, next: true,
@@ -125,9 +113,7 @@ export const STORIES = [
       { art: scene("sky", sun(100, 14) + kid(50, 42, { mood: "sad", shirt: "#f76707" }) + balloon(96, 30, { r: 3, string: 6 })), say: "ふうせんは、とおくへ とんで いっちゃった。" },
     ],
     what: { q: "なにを もらった？", choices: ["balloon", "ball", "cake"], answer: "balloon" },
-    why: { at: 2, q: "どうして かなしい かお なの？", choices: ["away", "present", "sun"], answer: "away", note: "ふうせんが とんで いっちゃったからだね" },
-    feel: { who: "このこ", ok: ["sad"], choices: ["happy", "sad", "angry"], note: "だいじな ふうせんが とんで いったら、かなしいね",
-      art: scene("sky", sun(100, 14) + kid(50, 42, { shirt: "#f76707" }) + balloon(96, 30, { r: 3, string: 6 })), say: "もらった ふうせんが、とおくへ とんで いっちゃった。" },
+    why: { at: 2, q: "どうして ふうせんが なくなったの？", choices: ["away", "present", "sun"], answer: "away", note: "ふうせんが とんで いっちゃったからだね" },
   },
   {
     id: "egg", order: true, next: true,
@@ -139,8 +125,6 @@ export const STORIES = [
     ],
     what: { q: "なにが うまれた？", choices: ["chick", "fish", "cat"], answer: "chick" },
     why: { at: 2, q: "ひよこは どこから でて きたの？", choices: ["egg", "box", "present"], answer: "egg", note: "たまごの なかから うまれたんだね" },
-    feel: { who: "このこ", ok: ["happy", "surprised"], choices: ["happy", "sad", "angry"], note: "ひよこが うまれたら、うれしいね",
-      art: scene("sky", nest(76, 66) + egg(76, 58, 2) + kid(38, 42, { shirt: "#12b886" })), say: "たまごから、かわいい ひよこが うまれたよ。" },
   },
   {
     id: "apple", order: true, next: true,
@@ -152,8 +136,6 @@ export const STORIES = [
     ],
     what: { q: "なにが できた？", choices: ["apple", "cake", "fish"], answer: "apple" },
     why: { at: 2, q: "りんごに なる まえは なにが さいて いた？", choices: ["flowers", "snowman", "balloon"], answer: "flowers", note: "はなが さいて、その あとに りんごが できたね" },
-    feel: { who: "このこ", ok: ["happy"], choices: ["happy", "sad", "angry"], note: "りんごが とれたら、うれしいね",
-      art: scene("sky", sun(18, 15) + appleTree(70, 66, 2, 1) + basket(42, 62) + apple(42, 55) + kid(24, 42, { shirt: "#e64980" })), say: "そだった りんごを、かごいっぱい とったよ。" },
   },
   {
     id: "sand", order: true, next: true,
@@ -165,8 +147,6 @@ export const STORIES = [
     ],
     what: { q: "なにを つくった？", choices: ["castle", "cake", "ball"], answer: "castle" },
     why: { at: 2, q: "どうして おしろが なくなったの？", choices: ["wave", "sun", "cat"], answer: "wave", note: "なみが きて、すなを ながしたからだね" },
-    feel: { who: "このこ", ok: ["sad", "surprised"], choices: ["happy", "sad", "surprised"], note: "つくった おしろが ながされたら、かなしいし、びっくり するね",
-      art: scene("beach", sandCastle(72, 74, 3) + wave(110, 62) + kid(36, 46, { shirt: "#1098ad" })), say: "がんばって つくった すなの おしろが、なみに ながされちゃった。" },
   },
   {
     // ⚠️ おおきく した あと、われずに とめる ことも あるので、つづきの よそくには つかわない
@@ -178,8 +158,6 @@ export const STORIES = [
     ],
     what: { q: "なにが われた？", choices: ["balloon", "egg", "ball"], answer: "balloon" },
     why: { at: 2, q: "どうして われたの？", choices: ["bigBalloon", "fish", "cake"], answer: "bigBalloon", note: "ふくらませすぎたからだね" },
-    feel: { who: "このこ", ok: ["surprised", "sad"], choices: ["happy", "surprised", "angry"], note: "きゅうに パン！と なったら、びっくり するね",
-      art: scene("room", kid(40, 42, { shirt: "#fab005" }) + pop(66, 38)), say: "おおきく ふくらませた ふうせんが、きゅうに パン！と われたよ。" },
   },
   {
     // ⚠️ くずれた → また つむ → ねこが くる とも よめるので、じゅんばんの もんだいには つかわない
@@ -191,8 +169,6 @@ export const STORIES = [
     ],
     what: { q: "なにが はしって きた？", choices: ["cat", "ball", "present"], answer: "cat" },
     why: { at: 2, q: "どうして くずれたの？", choices: ["cat", "sun", "present"], answer: "cat", note: "ねこが ぶつかったからだね" },
-    feel: { who: "おとこのこ", ok: ["sad", "surprised"], choices: ["happy", "sad", "surprised"], note: "がんばって つんだのに くずれたら、かなしいし、びっくり するね",
-      art: scene("room", tower(78, 70, true) + kid(40, 42, { shirt: "#20c997" }) + animal("cat", 106, 46)), say: "がんばって たかく つんだ つみきが、ねこに ぶつかって くずれちゃった。" },
   },
 ];
 
@@ -235,5 +211,3 @@ export const BELIEFS = [
 ];
 
 export const ITEMS = I;
-export const MOODS = { happy: "うれしい", sad: "かなしい", surprised: "びっくり", angry: "おこってる" };
-export { moodFace };

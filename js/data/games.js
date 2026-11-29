@@ -233,7 +233,7 @@ export const GAMES = [
       { id: "2", name: "じゅんばんに ならべよう", desc: "絵{え}を おはなしの じゅんに", skills: S(["language.narrative", "reasoning.seriation"], ["reasoning.causal"]) },
       { id: "3", name: "どうして かな？", desc: "りゆうを 考{かんが}えよう", skills: S(["reasoning.causal", "language.narrative"], ["language.listening_comprehension"]) },
       { id: "4", name: "つぎは どうなる？", desc: "おはなしの つづきを えらぼう", skills: S(["reasoning.causal", "language.narrative"], ["creativity_inquiry.hypothesis"]) },
-      { id: "5", name: "どんな きもち？", desc: "できごとから きもちを 考{かんが}えよう", skills: S(["social_emotional.emotion_understanding", "social_emotional.emotion_recognition"], ["language.narrative"]) },
+      // id "5"（どんな きもち？：きもちを あてる）は ほうしんに より けした。id は つかいまわさない
       { id: "6", name: "こころを よもう", desc: "みて いなかったら どう 思{おも}う？", skills: S(["social_emotional.theory_of_mind", "social_emotional.perspective"], ["language.narrative", "executive.working_memory"]) },
       { id: "7", name: "おはなしを つくろう", desc: "絵{え}を えらんで じぶんの おはなし", skills: S(["language.expression", "creativity_inquiry.construction"], ["language.narrative", "creativity_inquiry.self_directed"]) },
     ],
