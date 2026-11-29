@@ -7,6 +7,14 @@ import { front as robotFront } from "./robot-art.js";
 const svg = (body) => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 
 export const ICONS = {
+  // しんごうと ルール：あおが ついた しんごう
+  signal: svg(`
+    <rect x="28" y="40" width="8" height="22" rx="2" fill="#6b7280"/>
+    <rect x="3" y="14" width="58" height="28" rx="14" fill="#1f2937"/>
+    <circle cx="17" cy="28" r="8.5" fill="#22c55e"/>
+    <circle cx="17" cy="28" r="12" fill="#22c55e" opacity=".25"/>
+    <circle cx="32" cy="28" r="8" fill="#4b5563"/>
+    <circle cx="47" cy="28" r="8" fill="#4b5563"/>`),
   // きまりを みつけよう：くりかえしの ならび と ？
   pattern: svg(`
     <rect x="3" y="14" width="58" height="36" rx="9" fill="#e6fcf5" stroke="#12b886" stroke-width="2.5"/>

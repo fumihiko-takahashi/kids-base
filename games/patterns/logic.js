@@ -6,30 +6,15 @@
 //   size : 0〜3（ちいさい → おおきい。ふつうは 2）
 //   count: その ますに いくつ ならぶか（ふつうは 1）
 
-export const SHAPES = [
-  { id: "circle", name: "まる" },
-  { id: "triangle", name: "さんかく" },
-  { id: "square", name: "しかく" },
-  { id: "star", name: "ほし" },
-  { id: "heart", name: "ハート" },
-];
-export const COLORS = [
-  { id: "red", name: "あか", adj: "あかい", hex: "#ef4444" },
-  { id: "blue", name: "あお", adj: "あおい", hex: "#3b82f6" },
-  { id: "yellow", name: "きいろ", adj: "きいろい", hex: "#facc15" },
-  { id: "green", name: "みどり", adj: "みどりの", hex: "#22c55e" },
-  { id: "purple", name: "むらさき", adj: "むらさきの", hex: "#a855f7" },
-];
+import { SHAPES, COLORS, tok, sameTok, tokKey } from "../../js/core/tokens.js";
+export { SHAPES, COLORS, tok, sameTok, tokKey };
+
 export const SIZE_NAMES = ["ちいさい", "ちょっと ちいさい", "ふつうの", "おおきい"];
 
 const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
 const pick = (arr) => arr[rnd(0, arr.length - 1)];
 const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const sample = (arr, n) => shuffle(arr).slice(0, n);
-
-export const tok = (o = {}) => ({ shape: "circle", color: "red", size: 2, count: 1, ...o });
-export const sameTok = (a, b) => a.shape === b.shape && a.color === b.color && a.size === b.size && a.count === b.count;
-export const tokKey = (t) => `${t.shape}/${t.color}/${t.size}/${t.count}`;
 
 /** よみあげ よう の なまえ（例：「あかい まる」） */
 export function tokName(t, dim) {

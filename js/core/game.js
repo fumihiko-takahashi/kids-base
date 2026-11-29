@@ -31,6 +31,7 @@ const RETRY = ["おしい！ もう一度{いちど}", "ちがうよ。 もう�
  *   correctNote?         // せいかいの あとに みせる せつめい（HTML）。「つぎへ」ぼたんで すすむ
  *   correctSpeech?, wrongSpeech?(value), hint?()  // せいかい/まちがい の よみあげ を たす、2かい まちがえたときの ひんと
  *   onCorrect?()  // せいかいした すぐ あとに よばれる（こたえの りゆうを え で みせる）
+ *   quiet?, quietText?, quietDelay? // みじかい れんしゅうを たくさん：せいかいは「〇」と おとだけで すぐ つぎへ（ほめる こえ・かみふぶき なし）
  *   onWrong?(n)   // まちがえる たびに よばれる（n＝その もんだいで なんかいめ）。あれば hint の かわりに つかう（だんかいてきな ひんと）
  * }
  */
@@ -257,14 +258,22 @@ export function runGame(gameId, logic) {
           if (b) b.classList.add("correct");
           else if (rightBtn) rightBtn.classList.add("correct");
           buttons.forEach((x) => x.classList.remove("hint"));
+          const mine = session;
+          const advance = () => { if (mine !== session) return; index++; index < questions.length ? showQuestion() : finish(); };
+          if (q.quiet) {
+            // みじかい れんしゅう（しんごう など）：〇と おとだけで すぐ つぎへ
+            sound.correct();
+            feedback.textContent = q.quietText || "〇"; feedback.className = "feedback good";
+            if (q.onCorrect) q.onCorrect();
+            setTimeout(advance, q.quietDelay || 800);
+            return true;
+          }
           sound.correct();
           confetti(18);
           const word = pick(PRAISE);
           feedback.textContent = word; feedback.className = "feedback good";
           speak(q.correctSpeech ? `${word} ${q.correctSpeech}` : word);
           if (q.onCorrect) q.onCorrect(); // せいかいの りゆうを みせる（えを うごかす など）
-          const mine = session;
-          const advance = () => { if (mine !== session) return; index++; index < questions.length ? showQuestion() : finish(); };
           if (q.correctNote) {
             // せつめいを みせて、「つぎへ」で すすむ（よみあげを さいごまで きけるように）
             noteBox.innerHTML = q.correctNote;
@@ -281,9 +290,10 @@ export function runGame(gameId, logic) {
         mistakes++; wrongHere++;
         if (b) { b.classList.add("wrong"); b.disabled = true; }
         sound.wrong();
-        const word = pick(RETRY);
-        feedback.textContent = word; feedback.className = "feedback bad";
-        speak(q.wrongSpeech ? `${q.wrongSpeech(value)} ${word}` : word);
+        const word = q.quiet ? "" : pick(RETRY); // みじかい れんしゅうでは「もう一度」は いわない
+        const why = q.wrongSpeech ? q.wrongSpeech(value) : "";
+        feedback.textContent = q.quiet ? why || "✕" : word; feedback.className = "feedback bad";
+        speak(q.wrongSpeech ? `${why} ${word}` : word);
         if (q.onWrong) q.onWrong(wrongHere); // だんかいてきな ひんと（なんかいめの まちがいか を わたす）
         else if (wrongHere >= 2) {
           if (rightBtn) rightBtn.classList.add("hint");
@@ -297,7 +307,7 @@ export function runGame(gameId, logic) {
         const ctx = { ready: () => choices.classList.remove("hidden"), answer: (v) => judge(v, null) };
         cleanup = q.render(stage, ctx) || null;
       }
-      speak(q.speech);
+      if (q.speech) speak(q.speech); // （みじかい れんしゅうでは まいかい よまない ことも ある）
     }
 
     function finish() {

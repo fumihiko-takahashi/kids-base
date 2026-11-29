@@ -24,6 +24,7 @@ body.theme-clock { --accent: #f59f00; }
 body.theme-world { --accent: #1c9fc4; }
 body.theme-robot { --accent: #5c7cfa; }
 body.theme-patterns { --accent: #12b886; }
+body.theme-rules { --accent: #e8590c; }
 body.theme-records { --accent: #f5a623; }
 
 * { box-sizing: border-box; }

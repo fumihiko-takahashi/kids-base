@@ -168,6 +168,23 @@ export const GAMES = [
       { id: "8", name: "きまりを つくろう", desc: "自分{じぶん}で くりかえしを つくる", skills: S(["creativity_inquiry.construction", "reasoning.pattern"], ["creativity_inquiry.self_directed", "creativity_inquiry.trial_error"]) },
     ],
   },
+  {
+    id: "rules",
+    name: "しんごうと ルール",
+    sub: "がまん と きりかえ",
+    emoji: "svg:signal",
+    color: "#e8590c",
+    path: "games/rules/index.html",
+    levels: [
+      { id: "1", name: "青{あお}で すすめ", desc: "青{あお}に なるまで まってね", skills: S(["executive.inhibition"], ["executive.sustained_attention"]) },
+      { id: "2", name: "赤{あか}は とまれ", desc: "赤{あか}の ときは がまん", skills: S(["executive.inhibition", "executive.selective_attention"], ["reasoning.conditional"]) },
+      { id: "3", name: "色{いろ}で わけよう", desc: "同{おな}じ 色{いろ}の はこへ", skills: S(["executive.selective_attention", "reasoning.classification"], ["perception.visual_discrimination"]) },
+      { id: "4", name: "形{かたち}で わけよう", desc: "同{おな}じ 形{かたち}の はこへ", skills: S(["executive.selective_attention", "reasoning.classification"], ["perception.visual_discrimination"]) },
+      { id: "5", name: "ルール チェンジ", desc: "とちゅうで 色{いろ}から 形{かたち}に かわるよ", skills: S(["executive.flexibility"], ["executive.inhibition", "executive.working_memory"]) },
+      { id: "6", name: "あべこべ", desc: "おひさまなら つき、つきなら おひさま", skills: S(["executive.inhibition"], ["executive.working_memory"]) },
+      { id: "7", name: "ふたつの ルール", desc: "わくが あったら 形{かたち}、なかったら 色{いろ}", skills: S(["executive.flexibility", "executive.working_memory"], ["reasoning.conditional", "executive.inhibition"]) },
+    ],
+  },
 ];
 
 /** トップ画面に「じゅんびちゅう」として出すもの（記録はない） */

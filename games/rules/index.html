@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e8590c">
+  <title>しんごうと ルール | キッズベース</title>
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="キッズベース">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/game.css">
+  <style>
+    .play { gap: 10px; }
+    .stage { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .prompt-text { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .prompt-text .hint { flex-basis: 100%; }
+    .hint.switch { color: #e8590c; font-weight: 800; animation: pop .4s; }
+    .flash-rule .prompt { animation: rule-flash 1.4s ease; }
+    @keyframes rule-flash { 0%, 50% { box-shadow: 0 0 0 6px #ffd8a8; } 100% { box-shadow: var(--shadow); } }
+    /* しんごう */
+    .signal-box { width: min(78vw, 320px); }
+    .signal { width: 100%; display: block; }
+    .lane { position: relative; width: 100%; height: 56px; border-radius: 14px; background: linear-gradient(#a7e07b 0 18%, #6b7280 18% 86%, #a7e07b 86%); overflow: hidden; }
+    .mini-car { position: absolute; left: 12px; bottom: 8px; width: 64px; transition: transform .7s ease-in; }
+    .mini-car svg { width: 100%; display: block; }
+    .lane.drive .mini-car { transform: translateX(min(70vw, 560px)); }
+    .go-btn { width: 100%; min-height: 96px; border-radius: 28px; background: #22c55e; color: #fff; font-size: 32px; font-weight: 800; box-shadow: 0 6px 0 #15803d; }
+    .go-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #15803d; }
+    .go-btn:disabled { background: #cbd5e1; box-shadow: 0 6px 0 #94a3b8; }
+    /* わけよう */
+    .rule-icon { display: inline-flex; gap: 2px; }
+    .rule-icon .tok { width: 22px; height: 22px; }
+    .rule-icon.gray .tok { filter: grayscale(1) brightness(1.2); }
+    .card-area { padding: 6px; }
+    .sort-card { display: grid; place-items: center; width: 120px; height: 120px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); }
+    .sort-card .tok { width: 86px; height: 86px; }
+    .sort-card.framed { outline: 6px solid #e8590c; outline-offset: -6px; }
+    .sort-card.mini { width: 34px; height: 34px; border-radius: 8px; box-shadow: none; border: 2px solid var(--line); }
+    .sort-card.mini .tok { width: 24px; height: 24px; }
+    .sort-card.mini.framed { outline-width: 3px; outline-offset: -3px; }
+    .legend { flex-basis: 100%; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 15px; color: var(--ink-soft); font-weight: 800; }
+    .choices.boxes { grid-template-columns: 1fr 1fr; }
+    .choices.boxes .choice { min-height: 120px; padding: 8px; background: #fff4e6; border-color: #ffd8a8; }
+    .box { display: grid; place-items: center; }
+    .box .tok { width: 70px; height: 70px; }
+    /* あべこべ */
+    .sky-card { width: 150px; height: 150px; border-radius: 24px; display: grid; place-items: center; box-shadow: var(--shadow); }
+    .sky-card svg { width: 110px; height: 110px; }
+    .day { background: #a5d8ff; }
+    .night { background: #364fc7; }
+    .choices.sky { grid-template-columns: 1fr 1fr; }
+    .choices.sky .choice { padding: 6px; min-height: 110px; }
+    .sky-btn { display: grid; place-items: center; border-radius: 16px; width: 100%; height: 100%; }
+    .sky-btn svg { width: 74px; height: 74px; }
+  </style>
+</head>
+<body class="theme-rules">
+  <header class="bar">
+    <a id="back" class="btn-icon" href="../../index.html" aria-label="もどる">←</a>
+    <h1>しんごうと ルール</h1>
+    <div class="star-count"><span class="s">★</span><span id="star-count">0</span></div>
+  </header>
+  <main id="app"></main>
+  <script type="module" src="rules.js"></script>
+</body>
+</html>
