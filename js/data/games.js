@@ -197,7 +197,7 @@ export const GAMES = [
       { id: "1", name: "何{なに}が きえた？", desc: "かくれたら、なくなった ものは どれ？", skills: S(["memory.visual", "memory.recognition"], ["perception.visual_discrimination"]) },
       { id: "2", name: "どこに あった？", desc: "★が あった ばしょを おす", skills: S(["memory.spatial", "memory.recall"], ["spatial.relations"]) },
       { id: "3", name: "ひかった じゅんばん", desc: "ひかった じゅんに おす", skills: S(["memory.sequential", "memory.recall"], ["memory.spatial", "executive.sustained_attention"]) },
-      { id: "4", name: "おとの じゅんばん", desc: "きこえた じゅんに おす", skills: S(["memory.auditory", "memory.sequential"], ["perception.auditory_discrimination"]) },
+      // id "4"（おとの じゅんばん）は むずかしすぎるので けした。id は つかいまわさない
       { id: "5", name: "おつかい", desc: "たのまれた ものを おぼえて かう", skills: S(["memory.auditory", "language.listening_comprehension"], ["memory.recognition", "executive.working_memory"]) },
       { id: "6", name: "ぎゃくの じゅんばん", desc: "ひかった じゅんの ぎゃくから おす", skills: S(["executive.working_memory", "memory.sequential"], ["memory.recall"]) },
     ],

@@ -237,7 +237,6 @@ runGame("memory", {
   "1": { questionCount: 5, makeQuestions: levels([2, 2, 3, 3, 3], (n) => goneQ(n)) },
   "2": { questionCount: 5, makeQuestions: levels([2, 2, 2, 3, 3], (k) => whereQ(k)) },
   "3": { questionCount: 5, makeQuestions: levels([2, 2, 3, 3, 3], (len, i) => seqQ(len, { intro: i === 0 })) },
-  "4": { questionCount: 5, makeQuestions: levels([2, 2, 3, 3, 3], (len, i) => seqQ(len, { mode: "sound", intro: i === 0 })) },
   "5": { questionCount: 5, makeQuestions: levels([2, 2, 2, 3, 3], (k) => errandQ(k)) },
   "6": { questionCount: 5, makeQuestions: levels([2, 2, 2, 3, 3], (len, i) => seqQ(len, { reverse: true, intro: i === 0 })) },
 });
