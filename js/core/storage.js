@@ -14,7 +14,9 @@ const defaults = () => ({
   games: {},       // { [gameId]: { levels: { [levelId]: { best, cleared, plays, lastPlayed, q, ok, ms } } } }
                    //   q: こたえた もんだいの かず / ok: 1かいめで せいかい した かず / ms: あそんだ じかん
   settings: { speech: true, sound: true },
-  board: { bg: "sky", items: [] }, // しーるちょう：はった しーる { i: しーるの ばんごう, x, y: 0〜1, r: かくど }
+  // しーるちょう：はいけい（そら・うみ・もり・よる）ごとに べつの ページ。bg は いま ひらいている ページ
+  //   pages[bg].items：はった しーる { i: しーるの ばんごう, x, y: 0〜1, r: かくど }
+  board: { bg: "sky", pages: {} },
 });
 
 let data = null;
@@ -39,7 +41,13 @@ function sanitize(parsed) {
   d.games = p.games && typeof p.games === "object" ? p.games : {};
   for (const g of Object.values(d.games)) if (g && (typeof g.levels !== "object" || g.levels === null)) g.levels = {};
   d.board = { ...defaults().board, ...(p.board && typeof p.board === "object" ? p.board : {}) };
-  if (!Array.isArray(d.board.items)) d.board.items = [];
+  if (!d.board.pages || typeof d.board.pages !== "object") d.board.pages = {};
+  // まえの かたち（ページが ひとつ：board.items）は、そのとき えらんでいた はいけいの ページに うつす
+  if (Array.isArray(d.board.items)) {
+    if (!d.board.pages[d.board.bg]) d.board.pages[d.board.bg] = { items: d.board.items };
+    delete d.board.items;
+  }
+  for (const pg of Object.values(d.board.pages)) if (!pg || !Array.isArray(pg.items)) pg.items = [];
   return d;
 }
 
