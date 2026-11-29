@@ -30,6 +30,7 @@ const RETRY = ["おしい！ もう一度{いちど}", "ちがうよ。 もう�
  *   choiceClass?: "list"  // なまえ など ながい もじの せんたくしを たてに ならべる
  *   correctNote?         // せいかいの あとに みせる せつめい（HTML）。「つぎへ」ぼたんで すすむ
  *   correctSpeech?, wrongSpeech?(value), hint?()  // せいかい/まちがい の よみあげ を たす、2かい まちがえたときの ひんと
+ *   onCorrect?()  // せいかいした すぐ あとに よばれる（こたえの りゆうを え で みせる）
  *   onWrong?(n)   // まちがえる たびに よばれる（n＝その もんだいで なんかいめ）。あれば hint の かわりに つかう（だんかいてきな ひんと）
  * }
  */
@@ -261,6 +262,7 @@ export function runGame(gameId, logic) {
           const word = pick(PRAISE);
           feedback.textContent = word; feedback.className = "feedback good";
           speak(q.correctSpeech ? `${word} ${q.correctSpeech}` : word);
+          if (q.onCorrect) q.onCorrect(); // せいかいの りゆうを みせる（えを うごかす など）
           const mine = session;
           const advance = () => { if (mine !== session) return; index++; index < questions.length ? showQuestion() : finish(); };
           if (q.correctNote) {
@@ -272,7 +274,7 @@ export function runGame(gameId, logic) {
             noteBox.hidden = false;
             setTimeout(() => noteBox.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
           } else {
-            setTimeout(advance, q.correctSpeech ? 2200 : 1400);
+            setTimeout(advance, q.onCorrect ? 2800 : q.correctSpeech ? 2200 : 1400);
           }
           return true;
         }

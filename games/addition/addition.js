@@ -71,6 +71,103 @@ function question(nums, { pics = true, frame = false, max }) {
   };
 }
 
+// ---------- かずの ごうせい・ぶんかい（5を つくろう・10を つくろう） ----------
+// 5（または 10）の わくに くだものが いくつか はいっている。「あと いくつで いっぱい？」
+// こたえたら あいた ますに べつの くだものが はいって「3と 2で 5」と みせる。
+function frameQuestion(total) {
+  const a = randInt(1, total - 1), b = total - a;
+  const [f1, f2] = pickTwo(FRUITS);
+  let frame = null;
+  return {
+    key: `${total}:${a}`,
+    speech: `${numJa(a)}こ はいっているよ。あと いくつで ${numJa(total)}こ かな？`,
+    prompt: `あと いくつで <span class="num-big">${total}</span>？<span class="hint">あいている ますを 見{み}てね</span>`,
+    choices: numberChoices(b, 3, 1, total).map((v) => ({ value: v, label: v })),
+    answer: b,
+    correctSpeech: `${numJa(a)} と ${numJa(b)} で ${numJa(total)}！`,
+    render(stage) {
+      frame = el("div", { class: "ten-frame" + (total === 5 ? " five" : "") });
+      for (let i = 0; i < total; i++) frame.appendChild(el("span", { class: "cell" + (i < a ? "" : " empty") }, i < a ? f1 : ""));
+      const eq = el("div", { class: "eq" }, `<b>${a}</b> と <b class="q">？</b> で <b>${total}</b>`);
+      stage.append(frame, eq);
+    },
+    onCorrect() {
+      // あいた ますを うめて、しきを みせる
+      [...frame.querySelectorAll(".cell.empty")].forEach((c, i) => setTimeout(() => { c.textContent = f2; c.classList.remove("empty"); c.classList.add("fill"); }, i * 120));
+      const q = document.querySelector(".eq .q"); if (q) { q.textContent = b; q.classList.add("ok"); }
+    },
+  };
+}
+
+// ---------- あと いくつ？（ぬけている かず） ----------
+// 「3 + ？ = 7」。○が 7こ ならんでいて、3こに くだものが はいっている。
+function missingQuestion() {
+  const total = randInt(4, 10), a = randInt(1, total - 1), b = total - a;
+  const fruit = pick(FRUITS);
+  let dots = null;
+  return {
+    key: `m${total}:${a}`,
+    speech: `${numJa(a)} たす いくつで ${numJa(total)} かな？`,
+    prompt: `<span class="big" style="font-size:44px;white-space:nowrap">${a} + <span class="qbox">？</span> = ${total}</span><span class="hint">○が ${total}こ。果物{くだもの}が ない ○は いくつ？</span>`,
+    choices: numberChoices(b, 3, 1, 10).map((v) => ({ value: v, label: v })),
+    answer: b,
+    correctSpeech: `${numJa(a)} たす ${numJa(b)} は ${numJa(total)}！`,
+    render(stage) {
+      dots = el("div", { class: "holes" });
+      for (let i = 0; i < total; i++) dots.appendChild(el("span", { class: "dot" + (i < a ? " has" : "") }, i < a ? fruit : ""));
+      stage.append(dots);
+    },
+    onCorrect() {
+      [...dots.querySelectorAll(".dot:not(.has)")].forEach((d, i) => { d.classList.add("hit"); d.textContent = i + 1; });
+      const q = document.querySelector(".qbox"); if (q) q.textContent = b;
+    },
+  };
+}
+
+// ---------- へったら いくつ？（ひきざんの いみ） ----------
+// くだものが ならんでいて、いくつか とんで いく（たべられる）。のこりは いくつ？
+function takeAwayQuestion() {
+  const n = randInt(3, 8), k = randInt(1, n - 1), left = n - k;
+  const fruit = pick(FRUITS);
+  let row = null;
+  return {
+    key: `t${n}:${k}`,
+    speech: `${numJa(n)}こ あったよ。${numJa(k)}こ たべたら、のこりは いくつ？`,
+    prompt: `<span class="big">${n} − ${k}</span><span class="hint">${n}こ から ${k}こ 食{た}べたら、残{のこ}りは いくつ？</span>`,
+    deferChoices: true,
+    choices: numberChoices(left, 3, 0, 8).map((v) => ({ value: v, label: v })),
+    answer: left,
+    correctSpeech: `${numJa(n)} ひく ${numJa(k)} は ${numJa(left)}！`,
+    render(stage, ctx) {
+      row = el("div", { class: "holes take" });
+      const items = Array.from({ length: n }, () => el("span", { class: "dot has" }, fruit));
+      items.forEach((d) => row.appendChild(d));
+      stage.append(row);
+      // さいごの k こが ぴょんと とんで きえる（あとに うすい ○が のこる）
+      const ts = items.slice(n - k).map((d, i) => setTimeout(() => { d.classList.add("gone"); sound.tap(); }, 1300 + i * 450));
+      ts.push(setTimeout(() => ctx.ready(), 1300 + k * 450 + 300));
+      return () => ts.forEach(clearTimeout);
+    },
+    onCorrect() {
+      [...row.querySelectorAll(".dot:not(.gone)")].forEach((d, i) => d.appendChild(el("span", { class: "badge" }, i + 1)));
+    },
+  };
+}
+
+function pickTwo(arr) { const a = pick(arr); let b; do { b = pick(arr); } while (b === a); return [a, b]; }
+
+/** かんけいの もんだい（おなじ ものが つづかない ように） */
+const makeRel = (gen) => (count) => {
+  const qs = [], seen = new Set();
+  for (let g = 0; qs.length < count && g < 600; g++) {
+    const q = gen();
+    // おなじ もんだいは なるべく ださない（かずが すくなくて たりない ときは、つづけて ださなければ よい）
+    if ((g < 300 && seen.has(q.key)) || (qs.length && (qs[qs.length - 1].answer === q.answer || qs[qs.length - 1].key === q.key))) continue;
+    seen.add(q.key); qs.push(q);
+  }
+  return qs;
+};
+
 /** もんだいを つくる（おなじ もんだいが つづかない ように） */
 const make = (gen, opts) => (count) => {
   const qs = [], seen = new Set();
@@ -107,4 +204,8 @@ runGame("addition", {
   // ⚠️ レベルの ならびは js/data/games.js で きめる（4 → 6 → 5 の じゅん）
   "6": { questionCount: 5, makeQuestions: make(upTo20, { pics: false, max: 21 }) },
   "5": { questionCount: 5, makeQuestions: make(three, { pics: false, max: 21 }) },
+  "7": { questionCount: 5, makeQuestions: makeRel(() => frameQuestion(5)) },
+  "8": { questionCount: 5, makeQuestions: makeRel(() => frameQuestion(10)) },
+  "9": { questionCount: 5, makeQuestions: makeRel(missingQuestion) },
+  "10": { questionCount: 5, makeQuestions: makeRel(takeAwayQuestion) },
 });

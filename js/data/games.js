@@ -73,7 +73,11 @@ export const GAMES = [
     path: "games/addition/index.html",
     levels: [
       { id: "1", name: "果物{くだもの}で たし算{ざん}", desc: "答{こた}えが 5まで", skills: S(["numerical.operations", "numerical.counting"], ["numerical.numeral_quantity"]) },
+      { id: "7", name: "5を つくろう", desc: "あと いくつで 5に なる？", skills: S(["numerical.composition", "numerical.relations"], ["numerical.subitizing", "numerical.counting"]) },
       { id: "2", name: "10までの たし算{ざん}", desc: "絵{え}を 見{み}て 数{かぞ}えよう", skills: S(["numerical.operations", "numerical.counting"], ["numerical.numeral_quantity"]) },
+      { id: "8", name: "10を つくろう", desc: "あと いくつで 10に なる？", skills: S(["numerical.composition", "numerical.relations"], ["numerical.subitizing", "spatial.relations"]) },
+      { id: "9", name: "あと いくつ？", desc: "3 + ？ = 7 の ？は いくつ？", skills: S(["numerical.relations", "numerical.numeral_quantity"], ["numerical.composition", "reasoning.deduction"]) },
+      { id: "10", name: "へったら いくつ？", desc: "食{た}べたら 残{のこ}りは いくつ？", skills: S(["numerical.operations"], ["numerical.counting", "reasoning.causal"]) },
       { id: "3", name: "数字{すうじ}で たし算{ざん}", desc: "絵{え}が なくても できるかな？", skills: S(["numerical.numeral_quantity", "numerical.operations"], ["executive.working_memory"]) },
       { id: "4", name: "くり上{あ}がり", desc: "答{こた}えが 10より 大{おお}きい", skills: S(["numerical.composition", "numerical.calculation"], ["executive.working_memory"]) },
       { id: "6", name: "20までの たし算{ざん}", desc: "数字{すうじ}だけで 答{こた}えが 20まで", skills: S(["numerical.calculation"], ["executive.working_memory"]) },
