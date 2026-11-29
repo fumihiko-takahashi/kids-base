@@ -9,6 +9,10 @@
 //   3. レベルを削除しても記録は残る（画面には出ない）。同じ id は二度と使わない。
 //   4. ゲームを削除しても、あつめた星・しーるは減らない。
 
+// skills：そのレベルが使う 基礎能力（js/data/skills.js の ID。docs/LEARNING_DESIGN.md）。
+//   S(主要能力, 副次的能力)。レベルを たしたり かえたりしたら ここと docs/GAME_CATALOG.md を なおす。
+const S = (main, sub = []) => ({ main, sub });
+
 export const GAMES = [
   {
     id: "abc",
@@ -18,10 +22,10 @@ export const GAMES = [
     color: "#ff9f43",
     path: "games/abc/index.html",
     levels: [
-      { id: "1", name: "文字{もじ}を 見{み}てみよう", desc: "さわると 読{よ}んでくれるよ" },
-      { id: "2", name: "どれかな？", desc: "聞{き}こえた 文字{もじ}を 選{えら}ぼう" },
-      { id: "3", name: "大{おお}きい 文字{もじ} 小{ちい}さい 文字{もじ}", desc: "同{おな}じ 文字{もじ}の 小{ちい}さい 文字{もじ}は どれ？" },
-      { id: "4", name: "次{つぎ}は 何{なに}かな？", desc: "ABCの 順番{じゅんばん}" },
+      { id: "1", name: "文字{もじ}を 見{み}てみよう", desc: "さわると 読{よ}んでくれるよ", skills: S(["language.letter_recognition"], ["memory.associative", "perception.auditory_recognition", "creativity_inquiry.curiosity"]) },
+      { id: "2", name: "どれかな？", desc: "聞{き}こえた 文字{もじ}を 選{えら}ぼう", skills: S(["language.letter_recognition", "perception.auditory_discrimination"], ["memory.recognition"]) },
+      { id: "3", name: "大{おお}きい 文字{もじ} 小{ちい}さい 文字{もじ}", desc: "同{おな}じ 文字{もじ}の 小{ちい}さい 文字{もじ}は どれ？", skills: S(["language.letter_recognition", "perception.visual_discrimination"], ["memory.associative"]) },
+      { id: "4", name: "次{つぎ}は 何{なに}かな？", desc: "ABCの 順番{じゅんばん}", skills: S(["memory.sequential"], ["language.letter_recognition"]) },
     ],
   },
   {
@@ -32,13 +36,13 @@ export const GAMES = [
     color: "#ff6b6b",
     path: "games/counting/index.html",
     levels: [
-      { id: "1", name: "いくつ あるかな？", desc: "車{くるま}を 数{かぞ}えよう（5まで）" },
-      { id: "2", name: "10まで 数{かぞ}えよう", desc: "たくさんの 車{くるま}" },
-      { id: "3", name: "色{いろ}で 数{かぞ}えよう", desc: "赤{あか}い 車{くるま}は 何台{なんだい}？" },
-      { id: "4", name: "走{はし}る 車{くるま}", desc: "通{とお}った 車{くるま}を 数{かぞ}えよう" },
-      { id: "6", name: "速{はや}い 車{くるま}", desc: "車{くるま}が 速{はや}く 走{はし}るよ" },
-      { id: "7", name: "2車線{しゃせん}の 道{みち}", desc: "左{ひだり}からも 右{みぎ}からも 来{く}るよ" },
-      { id: "5", name: "速{はや}い 2車線{しゃせん}", desc: "速{はや}い 車{くるま}が 両方{りょうほう}から 来{く}るよ" },
+      { id: "1", name: "いくつ あるかな？", desc: "車{くるま}を 数{かぞ}えよう（5まで）", skills: S(["numerical.counting", "numerical.cardinality"], ["numerical.one_to_one"]) },
+      { id: "2", name: "10まで 数{かぞ}えよう", desc: "たくさんの 車{くるま}", skills: S(["numerical.counting", "numerical.cardinality"], ["executive.working_memory"]) },
+      { id: "3", name: "色{いろ}で 数{かぞ}えよう", desc: "赤{あか}い 車{くるま}は 何台{なんだい}？", skills: S(["numerical.counting", "executive.selective_attention"], ["perception.visual_search"]) },
+      { id: "4", name: "走{はし}る 車{くるま}", desc: "通{とお}った 車{くるま}を 数{かぞ}えよう", skills: S(["numerical.counting", "executive.sustained_attention"], ["perception.visual_tracking"]) },
+      { id: "6", name: "速{はや}い 車{くるま}", desc: "車{くるま}が 速{はや}く 走{はし}るよ", skills: S(["numerical.counting", "executive.sustained_attention"], ["perception.visual_tracking"]) },
+      { id: "7", name: "2車線{しゃせん}の 道{みち}", desc: "左{ひだり}からも 右{みぎ}からも 来{く}るよ", skills: S(["executive.divided_attention", "numerical.counting"], ["perception.visual_tracking"]) },
+      { id: "5", name: "速{はや}い 2車線{しゃせん}", desc: "速{はや}い 車{くるま}が 両方{りょうほう}から 来{く}るよ", skills: S(["executive.divided_attention", "executive.sustained_attention"], ["numerical.counting", "perception.visual_tracking"]) },
     ],
   },
   {
@@ -49,11 +53,11 @@ export const GAMES = [
     color: "#8b7cf6",
     path: "games/cubes/index.html",
     levels: [
-      { id: "1", name: "キューブを 数{かぞ}えよう", desc: "回{まわ}して 見{み}てね" },
-      { id: "2", name: "後{うし}ろも 見{み}てね", desc: "後{うし}ろや 下{した}にも あるよ" },
-      { id: "3", name: "かくれた キューブ", desc: "見{み}えない キューブを 想像{そうぞう} しよう" },
-      { id: "4", name: "高{たか}い 山{やま}", desc: "たくさん 積{つ}んだ キューブ" },
-      { id: "5", name: "大{おお}きな 山{やま}", desc: "かくれた キューブが いっぱい" },
+      { id: "1", name: "キューブを 数{かぞ}えよう", desc: "回{まわ}して 見{み}てね", skills: S(["numerical.counting", "spatial.relations"], ["perception.visual_tracking"]) },
+      { id: "2", name: "後{うし}ろも 見{み}てね", desc: "後{うし}ろや 下{した}にも あるよ", skills: S(["numerical.counting", "spatial.occlusion"], ["spatial.visualization"]) },
+      { id: "3", name: "かくれた キューブ", desc: "見{み}えない キューブを 想像{そうぞう} しよう", skills: S(["spatial.occlusion", "reasoning.deduction"], ["numerical.counting", "spatial.visualization"]) },
+      { id: "4", name: "高{たか}い 山{やま}", desc: "たくさん 積{つ}んだ キューブ", skills: S(["numerical.counting", "spatial.visualization"], ["executive.working_memory"]) },
+      { id: "5", name: "大{おお}きな 山{やま}", desc: "かくれた キューブが いっぱい", skills: S(["spatial.occlusion", "spatial.visualization"], ["numerical.counting", "executive.working_memory"]) },
     ],
   },
   {
@@ -64,12 +68,12 @@ export const GAMES = [
     color: "#4dabf7",
     path: "games/addition/index.html",
     levels: [
-      { id: "1", name: "果物{くだもの}で たし算{ざん}", desc: "答{こた}えが 5まで" },
-      { id: "2", name: "10までの たし算{ざん}", desc: "絵{え}を 見{み}て 数{かぞ}えよう" },
-      { id: "3", name: "数字{すうじ}で たし算{ざん}", desc: "絵{え}が なくても できるかな？" },
-      { id: "4", name: "くり上{あ}がり", desc: "答{こた}えが 10より 大{おお}きい" },
-      { id: "6", name: "20までの たし算{ざん}", desc: "数字{すうじ}だけで 答{こた}えが 20まで" },
-      { id: "5", name: "3つの たし算{ざん}", desc: "3つの 数{かず}で 答{こた}えが 20まで" },
+      { id: "1", name: "果物{くだもの}で たし算{ざん}", desc: "答{こた}えが 5まで", skills: S(["numerical.operations", "numerical.counting"], ["numerical.numeral_quantity"]) },
+      { id: "2", name: "10までの たし算{ざん}", desc: "絵{え}を 見{み}て 数{かぞ}えよう", skills: S(["numerical.operations", "numerical.counting"], ["numerical.numeral_quantity"]) },
+      { id: "3", name: "数字{すうじ}で たし算{ざん}", desc: "絵{え}が なくても できるかな？", skills: S(["numerical.numeral_quantity", "numerical.operations"], ["executive.working_memory"]) },
+      { id: "4", name: "くり上{あ}がり", desc: "答{こた}えが 10より 大{おお}きい", skills: S(["numerical.composition", "numerical.calculation"], ["executive.working_memory"]) },
+      { id: "6", name: "20までの たし算{ざん}", desc: "数字{すうじ}だけで 答{こた}えが 20まで", skills: S(["numerical.calculation"], ["executive.working_memory"]) },
+      { id: "5", name: "3つの たし算{ざん}", desc: "3つの 数{かず}で 答{こた}えが 20まで", skills: S(["numerical.calculation"], ["executive.working_memory"]) },
     ],
   },
   {
@@ -80,12 +84,12 @@ export const GAMES = [
     color: "#3fb67f",
     path: "games/prefectures/index.html",
     levels: [
-      { id: "1", name: "地図{ちず}を 見{み}てみよう", desc: "さわると 教{おし}えてくれるよ" },
-      { id: "5", name: "ものしり 図鑑{ずかん}", desc: "建物{たてもの}・文化{ぶんか}・自然{しぜん}・食{た}べ物{もの}" },
-      { id: "2", name: "どこかな？", desc: "地図{ちず}を さわって 答{こた}えよう" },
-      { id: "3", name: "これは どこ？", desc: "色{いろ}の ついた ところの 名前{なまえ}" },
-      { id: "4", name: "名物{めいぶつ} クイズ", desc: "何{なに}が 有名{ゆうめい}かな？" },
-      { id: "6", name: "ものしり クイズ", desc: "建物{たてもの}・文化{ぶんか}・自然{しぜん}・食{た}べ物{もの} クイズ" },
+      { id: "1", name: "地図{ちず}を 見{み}てみよう", desc: "さわると 教{おし}えてくれるよ", skills: S(["memory.associative"], ["spatial.relations", "creativity_inquiry.curiosity"]) },
+      { id: "5", name: "ものしり 図鑑{ずかん}", desc: "建物{たてもの}・文化{ぶんか}・自然{しぜん}・食{た}べ物{もの}", skills: S(["language.listening_comprehension", "memory.associative"], ["creativity_inquiry.curiosity"]) },
+      { id: "2", name: "どこかな？", desc: "地図{ちず}を さわって 答{こた}えよう", skills: S(["memory.associative", "spatial.relations"], ["perception.visual_search"]) },
+      { id: "3", name: "これは どこ？", desc: "色{いろ}の ついた ところの 名前{なまえ}", skills: S(["memory.associative", "perception.visual_discrimination"], ["memory.recognition"]) },
+      { id: "4", name: "名物{めいぶつ} クイズ", desc: "何{なに}が 有名{ゆうめい}かな？", skills: S(["memory.associative"], ["language.listening_comprehension"]) },
+      { id: "6", name: "ものしり クイズ", desc: "建物{たてもの}・文化{ぶんか}・自然{しぜん}・食{た}べ物{もの} クイズ", skills: S(["memory.associative"], ["language.semantics"]) },
     ],
   },
   {
@@ -96,10 +100,10 @@ export const GAMES = [
     color: "#f59f00",
     path: "games/clock/index.html",
     levels: [
-      { id: "1", name: "何時{なんじ} かな？", desc: "ちょうどの 時間{じかん}" },
-      { id: "2", name: "何時半{なんじはん} かな？", desc: "「半{はん}」も あるよ" },
-      { id: "3", name: "時計{とけい}を 選{えら}ぼう", desc: "言{い}われた 時間{じかん}の 時計{とけい}は どれ？" },
-      { id: "4", name: "針{はり}を 動{うご}かそう", desc: "時計{とけい}を 合{あ}わせてね" },
+      { id: "1", name: "何時{なんじ} かな？", desc: "ちょうどの 時間{じかん}", skills: S(["numerical.time_reading"], ["numerical.numeral_quantity"]) },
+      { id: "2", name: "何時半{なんじはん} かな？", desc: "「半{はん}」も あるよ", skills: S(["numerical.time_reading"], ["spatial.relations"]) },
+      { id: "3", name: "時計{とけい}を 選{えら}ぼう", desc: "言{い}われた 時間{じかん}の 時計{とけい}は どれ？", skills: S(["numerical.time_reading", "language.listening_comprehension"], ["perception.visual_discrimination"]) },
+      { id: "4", name: "針{はり}を 動{うご}かそう", desc: "時計{とけい}を 合{あ}わせてね", skills: S(["numerical.time_reading", "reasoning.causal"], ["sensorimotor.eye_hand"]) },
     ],
   },
   {
@@ -110,13 +114,13 @@ export const GAMES = [
     color: "#1c9fc4",
     path: "games/world/index.html",
     levels: [
-      { id: "1", name: "地図{ちず}を 見{み}てみよう", desc: "さわると 教{おし}えてくれるよ" },
-      { id: "6", name: "ものしり 図鑑{ずかん}", desc: "建物{たてもの}・文化{ぶんか}・自然{しぜん}・食{た}べ物{もの}" },
-      { id: "2", name: "どこかな？", desc: "地図{ちず}を さわって 答{こた}えよう" },
-      { id: "3", name: "これは どこ？", desc: "色{いろ}の ついた 国{くに}の 名前{なまえ}" },
-      { id: "4", name: "有名{ゆうめい}な もの クイズ", desc: "何{なに}が 有名{ゆうめい}かな？" },
-      { id: "7", name: "ものしり クイズ", desc: "建物{たてもの}・文化{ぶんか}・自然{しぜん}・食{た}べ物{もの} クイズ" },
-      { id: "5", name: "国旗{こっき} クイズ", desc: "旗{はた}を 見{み}て 国{くに}を 当{あ}てよう" },
+      { id: "1", name: "地図{ちず}を 見{み}てみよう", desc: "さわると 教{おし}えてくれるよ", skills: S(["memory.associative"], ["spatial.relations", "creativity_inquiry.curiosity"]) },
+      { id: "6", name: "ものしり 図鑑{ずかん}", desc: "建物{たてもの}・文化{ぶんか}・自然{しぜん}・食{た}べ物{もの}", skills: S(["language.listening_comprehension", "memory.associative"], ["creativity_inquiry.curiosity"]) },
+      { id: "2", name: "どこかな？", desc: "地図{ちず}を さわって 答{こた}えよう", skills: S(["memory.associative", "spatial.relations"], ["perception.visual_search"]) },
+      { id: "3", name: "これは どこ？", desc: "色{いろ}の ついた 国{くに}の 名前{なまえ}", skills: S(["memory.associative", "perception.visual_discrimination"], ["memory.recognition"]) },
+      { id: "4", name: "有名{ゆうめい}な もの クイズ", desc: "何{なに}が 有名{ゆうめい}かな？", skills: S(["memory.associative"], ["language.listening_comprehension"]) },
+      { id: "7", name: "ものしり クイズ", desc: "建物{たてもの}・文化{ぶんか}・自然{しぜん}・食{た}べ物{もの} クイズ", skills: S(["memory.associative"], ["language.semantics"]) },
+      { id: "5", name: "国旗{こっき} クイズ", desc: "旗{はた}を 見{み}て 国{くに}を 当{あ}てよう", skills: S(["memory.associative", "perception.visual_discrimination"], ["memory.recognition"]) },
     ],
   },
   {
@@ -127,12 +131,12 @@ export const GAMES = [
     color: "#5c7cfa",
     path: "games/robot/index.html",
     levels: [
-      { id: "6", name: "前{まえ}と 後{うし}ろ", desc: "「前{まえ}」と「後{うし}ろ」だけで ゴール" },
-      { id: "1", name: "動{うご}かしてみよう", desc: "3×3の 小{ちい}さな 盤{ばん}" },
-      { id: "2", name: "曲{ま}がって 進{すす}もう", desc: "4×4の 盤{ばん}" },
-      { id: "3", name: "壁{かべ}を よけよう", desc: "壁{かべ}の 向{む}こうへ 行{い}けるかな？" },
-      { id: "4", name: "星{ほし}を 拾{ひろ}おう", desc: "「拾{ひろ}う」命令{めいれい}が ふえるよ" },
-      { id: "5", name: "ロボット 名人{めいじん}", desc: "5×5・壁{かべ}・星{ほし} 2個{こ}" },
+      { id: "6", name: "前{まえ}と 後{うし}ろ", desc: "「前{まえ}」と「後{うし}ろ」だけで ゴール", skills: S(["executive.planning", "spatial.orientation"], ["reasoning.seriation"]) },
+      { id: "1", name: "動{うご}かしてみよう", desc: "3×3の 小{ちい}さな 盤{ばん}", skills: S(["executive.planning", "spatial.orientation"], ["creativity_inquiry.trial_error"]) },
+      { id: "2", name: "曲{ま}がって 進{すす}もう", desc: "4×4の 盤{ばん}", skills: S(["spatial.orientation", "executive.planning"], ["executive.working_memory"]) },
+      { id: "3", name: "壁{かべ}を よけよう", desc: "壁{かべ}の 向{む}こうへ 行{い}けるかな？", skills: S(["executive.problem_solving", "spatial.route"], ["executive.planning"]) },
+      { id: "4", name: "星{ほし}を 拾{ひろ}おう", desc: "「拾{ひろ}う」命令{めいれい}が ふえるよ", skills: S(["executive.planning", "executive.problem_solving"], ["reasoning.seriation"]) },
+      { id: "5", name: "ロボット 名人{めいじん}", desc: "5×5・壁{かべ}・星{ほし} 2個{こ}", skills: S(["executive.planning", "executive.problem_solving"], ["executive.working_memory", "creativity_inquiry.trial_error"]) },
     ],
   },
 ];

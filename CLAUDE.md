@@ -17,7 +17,7 @@
 
 単に問題を難しくすることよりも、異なる認知能力を使用する課題を追加することを重視する。
 
-ゲームの追加・変更時には、`docs/GAME_CATALOG.md`（と、導入後は能力メタデータ）も更新すること。
+ゲームの追加・変更時には、`docs/GAME_CATALOG.md` と能力メタデータ（`js/data/games.js` の各レベルの `skills`。ID は `js/data/skills.js`）も更新し、`node tools/check_skills.mjs` で確認すること。
 
 ## 実装上の主なルール（詳しくは docs/DESIGN.md）
 - 記録を引き継ぐため、`js/data/games.js` のゲーム id・レベル id は変えない・使い回さない（表示順は配列の順）。
