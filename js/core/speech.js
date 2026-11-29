@@ -87,3 +87,16 @@ export function numJa(n) {
   if (n === 20) return "にじゅう";
   return String(n);
 }
+
+// iPhone（iOS Safari）は、さいしょの よみあげを タップの なかで はじめないと、そのあとも よみあげない ことが ある。
+// さいしょの タップで おとの ない みじかい よみあげを 1かい して、よみあげを つかえる じょうたいに しておく。
+function unlockSpeech() {
+  for (const ev of ["touchend", "click"]) window.removeEventListener(ev, unlockSpeech, true);
+  try {
+    if (!synth || synth.speaking || synth.pending) return;
+    const u = new SpeechSynthesisUtterance(" ");
+    u.volume = 0;
+    synth.speak(u);
+  } catch {}
+}
+if (typeof window !== "undefined") for (const ev of ["touchend", "click"]) window.addEventListener(ev, unlockSpeech, true);

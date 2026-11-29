@@ -4,6 +4,7 @@
 // え は すでに ある オリジナルの アイコン と、いろ・かたちの トークン。おとは Web Audio で つくる（おとの ファイルは つかわない）。
 import { runGame } from "../../js/core/game.js";
 import { speechDone } from "../../js/core/speech.js";
+import { audioContext } from "../../js/core/sound.js";
 import { el, pick, shuffle, randInt, later, pickApart } from "../../js/core/util.js";
 import { iconHTML } from "../../js/core/icon.js";
 import { SHAPES, COLORS, tok, tokSVG, tokKey } from "../../js/core/tokens.js";
@@ -37,16 +38,8 @@ const pic = (name, cls = "") => `<span class="lpic ${cls}">${iconHTML(`svg:${nam
 
 // ---------- おと（Web Audio）----------
 // おとの もんだいは おと そのものが もんだいなので、こうかおんの せってい に かかわらず ならす
-let actx = null;
-function audio() {
-  try {
-    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-    if (actx.state === "suspended") actx.resume();
-    return actx;
-  } catch { return null; }
-}
-// iOS は タップの なかで おとを ゆうこうに する ひつようが ある
-window.addEventListener("pointerdown", () => audio(), { capture: true });
+// （iPhone で おとを だす ための しくみは js/core/sound.js の audioContext に まとめて ある）
+const audio = audioContext;
 
 function note(a, t, freq, dur, { type = "sine", vol = 0.3, slide = 0 } = {}) {
   const o = a.createOscillator(), g = a.createGain();

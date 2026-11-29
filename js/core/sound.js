@@ -3,17 +3,43 @@ import { getSettings } from "./storage.js";
 
 let ctx = null;
 
-function audio() {
-  if (!getSettings().sound) return null;
+// ---------- iPhone（iOS Safari）で おとを だす ための しくみ ----------
+// 1. iOS の Web Audio は、ほんたいの「消音（マナー）スイッチ」が オンだと おとが でない。
+//    Safari 16.4+ の Audio Session API で「playback」に すると、マナーモードでも おとが でる（よみあげと おなじ あつかい）。
+// 2. AudioContext は「タップが おわった とき（touchend / click）」の なかで resume しないと うごかない。
+//    pointerdown は ゆびの ときは みとめられないので、pointerup・touchend・click で ためす。
+//    うまく いくまで（state が running に なるまで）まいかい ためす。うらに まわって とまった ときも つぎの タップで もどす。
+// 3. さいしょに むおんの おとを 1かい ならすと、そのあと ふつうに なる（iOS の ふるい ばーじょん むけ）。
+try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
+
+/** おとの もと（AudioContext）。せっていに かかわらず かえす（おとの もんだい よう） */
+export function audioContext() {
   try {
     if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === "suspended") ctx.resume();
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
     return ctx;
   } catch { return null; }
 }
+let primed = false;
+function unlock() {
+  const a = audioContext();
+  if (!a || primed) return;
+  try {
+    const src = a.createBufferSource();
+    src.buffer = a.createBuffer(1, 1, 22050);
+    src.connect(a.destination);
+    src.start(0);
+    primed = true;
+  } catch {}
+}
+for (const ev of ["pointerup", "touchend", "click", "keydown"]) window.addEventListener(ev, unlock, { capture: true, passive: true });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && ctx && ctx.state !== "running") ctx.resume().catch(() => {}); });
 
-// iOS は最初のタップで音を有効にする必要がある
-window.addEventListener("pointerdown", () => audio(), { once: true, capture: true });
+/** こうかおん よう：せっていで おとを けして いる ときは なし */
+function audio() {
+  if (!getSettings().sound) return null;
+  return audioContext();
+}
 
 function tone(freq, start, dur, type = "sine", vol = 0.25) {
   const a = audio();

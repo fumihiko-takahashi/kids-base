@@ -1,6 +1,7 @@
 // おはなしの データ。ばめんは 3つ（え と よみあげる ぶん）。
 // what：なにが おきた？／why：どうして？（ばめん cause の あとに きく）
 import { kid, animal, sun, umbrella, icecream, ball, basket, box, present, plant, can, tower, fish, cookie, jar, snowman, snowflakes, cake, fork, table, paper, crayons, balloon, pop, egg, nest, appleTree, apple, sandCastle, wave, bucket, scene, item } from "./story-art.js";
+import { shuffle, pick } from "../core/util.js";
 
 // えらぶ ための こもの（40×40 の なかに おさまる ように おく）
 const I = {
@@ -209,5 +210,77 @@ export const BELIEFS = [
   ["bear", "cat", "cookie", "box", "basket"],
   ["rabbit", "bear", "ball", "jar", "box"],
 ];
+
+// ---------- こころを よもう：ほかの かたち（いつも「いれかえ」に ならない ように） ----------
+const Q_MARK = (x = 40) => `<text x="${x}" y="22" font-size="14" font-weight="bold" fill="#9c36b5">？</text>`;
+/** クッキーの えが ついた はこ。open なら なかの もの（inside）が みえる */
+const cookieBox = (x, y, open = false, inside = null) =>
+  (open && inside ? inside(x, y - 6) : "") + box(x, y, open) + `<rect x="${x - 7}" y="${y}" width="14" height="11" rx="2" fill="#fff"/>${cookie(x, y + 5.5)}`; // まえに クッキーの え（ラベル）
+const plate = (x, y, food = false) => `<g><ellipse cx="${x}" cy="${y}" rx="12" ry="3.2" fill="#fff" stroke="#adb5bd" stroke-width="1.2"/>${food ? cookie(x, y - 5) : ""}</g>`;
+/** どうぶつを えらぶ ボタンの え */
+const animalItem = (k) => item(`<g transform="translate(20 25) scale(.72) translate(-30 -46)">${animal(k, 30, 46)}</g>`);
+const INSIDE = { ball: THING.ball, fish: THING.fish };
+
+/** はこの なかみ：クッキーの はこに ちがう ものが はいって いる。みて いない ひとは なにが あると おもう？ */
+export function contentsStory(a, b, thing) {
+  const T = INSIDE[thing];
+  return {
+    id: `contents-${a}-${b}-${thing}`,
+    scenes: [
+      { art: scene("room", animal(a, 30, 46) + cookieBox(80, 56)), say: `${WHO[a]}が クッキーの えが ついた はこを みつけたよ。` },
+      { art: scene("room", animal(a, 30, 46) + cookieBox(80, 56, true, T.draw)), say: `あけて みたら、なかは ${T.name} だった！ ${WHO[a]}は ふたを しめたよ。` },
+      { art: scene("room", animal(b, 30, 46) + cookieBox(80, 56) + Q_MARK()), say: `${WHO[b]}が きたよ。${WHO[b]}は はこの なかを みて いないよ。` },
+    ],
+    belief: { q: `${WHO[b]}は、はこの なかに なにが あると おもうかな？`, choices: ["cookie", thing], answer: "cookie",
+      note: `${WHO[b]}は なかを みて いないね。はこの えを みて、クッキーが はいって いると おもうよ`,
+      wrong: `なかに あるのは ${T.name} だけど…${WHO[b]}は なかを みたかな？` },
+    contItems: { cookie: item(cookie(20, 20)), [thing]: item(T.draw(20, 20)) },
+  };
+}
+
+/** たべちゃった：いない あいだに なくなった。もどって きた ひとは おさらに なにが あると おもう？ */
+export function eatenStory(a, b) {
+  return {
+    id: `eaten-${a}-${b}`,
+    scenes: [
+      { art: scene("room", animal(a, 30, 46) + table(80, 58) + plate(80, 56, true)), say: `${WHO[a]}が おさらに クッキーを おいて、てを あらいに いったよ。` },
+      { art: scene("room", animal(b, 36, 46) + table(82, 58) + plate(82, 56)), say: `${WHO[a]}が いない あいだに、${WHO[b]}が クッキーを たべちゃった。` },
+      { art: scene("room", animal(a, 22, 46) + table(86, 58) + plate(86, 56) + Q_MARK(34)), say: `${WHO[a]}が もどって くるよ。まだ おさらは みて いないよ。` },
+    ],
+    belief: { q: `${WHO[a]}は、おさらに なにが あると おもって いるかな？`, choices: ["cookie", "empty"], answer: "cookie",
+      note: `${WHO[a]}は たべた ところを みて いないね。だから クッキーが あると おもって いるよ`,
+      wrong: `いまは からっぽ だけど…${WHO[a]}は たべた ところを みたかな？` },
+    contItems: { cookie: item(plate(20, 26, true)), empty: item(plate(20, 26)) },
+  };
+}
+
+/** みた ひとは しって いる：はこの なかを のぞいた のは だれ？ */
+export function seeingStory(a, b, thing) {
+  const T = INSIDE[thing];
+  return {
+    id: `seeing-${a}-${b}-${thing}`,
+    scenes: [
+      { art: scene("room", animal(a, 44, 46) + T.draw(84, 50) + box(84, 58, true)), say: `${WHO[a]}は はこの なかを のぞいたよ。${T.name}が はいって いた。` },
+      { art: scene("room", animal(a, 26, 46) + animal(b, 50, 46) + box(86, 58)), say: `${WHO[b]}が きたよ。${WHO[b]}は はこの なかを みて いないよ。` },
+    ],
+    count: 2,
+    belief: { q: `はこの なかに なにが あるか、しって いるのは どっち？`, choices: [a, b], answer: a,
+      note: `${WHO[a]}は なかを みたから しって いるね。${WHO[b]}は みて いないから、まだ しらないね`,
+      wrong: `${WHO[b]}は なかを みたかな？` },
+    contItems: { [a]: animalItem(a), [b]: animalItem(b) },
+  };
+}
+
+/** こころを よもう の もんだい：4つの かたちを 1つずつ（じゅんばんは ばらばら） */
+export function beliefSet() {
+  const two = () => shuffle(["bear", "rabbit", "cat"]).slice(0, 2);
+  const [a1, b1] = two(), [a2, b2] = two(), [a3, b3] = two();
+  return shuffle([
+    beliefStory(...pick(BELIEFS)),
+    contentsStory(a1, b1, pick(["ball", "fish"])),
+    eatenStory(a2, b2),
+    seeingStory(a3, b3, pick(["ball", "fish"])),
+  ]);
+}
 
 export const ITEMS = I;

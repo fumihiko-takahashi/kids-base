@@ -6,7 +6,7 @@ import { speak, estimateMs } from "../../js/core/speech.js";
 import { getSettings } from "../../js/core/storage.js";
 import { sound } from "../../js/core/sound.js";
 import { el, shuffle } from "../../js/core/util.js";
-import { STORIES, ITEMS, beliefStory, BELIEFS } from "../../js/data/stories.js";
+import { STORIES, ITEMS, beliefSet } from "../../js/data/stories.js";
 
 const PANEL_MS = 3200;
 
@@ -146,8 +146,7 @@ function nextQ(story) {
 }
 
 // ---------- 6. こころを よもう（ごしんねん） ----------
-function beliefQ(args) {
-  const st = beliefStory(...args);
+function beliefQ(st) {
   const b = st.belief;
   const q = {
     speech: "",
@@ -157,9 +156,9 @@ function beliefQ(args) {
     choices: shuffle(b.choices).map((k) => ({ value: k, label: `<span class="pick">${st.contItems[k]}</span>` })),
     answer: b.answer,
     correctSpeech: b.note,
-    wrongSpeech: () => "そこに あるのは しって いるけど…さがす ひとは みて いたかな？",
+    wrongSpeech: () => b.wrong || "そこに あるのは しって いるけど…さがす ひとは みて いたかな？",
     onCorrect() { noteNow(b.note); },
-    render(stage, ctx) { return player(stage, st, 3, () => ask(q, ctx, b.q)); },
+    render(stage, ctx) { return player(stage, st, st.count || 3, () => ask(q, ctx, b.q)); },
   };
   return q;
 }
@@ -218,6 +217,7 @@ runGame("story", {
   "2": { questionCount: 5, makeQuestions: () => orderable().map(orderQ) },
   "3": { questionCount: 5, makeQuestions: () => order5().map(whyQ) },
   "4": { questionCount: 5, makeQuestions: () => nextable().map(nextQ) },
-  "6": { questionCount: 3, makeQuestions: () => shuffle(BELIEFS).slice(0, 3).map(beliefQ) },
+  // うつした・なかみが ちがう・たべちゃった・みた ひとは しってる の 4つの かたちを 1つずつ
+  "6": { questionCount: 4, makeQuestions: () => beliefSet().map(beliefQ) },
   "7": { explore: makeExplore, exploreDone: "おはなしを 2つ つくれたね！" },
 });
