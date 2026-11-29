@@ -51,6 +51,28 @@ export function createSvgMap(container, { viewBox, paths: pathData, backdrop, gr
   }
   container.appendChild(svg);
 
+  // ちいさい くに・けん（11px など）は ゆびで おしにくい。どこにも あたらなかった タップは、
+  // ちかく（がめんで 22px いない）の いちばん ちかい ところを おした ことに する
+  const NEAR_PX = 22;
+  svg.addEventListener("click", (e) => {
+    if (e.target.classList && e.target.classList.contains("area")) return; // ちゃんと あたった
+    if (!onTap) return;
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return;
+    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+    const scale = Math.hypot(ctm.a, ctm.b) || 1; // svg の 1 が がめんで なん px か
+    let best = null, bestD = Infinity;
+    for (const [code, p] of Object.entries(paths)) {
+      if (p.classList.contains("off")) continue;
+      const b = p.getBBox();
+      const dx = Math.max(b.x - pt.x, 0, pt.x - (b.x + b.width));
+      const dy = Math.max(b.y - pt.y, 0, pt.y - (b.y + b.height));
+      const d = Math.hypot(dx, dy) * scale;
+      if (d < bestD) { bestD = d; best = code; }
+    }
+    if (best && bestD <= NEAR_PX) onTap(best);
+  });
+
   function show(groups, { fit } = {}) {
     const active = [];
     for (const [code, p] of Object.entries(paths)) {
