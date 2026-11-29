@@ -143,7 +143,10 @@ export const appleTree = (x, y, step = 0, picked = 0) => {
   const spots = [[-9, -26], [6, -30], [10, -20], [-3, -18], [-12, -16]];
   const fruit = spots.slice(picked).map(([dx, dy]) => step === 0
     ? `<g>${[0, 72, 144, 216, 288].map((a) => `<circle cx="${x + dx}" cy="${y + dy - 2}" r="1.5" fill="#fff" transform="rotate(${a} ${x + dx} ${y + dy})"/>`).join("")}<circle cx="${x + dx}" cy="${y + dy}" r="1" fill="#ffd43b"/></g>`
-    : `<circle cx="${x + dx}" cy="${y + dy}" r="${step === 1 ? 2 : 3.4}" fill="${step === 1 ? "#94d82d" : "#e03131"}"/>`).join("");
+    : step === 1
+      // ちいさい あおい み：はっぱ（みどり）と まざらない ように、きみどり ＋ こい ふちどり ＋ ひかり
+      ? `<g><circle cx="${x + dx}" cy="${y + dy}" r="2.8" fill="#d8f5a2" stroke="#2b8a3e" stroke-width="1"/><circle cx="${x + dx - 0.9}" cy="${y + dy - 0.9}" r="0.8" fill="#fff"/></g>`
+      : `<circle cx="${x + dx}" cy="${y + dy}" r="3.4" fill="#e03131"/>`).join("");
   return `<g><rect x="${x - 3}" y="${y - 14}" width="6" height="16" fill="#a9744f"/><circle cx="${x}" cy="${y - 23}" r="17" fill="#69db7c"/>${fruit}</g>`;
 };
 export const apple = (x, y, r = 4) => `<g><circle cx="${x}" cy="${y}" r="${r}" fill="#e03131"/><path d="M${x} ${y - r} l1 -2" stroke="#6b4226" stroke-width="1"/><ellipse cx="${x + 2}" cy="${y - r - 1}" rx="1.8" ry="1" fill="#40c057"/></g>`;
