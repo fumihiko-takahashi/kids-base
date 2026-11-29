@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="../../css/base.css">
   <link rel="stylesheet" href="../../css/game.css">
   <style>
-    .bar h1 { font-size: 21px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar h1 { font-size: clamp(16px, 5.2vw, 21px); }
     .play { gap: 10px; }
     .stage { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     /* ならび */
@@ -53,9 +53,9 @@
     /* きまりを つくろう */
     .build { min-height: 66px; }
     .build .empty { color: var(--ink-soft); font-weight: 800; align-self: center; }
-    .palette { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .palette { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
     .palette .pal { min-height: 76px; padding: 8px; }
-    .palette .pal .tok { width: 50px; height: 50px; margin: auto; }
+    .palette .pal .tok { width: min(50px, 100%); height: auto; aspect-ratio: 1; margin: auto; }
     .tools { display: flex; gap: 10px; }
     .ctl { min-height: 48px; padding: 0 18px; border-radius: 999px; background: var(--surface); border: 2px solid var(--line); font-size: 16px; font-weight: 800; }
   </style>

@@ -26,9 +26,9 @@
     .next-sticker { margin-top: 12px; font-size: 17px; font-weight: 800; }
     .meter { height: 18px; border-radius: 9px; background: var(--star-off); overflow: hidden; margin-top: 6px; }
     .meter i { display: block; height: 100%; background: var(--star); border-radius: 9px; }
-    .sticker-book { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .sticker-book { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
     .sticker-book { background: #fdf3df; border-radius: 16px; padding: 10px; }
-    .sticker-book > span { aspect-ratio: 1; display: grid; place-items: center; font-size: 40px; }
+    .sticker-book > span { aspect-ratio: 1; display: grid; place-items: center; font-size: clamp(26px, 9vw, 40px); min-width: 0; }
     .sticker-book > span:nth-child(3n+1) .sticker-art { transform: rotate(-8deg); }
     .sticker-book > span:nth-child(3n+2) .sticker-art { transform: rotate(6deg); }
     .sticker-book > span.empty { border-radius: 50%; border: 3px dashed #e6d7b8; color: #d8ccb4; font-size: 22px; margin: 6px; }

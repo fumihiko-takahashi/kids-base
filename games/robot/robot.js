@@ -227,7 +227,8 @@ function question(cfg) {
         say(`お手本{てほん}：${p.solution.map(icon).join("")}`, "おてほんを みてね");
       };
       if (hasItems) stage.append(counter);
-      stage.append(board, progBox, palette, ctrl, hintBox);
+      // ヒントは めいれいの すぐ したに（ちいさい がめんでも みえる ように）
+      stage.append(board, progBox, hintBox, palette, ctrl);
 
       // ---- じっこう ----
       let running = false, timers = [];

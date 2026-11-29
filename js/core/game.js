@@ -141,9 +141,9 @@ export function runGame(gameId, logic) {
       const card = el("button", { class: "level-card" }, `
         <span class="num">${i + 1}</span>
         <span class="body">
-          <span class="lname">${lv.name}</span><br>
-          ${starsHTML(rec.best)}
+          <span class="lname">${lv.name}</span>
           <span class="ldesc">${lv.desc}</span>
+          ${starsHTML(rec.best)}
         </span>
         <span class="medal">${rec.best === 3 ? "🏅" : rec.cleared ? "⭕" : ""}</span>`);
       card.addEventListener("click", () => {
@@ -171,7 +171,10 @@ export function runGame(gameId, logic) {
     const feedback = el("div", { class: "feedback", "aria-live": "polite" });
     const noteBox = el("div", { class: "note-box" });
     noteBox.hidden = true;
-    wrap.append(dots, prompt, stage, choices, feedback, noteBox);
+    // こたえの ボタンと ひとこと（feedback）は、がめんの したに いつも みえる ように まとめる（ちいさい スマホで スクロール しなくても おせる）
+    const dock = el("div", { class: "dock" });
+    dock.append(feedback, choices);
+    wrap.append(dots, prompt, stage, dock, noteBox);
     app.appendChild(wrap);
     clock = makeClock(wrap);
     clockLevel = lv.id;
@@ -356,7 +359,8 @@ export function runGame(gameId, logic) {
     box.appendChild(news);
 
     const actions = el("div", { class: "actions" });
-    if (next) actions.appendChild(el("button", { class: "btn", onclick: () => { sound.tap(); play(levelIndex + 1); } }, "次{つぎ}の 問題{もんだい} ▶"));
+    if (stickers.length) actions.appendChild(el("a", { class: "btn sticker-go", href: "../../board.html" }, "🖼️ シールを はりに いく"));
+    if (next) actions.appendChild(el("button", { class: "btn" + (stickers.length ? " sub" : ""), onclick: () => { sound.tap(); play(levelIndex + 1); } }, "次{つぎ}の レベル ▶"));
     actions.appendChild(el("button", { class: "btn" + (next ? " sub" : ""), onclick: () => { sound.tap(); play(levelIndex); } }, "もう一度{いちど}"));
     actions.appendChild(el("button", { class: "btn sub", onclick: () => { sound.tap(); showLevels(); } }, "戻{もど}る"));
     box.appendChild(actions);
@@ -364,7 +368,9 @@ export function runGame(gameId, logic) {
 
     sound.fanfare();
     confetti(60);
-    speak(`やったね！ 星{ほし}が ${stars}個{こ}。 ${msg}`);
+    // おしらせ（シール・はじめて クリア など）も よみあげる（もじが よめなくても わかる ように）
+    const newsSay = [rec.newBest && "さいこう きろく！", rec.firstClear && allCleared && "ぜんぶの もんだいを クリア！", rec.firstClear && !allCleared && "はじめて クリア！", stickers.length && "シールを もらったよ！"].filter(Boolean).join(" ");
+    speak(`やったね！ 星{ほし}が ${stars}個{こ}。 ${msg.replace(/<br>.*$/, "")} ${newsSay}`);
   }
 
   showLevels();

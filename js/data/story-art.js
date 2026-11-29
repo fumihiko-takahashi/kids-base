@@ -21,7 +21,8 @@ function face(cx, cy, r, mood) {
 
 /** こども。arm：down / up（かたてを あげる）/ hold（まえに だす） */
 export function kid(x, y, { mood = "neutral", shirt = "#4dabf7", arm = "down" } = {}) {
-  const skin = "#ffe0bd", line = 'stroke="#c08552" stroke-width="1.2"';
+  // かおの ふちは はだと おなじ いろ（こい ふちは もみあげの ように みえるので つかわない）
+  const skin = "#ffe0bd", line = 'stroke="#f5cda4" stroke-width="0.8"';
   const armR = arm === "up" ? `M${x + 7} ${y + 5} Q${x + 13} ${y} ${x + 14} ${y - 6}` : arm === "hold" ? `M${x + 7} ${y + 6} Q${x + 12} ${y + 6} ${x + 15} ${y + 3}` : `M${x + 7} ${y + 5} Q${x + 10} ${y + 9} ${x + 10} ${y + 13}`;
   return `<g>
     <rect x="${x - 6}" y="${y + 17}" width="5" height="10" rx="2.5" fill="#5c6f8a"/><rect x="${x + 1}" y="${y + 17}" width="5" height="10" rx="2.5" fill="#5c6f8a"/>
@@ -30,7 +31,7 @@ export function kid(x, y, { mood = "neutral", shirt = "#4dabf7", arm = "down" } 
     <path d="${armR}" stroke="${skin}" stroke-width="3.6" fill="none" stroke-linecap="round"/>
     <path d="M${x - 8} ${y + 19} L${x - 8} ${y + 6} Q${x - 8} ${y + 1} ${x - 3} ${y + 1} L${x + 3} ${y + 1} Q${x + 8} ${y + 1} ${x + 8} ${y + 6} L${x + 8} ${y + 19} Z" fill="${shirt}"/>
     <circle cx="${x}" cy="${y - 8}" r="10.5" fill="${skin}" ${line}/>
-    <path d="M${x - 10.8} ${y - 8} Q${x - 11} ${y - 20} ${x} ${y - 19.5} Q${x + 11} ${y - 20} ${x + 10.8} ${y - 8} Q${x + 7} ${y - 14} ${x + 1} ${y - 13} Q${x - 5} ${y - 15} ${x - 10.8} ${y - 8} Z" fill="#6b4532"/>
+    <path d="M${x - 10.4} ${y - 11} Q${x - 10.5} ${y - 20} ${x} ${y - 19.5} Q${x + 10.5} ${y - 20} ${x + 10.4} ${y - 11} Q${x + 7} ${y - 14.5} ${x + 1} ${y - 13.5} Q${x - 5} ${y - 15.5} ${x - 10.4} ${y - 11} Z" fill="#6b4532"/>
     ${face(x, y - 6, 10, mood)}
   </g>`;
 }

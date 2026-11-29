@@ -85,7 +85,8 @@
     .cmd .ic { font-size: 26px; font-weight: 800; color: #3b5bdb; line-height: 1; }
     .cmd .lb { font-size: 12px; font-weight: 800; }
     .cmd:active { transform: translateY(2px); }
-    .ctrl { width: 100%; display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 6px; }
+    .ctrl { width: 100%; display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 6px; position: sticky; bottom: 0; z-index: 5; padding: 6px 0 calc(6px + env(safe-area-inset-bottom)); background: linear-gradient(to bottom, rgba(255,248,231,0), var(--bg) 10px); }
+    .cmd .lb { word-break: keep-all; }
     .ctl { min-height: 52px; border-radius: 999px; background: var(--surface); border: 2px solid var(--line); font-size: 15px; font-weight: 800; }
     .ctl.run { background: var(--good); border-color: var(--good); color: #fff; font-size: 19px; }
     .ctl:disabled, .cmd:disabled { opacity: .5; }

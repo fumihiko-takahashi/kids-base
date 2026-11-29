@@ -15,7 +15,9 @@
 }
 .level-card .body { flex: 1; min-width: 0; }
 .level-card .lname { font-size: 21px; font-weight: 800; }
+.level-card .lname, .level-card .ldesc { display: block; }
 .level-card .ldesc { font-size: 14px; color: var(--ink-soft); margin-top: 2px; }
+.level-card .stars { display: block; margin-top: 2px; }
 .level-card .medal { font-size: 30px; flex: none; }
 
 /* ---------- play ---------- */
@@ -45,7 +47,7 @@
 
 .stage:empty { display: none; }
 
-.choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .choices.hidden { visibility: hidden; }
 .choice {
   min-height: 96px; border-radius: var(--radius);
@@ -100,3 +102,42 @@
 .note-box .btn { min-width: 200px; }
 .result .stat-line { margin: 0; font-size: 15px; font-weight: 800; color: var(--ink-soft); }
 .result .stat-line b { color: var(--ink); }
+
+/* ---------- ちいさい スマホ：こたえの ボタンを いつも みえる ように ---------- */
+/* ないようが がめんより たかい ときは、ひとこと と こたえの ボタンが したに くっついて みえる */
+.dock {
+  position: sticky; bottom: 0; z-index: 5;
+  display: flex; flex-direction: column; gap: 6px;
+  margin: 0 -16px; padding: 8px 16px calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, rgba(255, 248, 231, 0), var(--bg) 14px);
+}
+.dock:has(.choices.hidden-empty) { position: static; background: none; }
+.dock .feedback { min-height: 30px; }
+@media (max-height: 740px) {
+  .play { gap: 8px; }
+  .dots i { width: 12px; height: 12px; }
+  .prompt { min-height: 0; padding: 8px 12px; gap: 10px; }
+  .speak-btn { width: 50px; height: 50px; font-size: 24px; }
+  .prompt-text { font-size: 19px; line-height: 1.35; }
+  .prompt-text .big { font-size: 48px; }
+  .prompt-text .hint { font-size: 13px; }
+  .choice { min-height: 76px; font-size: 44px; }
+  .choices.list .choice { min-height: 58px; font-size: 26px; }
+  .feedback { font-size: 20px; }
+}
+@media (max-height: 620px) {
+  .prompt-text .hint { display: none; } /* ちいさい がめんでは ほそくの いちぎょうを かくす（よみあげで きける） */
+  .choice { min-height: 68px; }
+}
+/* ながい ことばは ことばの とちゅうで きらない */
+.level-card .lname, .level-card .ldesc { word-break: keep-all; overflow-wrap: anywhere; }
+.prompt-text { line-break: strict; } /* 「！」「？」だけが つぎの ぎょうに いかない ように */
+@media (max-height: 740px) {
+  .result { gap: 8px; padding-top: 0; }
+  .result h2 { font-size: 30px; }
+  .big-stars { font-size: 54px; }
+  .news div { padding: 8px 12px; font-size: 17px; }
+  .news .sticker { font-size: 40px; margin: 0 auto 2px; }
+  .result .actions { gap: 8px; }
+  .result .actions .btn { min-height: 52px; font-size: 19px; }
+}
