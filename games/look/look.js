@@ -1,9 +1,10 @@
 // よく みよう・よく きこう（ちかく・かんさつ）
 // - みる：おなじ ものを みわける・たくさんの なかから さがす・2つを くらべる・かたち（かげ）だけで わかる・すこしだけ みえる ものを あてる
-// - きく：たかい おと と ひくい おと・リズムの ちがい
+// - きく：2つの おとの たかさを くらべる・リズムの ちがい
 // え は すでに ある オリジナルの アイコン と、いろ・かたちの トークン。おとは Web Audio で つくる（おとの ファイルは つかわない）。
 import { runGame } from "../../js/core/game.js";
 import { speechDone } from "../../js/core/speech.js";
+import { audioContext } from "../../js/core/sound.js";
 import { el, pick, shuffle, randInt, later, pickApart } from "../../js/core/util.js";
 import { iconHTML } from "../../js/core/icon.js";
 import { SHAPES, COLORS, tok, tokSVG, tokKey } from "../../js/core/tokens.js";
@@ -34,29 +35,11 @@ const alike = (a, b) => a === b || LOOKALIKE.some((g) => g.includes(a) && g.incl
 const twinOf = (a) => (LOOKALIKE.find((g) => g.includes(a)) || []).filter((x) => x !== a);
 const pic = (name, cls = "") => `<span class="lpic ${cls}">${iconHTML(`svg:${name}`)}</span>`;
 
-// ことり と ぞう（たかい おと・ひくい おと）。ことりは ここだけで つかう オリジナルの え
-const BIRD = `<svg viewBox="0 0 64 64" aria-hidden="true">
-  <path d="M10 44 L20 40" stroke="#e8590c" stroke-width="3" stroke-linecap="round"/>
-  <ellipse cx="34" cy="38" rx="20" ry="15" fill="#ffd43b"/>
-  <circle cx="44" cy="24" r="11" fill="#ffd43b"/>
-  <path d="M54 22 L62 25 L54 28 Z" fill="#f76707"/>
-  <circle cx="47" cy="21" r="2.6" fill="#3b2a1a"/><circle cx="47.8" cy="20.2" r=".9" fill="#fff"/>
-  <path d="M20 36 Q32 30 38 40 Q28 48 20 36 Z" fill="#fab005"/>
-  <path d="M30 52 L28 60 M38 52 L40 60" stroke="#e8590c" stroke-width="2.5" stroke-linecap="round"/></svg>`;
-const animal = (svgOrName, word) => `<span class="animal"><span class="lpic">${svgOrName.startsWith("<") ? svgOrName : iconHTML(`svg:${svgOrName}`)}</span>${word}</span>`;
 
 // ---------- おと（Web Audio）----------
 // おとの もんだいは おと そのものが もんだいなので、こうかおんの せってい に かかわらず ならす
-let actx = null;
-function audio() {
-  try {
-    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-    if (actx.state === "suspended") actx.resume();
-    return actx;
-  } catch { return null; }
-}
-// iOS は タップの なかで おとを ゆうこうに する ひつようが ある
-window.addEventListener("pointerdown", () => audio(), { capture: true });
+// （iPhone で おとを だす ための しくみは js/core/sound.js の audioContext に まとめて ある）
+const audio = audioContext;
 
 function note(a, t, freq, dur, { type = "sine", vol = 0.3, slide = 0 } = {}) {
   const o = a.createOscillator(), g = a.createGain();
@@ -252,33 +235,45 @@ function peekQ() {
   };
 }
 
-// ---------- 6 たかい おと・ひくい おと ----------
-function pitchQ(i, order) {
-  const high = order[i];
-  // はじめは ことりの さえずり と ぞうの ひくい こえ。あとは ただの「ぽー」の たかさ だけ
-  const plain = i >= 3;
+// ---------- 8 どっちが たかい おと？（id 6 の「たかい おと・ひくい おと」の つくりなおし） ----------
+// おとの たかさは くらべて きまる もの なので、1つの おとだけ きいて「たかい？ ひくい？」とは きかない。
+// あかい ベル → あおい ベル の じゅんに おなじ ねいろで ならし、たかい ほうを えらぶ。ならして いる ベルは ゆれる。
+// はじめは たかさの ちがいが おおきく（2オクターブ）、だんだん ちいさく（1オクターブ → 5ど）。
+const bellSVG = (fill, dark) => `<svg viewBox="0 0 64 64" aria-hidden="true">
+  <path d="M32 8 C20 8 15 18 15 30 L15 40 L9 48 L55 48 L49 40 L49 30 C49 18 44 8 32 8 Z" fill="${fill}" stroke="${dark}" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="32" cy="7" r="4" fill="${dark}"/><circle cx="32" cy="52" r="5" fill="${dark}"/>
+  <path d="M23 20 Q25 15 30 14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>`;
+const BELLS = [
+  { value: "red", word: "あかい ベル", label: `<span class="animal bell"><span class="lpic">${bellSVG("#ff8787", "#c92a2a")}</span>あか</span>` },
+  { value: "blue", word: "あおい ベル", label: `<span class="animal bell"><span class="lpic">${bellSVG("#74c0fc", "#1864ab")}</span>あお</span>` },
+];
+function pitchCompareQ(i, order) {
+  const firstHigh = order[i]; // あか（さき）が たかいか
+  const ratio = i < 2 ? 4 : i < 4 ? 2 : 1.5;
+  const low = pick([196, 220, 247, 262]), high = low * ratio;
+  const freqs = firstHigh ? [high, low] : [low, high];
+  const GAP = 1.3, LEN = 0.8;
+  const ring = (k, on) => { const b = document.querySelectorAll(".choices.bells .choice")[k]; if (b) b.classList.toggle("ringing", on); };
   const play = (a, t) => {
-    if (!plain) {
-      if (high) { [0, 0.22, 0.44].forEach((d) => note(a, t + d, 1700, 0.14, { slide: 1.3, vol: 0.2 })); return 0.7; }
-      note(a, t, 110, 0.7, { type: "triangle", vol: 0.5, slide: 0.85 }); note(a, t + 0.85, 100, 0.8, { type: "triangle", vol: 0.5, slide: 0.85 }); return 1.7;
-    }
-    const f = high ? [880, 660][i % 2] : [220, 262][i % 2];
-    note(a, t, f, 0.9, { type: "triangle", vol: high ? 0.25 : 0.45 }); return 0.9;
+    freqs.forEach((f, k) => {
+      // ひくい おとは ちいさく きこえやすいので すこし おおきく
+      note(a, t + k * GAP, f, LEN, { type: "triangle", vol: f < 400 ? 0.45 : 0.28 });
+      later(() => ring(k, true), (t - a.currentTime + k * GAP) * 1000);
+      later(() => ring(k, false), (t - a.currentTime + k * GAP + LEN) * 1000);
+    });
+    return GAP + LEN;
   };
-  const sq = soundQuestion(play);
+  const answer = firstHigh ? "red" : "blue";
   return {
-    key: `${i}${high}`,
-    speech: plain ? "たかい おと かな？ ひくい おと かな？" : "ことりの こえ かな？ ぞうの こえ かな？",
-    prompt: plain ? "たかい おと？ ひくい おと？" : "ことり？ ぞう？",
+    key: `${i}${firstHigh}`,
+    speech: i === 0 ? "あかい ベルと あおい ベルが じゅんばんに なるよ。たかい おとが したのは どっち？" : "たかい おとは どっち？",
+    prompt: "たかい おとは どっち？",
     deferChoices: true,
-    choiceClass: "two",
-    choices: [
-      { value: "high", label: animal(BIRD, plain ? "たかい" : "ことり") },
-      { value: "low", label: animal("elephant", plain ? "ひくい" : "ぞう") },
-    ],
-    answer: high ? "high" : "low",
-    correctSpeech: high ? "たかい おと だったね" : "ひくい おと だったね",
-    ...sq,
+    choiceClass: "two bells",
+    choices: BELLS.map((b) => ({ value: b.value, label: b.label })),
+    answer,
+    correctSpeech: `${BELLS.find((b) => b.value === answer).word}の ほうが たかい おと だったね`,
+    ...soundQuestion(play),
   };
 }
 
@@ -321,7 +316,7 @@ runGame("look", {
   "3": { questionCount: 5, makeQuestions: many((i) => spotQ(i)) },
   "4": { questionCount: 5, makeQuestions: many((i) => shadowQ(i)) },
   "5": { questionCount: 5, makeQuestions: many(() => peekQ()) },
-  // たかい・ひくい は はんぶんずつ（ぜんぶ おなじ こたえ に ならない ように）
-  "6": { questionCount: 6, makeQuestions: (n) => { const order = shuffle(Array.from({ length: n }, (_, k) => k % 2 === 0)); return Array.from({ length: n }, (_, i) => pitchQ(i, order)); } },
+  // あか・あお の どちらが たかいかは はんぶんずつ（ぜんぶ おなじ こたえ に ならない ように）
+  "8": { questionCount: 6, makeQuestions: (n) => { const order = shuffle(Array.from({ length: n }, (_, k) => k % 2 === 0)); return Array.from({ length: n }, (_, i) => pitchCompareQ(i, order)); } },
   "7": { questionCount: 5, makeQuestions: many((i) => rhythmQ(i)) },
 });

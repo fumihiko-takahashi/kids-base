@@ -17,6 +17,8 @@
 
 単に問題を難しくすることよりも、異なる認知能力を使用する課題を追加することを重視する。
 
+感情を当てる問題（「どんな きもち？」を選ばせる など）は作らない（運営者の方針）。
+
 ゲームの追加・変更時には、`docs/GAME_CATALOG.md` と能力メタデータ（`js/data/games.js` の各レベルの `skills`。ID は `js/data/skills.js`）も更新し、`node tools/check_skills.mjs` で確認すること。
 
 ## 実装上の主なルール（詳しくは docs/DESIGN.md）

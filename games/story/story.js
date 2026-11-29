@@ -1,12 +1,12 @@
-// おはなし（ぶんしょうの りかい・じゅんばん・りゆう・よそく・きもち・こころ）
+// おはなし（ぶんしょうの りかい・じゅんばん・りゆう・よそく・こころ）
 // え は オリジナル（js/data/story-art.js）、おはなしは js/data/stories.js。
-// ⚠️ きもちは ひょうじょう だけで きめつけない：かならず ばめん（なにが おきたか）を みせてから きく。
+// ⚠️ きもちを あてる もんだいは つくらない（ほうしん）。りゆうを きく もんだいも できごとで きく。
 import { runGame } from "../../js/core/game.js";
 import { speak, estimateMs } from "../../js/core/speech.js";
 import { getSettings } from "../../js/core/storage.js";
 import { sound } from "../../js/core/sound.js";
 import { el, shuffle } from "../../js/core/util.js";
-import { STORIES, ITEMS, MOODS, moodFace, beliefStory, BELIEFS } from "../../js/data/stories.js";
+import { STORIES, ITEMS, beliefSet } from "../../js/data/stories.js";
 
 const PANEL_MS = 3200;
 
@@ -145,30 +145,8 @@ function nextQ(story) {
   return q;
 }
 
-// ---------- 5. どんな きもち？ ----------
-function feelQ(story) {
-  const f = story.feel;
-  // ばめん：さいしょの 2まい ＋ きもちを きく ばめん（かおは ふつう）。f.ok に ある きもちは どれも せいかい
-  const sc = { scenes: [story.scenes[0], story.scenes[1], { art: f.art, say: f.say }] };
-  const q = {
-    speech: "",
-    prompt: `おはなしを きいてね`,
-    deferChoices: true,
-    choiceClass: "picks",
-    choices: shuffle(f.choices).map((m) => ({ value: f.ok.includes(m) ? "ok" : m, label: `<span class="pick">${moodFace(m)}<b>${MOODS[m]}</b></span>` })),
-    answer: "ok",
-    correctSpeech: f.note,
-    onCorrect() { noteNow(f.note); },
-    render(stage, ctx) {
-      return player(stage, sc, 3, () => ask(q, ctx, `${f.who}は どんな きもち かな？`));
-    },
-  };
-  return q;
-}
-
 // ---------- 6. こころを よもう（ごしんねん） ----------
-function beliefQ(args) {
-  const st = beliefStory(...args);
+function beliefQ(st) {
   const b = st.belief;
   const q = {
     speech: "",
@@ -178,9 +156,9 @@ function beliefQ(args) {
     choices: shuffle(b.choices).map((k) => ({ value: k, label: `<span class="pick">${st.contItems[k]}</span>` })),
     answer: b.answer,
     correctSpeech: b.note,
-    wrongSpeech: () => "そこに あるのは しって いるけど…さがす ひとは みて いたかな？",
+    wrongSpeech: () => b.wrong || "そこに あるのは しって いるけど…さがす ひとは みて いたかな？",
     onCorrect() { noteNow(b.note); },
-    render(stage, ctx) { return player(stage, st, 3, () => ask(q, ctx, b.q)); },
+    render(stage, ctx) { return player(stage, st, st.count || 3, () => ask(q, ctx, b.q)); },
   };
   return q;
 }
@@ -234,13 +212,12 @@ const order5 = () => shuffle(STORIES).slice(0, 5);
 // じゅんばんが 1つに きまる おはなし／つづきが 1つに きまる おはなし だけ
 const orderable = () => shuffle(STORIES.filter((s) => s.order)).slice(0, 5);
 const nextable = () => shuffle(STORIES.filter((s) => s.next && s.nextWrong)).slice(0, 5);
-const withFeel = () => shuffle(STORIES.filter((s) => s.feel)).slice(0, 4);
 runGame("story", {
   "1": { questionCount: 5, makeQuestions: () => order5().map(whatQ) },
   "2": { questionCount: 5, makeQuestions: () => orderable().map(orderQ) },
   "3": { questionCount: 5, makeQuestions: () => order5().map(whyQ) },
   "4": { questionCount: 5, makeQuestions: () => nextable().map(nextQ) },
-  "5": { questionCount: 4, makeQuestions: () => withFeel().map(feelQ) },
-  "6": { questionCount: 3, makeQuestions: () => shuffle(BELIEFS).slice(0, 3).map(beliefQ) },
+  // うつした・なかみが ちがう・たべちゃった・みた ひとは しってる の 4つの かたちを 1つずつ
+  "6": { questionCount: 4, makeQuestions: () => beliefSet().map(beliefQ) },
   "7": { explore: makeExplore, exploreDone: "おはなしを 2つ つくれたね！" },
 });

@@ -233,7 +233,7 @@ export const GAMES = [
       { id: "2", name: "じゅんばんに ならべよう", desc: "絵{え}を おはなしの じゅんに", skills: S(["language.narrative", "reasoning.seriation"], ["reasoning.causal"]) },
       { id: "3", name: "どうして かな？", desc: "りゆうを 考{かんが}えよう", skills: S(["reasoning.causal", "language.narrative"], ["language.listening_comprehension"]) },
       { id: "4", name: "つぎは どうなる？", desc: "おはなしの つづきを えらぼう", skills: S(["reasoning.causal", "language.narrative"], ["creativity_inquiry.hypothesis"]) },
-      { id: "5", name: "どんな きもち？", desc: "できごとから きもちを 考{かんが}えよう", skills: S(["social_emotional.emotion_understanding", "social_emotional.emotion_recognition"], ["language.narrative"]) },
+      // id "5"（どんな きもち？：きもちを あてる）は ほうしんに より けした。id は つかいまわさない
       { id: "6", name: "こころを よもう", desc: "みて いなかったら どう 思{おも}う？", skills: S(["social_emotional.theory_of_mind", "social_emotional.perspective"], ["language.narrative", "executive.working_memory"]) },
       { id: "7", name: "おはなしを つくろう", desc: "絵{え}を えらんで じぶんの おはなし", skills: S(["language.expression", "creativity_inquiry.construction"], ["language.narrative", "creativity_inquiry.self_directed"]) },
     ],
@@ -254,7 +254,8 @@ GAMES.push({
     { id: "3", name: "どこが ちがう？", desc: "2つの 絵{え}を くらべよう", skills: S(["perception.visual_discrimination", "executive.selective_attention"], ["perception.visual_search", "memory.visual"]) },
     { id: "4", name: "かげは どれ？", desc: "かたちだけで わかるかな", skills: S(["perception.feature_extraction", "perception.figure_ground"], ["perception.visual_discrimination"]) },
     { id: "5", name: "なにが かくれてる？", desc: "すこしずつ 見{み}えて くるよ", skills: S(["perception.visual_closure"], ["reasoning.induction", "executive.inhibition"]) },
-    { id: "6", name: "たかい おと・ひくい おと", desc: "ことりかな？ ぞうかな？", skills: S(["perception.auditory_discrimination"], ["executive.selective_attention"]) },
+    // id "6"（たかい おと・ひくい おと：1つの おとで きいていた）は くらべない と きまらないので けした。id は つかいまわさない
+    { id: "8", name: "どっちが たかい おと？", desc: "2つの ベルの おとを くらべよう", skills: S(["perception.auditory_discrimination"], ["executive.selective_attention", "memory.auditory"]) },
     { id: "7", name: "おなじ リズム", desc: "聞{き}こえた リズムは どれ？", skills: S(["perception.auditory_discrimination", "memory.auditory"], ["reasoning.pattern", "executive.sustained_attention"]) },
   ],
 });
