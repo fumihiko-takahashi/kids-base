@@ -50,6 +50,9 @@
     .memo.show { display: flex; }
     .memo .tok { width: 50px; height: 50px; }
     .shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; padding: 12px; border-radius: var(--radius); background: #f3d9b1; box-shadow: inset 0 -8px 0 #d9b382; }
+    /* おだいを いっている あいだ（おぼえる じかん）は たなを みせない。おわってから でてくる */
+    .shelf:not(.input):not(.done) { visibility: hidden; }
+    .shelf.input, .shelf.done { animation: pop .3s; }
     .shelf-item { aspect-ratio: 1; border-radius: 14px; background: #fff; border: 3px solid transparent; padding: 10px; }
     .shelf-item .tok { width: 100%; height: 100%; }
     .shelf-item.picked { border-color: var(--accent); transform: translateY(-4px); }

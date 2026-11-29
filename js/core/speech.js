@@ -38,6 +38,8 @@ export const estimateMs = (text) => 600 + String(toSpeech(text) || "").replace(/
 export function speak(parts) {
   if (!synth || !getSettings().speech) { current = Promise.resolve(); return current; }
   if (typeof parts === "string") parts = [{ text: parts }];
+  // よむ ものが ない ときは、いま よんで いる ものを とめない（おはなしの とちゅうで 🔊 を おした とき など）
+  if (!parts || !parts.some((p) => p && String(p.text || "").trim())) return current;
   let resolveDone;
   const done = new Promise((r) => (resolveDone = r));
   try {

@@ -64,6 +64,7 @@ export const GAMES = [
       { id: "5", name: "大{おお}きな 山{やま}", desc: "かくれた キューブが いっぱい", skills: S(["spatial.occlusion", "spatial.visualization"], ["numerical.counting", "executive.working_memory"]) },
       { id: "6", name: "回{まわ}すと どれ？", desc: "頭{あたま}の 中{なか}で 回{まわ}して 同{おな}じ 形{かたち}を さがそう", skills: S(["spatial.mental_rotation"], ["perception.visual_discrimination", "executive.working_memory", "spatial.symmetry"]) },
       { id: "7", name: "上{うえ}から 見{み}ると？", desc: "真上{まうえ}から 見{み}た 形{かたち}は どれ？", skills: S(["spatial.perspective"], ["spatial.occlusion", "spatial.relations"]) },
+      { id: "8", name: "同{おな}じ 形{かたち}を つくろう", desc: "マスを 押{お}して キューブを 積{つ}もう", skills: S(["spatial.construction", "spatial.visualization"], ["spatial.relations", "spatial.perspective", "executive.self_monitoring"]) },
     ],
   },
   {
@@ -240,6 +241,24 @@ export const GAMES = [
 ];
 
 /** トップ画面に「じゅんびちゅう」として出すもの（記録はない） */
+GAMES.push({
+  id: "look",
+  name: "よく 見{み}よう・よく 聞{き}こう",
+  sub: "さがす・くらべる・きく",
+  emoji: "svg:look",
+  color: "#74b816",
+  path: "games/look/index.html",
+  levels: [
+    { id: "1", name: "同{おな}じ ものは どれ？", desc: "いろ・かたち・かずを よく 見{み}よう", skills: S(["perception.visual_discrimination", "perception.feature_extraction"], ["executive.inhibition"]) },
+    { id: "2", name: "かくれんぼ", desc: "たくさんの 中{なか}から さがそう", skills: S(["perception.visual_search"], ["executive.selective_attention", "perception.figure_ground"]) },
+    { id: "3", name: "どこが ちがう？", desc: "2つの 絵{え}を くらべよう", skills: S(["perception.visual_discrimination", "executive.selective_attention"], ["perception.visual_search", "memory.visual"]) },
+    { id: "4", name: "かげは どれ？", desc: "かたちだけで わかるかな", skills: S(["perception.feature_extraction", "perception.figure_ground"], ["perception.visual_discrimination"]) },
+    { id: "5", name: "なにが かくれてる？", desc: "すこしずつ 見{み}えて くるよ", skills: S(["perception.visual_closure"], ["reasoning.induction", "executive.inhibition"]) },
+    { id: "6", name: "たかい おと・ひくい おと", desc: "ことりかな？ ぞうかな？", skills: S(["perception.auditory_discrimination"], ["executive.selective_attention"]) },
+    { id: "7", name: "おなじ リズム", desc: "聞{き}こえた リズムは どれ？", skills: S(["perception.auditory_discrimination", "memory.auditory"], ["reasoning.pattern", "executive.sustained_attention"]) },
+  ],
+});
+
 export const COMING_SOON = [];
 
 export function getGame(id) {

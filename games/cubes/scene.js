@@ -3,6 +3,8 @@
 // - reveal() で うえから 1こずつ とりはずして かぞえる
 // - interactive: false で ゆびで まわせない え に なる（あたまの なかで まわす もんだい よう）
 // - turnBy(rad) で よこに まわる、tiltTo(rad) で みおろす かくどが かわる（こたえあわせ の あにめ）
+// - bounds: { w, d, h } で おおきさを こてい（キューブが ふえたり へったり する とき＝setCubes。から でも よい）
+// - onAngle(rad)：まわった ときに よばれる（ほかの え の むきを そろえる＝setAngle）
 import { speak, numJa } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
 import { el } from "../../js/core/util.js";
@@ -30,7 +32,7 @@ function shade(hex, k) {
 /**
  * cubes: [{ x, y, z, color }]（z が たかさ。うえの きゅーぶの したには かならず きゅーぶが ある）
  */
-export function createScene(stage, cubes, { startAngle = (25 * Math.PI) / 180, interactive = true, mini = false, pitch: startPitch = PITCH, canTilt = false } = {}) {
+export function createScene(stage, cubes, { startAngle = (25 * Math.PI) / 180, interactive = true, mini = false, pitch: startPitch = PITCH, canTilt = false, bounds = null, onAngle = null } = {}) {
   const wrap = el("div", { class: "cube-wrap" + (mini ? " mini" : "") + (interactive ? "" : " still") });
   const canvas = el("canvas", { class: "cube-canvas", "aria-label": "つみあげた キューブ" });
   const left = el("button", { class: "rot-btn left", "aria-label": "ひだりに まわす" }, "⟲");
@@ -49,10 +51,11 @@ export function createScene(stage, cubes, { startAngle = (25 * Math.PI) / 180, i
   let angle = startAngle, targetAngle = null;
   let removed = new Set();
   let lifting = null; // { cube, t }
-  let dirty = true, raf = 0, alive = true;
+  let dirty = true, raf = 0, alive = true, lastAngle = null;
 
   // まんなか
-  const xs = cubes.map((c) => c.x), ys = cubes.map((c) => c.y), zs = cubes.map((c) => c.z);
+  cubes = [...cubes];
+  const xs = bounds ? [0, bounds.w - 1] : cubes.map((c) => c.x), ys = bounds ? [0, bounds.d - 1] : cubes.map((c) => c.y), zs = bounds ? [bounds.h - 1] : cubes.map((c) => c.z);
   const cx = (Math.min(...xs) + Math.max(...xs) + 1) / 2;
   const cy = (Math.min(...ys) + Math.max(...ys) + 1) / 2;
   const maxZ = Math.max(...zs) + 1;
@@ -159,7 +162,7 @@ export function createScene(stage, cubes, { startAngle = (25 * Math.PI) / 180, i
       if (Math.abs(d) < 0.005) { pitch = targetPitch; targetPitch = null; } else pitch += d * 0.12;
       dirty = true;
     }
-    if (dirty) { draw(); dirty = false; }
+    if (dirty) { draw(); dirty = false; if (onAngle && angle !== lastAngle) { lastAngle = angle; onAngle(angle); } }
     raf = requestAnimationFrame(loop);
   }
 
@@ -229,5 +232,9 @@ export function createScene(stage, cubes, { startAngle = (25 * Math.PI) / 180, i
     /** みおろす かくどを かえる（Math.PI / 2 で まうえ から） */
     tiltTo(rad) { targetPitch = rad; },
     destroy() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); },
+    /** キューブを いれかえる（bounds を つかう とき） */
+    setCubes(list) { cubes = [...list]; removed = new Set(); dirty = true; },
+    /** むきを すぐに かえる（ほかの え に そろえる） */
+    setAngle(rad) { if (Math.abs(rad - angle) > 1e-4) { angle = rad; targetAngle = null; dirty = true; } },
   };
 }

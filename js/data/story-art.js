@@ -110,6 +110,56 @@ export const cake = (x, y, left = 4) => {
 export const fork = (x, y) => `<g><path d="M${x} ${y - 10} L${x} ${y + 10}" stroke="#868e96" stroke-width="2.4" stroke-linecap="round"/><path d="M${x - 3} ${y - 12} L${x - 3} ${y - 5} Q${x} ${y - 2} ${x + 3} ${y - 5} L${x + 3} ${y - 12}" fill="none" stroke="#868e96" stroke-width="1.6" stroke-linecap="round"/></g>`;
 export const table = (x, y) => `<g><rect x="${x - 26}" y="${y}" width="52" height="5" rx="2" fill="#c08552"/><rect x="${x - 22}" y="${y + 5}" width="4" height="14" fill="#a9744f"/><rect x="${x + 18}" y="${y + 5}" width="4" height="14" fill="#a9744f"/></g>`;
 
+// ---- おえかき ----
+/** かみ と えの すすみぐあい（0：まっしろ／1：おひさまだけ／2：おひさま＋おうち） */
+export const paper = (x, y, step = 0, alt = false) => {
+  let pic = "";
+  if (alt) pic = `<path d="M${x - 8} ${y} Q${x} ${y - 7} ${x + 6} ${y} Q${x} ${y + 7} ${x - 8} ${y} Z M${x + 6} ${y} L${x + 11} ${y - 4} L${x + 11} ${y + 4} Z" fill="none" stroke="#1971c2" stroke-width="1.6"/>`;
+  else {
+    if (step >= 1) pic += `<circle cx="${x - 7}" cy="${y - 5}" r="4" fill="none" stroke="#f59f00" stroke-width="1.6"/><path d="M${x - 7} ${y - 11} l0 -2 M${x - 1} ${y - 5} l2 0 M${x - 13} ${y - 5} l-2 0" stroke="#f59f00" stroke-width="1.4"/>`;
+    if (step >= 2) pic += `<path d="M${x + 1} ${y + 7} L${x + 1} ${y} L${x + 6} ${y - 5} L${x + 11} ${y} L${x + 11} ${y + 7} Z" fill="none" stroke="#e03131" stroke-width="1.6" stroke-linejoin="round"/>`;
+  }
+  return `<g><rect x="${x - 17}" y="${y - 13}" width="34" height="24" rx="1.5" fill="#fff" stroke="#adb5bd" stroke-width="1.2"/>${pic}</g>`;
+};
+export const crayons = (x, y) => `<g>${["#e03131", "#1971c2", "#f59f00"].map((c, i) => `<rect x="${x + i * 5}" y="${y}" width="3.4" height="12" rx="1" fill="${c}" transform="rotate(${-20 + i * 6} ${x + i * 5} ${y})"/>`).join("")}</g>`;
+
+// ---- ふうせん ----
+/** ふうせん：size（おおきさ）、string（ひもの ながさ） */
+export const balloon = (x, y, { r = 7, color = "#ff6b6b", string = 14 } = {}) => `<g><path d="M${x} ${y + r} q-2 ${string / 2} 1 ${string}" fill="none" stroke="#868e96" stroke-width="1"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 1.15}" fill="${color}" stroke="rgba(0,0,0,.2)" stroke-width="1"/><path d="M${x - 1.5} ${y + r * 1.15} l1.5 2 l1.5 -2 Z" fill="${color}"/><ellipse cx="${x - r * 0.35}" cy="${y - r * 0.45}" rx="${r * 0.2}" ry="${r * 0.3}" fill="#fff" opacity=".6"/></g>`;
+export const pop = (x, y) => `<g>${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<line x1="${x}" y1="${y - 6}" x2="${x}" y2="${y - 12}" stroke="#ff6b6b" stroke-width="2" stroke-linecap="round" transform="rotate(${a} ${x} ${y})"/>`).join("")}<path d="M${x - 3} ${y + 2} q2 -3 4 0 q2 3 4 0" fill="none" stroke="#ff6b6b" stroke-width="1.4"/></g>`;
+
+// ---- たまご ----
+export const egg = (x, y, step = 0) => {
+  if (step === 0) return `<g><ellipse cx="${x}" cy="${y}" rx="8" ry="10" fill="#fff9db" stroke="#e9c46a" stroke-width="1.2"/></g>`;
+  if (step === 1) return `<g><ellipse cx="${x}" cy="${y}" rx="8" ry="10" fill="#fff9db" stroke="#e9c46a" stroke-width="1.2"/><path d="M${x - 6} ${y - 2} l3 -3 l2 3 l3 -4 l2 3 l3 -2" fill="none" stroke="#adb5bd" stroke-width="1.2"/></g>`;
+  // ひよこ と われた から
+  return `<g><path d="M${x - 9} ${y + 2} q0 9 9 9 q9 0 9 -9 l-3 3 l-3 -3 l-3 3 l-3 -3 l-3 3 Z" fill="#fff9db" stroke="#e9c46a" stroke-width="1.2"/><circle cx="${x}" cy="${y - 4}" r="7" fill="#ffd43b"/><circle cx="${x - 2.4}" cy="${y - 5}" r="1" fill="#3d3d3d"/><circle cx="${x + 2.4}" cy="${y - 5}" r="1" fill="#3d3d3d"/><path d="M${x - 1.5} ${y - 2.5} l1.5 1.6 l1.5 -1.6 Z" fill="#f76707"/></g>`;
+};
+export const nest = (x, y) => `<g><ellipse cx="${x}" cy="${y}" rx="14" ry="5" fill="#a9744f"/><path d="M${x - 13} ${y - 1} q6 3 12 0 q6 3 13 0" fill="none" stroke="#7a4a1e" stroke-width="1"/></g>`;
+
+// ---- りんごの き ----
+/** step 0：はな／1：ちいさい あおい み／2：あかい りんご */
+export const appleTree = (x, y, step = 0, picked = 0) => {
+  const spots = [[-9, -26], [6, -30], [10, -20], [-3, -18], [-12, -16]];
+  const fruit = spots.slice(picked).map(([dx, dy]) => step === 0
+    ? `<g>${[0, 72, 144, 216, 288].map((a) => `<circle cx="${x + dx}" cy="${y + dy - 2}" r="1.5" fill="#fff" transform="rotate(${a} ${x + dx} ${y + dy})"/>`).join("")}<circle cx="${x + dx}" cy="${y + dy}" r="1" fill="#ffd43b"/></g>`
+    : step === 1
+      // ちいさい あおい み：はっぱ（みどり）と まざらない ように、きみどり ＋ こい ふちどり ＋ ひかり
+      ? `<g><circle cx="${x + dx}" cy="${y + dy}" r="2.8" fill="#d8f5a2" stroke="#2b8a3e" stroke-width="1"/><circle cx="${x + dx - 0.9}" cy="${y + dy - 0.9}" r="0.8" fill="#fff"/></g>`
+      : `<circle cx="${x + dx}" cy="${y + dy}" r="3.4" fill="#e03131"/>`).join("");
+  return `<g><rect x="${x - 3}" y="${y - 14}" width="6" height="16" fill="#a9744f"/><circle cx="${x}" cy="${y - 23}" r="17" fill="#69db7c"/>${fruit}</g>`;
+};
+export const apple = (x, y, r = 4) => `<g><circle cx="${x}" cy="${y}" r="${r}" fill="#e03131"/><path d="M${x} ${y - r} l1 -2" stroke="#6b4226" stroke-width="1"/><ellipse cx="${x + 2}" cy="${y - r - 1}" rx="1.8" ry="1" fill="#40c057"/></g>`;
+
+// ---- すなの おしろ ----
+export const sandCastle = (x, y, step = 2) => {
+  if (step === 0) return `<g><path d="M${x - 16} ${y} Q${x - 8} ${y - 16} ${x} ${y - 16} Q${x + 8} ${y - 16} ${x + 16} ${y} Z" fill="#e9c46a" stroke="#c9a227" stroke-width="1"/></g>`; // こんもりした すなの やま
+  if (step === 3) return `<g><path d="M${x - 16} ${y} Q${x} ${y - 4} ${x + 16} ${y} Z" fill="#e9c46a" opacity=".8"/></g>`; // ながされた あと
+  return `<g><rect x="${x - 12}" y="${y - 10}" width="24" height="10" fill="#e9c46a" stroke="#c9a227" stroke-width="1"/><rect x="${x - 6}" y="${y - 18}" width="12" height="8" fill="#e9c46a" stroke="#c9a227" stroke-width="1"/>${[-12, -6, 0, 6].map((d) => `<rect x="${x + d}" y="${y - 12}" width="3" height="2" fill="#e9c46a" stroke="#c9a227" stroke-width=".6"/>`).join("")}<path d="M${x} ${y - 18} l0 -6 l5 2 l-5 2" fill="#ff6b6b" stroke="#868e96" stroke-width=".6"/></g>`;
+};
+export const wave = (x, y, big = false) => `<g><path d="M${x - (big ? 30 : 18)} ${y} q${big ? 10 : 6} ${big ? -18 : -10} ${big ? 24 : 14} -${big ? 6 : 3} q-6 ${big ? 4 : 2} -2 ${big ? 10 : 6} q${big ? 8 : 4} -${big ? 6 : 3} ${big ? 22 : 12} -${big ? 2 : 1} l0 ${big ? 8 : 4} Z" fill="#4dabf7" opacity=".9"/><path d="M${x - (big ? 22 : 13)} ${y - (big ? 8 : 4)} q4 -4 8 -2" fill="none" stroke="#fff" stroke-width="1.6"/></g>`;
+export const bucket = (x, y) => `<g><path d="M${x - 6} ${y - 7} L${x + 6} ${y - 7} L${x + 5} ${y + 3} L${x - 5} ${y + 3} Z" fill="#ff922b"/><path d="M${x - 6} ${y - 7} Q${x} ${y - 15} ${x + 6} ${y - 7}" fill="none" stroke="#495057" stroke-width="1"/></g>`;
+
 // ---------- はいけい ----------
 export function scene(bg, body) {
   const back = bg === "room"
@@ -118,6 +168,8 @@ export function scene(bg, body) {
       ? `<rect width="120" height="90" fill="#c5d4e0"/><rect y="66" width="120" height="24" fill="#8ce99a"/>`
       : bg === "snow"
         ? `<rect width="120" height="90" fill="#dbe4ee"/><rect y="64" width="120" height="26" fill="#fff"/>`
+        : bg === "beach"
+          ? `<rect width="120" height="90" fill="#d0ebff"/><rect y="48" width="120" height="16" fill="#74c0fc"/><rect y="62" width="120" height="28" fill="#ffe8a3"/>`
         : bg === "melt"
           ? `<rect width="120" height="90" fill="#d0ebff"/><rect y="66" width="120" height="24" fill="#a9e34b"/><ellipse cx="20" cy="72" rx="9" ry="2.5" fill="#fff" opacity=".8"/>`
           : `<rect width="120" height="90" fill="#d0ebff"/><rect y="66" width="120" height="24" fill="#8ce99a"/>`;

@@ -68,6 +68,15 @@ function makeClock(screen) {
   const mo = new MutationObserver((list) => { if (list.some((m) => m.target === screen || m.target.parentElement === screen)) active(); });
   if (screen) mo.observe(screen, { childList: true, subtree: true });
   return {
+    /** ここまでの じかんを かえして 0 に もどす（はかるのは つづける）。とちゅうで きろくに のこす ため */
+    take() {
+      const t = now();
+      close(t);
+      if (since !== null) since = t;
+      const ms = Math.round(total);
+      total = 0;
+      return ms;
+    },
     /** はかるのを やめて、はかった じかん（ms）を かえす */
     stop() {
       for (const e of events) window.removeEventListener(e, active, { capture: true });
@@ -105,6 +114,7 @@ export function runGame(gameId, logic) {
   let cleanup = null;
   let session = 0; // 画面を切りかえるたびに増える（とちゅうの たいまーを むしするため）
   let clock = null, clockLevel = null; // いま あそんで いる れべるの じかん
+  let savedMs = 0; // この れべるで とちゅうに きろく した ぶん（けっか がめんの「じかん」に たす）
 
   /** とちゅうで やめた ときも、あそんだ じかんは のこす */
   const flushClock = () => {
@@ -113,7 +123,12 @@ export function runGame(gameId, logic) {
     clock = null;
     return ms;
   };
-  window.addEventListener("pagehide", () => { const ms = flushClock(); if (ms && clockLevel) addPlayTime(cfg.id, clockLevel, ms); });
+  // とちゅうの じかんを こまめに きろくへ（あぷりが うらで けされても きえないように）。
+  // かくれた とき・ぺーじを はなれる とき・1ぷん ごと。はかるのは つづける（もどる ぼたんで もどって きた とき＝bfcache も そのまま つづく）
+  const saveSoFar = () => { if (!clock || !clockLevel) return; const ms = clock.take(); if (ms) { addPlayTime(cfg.id, clockLevel, ms); savedMs += ms; } };
+  window.addEventListener("pagehide", saveSoFar);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveSoFar(); });
+  setInterval(saveSoFar, 60 * 1000);
 
   const updateStarCount = () => { if (starCount) starCount.textContent = load().totalStars; };
   updateStarCount();
@@ -181,6 +196,7 @@ export function runGame(gameId, logic) {
     app.appendChild(wrap);
     clock = makeClock(wrap);
     clockLevel = lv.id;
+    savedMs = 0;
 
     if (lv.explore) {
       dots.remove(); choices.remove();
@@ -222,7 +238,7 @@ export function runGame(gameId, logic) {
           buttons[i].classList.remove("reading");
         }
       };
-      speakBtn.onclick = () => { speak(q.speech); readAll(); };
+      speakBtn.onclick = () => { speak(q.speech); readAll(); if (q.replay) q.replay(); }; // replay：おとの もんだいの おとを もう いちど
 
       const buttons = q.choices.map((c) => {
         const b = el("button", { class: "choice" }, c.label);
@@ -362,7 +378,7 @@ export function runGame(gameId, logic) {
       <h2>やったね！</h2>
       <div class="big-stars">${[0, 1, 2].map((i) => `<span class="${i < stars ? "on" : ""}" style="animation-delay:${0.3 + i * 0.35}s">★</span>`).join("")}</div>
       <p class="msg">${msg}</p>
-      <p class="stat-line">${info.total ? `正解率{せいかいりつ} <b>${Math.round((info.firstTry / info.total) * 100)}%</b>（${info.total}問{もん} 中{ちゅう} ${info.firstTry}問{もん}）・` : ""}時間{じかん} <b>${formatTime(info.ms)}</b></p>`;
+      <p class="stat-line">${info.total ? `正解率{せいかいりつ} <b>${Math.round((info.firstTry / info.total) * 100)}%</b>（${info.total}問{もん} 中{ちゅう} ${info.firstTry}問{もん}）・` : ""}時間{じかん} <b>${formatTime((info.ms || 0) + savedMs)}</b></p>`;
 
     const news = el("div", { class: "news" });
     const items = [];

@@ -55,9 +55,27 @@
     .dot { position: relative; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; border: 3px dashed #c5d3e0; }
     .dot.has { border-color: transparent; }
     .dot.hit { border: 3px solid var(--good); background: #e9fbe7; font-size: 22px; font-weight: 800; color: var(--good); animation: pop .3s; }
-    .take .dot { transition: transform .5s ease, opacity .5s ease; }
-    .take .dot.gone { transform: translateY(-50px) scale(.6); opacity: 0; }
     .qbox { display: inline-block; min-width: 1.1em; padding: 0 6px; border: 3px dashed var(--accent); border-radius: 10px; color: var(--accent); }
+    /* あと いくつ：はこ */
+    .missing-row { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); flex-wrap: wrap; }
+    .seen-fruits, .mystery-box .inside { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; max-width: 160px; }
+    .missing-row .dot { width: 40px; height: 40px; font-size: 28px; }
+    .mystery-box { position: relative; min-width: 90px; min-height: 70px; padding: 8px; border-radius: 14px; background: #ffe8cc; border: 3px solid #f08c00; display: grid; place-items: center; }
+    .mystery-box:not(.open) { width: 96px; height: 80px; } /* しまって いる あいだは いつも おなじ おおきさ（なかの かずが わからない ように） */
+    .mystery-box .inside { display: none; }
+    .mystery-box .lid { position: absolute; inset: 0; display: grid; place-items: center; font-size: 40px; font-weight: 800; color: #f08c00; background: #ffd8a8; border-radius: 11px; transition: transform .5s; transform-origin: top; }
+    .mystery-box.open .inside { display: flex; }
+    .mystery-box.open .lid { transform: rotateX(90deg); }
+    .total-tag { font-size: 22px; font-weight: 800; }
+    .total-tag b { font-size: 32px; color: var(--accent); }
+    /* へったら：ふた */
+    .plate { position: relative; width: 100%; }
+    .plate .cover { position: absolute; inset: 0; display: grid; place-items: center; border-radius: var(--radius); background: repeating-linear-gradient(45deg, #a5d8ff 0 12px, #91c8f5 12px 24px); color: #fff; font-size: 48px; font-weight: 800; transform: translateY(-110%); opacity: 0; transition: transform .45s, opacity .3s; }
+    .plate.covered .cover { transform: none; opacity: 1; }
+    .plate .fly { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+    .flyer { position: absolute; top: 30%; font-size: 34px; animation: flyaway 1.1s ease-in forwards; }
+    @keyframes flyaway { from { transform: translateY(0) scale(1); opacity: 1; } to { transform: translateY(-80px) scale(.6) rotate(25deg); opacity: 0; } }
+    .take .dot.gone { visibility: hidden; }
     .mini-btn { padding: 8px 16px; border-radius: 999px; background: var(--surface); border: 2px solid var(--line); font-size: 16px; font-weight: 800; }
   </style>
 </head>

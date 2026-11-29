@@ -51,6 +51,40 @@ export function createSvgMap(container, { viewBox, paths: pathData, backdrop, gr
   }
   container.appendChild(svg);
 
+  // ちいさい くに・けん（11px など）は ゆびで おしにくい。どこにも あたらなかった タップは、
+  // ちかく（がめんで 22px いない）の いちばん ちかい ところを おした ことに する
+  const NEAR_PX = 22;
+  svg.addEventListener("click", (e) => {
+    if (e.target.classList && e.target.classList.contains("area")) return; // ちゃんと あたった
+    if (!onTap) return;
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return;
+    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+    const scale = Math.hypot(ctm.a, ctm.b) || 1; // svg の 1 が がめんで なん px か
+    // そとがわの しかく（bbox）は しまの ある くにでは とても おおきいので、ふるい おとし だけに つかう。
+    // ほんとうの きょりは、ふとい ふちどりを いちじてきに つけて、その ふちに タップが はいるか（isPointInStroke）で しらべる。
+    const near = [];
+    for (const [code, p] of Object.entries(paths)) {
+      if (p.classList.contains("off")) continue;
+      const bb = p.getBBox();
+      const dx = Math.max(bb.x - pt.x, 0, pt.x - (bb.x + bb.width));
+      const dy = Math.max(bb.y - pt.y, 0, pt.y - (bb.y + bb.height));
+      if (Math.hypot(dx, dy) * scale <= NEAR_PX) near.push([code, p]);
+    }
+    if (!near.length) return;
+    const sp = svg.createSVGPoint(); sp.x = pt.x; sp.y = pt.y;
+    for (const r of [6, 12, 18, NEAR_PX]) { // ちかい じゅんに しらべる
+      for (const [code, p] of near) {
+        const old = p.style.strokeWidth;
+        p.style.strokeWidth = String((2 * r) / scale);
+        let hit = false;
+        try { hit = p.isPointInFill(sp) || p.isPointInStroke(sp); } catch {}
+        p.style.strokeWidth = old;
+        if (hit) { onTap(code); return; }
+      }
+    }
+  });
+
   function show(groups, { fit } = {}) {
     const active = [];
     for (const [code, p] of Object.entries(paths)) {

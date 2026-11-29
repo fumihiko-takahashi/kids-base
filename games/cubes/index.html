@@ -35,6 +35,25 @@
     .topview { width: 100%; height: 100%; display: block; }
     .mini-slot { display: block; width: 100%; }
     .model-box .cube-wrap { height: min(52vw, 280px); }
+    /* 同じ 形を つくろう */
+    .build-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .build-view .cube-wrap { height: min(44vw, 220px); min-height: 150px; }
+    .build-view .rot-btn { width: 40px; height: 40px; font-size: 22px; bottom: 6px; }
+    .build-view .rot-btn.left { left: 6px; }
+    .build-view .rot-btn.right { right: 6px; }
+    .build-view.mine .cube-wrap { background: linear-gradient(#fff6e5, #fdfaf2); box-shadow: inset 0 0 0 3px #f5e1b8; }
+    .build-grid { display: grid; gap: 6px; margin: 0 auto; }
+    .bcell { aspect-ratio: 1; border-radius: 14px; background: #f1f3f5; border: 3px dashed #ced4da; font-size: 26px; font-weight: 800; color: #fff; }
+    .bcell[data-h="1"] { background: #b197fc; border: 3px solid #9775fa; }
+    .bcell[data-h="2"] { background: #845ef7; border: 3px solid #7048e8; }
+    .bcell[data-h="3"] { background: #6741d9; border: 3px solid #5f3dc4; }
+    .bcell:active { transform: scale(.94); }
+    .build-grid.removing .bcell { box-shadow: 0 0 0 3px #ff8787; }
+    .build-row { display: flex; gap: 10px; justify-content: center; }
+    .bbtn { min-height: 56px; padding: 0 22px; border-radius: 999px; font-size: 22px; font-weight: 800; background: var(--surface); box-shadow: var(--shadow); }
+    .bbtn.minus.on { background: #ffe3e3; color: #e03131; box-shadow: inset 0 0 0 3px #ff8787; }
+    .bbtn.done { background: var(--accent); color: #fff; }
+    .build-hint { text-align: center; font-weight: 800; color: var(--ink-soft); }
     .rot-btn {
       position: absolute; bottom: 10px; width: 52px; height: 52px; border-radius: 50%;
       background: var(--surface); box-shadow: var(--shadow); font-size: 28px; font-weight: 800; color: var(--accent);
