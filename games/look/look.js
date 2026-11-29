@@ -273,7 +273,7 @@ function pitchCompareQ(i, order) {
   const answer = firstHigh ? "red" : "blue";
   return {
     key: `${i}${firstHigh}`,
-    speech: i === 0 ? "あかい ベルと あおい ベルが なるよ。ことりの こえ みたいに、たかい おとが したのは どっち？" : "たかい おとは どっち？",
+    speech: i === 0 ? "あかい ベルと あおい ベルが じゅんばんに なるよ。たかい おとが したのは どっち？" : "たかい おとは どっち？",
     prompt: "たかい おとは どっち？",
     deferChoices: true,
     choiceClass: "two bells",
