@@ -118,13 +118,17 @@
     const have = stickerCount(load().totalStars);
     document.getElementById("star-count").textContent = load().totalStars;
 
-    // はいけいごとに べつの ページ（そら・うみ・もり・よる）。ページの しーるは それぞれ べつ
+    // はいけいごとに べつの ページ（そら・うみ・もり・よる）。もっている しーるは どこか 1つの ページにだけ はれる
     const pageOf = (id) => (board.pages[id] ||= { items: [] });
+    const used = new Set();
     for (const b of BGS) {
       const pg = pageOf(b.id);
-      pg.items = pg.items.filter((it) => it.i < have); // もっている しーるだけ（きろくを りせっと した ときなど）
+      // もっている しーるだけ（きろくを りせっと した ときなど）。おなじ しーるが 2つの ページに あったら さきの ページだけ のこす
+      pg.items = pg.items.filter((it) => it.i < have && !used.has(it.i) && used.add(it.i));
       pg.items.forEach((it) => delete it.s); // まえの ばーじょんで おおきさを かえた しーるも おなじ おおきさに
     }
+    /** どこかの ページに はってある しーる */
+    const placedAnywhere = () => new Set(BGS.flatMap((b) => pageOf(b.id).items.map((it) => it.i)));
     let cur = pageOf(board.bg); // いま ひらいている ページ
     let selected = null; // cur.items の ようそ
 
@@ -168,7 +172,7 @@
     }
 
     function renderTray() {
-      const placed = new Set(cur.items.map((it) => it.i));
+      const placed = placedAnywhere(); // ほかの ページに はった しーるも のぞく
       trayEl.innerHTML = "";
       const title = document.getElementById("tray-title");
       if (!have) {
@@ -180,7 +184,7 @@
       const left = STICKERS.slice(0, have).map((s, i) => i).filter((i) => !placed.has(i));
       title.textContent = left.length ? `はれる シール（${left.length}枚{まい}）` : "はれる シール";
       if (!left.length) {
-        trayEl.innerHTML = `<div class="tray-empty">全部{ぜんぶ} はったよ！ 星{ほし}を 集{あつ}めると もっと もらえるよ</div>`;
+        trayEl.innerHTML = `<div class="tray-empty">全部{ぜんぶ} はったよ！ ほかの ページに はりたい ときは、はがしてから はってね</div>`;
       }
       for (const i of left) {
         const b = document.createElement("button");
@@ -222,7 +226,7 @@
       const rect = boardEl.getBoundingClientRect();
       const offX = ev.clientX - (rect.left + it.x * rect.width);
       const offY = ev.clientY - (rect.top + it.y * rect.height);
-      e.setPointerCapture(ev.pointerId);
+      try { e.setPointerCapture(ev.pointerId); } catch {}
       const move = (m) => {
         it.x = clamp((m.clientX - offX - rect.left) / rect.width, 0.1, 0.9); // はみ出さない ように
         it.y = clamp((m.clientY - offY - rect.top) / rect.height, 0.1, 0.9);
