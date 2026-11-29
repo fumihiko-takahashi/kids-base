@@ -205,12 +205,15 @@ function makeExplore({ stage, promptText, speakBtn, feedback }, done) {
 
 // ---------- れべる ----------
 const order5 = () => shuffle(STORIES).slice(0, 5);
+// じゅんばんが 1つに きまる おはなし／つづきが 1つに きまる おはなし だけ
+const orderable = () => shuffle(STORIES.filter((s) => s.order)).slice(0, 5);
+const nextable = () => shuffle(STORIES.filter((s) => s.next)).slice(0, 5);
 const withFeel = () => shuffle(STORIES.filter((s) => s.feel)).slice(0, 4);
 runGame("story", {
   "1": { questionCount: 5, makeQuestions: () => order5().map(whatQ) },
-  "2": { questionCount: 5, makeQuestions: () => order5().map(orderQ) },
+  "2": { questionCount: 5, makeQuestions: () => orderable().map(orderQ) },
   "3": { questionCount: 5, makeQuestions: () => order5().map(whyQ) },
-  "4": { questionCount: 5, makeQuestions: () => order5().map(nextQ) },
+  "4": { questionCount: 5, makeQuestions: () => nextable().map(nextQ) },
   "5": { questionCount: 4, makeQuestions: () => withFeel().map(feelQ) },
   "6": { questionCount: 3, makeQuestions: () => shuffle(BELIEFS).slice(0, 3).map(beliefQ) },
   "7": { explore: makeExplore, exploreDone: "おはなしを 2つ つくれたね！" },
