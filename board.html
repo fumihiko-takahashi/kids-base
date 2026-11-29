@@ -127,7 +127,7 @@
     BGS.forEach((b) => {
       const btn = document.createElement("button");
       btn.className = "bg-btn"; btn.textContent = b.icon; btn.setAttribute("aria-label", b.name);
-      btn.addEventListener("click", () => { board.bg = b.id; sound.tap(); speak(b.name); saveBoard(); renderBg(); });
+      btn.addEventListener("click", () => { board.bg = b.id; sound.tap(); speak(b.name); saveBoard(board); renderBg(); });
       picker.appendChild(btn);
       b.el = btn;
     });
@@ -184,7 +184,7 @@
       selected = it;
       sound.tap();
       speak("ぺたっ");
-      saveBoard();
+      saveBoard(board);
       render(it);
     }
 
@@ -213,7 +213,7 @@
         e.removeEventListener("pointermove", move);
         e.removeEventListener("pointerup", up);
         e.removeEventListener("pointercancel", up);
-        saveBoard();
+        saveBoard(board);
       };
       e.addEventListener("pointermove", move);
       e.addEventListener("pointerup", up);
@@ -231,7 +231,7 @@
       if (act === "turn") selected.r = (selected.r + 15) % 360;
       if (act === "peel") { board.items.splice(board.items.indexOf(selected), 1); selected = null; speak("はがしたよ"); }
       if (act === "done") selected = null;
-      saveBoard();
+      saveBoard(board);
       render();
     });
 

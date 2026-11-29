@@ -179,11 +179,13 @@ export function runGame(gameId, logic) {
     if (lv.explore) {
       dots.remove(); choices.remove();
       let finished = false;
+      const levelSession = session; // この レベルを はじめた ときの しるし（もどって ほかの レベルに いったら むし する）
       lv.explore({ stage, promptText, speakBtn, feedback }, () => {
-        if (finished) return;
+        if (finished || levelSession !== session) return;
         finished = true;
-        const mine = session;
-        setTimeout(() => { if (mine === session) showResult(levelIndex, 3, { total: 0, mistakes: 0, explore: true, ms: flushClock() }); }, 900);
+        // さわって みる レベルの ★は はじめて おわった ときだけ（なんども さわって ★を ふやせない ように）
+        const again = getLevel(cfg.id, lv.id).cleared;
+        setTimeout(() => { if (levelSession === session) showResult(levelIndex, again ? 0 : 3, { total: 0, mistakes: 0, explore: true, again, ms: flushClock() }); }, 900);
       });
       return;
     }
@@ -332,7 +334,7 @@ export function runGame(gameId, logic) {
     const stickers = newStickers(rec.starsBefore, rec.starsAfter);
     const next = cfg.levels[levelIndex + 1];
 
-    const msg = info.explore ? (cfg.levels[levelIndex].exploreDone || "全部{ぜんぶ} さわれたね！")
+    const msg = info.explore ? (cfg.levels[levelIndex].exploreDone || "全部{ぜんぶ} さわれたね！") + (info.again ? "<br><small>★は はじめての ときだけ もらえるよ</small>" : "")
       : info.mistakes === 0 ? "全問{ぜんもん} 正解{せいかい}！"
       : stars === 2 ? "よく できました！" : "最後{さいご}まで できたね！";
 

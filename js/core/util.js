@@ -13,14 +13,20 @@ export const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 /** answer を含む重ならない数字の選択肢を n 個（min〜max の範囲） */
 export function numberChoices(answer, n, min, max) {
+  // こたえの いち（いちばん ちいさい／まんなか／いちばん おおきい）を ランダムに する。
+  // 「まんなかを おせば せいかい」に ならない ように（±1 だけで つくると いつも まんなかに なる）
+  for (let t = 0; t < 30; t++) {
+    const below = Math.floor(Math.random() * n); // こたえより ちいさい ものの かず
+    const vals = [answer];
+    let v = answer;
+    for (let i = 0; i < below; i++) { v -= Math.random() < 0.7 ? 1 : 2; vals.push(v); }
+    v = answer;
+    for (let i = 0; i < n - 1 - below; i++) { v += Math.random() < 0.7 ? 1 : 2; vals.push(v); }
+    if (vals.every((x) => x >= min && x <= max)) return shuffle(vals);
+  }
   const set = new Set([answer]);
-  let spread = 1;
-  while (set.size < n && spread < 20) {
-    for (const d of shuffle([-spread, spread])) {
-      const v = answer + d;
-      if (v >= min && v <= max && set.size < n) set.add(v);
-    }
-    spread++;
+  for (let spread = 1; set.size < n && spread < 20; spread++) {
+    for (const d of shuffle([-spread, spread])) { const x = answer + d; if (x >= min && x <= max && set.size < n) set.add(x); }
   }
   return shuffle([...set]);
 }

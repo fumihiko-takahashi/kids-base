@@ -107,10 +107,13 @@ const setLevel = (n) => times(n, true).map((target) => ({
     ctrl.append(back, now, fwd);
     stage.append(box, ctrl, done);
 
+    // いまの じかんの もじは、うごかしている あいだは かくす（もじを あわせるだけで とけない ように）。
+    // 「できた！」を おした あとに だけ「いまは 3じはん」と みせる
+    let showNow = false;
     const draw = () => {
       box.innerHTML = clockSVG(Math.round(total / 5) * 5 % 720);
       const t = Math.round(total / 5) * 5 % 720;
-      now.textContent = minOf(t) % 30 === 0 ? showTime(t) : "";
+      now.textContent = showNow && minOf(t) % 30 === 0 ? `いまは ${showTime(t)}` : "";
     };
     draw();
 
@@ -131,6 +134,7 @@ const setLevel = (n) => times(n, true).map((target) => ({
     };
     const turnBy = (delta) => {
       sound.tap();
+      showNow = false;
       now.textContent = "";
       const from = anim ? anim.shown : total;
       const to = (anim ? anim.to : total) + delta;
@@ -155,7 +159,7 @@ const setLevel = (n) => times(n, true).map((target) => ({
       const r = box.getBoundingClientRect();
       return (Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180) / Math.PI;
     };
-    box.addEventListener("pointerdown", (e) => { settle(); lastAngle = angleAt(e); box.setPointerCapture(e.pointerId); });
+    box.addEventListener("pointerdown", (e) => { settle(); showNow = false; lastAngle = angleAt(e); box.setPointerCapture(e.pointerId); });
     box.addEventListener("pointermove", (e) => {
       if (lastAngle === null) return;
       const a = angleAt(e);
@@ -178,6 +182,7 @@ const setLevel = (n) => times(n, true).map((target) => ({
     done.addEventListener("click", () => {
       settle();
       const t = Math.round(total / 5) * 5 % 720;
+      showNow = true; draw();
       if (ctx.answer(t)) done.disabled = true;
     });
     return () => cancelAnimationFrame(raf);

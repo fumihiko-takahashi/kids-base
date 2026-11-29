@@ -124,8 +124,9 @@ function whyQ(story) {
 
 // ---------- 4. つぎは どうなる？ ----------
 function nextQ(story) {
-  const others = shuffle(STORIES.filter((s) => s.id !== story.id)).slice(0, 2);
-  const opts = shuffle([{ v: "ok", art: story.scenes[2].art }, ...others.map((s, i) => ({ v: "x" + i, art: s.scenes[2].art }))]);
+  // まちがいは おなじ おはなしの ひと・ばしょで つくる（ふくの いろや はいけいで あてられない ように）：
+  // さいしょに もどる え（もとに もどらない へんか なので ありえない）と、ありえない つづき
+  const opts = shuffle([{ v: "ok", art: story.scenes[2].art }, { v: "back", art: story.scenes[0].art }, { v: "odd", art: story.nextWrong }]);
   return {
     speech: "",
     prompt: `おはなしを きいてね`,
@@ -167,7 +168,7 @@ function beliefQ(args) {
     prompt: `おはなしを きいてね`,
     deferChoices: true,
     choiceClass: "picks two",
-    choices: b.choices.map((k) => ({ value: k, label: `<span class="pick">${st.contItems[k]}</span>` })),
+    choices: shuffle(b.choices).map((k) => ({ value: k, label: `<span class="pick">${st.contItems[k]}</span>` })),
     answer: b.answer,
     correctSpeech: b.note,
     wrongSpeech: () => "そこに あるのは しって いるけど…さがす ひとは みて いたかな？",
@@ -221,7 +222,7 @@ function makeExplore({ stage, promptText, speakBtn, feedback }, done) {
 const order5 = () => shuffle(STORIES).slice(0, 5);
 // じゅんばんが 1つに きまる おはなし／つづきが 1つに きまる おはなし だけ
 const orderable = () => shuffle(STORIES.filter((s) => s.order)).slice(0, 5);
-const nextable = () => shuffle(STORIES.filter((s) => s.next)).slice(0, 5);
+const nextable = () => shuffle(STORIES.filter((s) => s.next && s.nextWrong)).slice(0, 5);
 const withFeel = () => shuffle(STORIES.filter((s) => s.feel)).slice(0, 4);
 runGame("story", {
   "1": { questionCount: 5, makeQuestions: () => order5().map(whatQ) },

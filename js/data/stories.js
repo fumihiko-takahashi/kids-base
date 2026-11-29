@@ -28,6 +28,7 @@ const I = {
 export const STORIES = [
   {
     id: "seed", order: true, next: true,
+    nextWrong: scene("sky", sun(18, 15) + plant(72, 66, 0) + kid(44, 42, { shirt: "#ff922b" }) + snowman(98, 66)), // めが きえて ゆきだるま？
     scenes: [
       { art: scene("sky", sun(18, 15) + plant(72, 66, 0) + kid(44, 42, { arm: "hold", shirt: "#ff922b" }) + can(60, 46)), say: "たねを うえて、みずを あげたよ。" },
       { art: scene("sky", sun(18, 15) + plant(72, 66, 1) + kid(44, 42, { mood: "surprised", shirt: "#ff922b" })), say: "まいにち みずを あげたら、めが でたよ。" },
@@ -41,6 +42,7 @@ export const STORIES = [
   },
   {
     id: "snowman", order: true, next: true,
+    nextWrong: scene("snow", snowflakes() + snowman(80, 66) + snowman(100, 66) + kid(40, 40, { mood: "happy", shirt: "#e64980" }) + cake(64, 70, 4)),
     scenes: [
       { art: scene("snow", snowflakes() + kid(44, 40, { mood: "happy", shirt: "#e64980" })), say: "ゆきが たくさん つもったよ。" },
       { art: scene("snow", sun(104, 14) + snowman(78, 66) + kid(40, 40, { mood: "happy", shirt: "#e64980", arm: "up" })), say: "おおきな ゆきだるまを つくったよ。おひさまが でて きた。" },
@@ -53,6 +55,7 @@ export const STORIES = [
   },
   {
     id: "icecream", order: true, next: true,
+    nextWrong: scene("sky", sun(100, 14) + kid(50, 42, { mood: "happy", arm: "hold" }) + `<g transform="translate(66 40) scale(2.2) translate(-66 -40)">${icecream(66, 40)}</g>`),
     scenes: [
       { art: scene("sky", sun(100, 14) + kid(50, 42, { mood: "happy", arm: "hold" }) + icecream(66, 40)), say: "アイスを かって もらったよ。" },
       { art: scene("sky", sun(100, 14) + kid(46, 42, { mood: "surprised", arm: "up" }) + `<g transform="rotate(35 70 42)">${icecream(70, 42)}</g>`), say: "あっ！ つまずいて、アイスが とんで いった。" },
@@ -65,6 +68,7 @@ export const STORIES = [
   },
   {
     id: "cake", order: true, next: true,
+    nextWrong: scene("room", table(74, 60) + cake(74, 56, 4) + cake(74, 42, 4) + kid(36, 42, { mood: "happy", shirt: "#40c057" })),
     scenes: [
       { art: scene("room", table(74, 60) + cake(74, 56, 4) + kid(36, 42, { mood: "happy", shirt: "#40c057" })), say: "おおきな ケーキが あるよ。いただきます！" },
       { art: scene("room", table(74, 60) + cake(74, 56, 2) + kid(36, 42, { mood: "happy", shirt: "#40c057", arm: "hold" }) + fork(52, 46)), say: "もぐもぐ。はんぶん たべたよ。" },
@@ -77,6 +81,7 @@ export const STORIES = [
   },
   {
     id: "present", order: true, next: true,
+    nextWrong: scene("room", kid(38, 42, { shirt: "#f06595" }) + animal("bear", 88, 46) + present(64, 62) + present(64, 44)),
     scenes: [
       { art: scene("room", kid(38, 42, { shirt: "#f06595" }) + animal("bear", 88, 46, { mood: "happy" }) + present(64, 62)), say: "くまさんが プレゼントを くれたよ。" },
       { art: scene("room", kid(38, 42, { mood: "surprised", shirt: "#f06595" }) + animal("bear", 90, 46, { mood: "happy" }) + present(64, 64, true) + ball(64, 48, "#fab005", 7)), say: "あけて みると…ボールが はいって いた！" },
@@ -89,7 +94,7 @@ export const STORIES = [
   },
   {
     // ⚠️ くずれた → また つむ → ねこが くる とも よめるので、じゅんばんの もんだいには つかわない
-    id: "tower", order: false, next: true,
+    id: "tower", order: false, next: false, // ねこが とおりすぎて たおれない ことも あるので よそくにも つかわない
     scenes: [
       { art: scene("room", tower(74, 66) + kid(40, 42, { mood: "happy", shirt: "#20c997" })), say: "つみきを たかく つんだよ。" },
       { art: scene("room", tower(74, 66) + kid(40, 42, { shirt: "#20c997" }) + animal("cat", 104, 46)), say: "そこへ ねこが いきおいよく はしって きた。" },
@@ -108,15 +113,18 @@ export const STORIES = [
  */
 const WHO = { bear: "くまさん", rabbit: "うさぎさん", cat: "ねこさん" };
 const THING = { ball: { name: "ボール", draw: (x, y) => ball(x, y, "#fa5252", 6) }, cookie: { name: "クッキー", draw: cookie }, fish: { name: "おさかな", draw: fish } };
-const CONT = { basket: { name: "かご", draw: basket }, box: { name: "はこ", draw: box }, jar: { name: "かん", draw: jar } };
-export function beliefStory(a, b, thing, c1, c2) {
+// in：ものを いれた ときの たかさ（いれものの ふちから すこし みえる ところ）
+const CONT = { basket: { name: "かご", draw: basket, in: 51 }, box: { name: "はこ", draw: box, in: 50 }, jar: { name: "びん", draw: jar, in: 43 } };
+export function beliefStory(a, b, thing, c1, c2, swap = Math.random() < 0.5) {
   const T = THING[thing], C1 = CONT[c1], C2 = CONT[c2];
+  // いれものの ひだり・みぎは ランダム（「いつも ひだりが せいかい」に ならない ように）
+  const x1 = swap ? 96 : 62, x2 = swap ? 62 : 96;
   return {
     id: `belief-${a}-${b}-${thing}-${c1}-${c2}`,
     scenes: [
-      { art: scene("room", animal(a, 30, 46) + C1.draw(62, 58) + C2.draw(96, 58) + T.draw(62, 40)), say: `${WHO[a]}が ${T.name}を ${C1.name}に いれて、おそとへ でかけたよ。` },
-      { art: scene("room", animal(b, 30, 46) + C1.draw(62, 58) + C2.draw(96, 58) + T.draw(96, 40) + `<path d="M66 44 Q80 30 92 40" fill="none" stroke="#495057" stroke-width="1.6" stroke-dasharray="2 2"/>`), say: `${WHO[a]}が いない あいだに、${WHO[b]}が ${T.name}を ${C2.name}に うつしたよ。` },
-      { art: scene("room", animal(a, 30, 46) + C1.draw(62, 58) + C2.draw(96, 58) + `<text x="40" y="22" font-size="14" font-weight="bold" fill="#9c36b5">？</text>`), say: `${WHO[a]}が かえって きたよ。${T.name}で あそぼう。` },
+      { art: scene("room", animal(a, 30, 46) + T.draw(x1, C1.in) + C1.draw(x1, 58) + C2.draw(x2, 58)), say: `${WHO[a]}が ${T.name}を ${C1.name}に いれて、おそとへ でかけたよ。` },
+      { art: scene("room", animal(b, 30, 46) + T.draw(x2, C2.in) + C1.draw(x1, 58) + C2.draw(x2, 58) + `<path d="M${x1} 44 Q${(x1 + x2) / 2} 26 ${x2} 44" fill="none" stroke="#495057" stroke-width="1.6" stroke-dasharray="2 2"/>`), say: `${WHO[a]}が いない あいだに、${WHO[b]}が ${T.name}を ${C2.name}に うつしたよ。` },
+      { art: scene("room", animal(a, 30, 46) + C1.draw(x1, 58) + C2.draw(x2, 58) + `<text x="40" y="22" font-size="14" font-weight="bold" fill="#9c36b5">？</text>`), say: `${WHO[a]}が かえって きたよ。${T.name}で あそぼう。` },
     ],
     belief: { q: `${WHO[a]}は どこを さがすかな？`, choices: [c1, c2], answer: c1, note: `${WHO[a]}は、${T.name}を うごかした ところを みて いないね。だから ${C1.name}を さがすよ` },
     contItems: { [c1]: item(C1.draw(20, 18)), [c2]: item(C2.draw(20, 18)) },
