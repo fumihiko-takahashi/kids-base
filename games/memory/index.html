@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#d6336c">
+  <title>きおく | キッズベース</title>
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="キッズベース">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/game.css">
+  <style>
+    .play { gap: 10px; }
+    .stage { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .timebar { width: 80%; height: 10px; border-radius: 5px; background: var(--star-off); overflow: hidden; }
+    .timebar i { display: block; width: 100%; height: 100%; background: var(--accent); }
+    /* なにが きえた */
+    .mem-row { position: relative; width: 100%; display: flex; justify-content: center; gap: 8px; padding: 14px 8px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+    .mem-row .cell { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 12px; }
+    .mem-row .cell .tok { width: 100%; height: 100%; }
+    .mem-row.covered::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); background: repeating-linear-gradient(45deg, #fcc2d7 0 14px, #faa2c1 14px 28px); }
+    .cell.q { border: 3px dashed var(--accent); color: var(--accent); font-size: 28px; font-weight: 800; }
+    .cell.fill { background: #fff0f6; animation: pop .35s; }
+    .choices.toks .choice { min-height: 86px; padding: 10px; }
+    .choices.toks .choice .tok { width: 58px; height: 58px; margin: auto; }
+    /* どこに あった */
+    .mem-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(80vw, 300px); }
+    .gcell { aspect-ratio: 1; border-radius: 14px; background: var(--surface); border: 3px solid var(--line); display: grid; place-items: center; padding: 10px; }
+    .gcell .tok { width: 100%; height: 100%; }
+    .mem-grid.input .gcell { border-color: #fcc2d7; }
+    .gcell.picked { background: #fff0f6; border-color: var(--accent); }
+    .gcell.good { background: #ebfbee; border-color: var(--good); }
+    .gcell.bad { background: #fff5f5; border-color: #ff6b6b; }
+    /* じゅんばん */
+    .pads { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(80vw, 300px); }
+    .pad { aspect-ratio: 1; border-radius: 24px; background: var(--c); opacity: .45; box-shadow: 0 6px 0 rgba(0,0,0,.15); transition: opacity .1s, transform .1s; }
+    .pad.on { opacity: 1; transform: scale(1.06); box-shadow: 0 0 0 6px rgba(255,255,255,.9), 0 0 24px var(--c); }
+    .pad:active { opacity: .8; }
+    .pad-status { font-size: 20px; font-weight: 800; color: var(--ink-soft); min-height: 1.5em; }
+    /* おつかい */
+    .memo { display: none; gap: 8px; padding: 10px 14px; border-radius: 14px; background: #fff9db; box-shadow: var(--shadow); }
+    .memo.show { display: flex; }
+    .memo .tok { width: 50px; height: 50px; }
+    .shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; padding: 12px; border-radius: var(--radius); background: #f3d9b1; box-shadow: inset 0 -8px 0 #d9b382; }
+    .shelf-item { aspect-ratio: 1; border-radius: 14px; background: #fff; border: 3px solid transparent; padding: 10px; }
+    .shelf-item .tok { width: 100%; height: 100%; }
+    .shelf-item.picked { border-color: var(--accent); transform: translateY(-4px); }
+    .shelf-item.good { border-color: var(--good); background: #ebfbee; }
+    .shelf-item.bad { border-color: #ff6b6b; background: #fff5f5; }
+    .mini-btn { padding: 8px 16px; border-radius: 999px; background: var(--surface); border: 2px solid var(--line); font-size: 16px; font-weight: 800; }
+  </style>
+</head>
+<body class="theme-memory">
+  <header class="bar">
+    <a id="back" class="btn-icon" href="../../index.html" aria-label="もどる">←</a>
+    <h1>きおく</h1>
+    <div class="star-count"><span class="s">★</span><span id="star-count">0</span></div>
+  </header>
+  <main id="app"></main>
+  <script type="module" src="memory.js"></script>
+</body>
+</html>

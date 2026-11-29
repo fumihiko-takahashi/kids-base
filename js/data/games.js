@@ -168,6 +168,39 @@ export const GAMES = [
       { id: "8", name: "きまりを つくろう", desc: "自分{じぶん}で くりかえしを つくる", skills: S(["creativity_inquiry.construction", "reasoning.pattern"], ["creativity_inquiry.self_directed", "creativity_inquiry.trial_error"]) },
     ],
   },
+  {
+    id: "rules",
+    name: "しんごうと ルール",
+    sub: "がまん と きりかえ",
+    emoji: "svg:signal",
+    color: "#e8590c",
+    path: "games/rules/index.html",
+    levels: [
+      { id: "1", name: "青{あお}で すすめ", desc: "青{あお}に なるまで まってね", skills: S(["executive.inhibition"], ["executive.sustained_attention"]) },
+      { id: "2", name: "赤{あか}は とまれ", desc: "赤{あか}の ときは がまん", skills: S(["executive.inhibition", "executive.selective_attention"], ["reasoning.conditional"]) },
+      { id: "3", name: "色{いろ}で わけよう", desc: "同{おな}じ 色{いろ}の はこへ", skills: S(["executive.selective_attention", "reasoning.classification"], ["perception.visual_discrimination"]) },
+      { id: "4", name: "形{かたち}で わけよう", desc: "同{おな}じ 形{かたち}の はこへ", skills: S(["executive.selective_attention", "reasoning.classification"], ["perception.visual_discrimination"]) },
+      { id: "5", name: "ルール チェンジ", desc: "とちゅうで ルールが 2〜3かい かわるよ", skills: S(["executive.flexibility"], ["executive.inhibition", "executive.working_memory"]) },
+      { id: "6", name: "あべこべ", desc: "おおきい なら ちいさい。はんたいを おそう", skills: S(["executive.inhibition"], ["executive.working_memory"]) },
+      { id: "7", name: "ふたつの ルール", desc: "かんばんの ルールで わけよう", skills: S(["executive.flexibility", "executive.working_memory"], ["reasoning.conditional", "executive.inhibition"]) },
+    ],
+  },
+  {
+    id: "memory",
+    name: "きおく",
+    sub: "見{み}て・きいて おぼえよう",
+    emoji: "svg:memory",
+    color: "#d6336c",
+    path: "games/memory/index.html",
+    levels: [
+      { id: "1", name: "何{なに}が きえた？", desc: "かくれたら、なくなった ものは どれ？", skills: S(["memory.visual", "memory.recognition"], ["perception.visual_discrimination"]) },
+      { id: "2", name: "どこに あった？", desc: "★が あった ばしょを おす", skills: S(["memory.spatial", "memory.recall"], ["spatial.relations"]) },
+      { id: "3", name: "ひかった じゅんばん", desc: "ひかった じゅんに おす", skills: S(["memory.sequential", "memory.recall"], ["memory.spatial", "executive.sustained_attention"]) },
+      { id: "4", name: "おとの じゅんばん", desc: "きこえた じゅんに おす", skills: S(["memory.auditory", "memory.sequential"], ["perception.auditory_discrimination"]) },
+      { id: "5", name: "おつかい", desc: "たのまれた ものを おぼえて かう", skills: S(["memory.auditory", "language.listening_comprehension"], ["memory.recognition", "executive.working_memory"]) },
+      { id: "6", name: "ぎゃくの じゅんばん", desc: "ひかった じゅんの ぎゃくから おす", skills: S(["executive.working_memory", "memory.sequential"], ["memory.recall"]) },
+    ],
+  },
 ];
 
 /** トップ画面に「じゅんびちゅう」として出すもの（記録はない） */
