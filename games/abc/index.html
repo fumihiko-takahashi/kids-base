@@ -18,12 +18,12 @@
   <link rel="stylesheet" href="../../css/base.css">
   <link rel="stylesheet" href="../../css/game.css">
   <style>
-    .abc-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .abc-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
     @media (min-width: 600px) { .abc-grid { grid-template-columns: repeat(7, 1fr); } }
     .abc-tile {
       aspect-ratio: 1; border-radius: 16px; background: var(--surface);
       border: 3px solid var(--line); box-shadow: 0 4px 0 rgba(74,59,42,0.12);
-      font-size: 34px; font-weight: 800;
+      font-size: clamp(24px, 8vw, 34px); font-weight: 800; min-width: 0;
     }
     .abc-tile:active { transform: translateY(2px); }
     .abc-tile.seen { background: #fff1de; border-color: var(--accent); color: #d9771c; }

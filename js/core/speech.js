@@ -23,32 +23,56 @@ function hasLang(lang) {
   return !!pickVoice(lang);
 }
 
+/** よみあげの おわり（ちゃんと きこえるまで つぎに すすまない ため）。いま よんでいる ものが おわると resolve */
+let current = Promise.resolve();
+/** よみあげ ないとき・おわりが わからない ときの めやすの じかん（もじの かず から） */
+export const estimateMs = (text) => 600 + String(toSpeech(text) || "").replace(/[\s、。！？!?]/g, "").length * 170;
+
 /**
  * speak("こんにちは") または
  * speak([{ text: "A", lang: "en-US", fallback: "えー" }, { text: "は どれかな？" }])
  * 英語の声が無い端末では fallback（ひらがな）を日本語で読む。
+ * かえりち：よみおわったら resolve する Promise（よみあげ オフ・ひたいおう なら すぐ resolve）。
+ *   おわりの しらせ（onend）が こない たんまつも あるので、めやすの じかん ＋ よゆう で かならず resolve する。
  */
 export function speak(parts) {
-  if (!synth || !getSettings().speech) return;
+  if (!synth || !getSettings().speech) { current = Promise.resolve(); return current; }
   if (typeof parts === "string") parts = [{ text: parts }];
+  let resolveDone;
+  const done = new Promise((r) => (resolveDone = r));
   try {
     synth.cancel();
+    const us = [];
+    let total = 0;
     for (const p of parts) {
       let text = toSpeech(p.text), lang = p.lang || "ja-JP";
       if (!lang.startsWith("ja") && !hasLang(lang)) {
         if (!p.fallback) continue;
         text = toSpeech(p.fallback); lang = "ja-JP";
       }
+      if (!text) continue;
       const u = new SpeechSynthesisUtterance(text);
       u.lang = lang;
       const v = pickVoice(lang);
       if (v) u.voice = v;
       u.rate = lang.startsWith("ja") ? 1.0 : 0.8;
       u.pitch = 1.15;
-      synth.speak(u);
+      total += estimateMs(text);
+      us.push(u);
     }
-  } catch { /* 読み上げに失敗しても遊べる */ }
+    if (!us.length) { resolveDone(); current = done; return done; }
+    const last = us[us.length - 1];
+    last.onend = () => resolveDone();
+    last.onerror = () => resolveDone(); // とちゅうで とめられた ときも
+    setTimeout(resolveDone, total * 1.6 + 2500); // おわりが こない ときの ほけん
+    us.forEach((u) => synth.speak(u));
+  } catch { resolveDone(); }
+  current = done;
+  return done;
 }
+
+/** いま よんでいる ものが おわるまで まつ */
+export const speechDone = () => current;
 
 export function stopSpeaking() { try { synth && synth.cancel(); } catch {} }
 

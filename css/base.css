@@ -26,6 +26,8 @@ body.theme-robot { --accent: #5c7cfa; }
 body.theme-patterns { --accent: #12b886; }
 body.theme-rules { --accent: #e8590c; }
 body.theme-memory { --accent: #d6336c; }
+body.theme-words { --accent: #1971c2; }
+body.theme-story { --accent: #9c36b5; }
 body.theme-records { --accent: #f5a623; }
 
 * { box-sizing: border-box; }
@@ -57,7 +59,7 @@ a { text-decoration: none; }
   background: var(--accent);
   color: var(--accent-ink);
 }
-.bar h1 { flex: 1; margin: 0; font-size: 24px; font-weight: 800; letter-spacing: 0.04em; }
+.bar h1 { flex: 1; min-width: 0; margin: 0; font-size: clamp(18px, 5.6vw, 24px); font-weight: 800; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .btn-icon {
   width: 52px; height: 52px; border-radius: 50%;
   display: grid; place-items: center;
@@ -100,7 +102,7 @@ main { max-width: 720px; margin: 0 auto; padding: 16px 16px calc(env(safe-area-i
 }
 .game-card:active { transform: translateY(3px); }
 .game-card .emoji { font-size: 56px; line-height: 1.1; }
-.game-card .name { font-size: 24px; font-weight: 800; }
+.game-card .name { font-size: clamp(17px, 5.4vw, 24px); font-weight: 800; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.25; }
 .game-card .sub { font-size: 14px; color: var(--ink-soft); }
 .game-card .progress-mini { font-size: 16px; font-weight: 800; }
 .game-card .progress-mini .s { color: var(--star); }
@@ -113,7 +115,7 @@ main { max-width: 720px; margin: 0 auto; padding: 16px 16px calc(env(safe-area-i
 }
 .records-link:active { transform: translateY(3px); }
 .link-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
-.link-row .records-link { margin-top: 0; font-size: 21px; }
+.link-row .records-link { margin-top: 0; font-size: clamp(16px, 5vw, 21px); white-space: nowrap; }
 .records-link.board { background: #f58cba; color: #fff; }
 
 .bar .gear { width: 44px; height: 44px; flex: none; color: inherit; }
@@ -173,3 +175,11 @@ dialog.settings .note { font-size: 13px; color: var(--ink-soft); margin: 10px 0 
 ruby { ruby-position: over; }
 rt { font-size: 0.48em; font-weight: 700; letter-spacing: 0; }
 html[data-text="furigana"] body { line-height: 1.75; }
+
+/* 設定：おとなの かくにん・とじる ボタン・ちいさい がめん */
+dialog.settings { max-height: calc(100dvh - 32px); overflow: auto; }
+dialog.settings .dlg-x { position: sticky; top: 0; float: right; width: 40px; height: 40px; margin: -8px -8px 0 0; border-radius: 50%; background: var(--surface); border: 2px solid var(--line); font-size: 18px; z-index: 1; }
+dialog.settings .mini { display: inline-grid; place-items: center; }
+.gate .gate-q { font-size: 40px; margin-left: 8px; vertical-align: middle; }
+.gate-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.gate-num { min-height: 52px; border-radius: 14px; background: var(--surface); border: 2px solid var(--line); font-size: 24px; font-weight: 800; }

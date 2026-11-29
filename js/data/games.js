@@ -201,6 +201,42 @@ export const GAMES = [
       { id: "6", name: "ぎゃくの じゅんばん", desc: "ひかった じゅんの ぎゃくから おす", skills: S(["executive.working_memory", "memory.sequential"], ["memory.recall"]) },
     ],
   },
+  {
+    id: "words",
+    name: "ことば",
+    sub: "きいて・わけて・つくろう",
+    emoji: "svg:words",
+    color: "#1971c2",
+    path: "games/words/index.html",
+    levels: [
+      { id: "1", name: "どれかな？", desc: "きこえた ものの 絵{え}を えらぶ", skills: S(["language.receptive_vocabulary"], ["language.listening_comprehension"]) },
+      { id: "2", name: "なかまはずれ", desc: "1つだけ ちがう なかまは どれ？", skills: S(["language.semantics", "reasoning.classification"], ["language.receptive_vocabulary"]) },
+      { id: "3", name: "どんな もの？", desc: "おおきい・たくさん・つめたい", skills: S(["language.semantics"], ["numerical.comparison", "language.receptive_vocabulary"]) },
+      { id: "4", name: "はじめの おと", desc: "「り」で はじまるのは どれ？", skills: S(["language.phonological_awareness"], ["perception.auditory_discrimination", "language.receptive_vocabulary"]) },
+      { id: "5", name: "いくつの おと？", desc: "てを たたいて おとを かぞえる", skills: S(["language.phoneme_segmentation"], ["numerical.counting", "language.phonological_awareness"]) },
+      { id: "6", name: "ことばを きいて", desc: "「あかい まるの うえに…」は どれ？", skills: S(["language.syntax", "language.listening_comprehension"], ["spatial.relations"]) },
+      { id: "7", name: "おねがいを きいて", desc: "いろも かたちも あう ものは？", skills: S(["language.listening_comprehension", "language.syntax"], ["reasoning.deduction", "executive.working_memory"]) },
+      { id: "8", name: "ひらがな", desc: "この 文字{もじ}で はじまるのは どれ？", skills: S(["language.letter_recognition"], ["language.phonological_awareness"]) },
+      { id: "9", name: "ことばを つくろう", desc: "文字{もじ}を ならべて ことばに", skills: S(["language.letter_recognition", "language.phoneme_segmentation"], ["memory.sequential", "language.expressive_vocabulary"]) },
+    ],
+  },
+  {
+    id: "story",
+    name: "おはなし",
+    sub: "きいて かんがえよう",
+    emoji: "svg:story",
+    color: "#9c36b5",
+    path: "games/story/index.html",
+    levels: [
+      { id: "1", name: "何{なに}が おきた？", desc: "おはなしを きいて こたえよう", skills: S(["language.listening_comprehension", "language.narrative"], ["memory.auditory"]) },
+      { id: "2", name: "じゅんばんに ならべよう", desc: "絵{え}を おはなしの じゅんに", skills: S(["language.narrative", "reasoning.seriation"], ["reasoning.causal"]) },
+      { id: "3", name: "どうして かな？", desc: "りゆうを 考{かんが}えよう", skills: S(["reasoning.causal", "language.narrative"], ["language.listening_comprehension"]) },
+      { id: "4", name: "つぎは どうなる？", desc: "おはなしの つづきを えらぼう", skills: S(["reasoning.causal", "language.narrative"], ["creativity_inquiry.hypothesis"]) },
+      { id: "5", name: "どんな きもち？", desc: "できごとから きもちを 考{かんが}えよう", skills: S(["social_emotional.emotion_understanding", "social_emotional.emotion_recognition"], ["language.narrative"]) },
+      { id: "6", name: "こころを よもう", desc: "みて いなかったら どう 思{おも}う？", skills: S(["social_emotional.theory_of_mind", "social_emotional.perspective"], ["language.narrative", "executive.working_memory"]) },
+      { id: "7", name: "おはなしを つくろう", desc: "絵{え}を えらんで じぶんの おはなし", skills: S(["language.expression", "creativity_inquiry.construction"], ["language.narrative", "creativity_inquiry.self_directed"]) },
+    ],
+  },
 ];
 
 /** トップ画面に「じゅんびちゅう」として出すもの（記録はない） */

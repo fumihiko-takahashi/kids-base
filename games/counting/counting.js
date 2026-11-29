@@ -1,7 +1,7 @@
 import { runGame } from "../../js/core/game.js";
 import { speak, NUMBERS_JA } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
-import { randInt, shuffle, numberChoices, el, pick } from "../../js/core/util.js";
+import { randInt, shuffle, numberChoices, el, pick, later } from "../../js/core/util.js";
 
 const COLORS = [
   { id: "red", hex: "#ef4444", adj: "赤{あか}い" },
@@ -187,10 +187,10 @@ const flashQuestion = ({ max, ms }) => () => {
   const color = pick(COLORS).hex;
   const slots = 6;
   const places = shuffle([...Array(slots).keys()]).slice(0, n);
-  let lot = null, cover = null, carEls = [], peeks = 0;
+  let lot = null, cover = null, carEls = [], peeks = 0, closeT = 0;
   const show = (time) => {
     cover.classList.remove("closed");
-    setTimeout(() => cover.classList.add("closed"), time);
+    clearTimeout(closeT); closeT = later(() => cover.classList.add("closed"), time);
   };
   return {
     speech: "ぱっと みて！ くるまは なんだい？",
@@ -219,13 +219,14 @@ const flashQuestion = ({ max, ms }) => () => {
       return () => { clearTimeout(t1); clearTimeout(t2); };
     },
     reveal() {
+      clearTimeout(closeT); // 「もう一回 見る」の しまる タイマーで、こたえあわせ中に しまらない ように
       cover.classList.remove("closed");
       return new Promise((resolve) => {
-        carEls.forEach((c, i) => setTimeout(() => {
+        carEls.forEach((c, i) => later(() => {
           c.appendChild(el("span", { class: "badge" }, i + 1));
           sound.tap(); speak(NUMBERS_JA[i + 1]);
         }, 400 + i * 500));
-        setTimeout(resolve, 600 + carEls.length * 500);
+        later(resolve, 600 + carEls.length * 500);
       });
     },
   };
@@ -259,12 +260,12 @@ const compareQuestion = ({ min, max }) => () => {
       const top = Math.max(a, b);
       return new Promise((resolve) => {
         for (let k = 0; k < top; k++) {
-          setTimeout(() => {
+          later(() => {
             cars.forEach((cs) => { if (cs[k]) cs[k].appendChild(el("span", { class: "badge" + (k >= Math.min(a, b) ? " extra" : "") }, k + 1)); });
             sound.tap(); speak(NUMBERS_JA[k + 1]);
           }, 300 + k * 450);
         }
-        setTimeout(resolve, 600 + top * 450);
+        later(resolve, 600 + top * 450);
       });
     },
   };
@@ -307,14 +308,14 @@ const matchQuestion = ({ max }) => () => {
     reveal() {
       return new Promise((resolve) => {
         const pairs = Math.min(cars, slots);
-        for (let i = 0; i < pairs; i++) setTimeout(() => {
+        for (let i = 0; i < pairs; i++) later(() => {
           const c = carEls[i];
           c.classList.add("parked");
           slotEls[i].textContent = "";
           slotEls[i].appendChild(c);
           sound.tap(); speak(NUMBERS_JA[i + 1]);
         }, 300 + i * 450);
-        setTimeout(() => {
+        later(() => {
           carEls.slice(pairs).forEach((c) => c.classList.add("left-over"));
           slotEls.slice(pairs).forEach((sl) => sl.classList.add("left-over"));
           resolve();

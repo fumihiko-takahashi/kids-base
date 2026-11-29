@@ -35,7 +35,15 @@
     </div>
   </main>
 
+  <dialog id="adult-gate" class="settings gate" data-raw>
+    <h2>おうちの方へ</h2>
+    <p class="warn">設定を開くには、次の数字を選んでください：<b id="gate-q" class="gate-q"></b></p>
+    <div id="gate-pad" class="gate-pad"></div>
+    <div class="row"><button class="btn sub" id="gate-cancel">やめる</button></div>
+  </dialog>
+
   <dialog id="settings" class="settings" data-raw>
+    <button class="dlg-x" id="set-x" aria-label="閉じる">✕</button>
     <h2>おうちの方へ（設定）</h2>
     <label>読み上げ <input type="checkbox" id="set-speech"></label>
     <label>効果音 <input type="checkbox" id="set-sound"></label>
@@ -43,6 +51,10 @@
       <legend>文字の表記</legend>
       <div id="set-text"></div>
     </fieldset>
+    <div class="set-row">
+      <span>能力ごとの経験</span>
+      <a class="mini" href="parents.html">見る ▸</a>
+    </div>
     <div class="set-row">
       <span>記録のリセット</span>
       <button class="mini" id="set-reset">リセット…</button>

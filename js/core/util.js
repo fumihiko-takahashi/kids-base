@@ -13,14 +13,20 @@ export const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 /** answer を含む重ならない数字の選択肢を n 個（min〜max の範囲） */
 export function numberChoices(answer, n, min, max) {
+  // こたえの いち（いちばん ちいさい／まんなか／いちばん おおきい）を ランダムに する。
+  // 「まんなかを おせば せいかい」に ならない ように（±1 だけで つくると いつも まんなかに なる）
+  for (let t = 0; t < 30; t++) {
+    const below = Math.floor(Math.random() * n); // こたえより ちいさい ものの かず
+    const vals = [answer];
+    let v = answer;
+    for (let i = 0; i < below; i++) { v -= Math.random() < 0.7 ? 1 : 2; vals.push(v); }
+    v = answer;
+    for (let i = 0; i < n - 1 - below; i++) { v += Math.random() < 0.7 ? 1 : 2; vals.push(v); }
+    if (vals.every((x) => x >= min && x <= max)) return shuffle(vals);
+  }
   const set = new Set([answer]);
-  let spread = 1;
-  while (set.size < n && spread < 20) {
-    for (const d of shuffle([-spread, spread])) {
-      const v = answer + d;
-      if (v >= min && v <= max && set.size < n) set.add(v);
-    }
-    spread++;
+  for (let spread = 1; set.size < n && spread < 20; spread++) {
+    for (const d of shuffle([-spread, spread])) { const x = answer + d; if (x >= min && x <= max && set.size < n) set.add(x); }
   }
   return shuffle([...set]);
 }
@@ -55,3 +61,31 @@ export function confetti(count = 40) {
     setTimeout(() => c.remove(), 3500);
   }
 }
+
+// ---------- あとで うごかす（もんだいを はなれたら まとめて とりけす） ----------
+// こたえあわせの かぞえあげ・ヒントの よみあげ など、もどる ボタンの あとに うごくと こまる ものに つかう。
+const pendingTimers = new Set();
+/** setTimeout と おなじ。がめんが かわったら（cancelLater）うごかない */
+export function later(fn, ms) {
+  const t = setTimeout(() => { pendingTimers.delete(t); fn(); }, ms);
+  pendingTimers.add(t);
+  return t;
+}
+export function cancelLater() { pendingTimers.forEach(clearTimeout); pendingTimers.clear(); }
+
+/** pool から count こ えらぶ。clash(a, b) が true に なる くみあわせ（にている もの）は いっしょに しない */
+export function pickApart(pool, count, clash, taken = []) {
+  const out = [];
+  for (const x of shuffle(pool)) {
+    if (out.length >= count) break;
+    if ([...taken, ...out].some((y) => clash(x, y))) continue;
+    out.push(x);
+  }
+  return out;
+}
+/** なまえが かさなる（「みかん」と「みかんジュース」）・おなじ え の ものは にている とみなす */
+export const plainName = (s) => String(s).replace(/\{[^}]*\}/g, "").replace(/\s/g, "");
+export const similarItem = (a, b) => {
+  const na = plainName(a.name), nb = plainName(b.name);
+  return a.icon === b.icon || na.includes(nb) || nb.includes(na);
+};

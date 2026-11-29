@@ -2,7 +2,7 @@
 import { speak } from "./speech.js";
 import { iconHTML } from "./icon.js";
 import { sound } from "./sound.js";
-import { shuffle, el } from "./util.js";
+import { shuffle, el, pickApart, similarItem } from "./util.js";
 import { FACT_CATEGORIES } from "../data/facts-categories.js";
 
 /**
@@ -72,7 +72,9 @@ export function makeFactQuiz({ places, factsOf, badge = () => "", renderMap }) {
       const ci = cats[qi % 4];
       const cat = FACT_CATEGORIES[ci];
       const answer = factsOf(p.code)[ci];
-      const others = shuffle(places.filter((x) => x !== p)).slice(0, 2).map((x) => ({ place: x, fact: factsOf(x.code)[ci] }));
+      // おなじ え（おしろ・ぎゅうにく など）や なまえが かさなる ものは いっしょに ださない
+      const it = (x) => ({ icon: factsOf(x.code)[ci].emoji, name: factsOf(x.code)[ci].name });
+      const others = pickApart(places.filter((x) => x !== p), 2, (a, b) => similarItem(it(a), it(b)), [p]).map((x) => ({ place: x, fact: factsOf(x.code)[ci] }));
       const opts = shuffle([{ place: p, fact: answer }, ...others]);
       return {
         speech: `${p.kana}の ${cat.name}は どれかな？`,

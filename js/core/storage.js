@@ -14,26 +14,61 @@ const defaults = () => ({
   games: {},       // { [gameId]: { levels: { [levelId]: { best, cleared, plays, lastPlayed, q, ok, ms } } } }
                    //   q: こたえた もんだいの かず / ok: 1かいめで せいかい した かず / ms: あそんだ じかん
   settings: { speech: true, sound: true },
-  board: { bg: "sky", items: [] }, // しーるちょう：はった しーる { i: しーるの ばんごう, x, y: 0〜1, r: かくど }
+  // しーるちょう：はいけい（そら・うみ・もり・よる）ごとに べつの ページ。bg は いま ひらいている ページ
+  //   pages[bg].items：はった しーる { i: しーるの ばんごう, x, y: 0〜1, r: かくど }
+  board: { bg: "sky", pages: {} },
 });
 
 let data = null;
+let stale = false;
 
-export function load() {
-  if (data) return data;
-  let parsed = null;
+/** ほかの タブ・もどる ボタンで もどった とき（bfcache）・アプリに もどった ときは、ほぞんされた ものを よみなおす */
+if (typeof window !== "undefined") {
+  const markStale = () => { stale = true; };
+  window.addEventListener("storage", (e) => { if (!e.key || e.key === KEY) markStale(); });
+  window.addEventListener("pageshow", markStale);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") markStale(); });
+}
+
+/** よみこんだ もの を ただしい かたちに なおす（こわれた データでも うごく ように） */
+function sanitize(parsed) {
+  const p = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  const d = { ...defaults(), ...p };
+  d.totalStars = Number(d.totalStars) || 0;
+  d.plays = Number(d.plays) || 0;
+  d.ms = Number(d.ms) || 0;
+  d.settings = { ...defaults().settings, ...(p.settings && typeof p.settings === "object" ? p.settings : {}) };
+  d.games = p.games && typeof p.games === "object" ? p.games : {};
+  for (const g of Object.values(d.games)) if (g && (typeof g.levels !== "object" || g.levels === null)) g.levels = {};
+  d.board = { ...defaults().board, ...(p.board && typeof p.board === "object" ? p.board : {}) };
+  if (!d.board.pages || typeof d.board.pages !== "object") d.board.pages = {};
+  // まえの かたち（ページが ひとつ：board.items）は、そのとき えらんでいた はいけいの ページに うつす
+  if (Array.isArray(d.board.items)) {
+    if (!d.board.pages[d.board.bg]) d.board.pages[d.board.bg] = { items: d.board.items };
+    delete d.board.items;
+  }
+  for (const pg of Object.values(d.board.pages)) if (!pg || !Array.isArray(pg.items)) pg.items = [];
+  return d;
+}
+
+function readStored() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) parsed = JSON.parse(raw);
-  } catch { /* プライベートモード等 */ }
-  data = { ...defaults(), ...(parsed || {}) };
-  data.settings = { ...defaults().settings, ...(data.settings || {}) };
-  data.games = data.games || {};
-  data.board = { ...defaults().board, ...(data.board || {}) };
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; /* プライベートモード等 */ }
+}
+
+export function load() {
+  if (data && !stale) return data;
+  const fresh = sanitize(readStored());
+  if (data) { for (const k of Object.keys(data)) delete data[k]; Object.assign(data, fresh); } // おなじ オブジェクトの まま なかみを いれかえる
+  else data = fresh;
+  stale = false;
   return data;
 }
 
 function save() {
+  if (!data) return;
   try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* 保存できなくても遊べる */ }
 }
 
@@ -118,7 +153,8 @@ export function getSettings() { return load().settings; }
 
 /** しーるちょう（はった しーるの いち）。かえたら saveBoard() */
 export function getBoard() { return load().board; }
-export function saveBoard() { save(); }
+/** b：がめんで うごかしている しーるちょう（よみなおした あとでも それを ほぞん する） */
+export function saveBoard(b) { const d = load(); if (b) d.board = b; save(); }
 export function setSetting(key, value) { load().settings[key] = value; save(); }
 
 export function resetRecords() {

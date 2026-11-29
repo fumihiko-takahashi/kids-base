@@ -25,7 +25,8 @@ export const TEXT_MODES = [
 const KANJI = "\\u3400-\\u9FFF\\uF900-\\uFAFF々〆ヵヶ";
 const RUBY = new RegExp(`([${KANJI}]+)\\{([^{}]+)\\}`, "g");
 const JP = "\\u3001-\\u30FF\\u3400-\\u9FFF\\uF900-\\uFAFF\\uFF01-\\uFF60";
-const GAP = new RegExp(`(?<=[${JP}}])[ \\u3000]+(?=[${JP}])`, "g");
+// ⚠️ ふるい Safari（iOS 16.3 まで）は「(?<=…)」が つかえず、ページ ぜんぶが うごかなく なる。まえの もじは () で とって "$1" で のこす
+const GAP = new RegExp(`([${JP}}])[ \\u3000]+(?=[${JP}])`, "g");
 const KATA = /[ァ-ヶ]/g;
 
 export const textMode = () => getSettings().text || "hira";
@@ -39,7 +40,7 @@ const kanjiMode = (m) => m === "furigana" || m === "kanji";
 export function toPlain(str, m = textMode()) {
   if (str == null) return str;
   let s = String(str);
-  if (kanjiMode(m)) return s.replace(GAP, "").replace(RUBY, "$1");
+  if (kanjiMode(m)) return s.replace(GAP, "$1").replace(RUBY, "$1");
   s = s.replace(RUBY, "$2");
   return m === "hira" ? kataToHira(s) : s;
 }
@@ -47,7 +48,7 @@ export function toPlain(str, m = textMode()) {
 /** ぶんしょう → HTML（furigana の ときだけ <ruby>） */
 export function toHTML(str, m = textMode()) {
   if (m !== "furigana") return esc(toPlain(str, m));
-  const s = String(str).replace(GAP, "");
+  const s = String(str).replace(GAP, "$1");
   let out = "", last = 0;
   for (const mt of s.matchAll(RUBY)) {
     out += esc(s.slice(last, mt.index)) + `<ruby>${esc(mt[1])}<rt>${esc(mt[2])}</rt></ruby>`;

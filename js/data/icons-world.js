@@ -70,9 +70,16 @@ export const WORLD_ICONS = {
     <path d="M30 26 Q32 27 34 26" stroke="#d61f26" stroke-width="1.4" fill="none"/>
     <ellipse cx="32" cy="44" rx="10" ry="10" fill="#fff"/>
     ${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="32" cy="39" rx="3" ry="4.5" fill="#f2c94c" transform="rotate(${a} 32 44)"/>`).join("")}<circle cx="32" cy="44" r="3" fill="#e53935"/>`),
-  "camel": svg(`${sky()}${sun(50, 12)}${ground("#f0d293", 52)}
-    <path d="M10 40 Q12 30 20 30 Q24 20 30 26 Q34 20 40 28 L44 28 Q46 16 52 14 Q58 14 58 20 L54 22 Q50 26 50 34 Q50 40 44 42 L44 56 L40 56 L40 44 L22 44 L22 56 L18 56 L18 44 Q10 46 10 40Z" fill="#c98a4b"/>
-    <circle cx="54" cy="18" r="1.4" fill="#1d1d1d"/><path d="M10 40 Q4 40 4 48" stroke="#c98a4b" stroke-width="2" fill="none"/>`),
+  "camel": svg(`${sky()}${sun(52, 12)}${ground("#f0d293", 54)}
+    <g fill="#c98a4b">
+      <rect x="15" y="40" width="3.6" height="16" rx="1.6"/><rect x="21" y="40" width="3.6" height="16" rx="1.6"/>
+      <rect x="35" y="40" width="3.6" height="16" rx="1.6"/><rect x="41" y="40" width="3.6" height="16" rx="1.6"/>
+      <path d="M12 38 Q12 30 19 29 Q22 16 30 16 Q38 16 40 28 Q46 29 47 34 L50 22 Q51 16 56 16 L60 18 Q61 21 58 22 L55 23 L52 38 Q50 44 44 44 L18 44 Q12 44 12 38Z"/>
+      <path d="M12 34 Q7 36 8 44" stroke="#c98a4b" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    </g>
+    <path d="M24 24 Q30 19 36 24" stroke="#a96f37" stroke-width="1.4" fill="none"/>
+    <circle cx="56" cy="19" r="1.3" fill="#1d1d1d"/><path d="M58.5 21.5 L60 21" stroke="#1d1d1d" stroke-width="1"/>
+    <g fill="#a96f37"><ellipse cx="16.8" cy="56" rx="2.6" ry="1.4"/><ellipse cx="22.8" cy="56" rx="2.6" ry="1.4"/><ellipse cx="36.8" cy="56" rx="2.6" ry="1.4"/><ellipse cx="42.8" cy="56" rx="2.6" ry="1.4"/></g>`),
   "giraffe": svg(`${sky()}${ground("#c9d88a", 56)}
     <path d="M18 34 Q18 28 26 28 L40 28 L42 10 Q42 4 48 4 Q54 4 54 10 L48 14 L46 36 Q46 42 40 42 L40 56 L36 56 L36 44 L26 44 L26 56 L22 56 L22 42 Q18 40 18 34Z" fill="#f2c45a"/>
     <g fill="#c4822a"><rect x="22" y="31" width="5" height="4" rx="1"/><rect x="30" y="30" width="5" height="5" rx="1"/><rect x="38" y="32" width="4" height="5" rx="1"/><rect x="42" y="20" width="3" height="4" rx="1"/><rect x="43" y="12" width="3" height="3" rx="1"/><rect x="26" y="37" width="5" height="4" rx="1"/></g>
@@ -106,10 +113,12 @@ export const WORLD_ICONS = {
     <g fill="#ffd34d"><rect x="26" y="34" width="4" height="2"/><rect x="38" y="36" width="4" height="2"/></g>
     <path d="M6 50 Q32 46 58 50" stroke="#d99a3a" stroke-width="2" fill="none"/>`),
   "soccer": svg(`
-    <circle cx="32" cy="32" r="26" fill="#fff"/><circle cx="32" cy="32" r="26" fill="none" stroke="#d6d6d6" stroke-width="1.4"/>
-    <path d="M32 22 L41 28 L38 39 L26 39 L23 28Z" fill="#1d1d1d"/>
-    <path d="M32 6 L32 14 L23 18 L18 12 Q24 7 32 6Z M50 14 Q56 20 57 28 L50 30 L45 22Z M56 42 Q52 52 44 56 L40 48 L46 42Z M20 56 Q12 52 8 42 L18 42 L24 48Z M7 28 Q8 20 14 14 L19 22 L14 30Z" fill="#1d1d1d"/>
-    <path d="M32 22 L32 14 M41 28 L45 22 M38 39 L46 42 M26 39 L18 42 M23 28 L19 22" stroke="#1d1d1d" stroke-width="1.4"/>`),
+    <defs><clipPath id="soccer-clip"><circle cx="32" cy="32" r="26"/></clipPath></defs>
+    <circle cx="32" cy="32" r="26" fill="#fff"/>
+    <g clip-path="url(#soccer-clip)" fill="#2b2b2b"><path d="M32.0 23.5 L40.1 29.4 L37.0 38.9 L27.0 38.9 L23.9 29.4Z"/><path d="M45.5 21.9 L37.4 16.0 L40.5 6.5 L50.5 6.5 L53.6 16.0Z"/><path d="M45.8 41.7 L48.9 32.2 L58.9 32.2 L62.0 41.7 L53.9 47.6Z"/><path d="M27.0 48.1 L37.0 48.1 L40.1 57.6 L32.0 63.5 L23.9 57.6Z"/><path d="M15.1 32.2 L18.2 41.7 L10.1 47.6 L2.0 41.7 L5.1 32.2Z"/><path d="M26.6 16.0 L18.5 21.9 L10.4 16.0 L13.5 6.5 L23.5 6.5Z"/></g>
+    <path d="M32.0 23.5 L32.0 15.0 M40.1 29.4 L48.2 26.7 M37.0 38.9 L42.0 45.8 M27.0 38.9 L22.0 45.8 M23.9 29.4 L15.8 26.7" stroke="#2b2b2b" stroke-width="1.6" fill="none"/>
+    <circle cx="32" cy="32" r="26" fill="none" stroke="#2b2b2b" stroke-width="2"/>
+    <ellipse cx="22" cy="17" rx="5" ry="2.6" fill="#fff" opacity=".7" transform="rotate(-30 22 17)"/>`),
   "tango": svg(`
     <path d="M14 62 L18 36 L28 36 L28 62Z" fill="#2d2a28"/><circle cx="23" cy="24" r="8" fill="#f8dcc0"/><path d="M15 22 Q16 14 23 14 Q30 14 31 22Q26 18 23 19 Q19 18 15 22Z" fill="#1d1d1d"/>
     <path d="M28 40 L40 32" stroke="#2d2a28" stroke-width="5" stroke-linecap="round"/>
@@ -280,9 +289,10 @@ export const WORLD_ICONS = {
     <path d="M18 16 L20 10 L22 16Z M32 18 L34 14 L36 18Z M46 22 L48 18 L50 22Z" fill="#fff"/>
     <path d="M0 52 Q32 44 64 52 L64 64 L0 64Z" fill="#6fae5f"/>`),
   "gelato": svg(`
-    <path d="M18 34 L46 34 L32 62Z" fill="#e8b04f"/><path d="M20 38 L44 38 M24 44 L40 44 M28 50 L36 50 M24 34 L32 56 M40 34 L32 56" stroke="#c4822a" stroke-width="1.2"/>
-    <circle cx="24" cy="30" r="9" fill="#a5d66b"/><circle cx="40" cy="30" r="9" fill="#ffb4c8"/><circle cx="32" cy="18" r="10" fill="#8a5a3a"/>
-    <path d="M26 14 Q32 10 38 14" stroke="#b07a52" stroke-width="2" fill="none"/>`),
+    <path d="M19 36 L45 36 L32 62Z" fill="#e8b04f"/><path d="M22 41 L42 41 M26 48 L38 48 M29 54 L35 54" stroke="#c4822a" stroke-width="1.3"/><path d="M25 36 L33 58 M39 36 L31 58" stroke="#c4822a" stroke-width="1.1"/>
+    <path d="M16 36 Q16 24 32 24 Q48 24 48 36 Q44 34 41 37 Q38 34 35 37 Q32 34 29 37 Q26 34 23 37 Q20 34 16 36Z" fill="#ffb4c8"/>
+    <path d="M21 25 Q21 12 32 12 Q43 12 43 25 Q39 23 36 26 Q33 23 30 26 Q27 23 24 26 Q22 24 21 25Z" fill="#8a5a3a"/>
+    <circle cx="27" cy="17" r="2" fill="#fff" opacity=".5"/><circle cx="22" cy="29" r="2.2" fill="#fff" opacity=".5"/>`),
   "flamenco": svg(`
     <circle cx="32" cy="14" r="7" fill="#f2c9a0"/><path d="M25 12 Q25 4 32 4 Q39 4 39 12 Q36 8 32 9 Q28 8 25 12Z" fill="#1d1d1d"/>
     <circle cx="38" cy="8" r="3" fill="#e53935"/>
