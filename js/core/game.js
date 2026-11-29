@@ -16,7 +16,7 @@ const RETRY = ["おしい！ もう一度{いちど}", "ちがうよ。 もう�
  *   gameId: js/data/games.js の id。レベルの名前・説明・並び順はそちらで決める。
  *   logic:  レベル id ごとの中身
  *     { [levelId]: { questionCount, makeQuestions(count) -> Question[] }   // くいず
- *                | { explore(parts, done) }                                // じゆうに さわる もーど
+ *                | { explore(parts, done), exploreDone? }                  // じゆうに さわる もーど（exploreDone：おわりの ことば）
  *     }
  * Question = {
  *   speech,            // 読み上げ（speak() に渡す形）
@@ -318,7 +318,7 @@ export function runGame(gameId, logic) {
     const stickers = newStickers(rec.starsBefore, rec.starsAfter);
     const next = cfg.levels[levelIndex + 1];
 
-    const msg = info.explore ? "全部{ぜんぶ} さわれたね！"
+    const msg = info.explore ? (cfg.levels[levelIndex].exploreDone || "全部{ぜんぶ} さわれたね！")
       : info.mistakes === 0 ? "全問{ぜんもん} 正解{せいかい}！"
       : stars === 2 ? "よく できました！" : "最後{さいご}まで できたね！";
 
