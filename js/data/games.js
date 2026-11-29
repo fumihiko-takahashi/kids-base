@@ -64,6 +64,7 @@ export const GAMES = [
       { id: "5", name: "大{おお}きな 山{やま}", desc: "かくれた キューブが いっぱい", skills: S(["spatial.occlusion", "spatial.visualization"], ["numerical.counting", "executive.working_memory"]) },
       { id: "6", name: "回{まわ}すと どれ？", desc: "頭{あたま}の 中{なか}で 回{まわ}して 同{おな}じ 形{かたち}を さがそう", skills: S(["spatial.mental_rotation"], ["perception.visual_discrimination", "executive.working_memory", "spatial.symmetry"]) },
       { id: "7", name: "上{うえ}から 見{み}ると？", desc: "真上{まうえ}から 見{み}た 形{かたち}は どれ？", skills: S(["spatial.perspective"], ["spatial.occlusion", "spatial.relations"]) },
+      { id: "8", name: "同{おな}じ 形{かたち}を つくろう", desc: "マスを 押{お}して キューブを 積{つ}もう", skills: S(["spatial.construction", "spatial.visualization"], ["spatial.relations", "spatial.perspective", "executive.self_monitoring"]) },
     ],
   },
   {

@@ -1,4 +1,5 @@
 import { runGame } from "../../js/core/game.js";
+import { sound } from "../../js/core/sound.js";
 import { randInt, numberChoices, pick, shuffle } from "../../js/core/util.js";
 import { createScene } from "./scene.js";
 import { el } from "../../js/core/util.js";
@@ -261,6 +262,86 @@ function topViewQuestion({ min, max }) {
   throw new Error("could not make a top view question");
 }
 
+
+// ---------- 同じ 形を つくろう（くうかんてき こうちく） ----------
+// おてほん（たちたい）と おなじ かたちを、うえから みた マスを おして つむ。おすたびに そこに 1こ のる。
+// 「へらす」を えらんで おすと 1こ へる。じぶんの かたちは おてほんの よこに たちたいで でる（むきも おてほんに そろう）。
+// まわしたり ずらしたり した かたちも せいかい（おなじ かたち なら よい）。
+const BUILD_MAX = 3;
+function buildQuestion(i) {
+  const size = i < 2 ? 2 : 3;
+  const count = i < 2 ? randInt(2, 3) : i < 4 ? randInt(4, 5) : randInt(5, 6);
+  const maxH = i < 4 ? 2 : 3;
+  let h;
+  for (let t = 0; t < 100; t++) {
+    h = randomHeights({ w: size, d: size, maxH, count, sideRate: 0.5 });
+    if (h.flat().reduce((a, b) => a + b, 0) === count && tallest(h) >= 2) break;
+  }
+  const target = heightsToList(h);
+  const color = pick(COLORS);
+  const mine = Array.from({ length: size }, () => Array(size).fill(0));
+  const total = target.length;
+  let model = null, me = null;
+  return {
+    key: keyOf(target),
+    speech: "おてほんと おなじ かたちを つくろう。マスを おすと キューブが のるよ",
+    prompt: `お手本{てほん}と 同{おな}じ 形{かたち}を つくろう<span class="hint">マスを 押{お}すと キューブが 1こ のるよ</span>`,
+    choices: [],
+    answer: "ok",
+    correctSpeech: "おなじ かたちが できたね",
+    wrongSpeech: () => "ちがう ところが あるよ。よく くらべて みてね",
+    onWrong(n) { if (n >= 2) { const t = document.querySelector(".build-hint"); if (t) { t.hidden = false; } } },
+    render(stage, ctx) {
+      const pair = el("div", { class: "build-pair" });
+      const left = el("div", { class: "build-view" }), right = el("div", { class: "build-view mine" });
+      pair.append(left, right);
+      stage.append(pair);
+      const bounds = { w: size, d: size, h: 3 };
+      const angle = (randInt(20, 35) * Math.PI) / 180;
+      me = createScene(right, [], { startAngle: angle, interactive: false, bounds });
+      model = createScene(left, withColor(target, color), { startAngle: angle, bounds, onAngle: (a) => me && me.setAngle(a) });
+      left.querySelector(".cube-wrap").append(el("span", { class: "label-tag" }, "お手本{てほん}"));
+      right.querySelector(".cube-wrap").append(el("span", { class: "label-tag" }, "つくった 形{かたち}"));
+
+      const grid = el("div", { class: "build-grid", style: `grid-template-columns:repeat(${size}, 1fr);width:min(100%, ${size === 2 ? 160 : 216}px)`, "data-goal": JSON.stringify(h) }); // data-goal は てすと よう
+      let removing = false;
+      const cells = [];
+      const refresh = () => {
+        me.setCubes(withColor(heightsToList(mine), color));
+        cells.forEach(({ b, x, y }) => {
+          const n = mine[x][y];
+          b.textContent = n || "";
+          b.dataset.h = n;
+        });
+      };
+      // うえから みた マス：たちたいの え と おなじ むき（x が みぎ、y が おく）
+      for (let y = size - 1; y >= 0; y--) for (let x = 0; x < size; x++) {
+        const b = el("button", { class: "bcell", "aria-label": "マス" });
+        b.addEventListener("click", () => {
+          if (removing) { if (!mine[x][y]) return; mine[x][y]--; }
+          else { if (mine[x][y] >= BUILD_MAX) return; mine[x][y]++; }
+          sound.tap();
+          refresh();
+        });
+        grid.append(b);
+        cells.push({ b, x, y });
+      }
+      const minus = el("button", { class: "bbtn minus" }, "− へらす");
+      minus.addEventListener("click", () => { removing = !removing; minus.classList.toggle("on", removing); grid.classList.toggle("removing", removing); sound.tap(); });
+      const done = el("button", { class: "bbtn done" }, "できた！");
+      done.addEventListener("click", () => {
+        const now = heightsToList(mine);
+        ctx.answer(now.length && sameShape(now, target) ? "ok" : "ng");
+      });
+      const row = el("div", { class: "build-row" });
+      row.append(minus, done);
+      stage.append(grid, row, el("div", { class: "build-hint", hidden: "" }, `キューブは ぜんぶで ${total}こ だよ。お手本{てほん}を 回{まわ}して 後{うし}ろも 見{み}てね`));
+      refresh();
+      return () => { model.destroy(); me.destroy(); };
+    },
+  };
+}
+
 runGame("cubes", {
   "1": { questionCount: 5, makeQuestions: make(() => stack({ w: 2, d: 2, maxH: 2, min: 2, max: 4 }, 1), TURN) },
   "2": { questionCount: 5, makeQuestions: make(() => stack({ w: 3, d: 2, maxH: 2, min: 4, max: 6 }, 2), "後{うし}ろや 下{した}にも あるかな？") },
@@ -269,4 +350,5 @@ runGame("cubes", {
   "5": { questionCount: 5, makeQuestions: make(bigMountain, "かくれた キューブが いっぱい！ 回{まわ}して 見{み}てね") },
   "6": { questionCount: 5, makeQuestions: (n) => Array.from({ length: n }, (_, i) => rotationQuestion(i < 2 ? { min: 4, max: 4 } : { min: 4, max: 5 })) },
   "7": { questionCount: 5, makeQuestions: (n) => Array.from({ length: n }, (_, i) => topViewQuestion(i < 2 ? { min: 4, max: 5 } : { min: 5, max: 7 })) },
+  "8": { questionCount: 5, makeQuestions: (n) => Array.from({ length: n }, (_, i) => buildQuestion(i)) },
 });
