@@ -53,8 +53,12 @@ function showWord(v) {
 
 // ---------- 2. なかまはずれ（いみの なかま） ----------
 function oddGroupQ() {
-  const groups = Object.keys(GROUPS).filter((g) => VOCAB.filter((v) => v.group === g).length >= 3);
-  const [g1, g2] = sampleN(groups, 2);
+  // 「もの」は ぜんぶに あてはまるので つかわない。くだもの と たべもの・くだもの と はな も
+  // かさなる（りんごも たべもの）ので いっしょに ださない
+  const groups = Object.keys(GROUPS).filter((g) => g !== "thing" && VOCAB.filter((v) => v.group === g).length >= 3);
+  const clash = (a, b) => [a, b].sort().join() === "food,fruit" || [a, b].sort().join() === "fruit,plant";
+  let g1, g2;
+  do { [g1, g2] = sampleN(groups, 2); } while (clash(g1, g2));
   const same = sampleN(VOCAB.filter((v) => v.group === g1), 3);
   const odd = pick(VOCAB.filter((v) => v.group === g2));
   const items = shuffle([...same, odd]);

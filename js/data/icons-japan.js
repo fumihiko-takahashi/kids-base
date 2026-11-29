@@ -186,8 +186,8 @@ export const JAPAN_ICONS = {
     <path d="M6 44 L24 54 L58 42" stroke="#c89a3a" stroke-width="2" fill="none"/>
     <path d="M6 30 L24 40 L58 28" stroke="#5a3418" stroke-width="2" fill="none"/>`),
   "watermelon": svg(`
-    <path d="M4 22 Q32 62 60 22Z" fill="#4caf50"/><path d="M8 22 Q32 56 56 22Z" fill="#f4f1ea"/><path d="M11 22 Q32 52 53 22Z" fill="#ef5350"/>
-    <g fill="#1d1d1d">${[[20, 28], [28, 34], [36, 34], [44, 28], [32, 42], [24, 26], [40, 26]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.2" ry="2"/>`).join("")}</g>`),
+    <path d="M4 22 A28 28 0 0 0 60 22 Z" fill="#43a047"/><path d="M8 22 A24 24 0 0 0 56 22 Z" fill="#f4f1ea"/><path d="M11 22 A21 21 0 0 0 53 22 Z" fill="#ef5350"/>
+    <g fill="#2b2b2b"><ellipse cx="22" cy="26" rx="1.3" ry="2.1"/><ellipse cx="32" cy="29" rx="1.3" ry="2.1"/><ellipse cx="42" cy="26" rx="1.3" ry="2.1"/><ellipse cx="27" cy="35" rx="1.3" ry="2.1"/><ellipse cx="37" cy="35" rx="1.3" ry="2.1"/></g>`),
   "onsen": svg(`
     <ellipse cx="32" cy="50" rx="28" ry="10" fill="#8a8f96"/><ellipse cx="32" cy="48" rx="24" ry="7" fill="#7fd0e8"/>
     <ellipse cx="32" cy="38" rx="10" ry="5" fill="none" stroke="#e2453b" stroke-width="3.4"/>

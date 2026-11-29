@@ -1,6 +1,6 @@
 // 全ゲーム共通の流れ： れべるえらび → もんだい ×N → けっか（ほし・きろく）
 import { getLevel, recordResult, addPlayTime, formatTime, load } from "./storage.js";
-import { speak, stopSpeaking } from "./speech.js";
+import { speak, stopSpeaking, speechDone } from "./speech.js";
 import { sound } from "./sound.js";
 import { el, starsHTML, confetti, pick } from "./util.js";
 import { newStickers } from "./stickers.js";
@@ -77,6 +77,9 @@ function makeClock(screen) {
     },
   };
 }
+
+/** よみあげが おわり、かつ min ミリびょう たつまで まつ */
+const afterSpeech = (min) => Promise.all([new Promise((r) => setTimeout(r, min)), speechDone()]).then(() => new Promise((r) => setTimeout(r, 300)));
 
 export function runGame(gameId, logic) {
   const meta = getGame(gameId);
@@ -225,7 +228,7 @@ export function runGame(gameId, logic) {
               else { b.classList.add("wrong"); sound.wrong(); feedback.className = "feedback bad"; }
               feedback.textContent = ok ? rt.ok : rt.ng;
               speak(ok ? rt.ok : rt.ng);
-              setTimeout(() => { if (mine !== session) return; index++; index < questions.length ? showQuestion() : finish(); }, rt.wait || 2600);
+              afterSpeech(rt.wait || 2600).then(() => { if (mine !== session) return; index++; index < questions.length ? showQuestion() : finish(); });
               return;
             }
             right.classList.add("correct");
@@ -239,7 +242,7 @@ export function runGame(gameId, logic) {
               feedback.textContent = `${q.answer}個{こ} だったね`; feedback.className = "feedback bad";
               speak(`${q.answer}個{こ} だったね`);
             }
-            setTimeout(() => { if (mine !== session) return; index++; index < questions.length ? showQuestion() : finish(); }, 2400);
+            afterSpeech(2400).then(() => { if (mine !== session) return; index++; index < questions.length ? showQuestion() : finish(); });
             return;
           }
           judge(c.value, b);
@@ -283,7 +286,8 @@ export function runGame(gameId, logic) {
             noteBox.hidden = false;
             setTimeout(() => noteBox.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
           } else {
-            setTimeout(advance, q.onCorrect ? 2800 : q.correctSpeech ? 2200 : 1400);
+            // よみあげが おわるまで まってから つぎへ（さいていでも すこし まつ）
+            afterSpeech(q.onCorrect ? 2200 : 1400).then(advance);
           }
           return true;
         }

@@ -5,9 +5,9 @@ export const GROUPS = {
   fruit: "くだもの・やさい",
   animal: "どうぶつ",
   ride: "のりもの",
-  food: "たべもの",
+  food: "たべもの・のみもの",
   plant: "はな・き",
-  thing: "もの",
+  thing: "もの", // ⚠️ なかまはずれ には つかわない（どれも「もの」なので）
 };
 
 const V = (icon, word, kana, group, extra = {}) => ({ icon: `svg:${icon}`, word, kana, group, ...extra });

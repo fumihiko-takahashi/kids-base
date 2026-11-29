@@ -2,7 +2,8 @@
 // え は オリジナル（js/data/story-art.js）、おはなしは js/data/stories.js。
 // ⚠️ きもちは ひょうじょう だけで きめつけない：かならず ばめん（なにが おきたか）を みせてから きく。
 import { runGame } from "../../js/core/game.js";
-import { speak } from "../../js/core/speech.js";
+import { speak, estimateMs } from "../../js/core/speech.js";
+import { getSettings } from "../../js/core/storage.js";
 import { sound } from "../../js/core/sound.js";
 import { el, shuffle } from "../../js/core/util.js";
 import { STORIES, ITEMS, MOODS, moodFace, beliefStory, BELIEFS } from "../../js/data/stories.js";
@@ -30,15 +31,24 @@ function player(stage, story, count, done) {
     thumbs[i].classList.add("show");
     if (say) speak(scenes[i].say);
   };
-  let timers = [];
-  const play = (then) => {
-    timers.forEach(clearTimeout); timers = [];
-    scenes.forEach((_, i) => timers.push(setTimeout(() => focus(i, true), 300 + i * PANEL_MS)));
-    if (then) timers.push(setTimeout(then, 300 + (scenes.length - 1) * PANEL_MS + 1600));
+  // よみあげが おわってから つぎの ばめんへ（よみあげ オフ なら、ぶんを よむ じかん だけ まつ）
+  let run = 0;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  let pending = done; // しつもんを だす（1かい だけ。「もう一回」で ききなおしても かならず よぶ）
+  const play = async () => {
+    const my = ++run;
+    for (let i = 0; i < scenes.length; i++) {
+      if (my !== run) return;
+      focus(i, false);
+      const said = speak(scenes[i].say);
+      await Promise.all([said, wait(getSettings().speech ? 1200 : estimateMs(scenes[i].say))]);
+      await wait(500);
+    }
+    if (my === run && pending) { const d = pending; pending = null; d(); }
   };
-  again.addEventListener("click", () => { sound.tap(); play(null); });
-  play(done);
-  return () => timers.forEach(clearTimeout);
+  again.addEventListener("click", () => { sound.tap(); play(); });
+  play();
+  return () => { run++; };
 }
 const itemChoice = (k) => ({ value: k, label: `<span class="pick">${ITEMS[k]}</span>` });
 const noteNow = (text) => { const fb = document.querySelector(".feedback"); if (fb) fb.textContent = text; };
@@ -190,12 +200,16 @@ function makeExplore({ stage, promptText, speakBtn, feedback }, done) {
   read.addEventListener("click", () => {
     if (chosen.length < 3) { speak("えを 3まい えらんでね"); return; }
     sound.tap();
-    speak(["むかし むかし。", ...chosen.map((c) => c.say), "おしまい。"].join(" "));
+    const text = ["むかし むかし。", ...chosen.map((c) => c.say), "おしまい。"].join(" ");
     made++;
     feedback.className = "feedback good";
     feedback.textContent = made >= 2 ? "おはなしを 2つ つくれたね！" : "すてきな おはなし！ もう 1つ つくって みよう";
-    if (made >= 2) setTimeout(done, 9000);
-    else setTimeout(() => { chosen.length = 0; draw(); }, 9000);
+    read.disabled = true;
+    // よみおわってから つぎへ（よみあげ オフ なら ぶんを よむ じかん）
+    Promise.all([speak(text), new Promise((r) => setTimeout(r, getSettings().speech ? 800 : estimateMs(text)))]).then(() => {
+      read.disabled = false;
+      if (made >= 2) done(); else { chosen.length = 0; draw(); }
+    });
   });
   clear.addEventListener("click", () => { chosen.length = 0; sound.tap(); draw(); });
   tools.append(clear, read);
