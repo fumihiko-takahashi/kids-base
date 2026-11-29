@@ -29,7 +29,9 @@ const GAP = new RegExp(`(?<=[${JP}}])[ \\u3000]+(?=[${JP}])`, "g");
 const KATA = /[ァ-ヶ]/g;
 
 export const textMode = () => getSettings().text || "hira";
-const kataToHira = (s) => s.replace(KATA, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
+// サイトの なまえは いつも カタカナの まま
+const KEEP = /キッズベース/g;
+const kataToHira = (s) => s.split(KEEP).map((p) => p.replace(KATA, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))).join("キッズベース");
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const kanjiMode = (m) => m === "furigana" || m === "kanji";
 
@@ -76,7 +78,8 @@ function convertText(node, m) {
     node.replaceWith(t.content);
   } else {
     RUBY.lastIndex = 0;
-    node.data = toPlain(s, m);
+    const out = toPlain(s, m);
+    if (out !== s) node.data = out; // おなじ なら さわらない（へんかんの くりかえしを ふせぐ）
   }
 }
 function walk(root, m) {

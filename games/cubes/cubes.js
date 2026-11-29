@@ -1,6 +1,7 @@
 import { runGame } from "../../js/core/game.js";
 import { randInt, numberChoices, pick, shuffle } from "../../js/core/util.js";
 import { createScene } from "./scene.js";
+import { el } from "../../js/core/util.js";
 
 const COLORS = ["#ff8a80", "#ffd54f", "#81d4fa", "#a5d6a7", "#ce93d8", "#ffab91", "#90caf9"];
 
@@ -101,10 +102,171 @@ const make = (gen, hint) => (count) => {
 
 const TURN = "指{ゆび}で 横{よこ}に 動{うご}かすと 回{まわ}るよ";
 
+// ---------- かたちの どうぐ（[x, y, z] の りすと） ----------
+const norm = (cs) => {
+  const mx = Math.min(...cs.map((c) => c[0])), my = Math.min(...cs.map((c) => c[1]));
+  return cs.map(([x, y, z]) => [x - mx, y - my, z]);
+};
+const keyOf = (cs) => norm(cs).map((c) => c.join(",")).sort().join("|");
+const rot90 = (cs) => norm(cs.map(([x, y, z]) => [-y, x, z])); // うえから みて ひだりまわり 90°
+const rotK = (cs, k) => { let r = cs; for (let i = 0; i < k; i++) r = rot90(r); return r; };
+const mirror = (cs) => norm(cs.map(([x, y, z]) => [-x, y, z]));
+/** まわすと おなじ かたちか */
+const sameShape = (a, b) => [0, 1, 2, 3].some((k) => keyOf(rotK(a, k)) === keyOf(b));
+const heightsToList = (h) => toCubes(h).map((c) => [c.x, c.y, c.z]);
+const withColor = (cs, color) => cs.map(([x, y, z]) => ({ x, y, z, color }));
+/** うかずに つながって いるか（どの きゅーぶも したが ある・ぜんぶ つながる） */
+function valid(cs) {
+  const set = new Set(cs.map((c) => c.join(",")));
+  if (set.size !== cs.length) return false;
+  if (cs.some(([x, y, z]) => z > 0 && !set.has(`${x},${y},${z - 1}`))) return false;
+  const seen = new Set([cs[0].join(",")]), todo = [cs[0]];
+  while (todo.length) {
+    const [x, y, z] = todo.pop();
+    for (const [a, b, c] of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]) {
+      const k = `${x + a},${y + b},${z + c}`;
+      if (set.has(k) && !seen.has(k)) { seen.add(k); todo.push(k.split(",").map(Number)); }
+    }
+  }
+  return seen.size === cs.length;
+}
+/** 1こだけ ちがう ばしょに うごかした かたち */
+function moveOne(cs) {
+  for (let t = 0; t < 200; t++) {
+    const from = randInt(0, cs.length - 1);
+    const rest = cs.filter((_, i) => i !== from);
+    const [x, y] = pick(rest);
+    const [dx, dy] = pick([[1, 0], [-1, 0], [0, 1], [0, -1]]);
+    const nx = x + dx, ny = y + dy;
+    const nz = rest.filter((c) => c[0] === nx && c[1] === ny).length; // その ばしょの いちばん うえに のせる
+    const cand = norm([...rest, [nx, ny, nz]]);
+    if (valid(cand)) return cand;
+  }
+  return null;
+}
+
+// ---------- まわすと どれ？（しんてき かいてん） ----------
+// おてほんと おなじ かたちを、まわした もの・かがみに うつした もの・1こ ちがう もの から えらぶ。
+// こたえる まえは まわせない（あたまの なかで まわす）。こたえたら せいかいが まわって おてほんと かさなる むきに なる。
+function rotationQuestion({ min, max }) {
+  for (let t = 0; t < 500; t++) {
+    const shape = heightsToList(randomHeights({ w: 3, d: 3, maxH: 2, count: randInt(min, max), sideRate: 0.75 }));
+    const m = mirror(shape);
+    if (sameShape(shape, m)) continue; // かがみに うつしても おなじ かたちは だめ
+    if ([1, 2, 3].some((k) => keyOf(rotK(shape, k)) === keyOf(shape))) continue; // まわすと おなじに みえる かたちは だめ
+    const diff = moveOne(shape);
+    if (!diff || sameShape(diff, shape) || sameShape(diff, m)) continue;
+    const color = pick(COLORS);
+    const k = randInt(1, 3);
+    const opts = shuffle([
+      { v: "same", cs: rotK(shape, k), k },
+      { v: "mirror", cs: rotK(m, randInt(0, 3)) },
+      { v: "diff", cs: rotK(diff, randInt(0, 3)) },
+    ]);
+    const angle = ((randInt(20, 35) + 90 * randInt(0, 3)) * Math.PI) / 180;
+    let minis = [];
+    return {
+      speech: "おてほんと おなじ かたちは どれかな？ まわして かんがえてね",
+      prompt: `お手本{てほん}と 同{おな}じ 形{かたち}は どれ？<span class="hint">頭{あたま}の 中{なか}で 回{まわ}して みてね</span>`,
+      choiceClass: "shapes",
+      choices: opts.map((o, i) => ({ value: o.v, label: `<span class="mini-slot" data-i="${i}"></span>` })),
+      answer: "same",
+      revealText: { during: "回{まわ}して みるよ", ok: "正解{せいかい}！ 回{まわ}すと 同{おな}じ 形{かたち}だね", ng: "回{まわ}すと 同{おな}じに なるのは これだよ", wait: 3200 },
+      render(stage) {
+        const box = el("div", { class: "model-box" });
+        stage.append(box);
+        const model = createScene(box, withColor(shape, color), { startAngle: angle, interactive: false });
+        box.firstChild.append(el("span", { class: "label-tag" }, "お手本{てほん}"));
+        minis = [model];
+        document.querySelectorAll(".choices .mini-slot").forEach((slot) => {
+          const o = opts[Number(slot.dataset.i)];
+          minis.push(Object.assign(createScene(slot, withColor(o.cs, color), { startAngle: angle, interactive: false, mini: true }), { o }));
+        });
+        return () => minis.forEach((m) => m.destroy());
+      },
+      reveal() {
+        const right = minis.find((m) => m.o && m.o.v === "same");
+        right.turnBy(-right.o.k * (Math.PI / 2));
+        return new Promise((r) => setTimeout(r, 1400));
+      },
+    };
+  }
+  throw new Error("could not make a rotation question");
+}
+
+// ---------- 上から 見ると？（してん しゅとく） ----------
+// つみあげた かたちを、まうえから みた え（ゆかに おちる かげ）を えらぶ。こたえたら かめらが まうえに うごく。
+function footprint(cs) { return [...new Set(norm(cs).map(([x, y]) => `${x},${y}`))].sort().join("|"); }
+function topSVG(fp, color) {
+  const cells = fp.split("|").map((k) => k.split(",").map(Number));
+  const w = Math.max(...cells.map((c) => c[0])) + 1, d = Math.max(...cells.map((c) => c[1])) + 1;
+  const n = Math.max(w, d, 3), u = 100 / n, ox = (100 - w * u) / 2, oy = (100 - d * u) / 2;
+  const sq = cells.map(([x, y]) => `<rect x="${ox + x * u + 2}" y="${oy + (d - 1 - y) * u + 2}" width="${u - 4}" height="${u - 4}" rx="4" fill="${color}" stroke="rgba(70,50,30,.6)" stroke-width="2.5"/>`).join("");
+  return `<svg class="topview" viewBox="0 0 100 100" aria-hidden="true">${sq}</svg>`;
+}
+/** 2D の かたちが まわしたり うらがえしたり すると おなじか */
+function shape2DSame(a, b) {
+  const cs = a.split("|").map((k) => [...k.split(",").map(Number), 0]);
+  const keyB = b;
+  for (const base of [cs, mirror(cs)]) for (let k = 0; k < 4; k++) if (footprint(rotK(base, k)) === keyB) return true;
+  return false;
+}
+/** 3×3 の なかの つながった n ます */
+function randomFootprint(n) {
+  const h = randomHeights({ w: 3, d: 3, maxH: 1, count: n, sideRate: 1 });
+  const cs = heightsToList(h);
+  return cs.length === n ? footprint(cs) : null;
+}
+function topViewQuestion({ min, max }) {
+  for (let t = 0; t < 500; t++) {
+    const h = randomHeights({ w: 3, d: 3, maxH: 3, count: randInt(min, max), sideRate: 0.6 });
+    const shape = heightsToList(h);
+    if (tallest(h) < 2) continue;
+    const fp = footprint(shape);
+    const cells = fp.split("|").length;
+    if (cells < 3) continue;
+    // まちがいの え：ますの かずは おなじで、まわしても うらがえしても ちがう かたち（むきの ちがいだけで まよわせない）
+    const wrongs = [];
+    for (let u = 0; u < 300 && wrongs.length < 2; u++) {
+      const f = randomFootprint(cells);
+      if (!f || shape2DSame(f, fp) || wrongs.some((w) => shape2DSame(w, f))) continue;
+      wrongs.push(f);
+    }
+    if (wrongs.length < 2) continue;
+    const color = pick(COLORS);
+    const opts = shuffle([{ v: "top", fp }, { v: "w1", fp: wrongs[0] }, { v: "w2", fp: wrongs[1] }]);
+    const angle = (randInt(15, 30) * Math.PI) / 180;
+    let scene = null;
+    return {
+      speech: "まうえから みると、どんな かたちに みえるかな？",
+      prompt: `真上{まうえ}から 見{み}ると どれ？<span class="hint">鳥{とり}に なって 上{うえ}から 見{み}た つもりで</span>`,
+      choiceClass: "shapes",
+      choices: opts.map((o) => ({ value: o.v, label: topSVG(o.fp, color) })),
+      answer: "top",
+      revealText: { during: "上{うえ}から 見{み}て みるよ", ok: "正解{せいかい}！ 上{うえ}から 見{み}ると この 形{かたち}", ng: "上{うえ}から 見{み}ると この 形{かたち}だよ", wait: 3400 },
+      render(stage) {
+        scene = createScene(stage, withColor(shape, color), { startAngle: angle, interactive: false, canTilt: true });
+        stage.querySelector(".cube-wrap").append(el("span", { class: "label-tag" }, "ななめから 見{み}た ところ"));
+        return () => scene.destroy();
+      },
+      reveal() {
+        scene.turnBy(-angle);
+        scene.tiltTo(Math.PI / 2 - 0.001);
+        const tag = document.querySelector(".label-tag");
+        if (tag) tag.textContent = "真上{まうえ}から 見{み}た ところ";
+        return new Promise((r) => setTimeout(r, 1600));
+      },
+    };
+  }
+  throw new Error("could not make a top view question");
+}
+
 runGame("cubes", {
   "1": { questionCount: 5, makeQuestions: make(() => stack({ w: 2, d: 2, maxH: 2, min: 2, max: 4 }, 1), TURN) },
   "2": { questionCount: 5, makeQuestions: make(() => stack({ w: 3, d: 2, maxH: 2, min: 4, max: 6 }, 2), "後{うし}ろや 下{した}にも あるかな？") },
   "3": { questionCount: 5, makeQuestions: make(hiddenShape, "見{み}えない ところにも かくれているよ") },
   "4": { questionCount: 5, makeQuestions: make(() => stack({ w: 3, d: 3, maxH: 3, min: 7, max: 10 }, 3), TURN) },
   "5": { questionCount: 5, makeQuestions: make(bigMountain, "かくれた キューブが いっぱい！ 回{まわ}して 見{み}てね") },
+  "6": { questionCount: 5, makeQuestions: (n) => Array.from({ length: n }, (_, i) => rotationQuestion(i < 2 ? { min: 4, max: 4 } : { min: 4, max: 5 })) },
+  "7": { questionCount: 5, makeQuestions: (n) => Array.from({ length: n }, (_, i) => topViewQuestion(i < 2 ? { min: 4, max: 5 } : { min: 5, max: 7 })) },
 });

@@ -1,11 +1,13 @@
 // つみあげた きゅーぶを canvas に 3D で えがく（ライブラリなし）。
 // - よこに まわせる（ゆびで どらっぐ / ⟲ ⟳ ぼたん）
 // - reveal() で うえから 1こずつ とりはずして かぞえる
+// - interactive: false で ゆびで まわせない え に なる（あたまの なかで まわす もんだい よう）
+// - turnBy(rad) で よこに まわる、tiltTo(rad) で みおろす かくどが かわる（こたえあわせ の あにめ）
 import { speak, numJa } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
 import { el } from "../../js/core/util.js";
 
-const PITCH = (32 * Math.PI) / 180; // うえから みおろす かくど
+const PITCH = (32 * Math.PI) / 180; // うえから みおろす かくど（ふつう）
 const LIGHT = norm([-0.4, -0.7, 1]); // ひかりの むき（せかいに こてい → まわすと かげが かわる）
 
 function norm(v) { const l = Math.hypot(...v); return v.map((x) => x / l); }
@@ -28,17 +30,20 @@ function shade(hex, k) {
 /**
  * cubes: [{ x, y, z, color }]（z が たかさ。うえの きゅーぶの したには かならず きゅーぶが ある）
  */
-export function createScene(stage, cubes, { startAngle = (25 * Math.PI) / 180 } = {}) {
-  const wrap = el("div", { class: "cube-wrap" });
+export function createScene(stage, cubes, { startAngle = (25 * Math.PI) / 180, interactive = true, mini = false, pitch: startPitch = PITCH, canTilt = false } = {}) {
+  const wrap = el("div", { class: "cube-wrap" + (mini ? " mini" : "") + (interactive ? "" : " still") });
   const canvas = el("canvas", { class: "cube-canvas", "aria-label": "つみあげた キューブ" });
   const left = el("button", { class: "rot-btn left", "aria-label": "ひだりに まわす" }, "⟲");
   const right = el("button", { class: "rot-btn right", "aria-label": "みぎに まわす" }, "⟳");
-  wrap.append(canvas, left, right);
+  wrap.append(canvas);
+  if (interactive) wrap.append(left, right);
   const trayBox = el("div", { class: "tray-box" });
   const tray = el("div", { class: "tray" });
   const trayLabel = el("div", { class: "tray-label" }, "");
   trayBox.append(trayLabel, tray);
-  stage.append(wrap, trayBox);
+  stage.append(wrap);
+  if (!mini) stage.append(trayBox);
+  let pitch = startPitch, targetPitch = null;
 
   const ctx = canvas.getContext("2d");
   let angle = startAngle, targetAngle = null;
@@ -70,7 +75,8 @@ export function createScene(stage, cubes, { startAngle = (25 * Math.PI) / 180 } 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // どの むきに まわしても はみださない おおきさ（まわりの ぼたんの ぶん すこし よゆう）
     const byW = (W * 0.84) / (2 * radius);
-    const byH = (H * 0.86) / (maxZ * Math.cos(PITCH) + 2 * radius * Math.sin(PITCH));
+    // （かたむきが かわっても おおきさが かわらないように、いちばん おおきく なる かくどで はかる）
+    const byH = (H * 0.86) / Math.max(...(canTilt ? [PITCH, Math.PI / 2] : [pitch]).map((a) => maxZ * Math.cos(a) + 2 * radius * Math.sin(a)));
     scale = Math.min(byW, byH, 90);
     ox = W / 2;
     oy = H / 2;
@@ -84,14 +90,14 @@ export function createScene(stage, cubes, { startAngle = (25 * Math.PI) / 180 } 
     const Y = px * sin + py * cos;
     return {
       sx: ox + X * scale,
-      sy: oy + (-pz * Math.cos(PITCH) - Y * Math.sin(PITCH)) * scale,
-      depth: Y * Math.cos(PITCH) - pz * Math.sin(PITCH),
+      sy: oy + (-pz * Math.cos(pitch) - Y * Math.sin(pitch)) * scale,
+      depth: Y * Math.cos(pitch) - pz * Math.sin(pitch),
     };
   }
 
   function faceVisible(n) {
     const nY = n[0] * Math.sin(angle) + n[1] * Math.cos(angle);
-    return nY * Math.cos(PITCH) - n[2] * Math.sin(PITCH) < 0;
+    return nY * Math.cos(pitch) - n[2] * Math.sin(pitch) < 0;
   }
 
   function drawCube(c, occ, lift = 0, alpha = 1) {
@@ -148,6 +154,11 @@ export function createScene(stage, cubes, { startAngle = (25 * Math.PI) / 180 } 
       if (Math.abs(d) < 0.01) { angle = targetAngle; targetAngle = null; } else angle += d * 0.2;
       dirty = true;
     }
+    if (targetPitch !== null) {
+      const d = targetPitch - pitch;
+      if (Math.abs(d) < 0.005) { pitch = targetPitch; targetPitch = null; } else pitch += d * 0.12;
+      dirty = true;
+    }
     if (dirty) { draw(); dirty = false; }
     raf = requestAnimationFrame(loop);
   }
@@ -157,7 +168,7 @@ export function createScene(stage, cubes, { startAngle = (25 * Math.PI) / 180 } 
   left.addEventListener("click", () => { sound.tap(); targetAngle = (targetAngle ?? angle) - STEP; });
   right.addEventListener("click", () => { sound.tap(); targetAngle = (targetAngle ?? angle) + STEP; });
   let dragX = null;
-  canvas.addEventListener("pointerdown", (e) => { dragX = e.clientX; targetAngle = null; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener("pointerdown", (e) => { if (!interactive) return; dragX = e.clientX; targetAngle = null; canvas.setPointerCapture(e.pointerId); });
   canvas.addEventListener("pointermove", (e) => {
     if (dragX === null) return;
     angle += (e.clientX - dragX) * 0.012;
@@ -213,6 +224,10 @@ export function createScene(stage, cubes, { startAngle = (25 * Math.PI) / 180 } 
 
   return {
     reveal,
+    /** よこに rad だけ まわる（あにめ） */
+    turnBy(rad) { targetAngle = (targetAngle ?? angle) + rad; },
+    /** みおろす かくどを かえる（Math.PI / 2 で まうえ から） */
+    tiltTo(rad) { targetPitch = rad; },
     destroy() { alive = false; cancelAnimationFrame(raf); ro.disconnect(); },
   };
 }

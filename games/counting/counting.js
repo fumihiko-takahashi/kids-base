@@ -179,6 +179,188 @@ const laneQuestion = ({ lanes, speed, count }) => () => {
   };
 };
 
+// ---------- パッと 見{み}て いくつ？（そっかんてきな かずの にんしき） ----------
+// 1〜4台を すこしだけ みせて、しゃったーを しめる。かぞえる ひまが ないので「ぱっと みて わかる」ちからを つかう。
+// こたえたら しゃったーが あいて、1台ずつ かぞえて たしかめる。
+const flashQuestion = ({ max, ms }) => () => {
+  const n = randInt(1, max);
+  const color = pick(COLORS).hex;
+  const slots = 6;
+  const places = shuffle([...Array(slots).keys()]).slice(0, n);
+  let lot = null, cover = null, carEls = [], peeks = 0;
+  const show = (time) => {
+    cover.classList.remove("closed");
+    setTimeout(() => cover.classList.add("closed"), time);
+  };
+  return {
+    speech: "ぱっと みて！ くるまは なんだい？",
+    prompt: `パッと 見{み}て！ 車{くるま}は 何台{なんだい}？<span class="hint">すぐに かくれるよ。数{かぞ}えずに 当{あ}ててね</span>`,
+    deferChoices: true,
+    choices: numberChoices(n, 3, 1, max + 1).map((v) => ({ value: v, label: v })),
+    answer: n,
+    revealText: { during: "見{み}て みよう", ok: `正解{せいかい}！ ${n}台{だい}`, ng: `${n}台{だい} だったね` },
+    render(stage, ctx) {
+      lot = el("div", { class: "lot flash" });
+      for (let i = 0; i < slots; i++) {
+        const cell = el("div", { class: "slot" });
+        if (places.includes(i)) { const c = el("div", { class: "car" }, carSVG(color)); carEls.push(c); cell.appendChild(c); }
+        lot.appendChild(cell);
+      }
+      cover = el("div", { class: "shutter closed" }, "<span>？</span>"); // さいしょは しまっている
+      const box = el("div", { class: "flash-box" });
+      box.append(lot, cover);
+      // もういちど みる（1かい だけ）
+      const again = el("button", { class: "mini-btn" }, "👀 もう 一回{いっかい} 見{み}る");
+      again.addEventListener("click", () => { if (peeks++ >= 1) return; sound.tap(); show(ms); if (peeks >= 1) again.disabled = true; });
+      stage.append(box, again);
+      // すこし まってから みせる（よみあげの あいだ）
+      const t1 = setTimeout(() => { sound.tap(); show(ms); }, 900);
+      const t2 = setTimeout(() => ctx.ready(), 900 + ms + 200);
+      return () => { clearTimeout(t1); clearTimeout(t2); };
+    },
+    reveal() {
+      cover.classList.remove("closed");
+      return new Promise((resolve) => {
+        carEls.forEach((c, i) => setTimeout(() => {
+          c.appendChild(el("span", { class: "badge" }, i + 1));
+          sound.tap(); speak(NUMBERS_JA[i + 1]);
+        }, 400 + i * 500));
+        setTimeout(resolve, 600 + carEls.length * 500);
+      });
+    },
+  };
+};
+
+// ---------- どっちが 多{おお}い？（かずの ひかく） ----------
+// 2つの ちゅうしゃじょうの うち、くるまが おおい ほうを えらぶ。
+// くるまの おおきさを かえて「ひろく みえる ほう＝おおい」とは かぎらないように する。
+// こたえたら、両方{りょうほう}の くるまに 1、2、3… と じゅんに ばんごうを つけて、あまった くるまで くらべる。
+const compareQuestion = ({ min, max }) => () => {
+  let a, b;
+  do { a = randInt(min, max); b = randInt(min, max); } while (a === b);
+  const more = a > b ? 0 : 1;
+  // すくない ほうを おおきい くるまに する（50%）／おなじ おおきさ（50%）
+  const bigFew = Math.random() < 0.5;
+  const sides = [a, b].map((n, i) => ({ n, big: bigFew && i !== more, color: pick(COLORS).hex }));
+  const lotHTML = (sd, i) => {
+    const cols = sd.big ? 3 : 5;
+    return `<span class="cmp-lot" data-side="${i}" style="--cols:${cols}">${Array.from({ length: sd.n }, () => `<span class="car">${carSVG(sd.color)}</span>`).join("")}</span>`;
+  };
+  return {
+    speech: "くるまが おおいのは どっちかな？",
+    prompt: `車{くるま}が 多{おお}いのは どっち？<span class="hint">大{おお}きさに だまされないでね</span>`,
+    choiceClass: "compare",
+    choices: sides.map((sd, i) => ({ value: i, label: lotHTML(sd, i) })),
+    answer: more,
+    revealText: { during: "くらべて みよう", ok: "正解{せいかい}！ こっちが 多{おお}いね", ng: "こっちの ほうが 多{おお}かったね", wait: 2800 },
+    reveal() {
+      const lots = [...document.querySelectorAll(".cmp-lot")];
+      const cars = lots.map((l) => [...l.querySelectorAll(".car")]);
+      const top = Math.max(a, b);
+      return new Promise((resolve) => {
+        for (let k = 0; k < top; k++) {
+          setTimeout(() => {
+            cars.forEach((cs) => { if (cs[k]) cs[k].appendChild(el("span", { class: "badge" + (k >= Math.min(a, b) ? " extra" : "") }, k + 1)); });
+            sound.tap(); speak(NUMBERS_JA[k + 1]);
+          }, 300 + k * 450);
+        }
+        setTimeout(resolve, 600 + top * 450);
+      });
+    },
+  };
+};
+
+// ---------- 同{おな}じ 数{かず}に しよう（いったいいち たいおう） ----------
+// まっている くるまと、あいている ちゅうしゃばしょ。ぜんぶ とめられる？
+// くるまの ならびと ばしょの ならびの ながさを わざと ちがえて、「ながい ほうが おおい」と おもわせない。
+// こたえたら くるまが 1台ずつ ばしょに はいって、あまりが わかる。
+const matchQuestion = ({ max }) => () => {
+  const cars = randInt(2, max);
+  const kind = pick(["same", "cars", "slots"]);
+  const slots = kind === "same" ? cars : kind === "cars" ? randInt(1, cars - 1) : Math.min(max + 1, cars + randInt(1, 2));
+  const color = pick(COLORS).hex;
+  const spreadCars = Math.random() < 0.5; // くるまの ならびを ひろく するか
+  let carEls = [], slotEls = [];
+  return {
+    speech: "くるまを ぜんぶ ちゅうしゃじょうに とめられるかな？",
+    prompt: `車{くるま}を 全部{ぜんぶ} とめられる？<span class="hint">1台{だい}に 1つずつ 場所{ばしょ}が いるよ</span>`,
+    choiceClass: "words",
+    choices: [
+      { value: "same", label: "ぴったり" },
+      { value: "cars", label: "車{くるま}が あまる" },
+      { value: "slots", label: "場所{ばしょ}が あまる" },
+    ],
+    answer: kind,
+    revealText: {
+      during: "とめて みよう",
+      ok: kind === "same" ? "正解{せいかい}！ ぴったりだね" : kind === "cars" ? "正解{せいかい}！ 車{くるま}が あまったね" : "正解{せいかい}！ 場所{ばしょ}が あまったね",
+      ng: kind === "same" ? "ぴったり だったね" : kind === "cars" ? "車{くるま}が あまったね" : "場所{ばしょ}が あまったね",
+      wait: 2800,
+    },
+    render(stage) {
+      const lot = el("div", { class: "match-lot" + (spreadCars ? " tight" : " wide") });
+      for (let i = 0; i < slots; i++) { const sl = el("div", { class: "pslot" }, "P"); slotEls.push(sl); lot.appendChild(sl); }
+      const queue = el("div", { class: "queue" + (spreadCars ? " wide" : " tight") });
+      for (let i = 0; i < cars; i++) { const c = el("div", { class: "car" }, carSVG(color)); carEls.push(c); queue.appendChild(c); }
+      stage.append(el("div", { class: "match-label" }, "ちゅうしゃじょう"), lot, el("div", { class: "match-label" }, "まっている 車{くるま}"), queue);
+    },
+    reveal() {
+      return new Promise((resolve) => {
+        const pairs = Math.min(cars, slots);
+        for (let i = 0; i < pairs; i++) setTimeout(() => {
+          const c = carEls[i];
+          c.classList.add("parked");
+          slotEls[i].textContent = "";
+          slotEls[i].appendChild(c);
+          sound.tap(); speak(NUMBERS_JA[i + 1]);
+        }, 300 + i * 450);
+        setTimeout(() => {
+          carEls.slice(pairs).forEach((c) => c.classList.add("left-over"));
+          slotEls.slice(pairs).forEach((sl) => sl.classList.add("left-over"));
+          resolve();
+        }, 400 + pairs * 450);
+      });
+    },
+  };
+};
+
+// ---------- 数{かず}の じゅんばん（すうちょくせん） ----------
+// 0から 10までの めもりが ある みち。くるまが とまっている めもりは いくつ？
+// さいしょは ほとんどの めもりに かずが ある。あとの もんだいは 0・5・10 だけ。
+const lineQuestion = () => {
+  let i = 0;
+  return () => {
+    const few = i++ >= 2;
+    const n = randInt(1, 9);
+    const labeled = (k) => k !== n && (!few || k === 0 || k === 5 || k === 10);
+    let ticks = [];
+    return {
+      speech: "くるまが とまっている ところは いくつ かな？",
+      prompt: `車{くるま}が いるのは いくつの ところ？<span class="hint">${few ? "0と 5と 10を 目{め}じるしに してね" : "となりの 数{かず}を 見{み}てね"}</span>`,
+      choices: numberChoices(n, 3, 1, 9).map((v) => ({ value: v, label: v })),
+      answer: n,
+      correctSpeech: `${NUMBERS_JA[n]}！`,
+      render(stage) {
+        const line = el("div", { class: "numline" });
+        const car = el("div", { class: "car nl-car" }, carSVG(pick(COLORS).hex));
+        car.style.left = `${(n / 10) * 100}%`;
+        line.appendChild(car);
+        for (let k = 0; k <= 10; k++) {
+          const t = el("div", { class: "tick" + (k % 5 === 0 ? " major" : "") }, `<span>${labeled(k) ? k : ""}</span>`);
+          t.style.left = `${(k / 10) * 100}%`;
+          ticks.push(t); line.appendChild(t);
+        }
+        const wrap = el("div", { class: "numline-wrap" });
+        wrap.appendChild(line);
+        stage.append(wrap);
+      },
+      onCorrect() {
+        ticks.forEach((t, k) => { const sp = t.querySelector("span"); if (!sp.textContent) { sp.textContent = k; t.classList.add(k === n ? "hit" : "shown"); } });
+      },
+    };
+  };
+};
+
 /** 同じ答えが続きすぎないように作る */
 const make = (fn) => (count) => {
   const qs = [];
@@ -199,4 +381,8 @@ runGame("counting", {
   "6": { questionCount: 5, makeQuestions: make(laneQuestion({ lanes: 1, speed: "fast", count: [3, 6] })) },
   "7": { questionCount: 5, makeQuestions: make(laneQuestion({ lanes: 2, speed: "normal", count: [3, 7] })) },
   "5": { questionCount: 5, makeQuestions: make(laneQuestion({ lanes: 2, speed: "fast", count: [3, 8] })) },
+  "8": { questionCount: 5, makeQuestions: make(flashQuestion({ max: 4, ms: 1200 })) },
+  "9": { questionCount: 5, makeQuestions: make(compareQuestion({ min: 2, max: 8 })) },
+  "10": { questionCount: 5, makeQuestions: make(matchQuestion({ max: 6 })) },
+  "11": { questionCount: 5, makeQuestions: (n) => make(lineQuestion())(n) },
 });

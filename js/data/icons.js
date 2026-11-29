@@ -2,9 +2,13 @@
 // でーたの emoji に "svg:なまえ" と かくと、ここの アイコンが でる（js/core/icon.js）。
 // てーすと：えもじに あわせて、ふちどり なしの ひらたい いろ ＋ すこしの かげ。viewBox は 0 0 64 64。
 
+import { front as robotFront } from "./robot-art.js";
+
 const svg = (body) => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 
 export const ICONS = {
+  // ロボット ゲームの しょうめんの ロボット（ゲームの なかと おなじ え）
+  robot: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${robotFront()}</svg>`,
   // ---------- たてもの（せかい） ----------
   "cn-tower": svg(`
     <path d="M25 62 L30.5 40 L33.5 40 L39 62Z" fill="#9aa5b1"/>

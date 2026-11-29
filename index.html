@@ -22,6 +22,9 @@
   <header class="bar">
     <h1 class="brand"><img src="icon.svg" alt="" width="40" height="40">キッズベース</h1>
     <a class="star-count" href="records.html"><span class="s">★</span><span id="star-count">0</span></a>
+    <button id="gear" class="btn-icon gear" aria-label="せってい" data-raw>
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M10.3 2h3.4l.5 2.6a8 8 0 0 1 1.9 1.1l2.5-.9 1.7 2.9-2 1.7a8 8 0 0 1 0 2.2l2 1.7-1.7 2.9-2.5-.9a8 8 0 0 1-1.9 1.1l-.5 2.6h-3.4l-.5-2.6a8 8 0 0 1-1.9-1.1l-2.5.9-1.7-2.9 2-1.7a8 8 0 0 1 0-2.2l-2-1.7 1.7-2.9 2.5.9a8 8 0 0 1 1.9-1.1zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></svg>
+    </button>
   </header>
   <main>
     <p class="hello">なにで 遊{あそ}ぶ？</p>
@@ -32,7 +35,6 @@
     </div>
   </main>
 
-  <button id="gear" class="gear" aria-label="おうちのひと むけ せってい（ながおし）">⚙️</button>
   <dialog id="settings" class="settings" data-raw>
     <h2>おうちの方へ（設定）</h2>
     <label>読み上げ <input type="checkbox" id="set-speech"></label>
@@ -41,10 +43,22 @@
       <legend>文字の表記</legend>
       <div id="set-text"></div>
     </fieldset>
+    <div class="set-row">
+      <span>記録のリセット</span>
+      <button class="mini" id="set-reset">リセット…</button>
+    </div>
     <p class="note">記録はこの端末のブラウザ内にだけ保存されます。ブラウザのデータを消すと記録も消えます。iPhone では、ホーム画面に追加したアプリと Safari とで記録が別々になります。</p>
     <div class="row">
-      <button class="btn danger" id="set-reset">記録をリセット</button>
       <button class="btn" id="set-close">閉じる</button>
+    </div>
+  </dialog>
+
+  <dialog id="reset-confirm" class="settings confirm" data-raw>
+    <h2>本当に記録をリセットしますか？</h2>
+    <p class="warn">集めた星 <b id="rc-stars">0</b> こ・クリアしたレベル・シール・遊んだ時間が<b>すべて消えます</b>。<br>元に戻すことはできません。</p>
+    <div class="col">
+      <button class="btn" id="rc-cancel" autofocus>やめる</button>
+      <button class="mini" id="rc-ok">記録を消してリセットする</button>
     </div>
   </dialog>
 
@@ -52,6 +66,7 @@
     import { load, gameSummary } from "./js/core/storage.js";
     import { setupSettings } from "./js/core/settings.js";
     import "./js/core/text.js";
+    import { iconHTML } from "./js/core/icon.js";
     import "./js/core/pwa.js";
     import { GAMES, COMING_SOON } from "./js/data/games.js";
 
@@ -61,14 +76,14 @@
         GAMES.map((g) => {
           const s = gameSummary(g);
           return `<a class="game-card" href="${g.path}" style="--c:${g.color}">
-            <span class="emoji">${g.emoji}</span>
+            <span class="emoji">${iconHTML(g.emoji)}</span>
             <span class="name">${g.name}</span>
             <span class="sub">${g.sub}</span>
             <span class="progress-mini"><span class="s">★</span> ${s.best} / ${s.maxBest}</span>
           </a>`;
         }).join("") +
         COMING_SOON.map((g) => `<div class="game-card soon">
-            <span class="emoji">${g.emoji}</span>
+            <span class="emoji">${iconHTML(g.emoji)}</span>
             <span class="name">${g.name}</span>
             <span class="sub">準備中{じゅんびちゅう}</span>
           </div>`).join("");

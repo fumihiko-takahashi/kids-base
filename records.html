@@ -54,6 +54,26 @@
     .acc-bar i { display: block; height: 100%; border-radius: 4px; background: var(--good); }
     .acc-bar i.mid { background: #f2c94c; }
     .acc-bar i.low { background: #ff9f7a; }
+    /* おうちの方へ：能力ごとの経験 */
+    .skills h2 { font-size: 19px; }
+    .sk-note { margin: 0 0 10px; font-size: 13px; color: var(--ink-soft); line-height: 1.6; }
+    .sk-row { border-top: 1px solid var(--line); padding: 8px 0; }
+    .sk-row summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; }
+    .sk-row summary::-webkit-details-marker { display: none; }
+    .sk-row[data-empty] summary { cursor: default; color: var(--ink-soft); }
+    .sk-name { font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .sk-name i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+    .sk-num { font-size: 12.5px; color: var(--ink-soft); font-weight: 700; text-align: right; }
+    .sk-num b { color: var(--ink); font-size: 14px; }
+    .sk-bar { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--star-off); overflow: hidden; }
+    .sk-bar i { display: block; height: 100%; border-radius: 4px; }
+    .sk-row ul { margin: 8px 0 0; padding: 0; list-style: none; font-size: 13.5px; }
+    .sk-row li { padding: 3px 0; color: var(--ink-soft); }
+    .sk-row li.on { color: var(--ink); font-weight: 700; }
+    .sk-row li small { display: block; margin-left: 1.2em; font-size: 12px; color: var(--ink-soft); font-weight: 500; }
+    .sk-sub { margin: 6px 0 0; font-size: 12px; color: var(--ink-soft); }
+    .sk-reco { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #fdf3df; font-size: 14px; line-height: 1.7; }
+    .sk-reco a { color: #1c7ed6; font-weight: 700; text-decoration: underline; }
   </style>
 </head>
 <body class="theme-records">
@@ -66,10 +86,13 @@
   <script type="module">
     import { load, getLevel, gameSummary, accuracy, formatTime } from "./js/core/storage.js";
     import "./js/core/text.js";
+    import { iconHTML } from "./js/core/icon.js";
     import "./js/core/pwa.js";
     import { STICKERS, STARS_PER_STICKER, stickerCount } from "./js/core/stickers.js";
     import { starsHTML } from "./js/core/util.js";
     import { GAMES } from "./js/data/games.js";
+    import { DOMAINS, SKILLS, domainOf } from "./js/data/skills.js";
+    import { toPlain } from "./js/core/text.js";
 
     const d = load();
     const have = stickerCount(d.totalStars);
@@ -104,7 +127,7 @@
     for (const g of GAMES) {
       const sum = gameSummary(g);
       const gAcc = accuracy(sum);
-      html += `<section class="panel"><h2 class="game-h"><span>${g.emoji} ${g.name}</span>${sum.ms || gAcc !== null ? `<span class="game-sum">${gAcc !== null ? `正解率{せいかいりつ} <b>${gAcc}%</b>・` : ""}時間{じかん} <b>${formatTime(sum.ms)}</b></span>` : ""}</h2>`;
+      html += `<section class="panel"><h2 class="game-h"><span>${iconHTML(g.emoji)} ${g.name}</span>${sum.ms || gAcc !== null ? `<span class="game-sum">${gAcc !== null ? `正解率{せいかいりつ} <b>${gAcc}%</b>・` : ""}時間{じかん} <b>${formatTime(sum.ms)}</b></span>` : ""}</h2>`;
       g.levels.forEach((lv, i) => {
         const rec = getLevel(g.id, lv.id);
         html += `
@@ -118,7 +141,48 @@
       });
       html += `</section>`;
     }
+    html += skillsHTML();
     document.getElementById("app").innerHTML = html;
+
+    // ---------- おうちの方へ：能力ごとの経験（保護者向け。漢字のまま表示） ----------
+    function skillsHTML() {
+      const plain = (t) => toPlain(t, "kanji");
+      const rows = DOMAINS.map((dm) => {
+        const main = [], sub = [];
+        for (const g of GAMES) for (const lv of g.levels) {
+          const sk = lv.skills || { main: [], sub: [] };
+          const item = { g, lv, rec: getLevel(g.id, lv.id) };
+          if (sk.main.some((id) => domainOf(id) === dm.id)) main.push(item);
+          else if (sk.sub.some((id) => domainOf(id) === dm.id)) sub.push(item);
+        }
+        const played = (x) => x.rec.plays > 0 || x.rec.ms > 0;
+        const done = main.filter(played).length;
+        const ms = main.reduce((t, x) => t + (x.rec.ms || 0), 0);
+        return { dm, main, sub, done, ms, played };
+      });
+      const label = (lv) => [...new Set(lv.skills.main.map((id) => SKILLS[id] || id))].join("・");
+      let h = `<section class="panel skills" data-raw>
+        <h2>おうちの方へ：能力ごとの経験</h2>
+        <p class="sk-note">各レベルが主に使う基礎能力ごとに、遊んだレベルの数と時間をまとめています。能力の高さを測るものではなく、どんな種類の課題を経験したかの記録です。</p>`;
+      for (const r of rows) {
+        const total = r.main.length;
+        h += `<details class="sk-row"${total ? "" : " data-empty"}>
+          <summary>
+            <span class="sk-name"><i style="background:${r.dm.color}"></i>${r.dm.name}</span>
+            <span class="sk-num">${total ? `遊んだレベル <b>${r.done}</b> / ${total}${r.ms ? `・${plain(formatTime(r.ms))}` : ""}` : "まだ課題がありません"}</span>
+            <span class="sk-bar"><i style="width:${total ? (r.done / total) * 100 : 0}%;background:${r.dm.color}"></i></span>
+          </summary>
+          ${total ? `<ul>${r.main.map((x) => `<li class="${r.played(x) ? "on" : ""}">${r.played(x) ? "✓" : "・"} ${plain(x.g.name)}「${plain(x.lv.name)}」<small>${label(x.lv)}</small></li>`).join("")}</ul>` : ""}
+          ${r.sub.length ? `<p class="sk-sub">ほかに副次的に使うレベル：${r.sub.length}</p>` : ""}
+        </details>`;
+      }
+      // あまり遊んでいない分野（課題がある分野のうち、時間が少ない順に2つ）と、まだ遊んでいないレベルのおすすめ
+      const low = rows.filter((r) => r.main.length).sort((a, b) => a.ms - b.ms || a.done / a.main.length - b.done / b.main.length).slice(0, 2);
+      const recs = low.map((r) => r.main.find((x) => !r.played(x)) || r.main[0]).filter(Boolean);
+      h += `<div class="sk-reco"><div>最近あまり遊んでいない分野：<b>${low.map((r) => r.dm.name).join("、")}</b></div>
+        <div>おすすめ：${recs.map((x) => `<a href="${x.g.path}">${plain(x.g.name)}「${plain(x.lv.name)}」</a>`).join("、")}</div></div>`;
+      return h + `</section>`;
+    }
   </script>
 </body>
 </html>

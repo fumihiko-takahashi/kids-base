@@ -3,7 +3,7 @@
 // - つながって いるときは いつも あたらしい ファイルを とりにいき、だめなら ほぞんした ものを つかう
 // ⚠️ ASSETS と VERSION は tools/build_sw.py が つくる。ファイルを ふやしたら うごかす。
 // BUILD:START
-const VERSION = "b2990b3ab2";
+const VERSION = "23eb4d6675";
 const ASSETS = [
   "./",
   "board.html",
@@ -26,7 +26,6 @@ const ASSETS = [
   "games/prefectures/prefectures.js",
   "games/robot/index.html",
   "games/robot/puzzle.js",
-  "games/robot/robot-art.js",
   "games/robot/robot.js",
   "games/world/index.html",
   "games/world/world.js",
@@ -60,6 +59,8 @@ const ASSETS = [
   "js/data/japan-map.js",
   "js/data/prefecture-facts.js",
   "js/data/prefectures.js",
+  "js/data/robot-art.js",
+  "js/data/skills.js",
   "js/data/world-map.js",
   "manifest.webmanifest",
   "records.html",

@@ -2,8 +2,8 @@
 const STROKE = 'stroke="#3d4a5c" stroke-width="3" stroke-linejoin="round"';
 const HEAD = "#a9bdd3", BODY = "#8299b3", DARK = "#5f7591", LIGHT = "#ffd43b";
 
-/** しょうめん（したを むいている） */
-function front() {
+/** しょうめん（したを むいている）。トップの ゲームの アイコンにも つかう */
+export function front() {
   return `
     <line x1="50" y1="6" x2="50" y2="18" ${STROKE}/><circle cx="50" cy="6" r="5" fill="${LIGHT}" ${STROKE}/>
     <rect x="16" y="18" width="68" height="44" rx="13" fill="${HEAD}" ${STROKE}/>

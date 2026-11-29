@@ -39,9 +39,9 @@ export function step(p, s, cmd) {
 export const startState = (p) => ({ x: p.start.x, y: p.start.y, dir: p.start.dir, got: 0 });
 export const isGoal = (p, s) => s.x === p.goal.x && s.y === p.goal.y && s.got === (1 << p.items.length) - 1;
 
-/** いちばん みじかい めいれいの ならび（とけなければ null） */
-export function solve(p, cmds) {
-  const start = startState(p);
+/** いちばん みじかい めいれいの ならび（とけなければ null）。from で とちゅうの じょうたい から とく */
+export function solve(p, cmds, from = startState(p)) {
+  const start = from;
   const key = (s) => `${s.x},${s.y},${s.dir},${s.got}`;
   const seen = new Map([[key(start), null]]);
   let frontier = [start];
@@ -117,4 +117,65 @@ export function wallList(p) {
     if (d === 1 || d === 2) out.push({ x, y, d }); // みぎ と した だけ（はんたいがわは おなじ かべ）
   }
   return out;
+}
+
+/**
+ * さいしょに まちがえた めいれいを さがす（だんかいてきな ひんと よう）。
+ * ごーるまでの のこり（さいたん）が へらない めいれい ＝ まちがい とみなす。
+ * かえりち：{ index, state（その めいれいの まえの じょうたい）, better（そこで つかうと よい めいれい） }
+ *          まちがいが なく とちゅうで おわった ときは index = program.length
+ */
+export function firstMistake(p, program, cmds) {
+  let s = startState(p);
+  let left = solve(p, cmds, s);
+  for (let i = 0; i < program.length; i++) {
+    if (!left) return { index: i, state: s, better: null };
+    const r = step(p, s, program[i]);
+    const nextLeft = r.ok ? solve(p, cmds, r.state) : null;
+    if (!r.ok || !nextLeft || nextLeft.length >= left.length) return { index: i, state: s, better: left[0] || null };
+    s = r.state; left = nextLeft;
+  }
+  return { index: program.length, state: s, better: left && left[0] ? left[0] : null };
+}
+
+/** めいれいを じゅんに じっこう して、ごーるに つくか */
+export function runProgram(p, program) {
+  let s = startState(p);
+  for (const c of program) { const r = step(p, s, c); if (!r.ok) return false; s = r.state; }
+  return isGoal(p, s);
+}
+
+/**
+ * ばぐの ある ぷろぐらむを つくる（ただしい てじゅんの 1かしょを かえる / よけいな めいれいを 1つ たす）。
+ * かならず ごーる できない ものに する。
+ */
+export function makeBuggy(p, cmds) {
+  const sol = p.solution;
+  for (let tries = 0; tries < 200; tries++) {
+    const prog = sol.slice();
+    const i = rnd(0, prog.length - 1);
+    if (Math.random() < 0.6) {
+      const swap = { F: "B", B: "F", R: "L", L: "R" }[prog[i]];
+      const others = cmds.filter((c) => c !== prog[i] && c !== "P");
+      prog[i] = swap && Math.random() < 0.7 ? swap : others[rnd(0, others.length - 1)];
+    } else {
+      prog.splice(i, 0, ["F", "R", "L"][rnd(0, 2)]);
+    }
+    if (prog.length <= 16 && !runProgram(p, prog)) return prog;
+  }
+  return sol.slice(0, -1); // さいごの 1つが たりない
+}
+
+/**
+ * 1かしょ だけ なおせば ごーる できる なおしかたを さがす（around に ちかい ばしょ から）。
+ * かえりち：{ index, kind: "replace" | "delete" | "add", cmd? } / なければ null
+ */
+export function oneEditFix(p, program, cmds, around = 0) {
+  const idx = program.map((_, i) => i).sort((a, b) => Math.abs(a - around) - Math.abs(b - around) || a - b);
+  for (const i of idx) {
+    if (runProgram(p, program.filter((_, k) => k !== i))) return { index: i, kind: "delete" };
+    for (const c of cmds) if (c !== program[i] && runProgram(p, program.map((x, k) => (k === i ? c : x)))) return { index: i, kind: "replace", cmd: c };
+  }
+  for (const c of cmds) if (runProgram(p, [...program, c])) return { index: program.length, kind: "add", cmd: c };
+  return null;
 }

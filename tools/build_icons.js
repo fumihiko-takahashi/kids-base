@@ -5,9 +5,12 @@ const fs = require('fs');
 const R = __dirname + '/../';
 const svg = fs.readFileSync(R + 'icon.svg', 'utf8');
 // iOS は かどを じぶんで まるくするので、180 は しかくい まま（すきとおった かどは くろく なる）
-const square = svg.replace('rx="14"', 'rx="0"').replace(/Q64 64 50 64 L14 64 Q0 64 0 50Z/, 'L64 64 L0 64Z');
-const inner = svg.replace('rx="14"', 'rx="0"').replace(/Q64 64 50 64 L14 64 Q0 64 0 50Z/, 'L64 64 L0 64Z').replace(/<path d="M0 52[^>]*>/, '').replace(/<rect width="64" height="64"[^>]*>/, '').replace(/^<svg[^>]*>/, '').replace('</svg>', '');
-const full = `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" fill="#8fd3f4"/><path d="M0 47 Q16 40 32 43 Q48 40 64 46 L64 64 L0 64Z" fill="#6cc04a"/><g transform="translate(9.6 9.6) scale(0.7)">${inner}</g></svg>`;
+const square = svg.replaceAll('rx="14"', 'rx="0"');
+// Android の まるい きりぬき（maskable）：はいけいは いっぱいに ぬり、えは まんなか 80% に おさめる
+const bg = (svg.match(/<rect width="64" height="64" rx="14" fill="([^"]+)"/) || [])[1] || "#ffc531";
+// （まるでは おかの したが きれるので、おかの そこは まっすぐ きって うかせる）
+const inner = svg.replace(/<defs>.*?<\/defs>/s, '').replace(/ clip-path="[^"]*"/, '').replace(/<rect width="64" height="64"[^>]*>/, '').replace(/^<svg[^>]*>/, '').replace('</svg>', '');
+const full = `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" fill="${bg}"/><g transform="translate(8 6) scale(0.75)">${inner}</g></svg>`;
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage();

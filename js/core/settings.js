@@ -1,5 +1,5 @@
-// おうちのひと向け設定。⚙️ を長押し（1.5秒）で開く。子どもの誤操作防止。
-import { getSettings, setSetting, resetRecords } from "./storage.js";
+// おうちのひと向け設定。トップの ★ の となりの 歯車ボタンで開く。
+import { getSettings, setSetting, resetRecords, load } from "./storage.js";
 import { TEXT_MODES } from "./text.js";
 
 export function setupSettings(onReset) {
@@ -7,15 +7,7 @@ export function setupSettings(onReset) {
   const dialog = document.getElementById("settings");
   if (!gear || !dialog) return;
 
-  let timer = null;
-  const cancel = () => { clearTimeout(timer); gear.classList.remove("holding"); };
-  gear.addEventListener("pointerdown", (e) => {
-    e.preventDefault();
-    gear.classList.add("holding");
-    timer = setTimeout(() => { cancel(); open(); }, 1500);
-  });
-  ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => gear.addEventListener(ev, cancel));
-  gear.addEventListener("contextmenu", (e) => e.preventDefault());
+  gear.addEventListener("click", open);
 
   function open() {
     const s = getSettings();
@@ -40,11 +32,19 @@ export function setupSettings(onReset) {
     });
   }
   dialog.querySelector("#set-close").addEventListener("click", () => dialog.close());
+  // りせっとは かならず かくにんの がめんを はさむ（ブラウザの confirm は でない ばあいが あるので じぶんで つくる）
+  const ask = document.getElementById("reset-confirm");
   dialog.querySelector("#set-reset").addEventListener("click", () => {
-    if (confirm("記録（星・クリアしたレベル・シール）をすべて消します。よろしいですか？")) {
-      resetRecords();
-      dialog.close();
-      onReset && onReset();
-    }
+    if (!ask) return;
+    ask.querySelector("#rc-stars").textContent = load().totalStars || 0;
+    ask.showModal();
+    ask.querySelector("#rc-cancel").focus();
+  });
+  ask?.querySelector("#rc-cancel").addEventListener("click", () => ask.close());
+  ask?.querySelector("#rc-ok").addEventListener("click", () => {
+    resetRecords();
+    ask.close();
+    dialog.close();
+    onReset && onReset();
   });
 }

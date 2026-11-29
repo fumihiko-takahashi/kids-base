@@ -36,6 +36,43 @@
       background: #fff; color: var(--ink); border: 3px solid var(--good);
       font-size: 20px; font-weight: 800; line-height: 26px; animation: pop .3s;
     }
+    /* パッと 見て：しゃったー */
+    .flash-box { position: relative; width: 100%; }
+    .lot.flash { grid-template-columns: repeat(3, 1fr); background-image: repeating-linear-gradient(90deg, transparent 0 calc(33.33% - 2px), rgba(255,255,255,.7) calc(33.33% - 2px) 33.33%); }
+    .shutter {
+      position: absolute; inset: 0; border-radius: var(--radius); display: grid; place-items: center;
+      background: repeating-linear-gradient(#c9ced3 0 14px, #b3b9bf 14px 17px); color: #fff; font-size: 64px; font-weight: 800;
+      transform: scaleY(0); transform-origin: top; transition: transform .25s ease;
+    }
+    .shutter.closed { transform: scaleY(1); }
+    /* どっちが 多い：えらぶ ぼたんが ちゅうしゃじょう */
+    .choices.compare { grid-template-columns: 1fr; }
+    .choices.compare .choice { padding: 8px; min-height: 96px; background: #9aa5ad; }
+    .cmp-lot { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 6px 8px; width: 100%; align-items: center; }
+    .cmp-lot .car { pointer-events: none; }
+    .badge.extra { border-color: #f59f00; background: #fff3bf; }
+    /* 同じ 数に しよう */
+    .match-label { align-self: flex-start; font-size: 14px; font-weight: 800; color: var(--ink-soft); margin-bottom: -4px; }
+    .match-lot, .queue { width: 100%; display: flex; align-items: center; padding: 8px; border-radius: var(--radius); min-height: 64px; }
+    .match-lot { background: #9aa5ad; }
+    .queue { background: #e9f5e1; }
+    .tight { justify-content: center; gap: 4px; }
+    .wide { justify-content: space-evenly; }
+    .pslot { width: 54px; height: 46px; border: 3px dashed #fff; border-radius: 8px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 20px; flex: none; }
+    .pslot .car, .queue .car { width: 54px; flex: none; }
+    .car.parked { animation: pop .3s; }
+    .left-over { outline: 4px solid #f59f00; outline-offset: 2px; border-radius: 10px; animation: pop .3s; }
+    .choices.words { grid-template-columns: 1fr; }
+    .choices.words .choice { min-height: 60px; font-size: 22px; }
+    /* 数の じゅんばん */
+    .numline-wrap { width: 100%; padding: 70px 22px 34px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+    .numline { position: relative; height: 8px; border-radius: 4px; background: #6b7280; }
+    .tick { position: absolute; top: -6px; width: 3px; height: 20px; margin-left: -1.5px; background: #6b7280; }
+    .tick.major { width: 4px; height: 26px; top: -9px; margin-left: -2px; }
+    .tick span { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); font-size: 20px; font-weight: 800; color: var(--ink); }
+    .tick.shown span { color: var(--ink-soft); animation: pop .3s; }
+    .tick.hit span { color: var(--good); font-size: 26px; animation: pop .3s; }
+    .nl-car { position: absolute; bottom: 10px; width: 56px; margin-left: -28px; }
     .mini-btn {
       padding: 8px 16px; border-radius: 999px; background: var(--surface);
       border: 2px solid var(--line); font-size: 16px; font-weight: 800;
