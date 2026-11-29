@@ -102,56 +102,73 @@ function frameQuestion(total) {
 }
 
 // ---------- あと いくつ？（ぬけている かず） ----------
-// 「3 + ？ = 7」。○が 7こ ならんでいて、3こに くだものが はいっている。
+// 「3 + ？ = 7」。くだもの 3こ と、なかが みえない はこ。ぜんぶで 7こ なら、はこには いくつ？
+// （○を ならべると からの ○を かぞえるだけで とけるので、はこに かくす）。せいかいすると はこが あく。
 function missingQuestion() {
   const total = randInt(4, 10), a = randInt(1, total - 1), b = total - a;
   const fruit = pick(FRUITS);
-  let dots = null;
+  let boxEl = null;
   return {
     key: `m${total}:${a}`,
-    speech: `${numJa(a)} たす いくつで ${numJa(total)} かな？`,
-    prompt: `<span class="big" style="font-size:44px;white-space:nowrap">${a} + <span class="qbox">？</span> = ${total}</span><span class="hint">ぜんぶで ${total}こ に するには？</span>`,
+    speech: `${numJa(a)}こ と、はこの なか。ぜんぶで ${numJa(total)}こ だよ。はこの なかは いくつ かな？`,
+    prompt: `<span class="big" style="font-size:44px;white-space:nowrap">${a} + <span class="qbox">？</span> = ${total}</span><span class="hint">ぜんぶで ${total}こ。はこの なかは いくつ？</span>`,
     choices: numberChoices(b, 3, 1, 10).map((v) => ({ value: v, label: v })),
     answer: b,
     correctSpeech: `${numJa(a)} たす ${numJa(b)} は ${numJa(total)}！`,
     render(stage) {
-      dots = el("div", { class: "holes" });
-      for (let i = 0; i < total; i++) dots.appendChild(el("span", { class: "dot" + (i < a ? " has" : "") }, i < a ? fruit : ""));
-      stage.append(dots);
+      const row = el("div", { class: "missing-row" });
+      const seen = el("div", { class: "seen-fruits" }, Array.from({ length: a }, () => `<span class="dot has">${fruit}</span>`).join(""));
+      boxEl = el("div", { class: "mystery-box" }, `<span class="lid">？</span><span class="inside">${Array.from({ length: b }, () => `<span class="dot has">${fruit}</span>`).join("")}</span>`);
+      row.append(seen, el("span", { class: "plus" }, "+"), boxEl);
+      stage.append(row, el("div", { class: "total-tag" }, `ぜんぶで <b>${total}</b>こ`));
     },
     onCorrect() {
-      [...dots.querySelectorAll(".dot:not(.has)")].forEach((d, i) => { d.classList.add("hit"); d.textContent = i + 1; });
+      boxEl.classList.add("open");
       const q = document.querySelector(".qbox"); if (q) q.textContent = b;
     },
   };
 }
 
 // ---------- へったら いくつ？（ひきざんの いみ） ----------
-// くだものが ならんでいて、いくつか とんで いく（たべられる）。のこりは いくつ？
+// くだものを みせて かぞえたら、ふたを かぶせる。ふたの したから いくつか とんで いく。のこりは いくつ？
+// （のこりが みえて いると かぞえるだけで とけるので、こたえる まで ふたを あけない）
 function takeAwayQuestion() {
-  const n = randInt(3, 8), k = randInt(1, n - 1), left = n - k;
+  const n = randInt(3, 7), k = randInt(1, n - 1), left = n - k;
   const fruit = pick(FRUITS);
-  let row = null;
+  let plate = null;
   return {
     key: `t${n}:${k}`,
-    speech: `${numJa(n)}こ あったよ。${numJa(k)}こ たべたら、のこりは いくつ？`,
-    prompt: `<span class="big">${n} − ${k}</span><span class="hint">${n}こ から ${k}こ 食{た}べたら、残{のこ}りは いくつ？</span>`,
+    speech: `${numJa(n)}こ あるよ。ふたを するね。`,
+    prompt: `<span class="big">${n} − ${k}</span><span class="hint">${n}こ から ${k}こ とんで いったら、のこりは いくつ？</span>`,
     deferChoices: true,
-    choices: numberChoices(left, 3, 0, 8).map((v) => ({ value: v, label: v })),
+    choices: numberChoices(left, 3, 0, 7).map((v) => ({ value: v, label: v })),
     answer: left,
     correctSpeech: `${numJa(n)} ひく ${numJa(k)} は ${numJa(left)}！`,
     render(stage, ctx) {
-      row = el("div", { class: "holes take" });
+      plate = el("div", { class: "plate" });
+      const row = el("div", { class: "holes take" });
       const items = Array.from({ length: n }, () => el("span", { class: "dot has" }, fruit));
       items.forEach((d) => row.appendChild(d));
-      stage.append(row);
-      // さいごの k こが ぴょんと とんで きえる（あとに うすい ○が のこる）
-      const ts = items.slice(n - k).map((d, i) => setTimeout(() => { d.classList.add("gone"); sound.tap(); }, 1300 + i * 450));
-      ts.push(setTimeout(() => ctx.ready(), 1300 + k * 450 + 300));
+      const cover = el("div", { class: "cover" }, "<span>？</span>");
+      const fly = el("div", { class: "fly" });
+      plate.append(row, cover, fly);
+      stage.append(plate);
+      const ts = [];
+      // 1. みせる → 2. ふたを する → 3. k こ とびだす（ふたの うえに でて とんで いく） → 4. きく
+      ts.push(setTimeout(() => { plate.classList.add("covered"); sound.tap(); }, 2200));
+      items.slice(n - k).forEach((d, i) => ts.push(setTimeout(() => {
+        d.classList.add("gone");
+        const f = el("span", { class: "flyer" }, fruit);
+        f.style.left = `${12 + ((i * 23) % 70)}%`;
+        fly.appendChild(f);
+        sound.tap(); speak(numJa(i + 1));
+      }, 3000 + i * 700)));
+      ts.push(setTimeout(() => { speak(`${numJa(k)}こ とんで いったよ。のこりは いくつ？`); ctx.ready(); }, 3000 + k * 700 + 400));
       return () => ts.forEach(clearTimeout);
     },
     onCorrect() {
-      [...row.querySelectorAll(".dot:not(.gone)")].forEach((d, i) => d.appendChild(el("span", { class: "badge" }, i + 1)));
+      plate.classList.remove("covered");
+      [...plate.querySelectorAll(".dot:not(.gone)")].forEach((d, i) => d.appendChild(el("span", { class: "badge" }, i + 1)));
     },
   };
 }
