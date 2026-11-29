@@ -43,6 +43,8 @@ export const GAMES = [
       { id: "6", name: "速{はや}い 車{くるま}", desc: "車{くるま}が 速{はや}く 走{はし}るよ", skills: S(["numerical.counting", "executive.sustained_attention"], ["perception.visual_tracking"]) },
       { id: "7", name: "2車線{しゃせん}の 道{みち}", desc: "左{ひだり}からも 右{みぎ}からも 来{く}るよ", skills: S(["executive.divided_attention", "numerical.counting"], ["perception.visual_tracking"]) },
       { id: "5", name: "速{はや}い 2車線{しゃせん}", desc: "速{はや}い 車{くるま}が 両方{りょうほう}から 来{く}るよ", skills: S(["executive.divided_attention", "executive.sustained_attention"], ["numerical.counting", "perception.visual_tracking"]) },
+      { id: "8", name: "パッと 見{み}て いくつ？", desc: "すぐ かくれる 車{くるま}の 数{かず}", skills: S(["numerical.subitizing"], ["memory.visual", "perception.visual_discrimination"]) },
+      { id: "9", name: "どっちが 多{おお}い？", desc: "大{おお}きさに だまされずに くらべよう", skills: S(["numerical.comparison", "numerical.one_to_one"], ["executive.inhibition", "numerical.counting"]) },
     ],
   },
   {
