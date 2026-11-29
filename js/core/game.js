@@ -68,6 +68,15 @@ function makeClock(screen) {
   const mo = new MutationObserver((list) => { if (list.some((m) => m.target === screen || m.target.parentElement === screen)) active(); });
   if (screen) mo.observe(screen, { childList: true, subtree: true });
   return {
+    /** ここまでの じかんを かえして 0 に もどす（はかるのは つづける）。とちゅうで きろくに のこす ため */
+    take() {
+      const t = now();
+      close(t);
+      if (since !== null) since = t;
+      const ms = Math.round(total);
+      total = 0;
+      return ms;
+    },
     /** はかるのを やめて、はかった じかん（ms）を かえす */
     stop() {
       for (const e of events) window.removeEventListener(e, active, { capture: true });
@@ -113,7 +122,12 @@ export function runGame(gameId, logic) {
     clock = null;
     return ms;
   };
-  window.addEventListener("pagehide", () => { const ms = flushClock(); if (ms && clockLevel) addPlayTime(cfg.id, clockLevel, ms); });
+  // とちゅうの じかんを こまめに きろくへ（あぷりが うらで けされても きえないように）。
+  // かくれた とき・ぺーじを はなれる とき・1ぷん ごと。はかるのは つづける（もどる ぼたんで もどって きた とき＝bfcache も そのまま つづく）
+  const saveSoFar = () => { if (!clock || !clockLevel) return; const ms = clock.take(); if (ms) addPlayTime(cfg.id, clockLevel, ms); };
+  window.addEventListener("pagehide", saveSoFar);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveSoFar(); });
+  setInterval(saveSoFar, 60 * 1000);
 
   const updateStarCount = () => { if (starCount) starCount.textContent = load().totalStars; };
   updateStarCount();
