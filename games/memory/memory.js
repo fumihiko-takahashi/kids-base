@@ -193,7 +193,7 @@ function errandQ(k) {
           if (picked.size === k) {
             const ok = want.every((w) => picked.has(shelf.indexOf(w)));
             items.forEach((it, j) => { if (picked.has(j)) it.classList.add(want.includes(shelf[j]) ? "good" : "bad"); });
-            if (ok) done = true;
+            if (ok) { done = true; shelfEl.classList.add("done"); }
             ctx.answer(ok ? "ok" : "ng");
           }
         });
@@ -212,7 +212,8 @@ function errandQ(k) {
       let used = 0;
       again.addEventListener("click", () => { if (used++ >= 1 || done) return; again.disabled = true; sound.tap(); sayList(); });
       // よみあげが おわって 1びょう してから えらべる（きいている あいだに えらぶと おぼえる ひつようが なく なる）
-      if (listen) { speechDone().then(() => later(() => shelfEl.classList.add("input"), 1000)); } else sayList();
+      // （もんだいの よみあげは がめんを かいた あとに はじまるので、すこし まってから「よみおわり」を まつ）
+      if (listen) { later(() => speechDone().then(() => later(() => shelfEl.classList.add("input"), 1000)), 60); } else sayList();
       return () => timers.forEach(clearTimeout);
     },
     onWrong() { later(() => sayList(), 1800); },
