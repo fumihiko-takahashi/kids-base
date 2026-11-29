@@ -7,7 +7,27 @@ export function setupSettings(onReset) {
   const dialog = document.getElementById("settings");
   if (!gear || !dialog) return;
 
-  gear.addEventListener("click", open);
+  // おとなの かくにん：漢数字の かずを えらぶ（こどもが まちがえて ひらいて 読み上げを けさない ように）
+  const gate = document.getElementById("adult-gate");
+  const KANJI = ["一", "二", "三", "四", "五", "六", "七", "八", "九"];
+  gear.addEventListener("click", () => {
+    if (!gate) return open();
+    const n = 1 + Math.floor(Math.random() * 9);
+    gate.querySelector("#gate-q").textContent = KANJI[n - 1];
+    const pad = gate.querySelector("#gate-pad");
+    pad.innerHTML = "";
+    for (let k = 1; k <= 9; k++) {
+      const b = document.createElement("button");
+      b.className = "gate-num"; b.textContent = k;
+      b.addEventListener("click", () => { gate.close(); if (k === n) open(); });
+      pad.appendChild(b);
+    }
+    gate.showModal();
+  });
+  gate?.querySelector("#gate-cancel").addEventListener("click", () => gate.close());
+  // そとがわ（くらい ところ）を おしても とじる
+  for (const dlg of [dialog, gate]) dlg?.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  dialog.querySelector("#set-x")?.addEventListener("click", () => dialog.close());
 
   function open() {
     const s = getSettings();

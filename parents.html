@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5a623">
+  <title>おうちの方へ | キッズベース</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="キッズベース">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <style>
+    .panel { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; margin-bottom: 16px; }
+    .panel h2 { margin: 0 0 12px; font-size: 22px; }
+    .total { text-align: center; }
+    .total .num { font-size: 64px; font-weight: 800; line-height: 1.1; }
+    .total .num .s { color: var(--star); }
+    .total .meta { display: flex; justify-content: center; gap: 18px; color: var(--ink-soft); font-size: 17px; font-weight: 800; flex-wrap: wrap; }
+    .next-sticker { margin-top: 12px; font-size: 17px; font-weight: 800; }
+    .meter { height: 18px; border-radius: 9px; background: var(--star-off); overflow: hidden; margin-top: 6px; }
+    .meter i { display: block; height: 100%; background: var(--star); border-radius: 9px; }
+    .sticker-book { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .sticker-book { background: #fdf3df; border-radius: 16px; padding: 10px; }
+    .sticker-book > span { aspect-ratio: 1; display: grid; place-items: center; font-size: clamp(26px, 9vw, 40px); min-width: 0; }
+    .sticker-book > span:nth-child(3n+1) .sticker-art { transform: rotate(-8deg); }
+    .sticker-book > span:nth-child(3n+2) .sticker-art { transform: rotate(6deg); }
+    .sticker-book > span.empty { border-radius: 50%; border: 3px dashed #e6d7b8; color: #d8ccb4; font-size: 22px; margin: 6px; }
+    .board-link {
+      margin-top: 12px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 64px; border-radius: 999px; background: #f58cba; color: #fff; font-size: 21px; font-weight: 800; box-shadow: var(--shadow);
+    }
+    .board-link:active { transform: translateY(3px); }
+    .level-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 10px 0; border-top: 2px dashed var(--line); }
+    .level-row:first-of-type { border-top: none; }
+    .level-row .n { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; }
+    .level-row .nm { flex: 1; font-size: 17px; font-weight: 800; }
+    .level-row .nm small { display: block; font-size: 13px; color: var(--ink-soft); font-weight: 500; }
+    .level-row .md { width: 32px; text-align: center; font-size: 24px; }
+    /* せいかいりつ・じかん */
+    .panel h2.game-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .game-sum { font-size: 13px; font-weight: 800; color: var(--ink-soft); }
+    .game-sum b { color: var(--ink); }
+    .stats { flex-basis: 100%; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-left: 46px; font-size: 12.5px; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
+    .stats b { color: var(--ink); font-size: 14px; }
+    .acc { display: inline-flex; align-items: center; gap: 5px; }
+    .acc-bar { width: 40px; height: 8px; border-radius: 4px; background: var(--star-off); overflow: hidden; }
+    .acc-bar i { display: block; height: 100%; border-radius: 4px; background: var(--good); }
+    .acc-bar i.mid { background: #f2c94c; }
+    .acc-bar i.low { background: #ff9f7a; }
+    /* おうちの方へ：能力ごとの経験 */
+    .skills h2 { font-size: 19px; }
+    .sk-note { margin: 0 0 10px; font-size: 13px; color: var(--ink-soft); line-height: 1.6; }
+    .sk-row { border-top: 1px solid var(--line); padding: 8px 0; }
+    .sk-row summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; }
+    .sk-row summary::-webkit-details-marker { display: none; }
+    .sk-row:not([data-empty]) .sk-name::after { content: "▸"; margin-left: 4px; color: var(--ink-soft); transition: transform .2s; }
+    .sk-row[open] .sk-name::after { transform: rotate(90deg); }
+    .sk-row[data-empty] summary { cursor: default; color: var(--ink-soft); }
+    .sk-name { font-weight: 800; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .sk-name i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+    .sk-num { font-size: 12.5px; color: var(--ink-soft); font-weight: 700; text-align: right; }
+    .sk-num b { color: var(--ink); font-size: 14px; }
+    .sk-bar { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--star-off); overflow: hidden; }
+    .sk-bar i { display: block; height: 100%; border-radius: 4px; }
+    .sk-row ul { margin: 8px 0 0; padding: 0; list-style: none; font-size: 13.5px; }
+    .sk-row li { padding: 3px 0; color: var(--ink-soft); }
+    .sk-row li.on { color: var(--ink); font-weight: 700; }
+    .sk-row li small { display: block; margin-left: 1.2em; font-size: 12px; color: var(--ink-soft); font-weight: 500; }
+    .sk-sub { margin: 6px 0 0; font-size: 12px; color: var(--ink-soft); }
+    .sk-reco { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #fdf3df; font-size: 14px; line-height: 1.7; }
+    .sk-reco a { color: #1c7ed6; font-weight: 700; text-decoration: underline; }
+  </style>
+</head>
+<body class="theme-records">
+  <header class="bar">
+    <a class="btn-icon" href="index.html" aria-label="もどる">←</a>
+    <h1 data-raw>おうちの方へ</h1>
+  </header>
+  <main id="app" data-raw></main>
+
+  <script type="module">
+    import { getLevel, formatTime } from "./js/core/storage.js";
+    import "./js/core/text.js";
+    import "./js/core/pwa.js";
+    import { GAMES } from "./js/data/games.js";
+    import { DOMAINS, SKILLS, domainOf } from "./js/data/skills.js";
+    import { toPlain } from "./js/core/text.js";
+
+    document.getElementById("app").innerHTML = `
+      <section class="panel" data-raw>
+        <p class="sk-note" style="margin:0">キッズベースのゲームは、それぞれ育てたい基礎能力（ことば・数・空間・きまり・記憶・がまんと切りかえ など）を決めて作っています。
+        ここでは、お子さんがどの種類の課題をどれだけ経験したかを見られます。<b>能力の高さや発達を測るものではありません。</b>
+        考え方は <a href="https://github.com/fumihiko-takahashi/kids-base/blob/main/docs/LEARNING_DESIGN.md" target="_blank" rel="noopener">教育設計方針</a> にまとめています。</p>
+      </section>` + skillsHTML();
+
+    // ---------- おうちの方へ：能力ごとの経験（保護者向け。漢字のまま表示） ----------
+    function skillsHTML() {
+      const plain = (t) => toPlain(t, "kanji");
+      const rows = DOMAINS.map((dm) => {
+        const main = [], sub = [];
+        for (const g of GAMES) for (const lv of g.levels) {
+          const sk = lv.skills || { main: [], sub: [] };
+          const item = { g, lv, rec: getLevel(g.id, lv.id) };
+          if (sk.main.some((id) => domainOf(id) === dm.id)) main.push(item);
+          else if (sk.sub.some((id) => domainOf(id) === dm.id)) sub.push(item);
+        }
+        const played = (x) => x.rec.plays > 0 || x.rec.ms > 0;
+        const done = main.filter(played).length;
+        const ms = main.reduce((t, x) => t + (x.rec.ms || 0), 0);
+        return { dm, main, sub, done, ms, played };
+      });
+      const label = (lv) => [...new Set(lv.skills.main.map((id) => SKILLS[id] || id))].join("・");
+      let h = `<section class="panel skills" data-raw>
+        <h2>能力ごとの経験</h2>
+        <p class="sk-note">各レベルが主に使う基礎能力ごとに、遊んだレベルの数と時間をまとめています。能力の高さを測るものではなく、どんな種類の課題を経験したかの記録です。</p>`;
+      for (const r of rows) {
+        const total = r.main.length;
+        h += `<details class="sk-row"${total ? "" : " data-empty"}>
+          <summary>
+            <span class="sk-name"><i style="background:${r.dm.color}"></i>${r.dm.name}</span>
+            <span class="sk-num">${total ? `遊んだレベル <b>${r.done}</b> / ${total}${r.ms ? `・${plain(formatTime(r.ms))}` : ""}` : "まだ課題がありません"}</span>
+            <span class="sk-bar"><i style="width:${total ? (r.done / total) * 100 : 0}%;background:${r.dm.color}"></i></span>
+          </summary>
+          ${total ? `<ul>${r.main.map((x) => `<li class="${r.played(x) ? "on" : ""}">${r.played(x) ? "✓" : "・"} ${plain(x.g.name)}「${plain(x.lv.name)}」<small>${label(x.lv)}</small></li>`).join("")}</ul>` : ""}
+          ${r.sub.length ? `<p class="sk-sub">ほかに副次的に使うレベル：${r.sub.length}</p>` : ""}
+        </details>`;
+      }
+      // 経験が少ない分野（課題がある分野のうち、遊んだ時間が少ない順に2つ）と、まだ遊んでいないレベルのおすすめ
+      const low = rows.filter((r) => r.main.length).sort((a, b) => a.ms - b.ms || a.done / a.main.length - b.done / b.main.length).slice(0, 2);
+      const recs = low.map((r) => r.main.find((x) => !r.played(x)) || r.main[0]).filter(Boolean);
+      h += `<div class="sk-reco"><div>経験が少ない分野：<b>${low.map((r) => r.dm.name).join("、")}</b></div>
+        <div>おすすめ（押すとそのレベルが始まります）：${recs.map((x) => `<a href="${x.g.path}?level=${encodeURIComponent(x.lv.id)}">${plain(x.g.name)}「${plain(x.lv.name)}」</a>`).join("、")}</div></div>`;
+      return h + `</section>`;
+    }
+  </script>
+</body>
+</html>

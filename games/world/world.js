@@ -2,7 +2,7 @@ import { runGame } from "../../js/core/game.js";
 import { iconHTML } from "../../js/core/icon.js";
 import { speak } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
-import { shuffle, el } from "../../js/core/util.js";
+import { shuffle, el, pickApart, similarItem } from "../../js/core/util.js";
 import { createSvgMap } from "../../js/core/svgmap.js";
 import { COUNTRIES, CONTINENTS } from "../../js/data/countries.js";
 import { VIEWBOX, PATHS, BACKDROP } from "../../js/data/world-map.js";
@@ -127,11 +127,14 @@ function others(c, count) {
 
 // 3. これは どこ？
 function nameQuestions(n) {
-  return shuffle(COUNTRIES).slice(0, n).map((c) => ({
+  return shuffle(COUNTRIES).slice(0, n).map((c) => {
+    const opts = shuffle([c, ...others(c, 2)]);
+    return {
     speech: "いろが ついている くには どこかな？",
     prompt: `色{いろ}が ついている 国{くに}は どこ？`,
     choiceClass: "list",
-    choices: shuffle([c, ...others(c, 2)]).map((x) => ({ value: x.code, label: x.kana })),
+    choices: opts.map((x) => ({ value: x.code, label: x.kana })),
+    readChoices: opts.map((x) => x.kana),
     answer: c.code,
     correctSpeech: `${c.kana}！ ${c.meibutsu}が 有名{ゆうめい}だよ。 ${c.setsumei}`,
     correctNote: note(c),
@@ -140,13 +143,15 @@ function nameQuestions(n) {
       const map = zoomedMap(stage, c);
       map.mark(c.code, "target");
     },
-  }));
+  };
+  });
 }
 
 // 4. ゆうめいな もの くいず
 function meibutsuQuestions(n) {
   return shuffle(COUNTRIES).slice(0, n).map((c) => {
-    const wrong = shuffle(COUNTRIES.filter((x) => x !== c)).slice(0, 2);
+    const item = (x) => ({ icon: x.emoji, name: x.meibutsu });
+    const wrong = pickApart(COUNTRIES.filter((x) => x !== c), 2, (a, b) => similarItem(item(a), item(b)), [c]);
     return {
       speech: `${c.kana}で ゆうめいな ものは どれかな？`,
       prompt: `${c.flag} ${c.kana}で 有名{ゆうめい}な ものは どれ？`,
@@ -164,19 +169,19 @@ function meibutsuQuestions(n) {
   });
 }
 
-// 5. こっき くいず：はたを みて くにを あてる
+// 5. こっき くいず：くにの なまえを きいて はたを えらぶ（もじが よめなくても あそべる ように）
 function flagQuestions(n) {
   return shuffle(COUNTRIES).slice(0, n).map((c) => ({
-    speech: "この はたは どこの くにの はた かな？",
-    prompt: `この 旗{はた}は どこの 国{くに}？`,
-    choiceClass: "list",
-    choices: shuffle([c, ...shuffle(COUNTRIES.filter((x) => x !== c)).slice(0, 2)]).map((x) => ({ value: x.code, label: x.kana })),
+    speech: `${c.kana}の はたは どれかな？`,
+    prompt: `${c.kana}の 旗{はた}は どれ？`,
+    choiceClass: "flags",
+    choices: shuffle([c, ...shuffle(COUNTRIES.filter((x) => x !== c)).slice(0, 2)]).map((x) => ({ value: x.code, label: `<span class="flag-choice">${x.flag}</span>` })),
     answer: c.code,
     correctSpeech: `${c.kana}の 旗{はた}だよ！`,
     correctNote: note(c),
     wrongSpeech: (code) => `${byCode[code].kana}の 旗{はた}じゃ ないよ。`,
     render(stage) {
-      stage.appendChild(el("div", { class: "big-flag" }, c.flag));
+      stage.appendChild(el("div", { class: "flag-ask" }, `🔊 ${c.kana}`));
     },
   }));
 }

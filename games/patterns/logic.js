@@ -152,7 +152,9 @@ export function analogyQuestion() {
 
 /** ちがう もので おなじ きまり（ちゅうしょうか）：いろの ならびと おなじ きまりの かたちの ならびを えらぶ */
 export function abstractQuestion() {
-  const names = sample(["AB", "AAB", "ABB", "ABC"], 3);
+  // AAB と ABB は どちらも「2つと 1つ」の くりかえしで、ずらすと おなじ きまりに みえるので いっしょに ださない
+  let names;
+  do { names = sample(["AB", "AAB", "ABB", "ABC", "AABB"], 3); } while (names.includes("AAB") && names.includes("ABB"));
   const row = (unitName, dim, base) => {
     const unit = UNITS[unitName];
     const vals = values(dim, Math.max(...unit) + 1, base);

@@ -2,14 +2,15 @@
 import { getLevel, recordResult, addPlayTime, formatTime, load } from "./storage.js";
 import { speak, stopSpeaking, speechDone } from "./speech.js";
 import { sound } from "./sound.js";
-import { el, starsHTML, confetti, pick } from "./util.js";
+import { el, starsHTML, confetti, pick, cancelLater } from "./util.js";
 import { newStickers } from "./stickers.js";
 import { getGame } from "../data/games.js";
 import "./text.js"; // がめんの もじを せっていの ひょうきに する
 import "./pwa.js"; // アプリとして いれられるように
 
 const PRAISE = ["正解{せいかい}！", "すごい！", "やったね！", "よくできました！", "ピンポーン！"];
-const RETRY = ["おしい！ もう一度{いちど}", "ちがうよ。 もう一度{いちど} 見{み}てね"];
+// まちがいに「おしい！」は いわない（ちかく なくても いって しまう ので）
+const RETRY = ["ちがうよ。 もう一度{いちど}", "もう一度{いちど} 見{み}てみよう"];
 
 /**
  * runGame(gameId, logic)
@@ -30,6 +31,7 @@ const RETRY = ["おしい！ もう一度{いちど}", "ちがうよ。 もう�
  *   choiceClass?: "list"  // なまえ など ながい もじの せんたくしを たてに ならべる
  *   correctNote?         // せいかいの あとに みせる せつめい（HTML）。「つぎへ」ぼたんで すすむ
  *   correctSpeech?, wrongSpeech?(value), hint?()  // せいかい/まちがい の よみあげ を たす、2かい まちがえたときの ひんと
+ *   readChoices?: [よみ]  // もじの せんたくしを じゅんに ひからせて よみあげる（choices と おなじ じゅん）
  *   onCorrect?()  // せいかいした すぐ あとに よばれる（こたえの りゆうを え で みせる）
  *   quiet?, quietText?, quietDelay? // みじかい れんしゅうを たくさん：せいかいは「〇」と おとだけで すぐ つぎへ（ほめる こえ・かみふぶき なし）
  *   onWrong?(n)   // まちがえる たびに よばれる（n＝その もんだいで なんかいめ）。あれば hint の かわりに つかう（だんかいてきな ひんと）
@@ -125,6 +127,7 @@ export function runGame(gameId, logic) {
     // あそんで いる とちゅうで ほかの がめんへ → じかんだけ きろく
     if (clock) { const ms = flushClock(); if (clockLevel) addPlayTime(cfg.id, clockLevel, ms); }
     if (cleanup) { cleanup(); cleanup = null; }
+    cancelLater(); // こたえあわせ・ヒントの タイマーも とめる
     stopSpeaking();
     app.innerHTML = "";
     window.scrollTo(0, 0);
@@ -207,7 +210,19 @@ export function runGame(gameId, logic) {
       stage.innerHTML = "";
       choices.innerHTML = "";
       choices.className = "choices" + (q.choiceClass ? " " + q.choiceClass : "") + (q.deferChoices ? " hidden" : "");
-      speakBtn.onclick = () => speak(q.speech);
+      // readChoices：もじの せんたくしを ひとつずつ ひからせて よみあげる（もじが よめなくても えらべる ように）
+      const readAll = async () => {
+        if (!q.readChoices) return;
+        const mine = session;
+        await speechDone();
+        for (let i = 0; i < buttons.length; i++) {
+          if (mine !== session || locked) return;
+          buttons[i].classList.add("reading");
+          await Promise.all([speak(q.readChoices[i]), new Promise((r) => setTimeout(r, 700))]);
+          buttons[i].classList.remove("reading");
+        }
+      };
+      speakBtn.onclick = () => { speak(q.speech); readAll(); };
 
       const buttons = q.choices.map((c) => {
         const b = el("button", { class: "choice" }, c.label);
@@ -317,6 +332,7 @@ export function runGame(gameId, logic) {
         cleanup = q.render(stage, ctx) || null;
       }
       if (q.speech) speak(q.speech); // （みじかい れんしゅうでは まいかい よまない ことも ある）
+      readAll();
     }
 
     function finish() {
@@ -373,5 +389,9 @@ export function runGame(gameId, logic) {
     speak(`やったね！ 星{ほし}が ${stars}個{こ}。 ${msg.replace(/<br>.*$/, "")} ${newsSay}`);
   }
 
-  showLevels();
+  // ?level=ID で そのレベルから はじめる（おうちの方への おすすめの リンク）
+  const want = new URLSearchParams(location.search).get("level");
+  const startAt = want ? cfg.levels.findIndex((l) => l.id === want) : -1;
+  if (startAt >= 0) { history.replaceState(null, "", location.pathname); play(startAt); }
+  else showLevels();
 }

@@ -179,7 +179,14 @@
     }
 
     function place(i) {
-      const it = { i, x: 0.5 + (Math.random() - 0.5) * 0.3, y: 0.45 + (Math.random() - 0.5) * 0.3, r: Math.round((Math.random() - 0.5) * 24) };
+      // あいている ところに はる（まんなかに かさならない ように、ほかの シールから いちばん はなれた ばしょを えらぶ）
+      let best = null, bestD = -1;
+      for (let k = 0; k < 40; k++) {
+        const c = { x: 0.15 + Math.random() * 0.7, y: 0.15 + Math.random() * 0.7 };
+        const d = board.items.length ? Math.min(...board.items.map((o) => Math.hypot(o.x - c.x, o.y - c.y))) : 1;
+        if (d > bestD) { bestD = d; best = c; }
+      }
+      const it = { i, x: best.x, y: best.y, r: Math.round((Math.random() - 0.5) * 24) };
       board.items.push(it);
       selected = it;
       sound.tap();

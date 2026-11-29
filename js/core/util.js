@@ -61,3 +61,31 @@ export function confetti(count = 40) {
     setTimeout(() => c.remove(), 3500);
   }
 }
+
+// ---------- あとで うごかす（もんだいを はなれたら まとめて とりけす） ----------
+// こたえあわせの かぞえあげ・ヒントの よみあげ など、もどる ボタンの あとに うごくと こまる ものに つかう。
+const pendingTimers = new Set();
+/** setTimeout と おなじ。がめんが かわったら（cancelLater）うごかない */
+export function later(fn, ms) {
+  const t = setTimeout(() => { pendingTimers.delete(t); fn(); }, ms);
+  pendingTimers.add(t);
+  return t;
+}
+export function cancelLater() { pendingTimers.forEach(clearTimeout); pendingTimers.clear(); }
+
+/** pool から count こ えらぶ。clash(a, b) が true に なる くみあわせ（にている もの）は いっしょに しない */
+export function pickApart(pool, count, clash, taken = []) {
+  const out = [];
+  for (const x of shuffle(pool)) {
+    if (out.length >= count) break;
+    if ([...taken, ...out].some((y) => clash(x, y))) continue;
+    out.push(x);
+  }
+  return out;
+}
+/** なまえが かさなる（「みかん」と「みかんジュース」）・おなじ え の ものは にている とみなす */
+export const plainName = (s) => String(s).replace(/\{[^}]*\}/g, "").replace(/\s/g, "");
+export const similarItem = (a, b) => {
+  const na = plainName(a.name), nb = plainName(b.name);
+  return a.icon === b.icon || na.includes(nb) || nb.includes(na);
+};

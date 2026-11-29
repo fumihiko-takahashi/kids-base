@@ -55,7 +55,7 @@ const noteNow = (text) => { const fb = document.querySelector(".feedback"); if (
 
 // ---------- 1. なにが おきた？ ----------
 function whatQ(story) {
-  return {
+  const q = {
     speech: "",
     prompt: `おはなしを きいてね<span class="hint">さいごに しつもんが あるよ</span>`,
     deferChoices: true,
@@ -63,10 +63,13 @@ function whatQ(story) {
     choices: shuffle(story.what.choices).map(itemChoice),
     answer: story.what.answer,
     render(stage, ctx) {
-      return player(stage, story, 3, () => { setPrompt(story.what.q); speak(story.what.q); ctx.ready(); });
+      return player(stage, story, 3, () => ask(q, ctx, story.what.q));
     },
   };
+  return q;
 }
+/** しつもんを だす：もんだいぶん・よみあげ・🔊 で ききなおし（q.speech）・せんたくし */
+function ask(q, ctx, text, say = text) { setPrompt(text); q.speech = say; speak(say); ctx.ready(); }
 function setPrompt(text) {
   const pt = document.querySelector(".prompt-text"); if (pt) pt.innerHTML = text;
   // えらぶ ボタンが みえる ように すこし スクロール
@@ -109,7 +112,7 @@ function orderQ(story) {
 // ---------- 3. どうして かな？ ----------
 function whyQ(story) {
   const w = story.why;
-  return {
+  const q = {
     speech: "",
     prompt: `おはなしを きいてね`,
     deferChoices: true,
@@ -118,8 +121,9 @@ function whyQ(story) {
     answer: w.answer,
     correctSpeech: w.note,
     onCorrect() { noteNow(w.note); },
-    render(stage, ctx) { return player(stage, story, w.at + 1, () => { setPrompt(w.q); speak(w.q); ctx.ready(); }); },
+    render(stage, ctx) { return player(stage, story, w.at + 1, () => ask(q, ctx, w.q)); },
   };
+  return q;
 }
 
 // ---------- 4. つぎは どうなる？ ----------
@@ -127,7 +131,7 @@ function nextQ(story) {
   // まちがいは おなじ おはなしの ひと・ばしょで つくる（ふくの いろや はいけいで あてられない ように）：
   // さいしょに もどる え（もとに もどらない へんか なので ありえない）と、ありえない つづき
   const opts = shuffle([{ v: "ok", art: story.scenes[2].art }, { v: "back", art: story.scenes[0].art }, { v: "odd", art: story.nextWrong }]);
-  return {
+  const q = {
     speech: "",
     prompt: `おはなしを きいてね`,
     deferChoices: true,
@@ -135,8 +139,9 @@ function nextQ(story) {
     choices: opts.map((o) => ({ value: o.v, label: `<span class="mini-scene">${o.art}</span>` })),
     answer: "ok",
     correctSpeech: story.scenes[2].say,
-    render(stage, ctx) { return player(stage, story, 2, () => { setPrompt("つぎは どうなる？"); speak("つぎは どう なるかな？"); ctx.ready(); }); },
+    render(stage, ctx) { return player(stage, story, 2, () => ask(q, ctx, "つぎは どうなる？", "つぎは どう なるかな？")); },
   };
+  return q;
 }
 
 // ---------- 5. どんな きもち？ ----------
@@ -144,7 +149,7 @@ function feelQ(story) {
   const f = story.feel;
   // ばめん：さいしょの 2まい ＋ きもちを きく ばめん（かおは ふつう）。f.ok に ある きもちは どれも せいかい
   const sc = { scenes: [story.scenes[0], story.scenes[1], { art: f.art, say: f.say }] };
-  return {
+  const q = {
     speech: "",
     prompt: `おはなしを きいてね`,
     deferChoices: true,
@@ -154,16 +159,17 @@ function feelQ(story) {
     correctSpeech: f.note,
     onCorrect() { noteNow(f.note); },
     render(stage, ctx) {
-      return player(stage, sc, 3, () => { const q = `${f.who}は どんな きもち かな？`; setPrompt(q); speak(q); ctx.ready(); });
+      return player(stage, sc, 3, () => ask(q, ctx, `${f.who}は どんな きもち かな？`));
     },
   };
+  return q;
 }
 
 // ---------- 6. こころを よもう（ごしんねん） ----------
 function beliefQ(args) {
   const st = beliefStory(...args);
   const b = st.belief;
-  return {
+  const q = {
     speech: "",
     prompt: `おはなしを きいてね`,
     deferChoices: true,
@@ -173,8 +179,9 @@ function beliefQ(args) {
     correctSpeech: b.note,
     wrongSpeech: () => "そこに あるのは しって いるけど…さがす ひとは みて いたかな？",
     onCorrect() { noteNow(b.note); },
-    render(stage, ctx) { return player(stage, st, 3, () => { setPrompt(b.q); speak(b.q); ctx.ready(); }); },
+    render(stage, ctx) { return player(stage, st, 3, () => ask(q, ctx, b.q)); },
   };
+  return q;
 }
 
 // ---------- 7. おはなしを つくろう（じゆう） ----------
@@ -189,11 +196,14 @@ function makeExplore({ stage, promptText, speakBtn, feedback }, done) {
   const palette = el("div", { class: "order-grid six" });
   const tools = el("div", { class: "tools" });
   const draw = () => {
+    palette.querySelectorAll(".pickable").forEach((x) => x.classList.toggle("chosen", chosen.some((c) => c.say === x.dataset.say)));
     slots.innerHTML = [0, 1, 2].map((i) => (chosen[i] ? `<div class="panel show"><span class="num">${i + 1}</span>${chosen[i].art}</div>` : `<div class="panel empty"><span class="num">${i + 1}</span></div>`)).join("");
   };
   pool.forEach((sc) => {
     const b = el("button", { class: "panel show pickable" }, sc.art);
-    b.addEventListener("click", () => { if (chosen.length >= 3) return; sound.tap(); chosen.push(sc); draw(); });
+    // おなじ えは 1かい だけ（えらんだ えは しるしを つけて おせなく する）
+    b.addEventListener("click", () => { if (chosen.length >= 3 || chosen.includes(sc)) return; sound.tap(); chosen.push(sc); draw(); });
+    b.dataset.say = sc.say;
     palette.appendChild(b);
   });
   const read = el("button", { class: "ctl run" }, "▶ よむ");

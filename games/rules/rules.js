@@ -5,6 +5,7 @@
 // ⚠️ けんきゅうの かだいを あそびに した もの。これで じっこう きのう ぜんぶが のびる とは いえない（docs/LEARNING_DESIGN.md）。
 import { runGame } from "../../js/core/game.js";
 import { sound } from "../../js/core/sound.js";
+import { speechDone } from "../../js/core/speech.js";
 import { el, randInt, pick, shuffle } from "../../js/core/util.js";
 import { SHAPES, COLORS, tok, tokSVG } from "../../js/core/tokens.js";
 
@@ -37,7 +38,7 @@ function signalTrial({ mode, first }) {
     answer: kind,
     quiet: true,
     quietText: kind === "go" ? "〇 すすめた！" : "〇 とまれたね！",
-    wrongSpeech: (v) => (v === "early" ? "あおに なってから おしてね" : v === "go" ? "あかは とまってね" : ""),
+    wrongSpeech: (v) => (v === "early" ? "あおに なってから おしてね" : v === "go" ? "あかは とまってね" : v === "slow" ? "あおの ときは すぐ おそう" : ""),
     render(stage, ctx) {
       const light = el("div", { class: "signal-box" }, signalSVG("off"));
       const road = el("div", { class: "lane" }, `<span class="mini-car">${carSVG()}</span>`);
@@ -48,13 +49,26 @@ function signalTrial({ mode, first }) {
       const turn = (s) => { state = s; light.innerHTML = signalSVG(s); if (s !== "off") sound.tap(); };
       btn.addEventListener("click", () => {
         if (btn.disabled) return;
-        if (state === "go") { road.classList.add("drive"); ctx.answer("go"); btn.disabled = true; return; }
+        if (state === "go") { clearTimeout(slowT); road.classList.add("drive"); ctx.answer("go"); btn.disabled = true; return; }
         ctx.answer(state === "off" ? "early" : "go"); // まだ（はやすぎ）／あかで おした
         if (state === "stop") btn.disabled = true; // あかでは もう おせない（まてば 〇）
       });
-      timers.push(setTimeout(() => turn(kind), mode === "wait" ? randInt(900, 2600) : randInt(700, 1300)));
-      if (kind === "stop") timers.push(setTimeout(() => ctx.answer("stop"), 700 + 1300 + 2000));
-      return () => timers.forEach(clearTimeout);
+      let slowT = 0;
+      // さいしょの せつめいを よみおわってから しんごうを はじめる（よんでいる あいだに おして × に ならない ように）
+      const start = () => {
+        if (!alive) return;
+        const at = mode === "wait" ? randInt(900, 2600) : randInt(700, 1300);
+        timers.push(setTimeout(() => {
+          turn(kind);
+          // あかは 2.6びょう まてたら 〇。あおは 2.2びょう いないに おす（おそいと 1かい ×、そのあと おせば すすむ）
+          if (kind === "stop") timers.push(setTimeout(() => ctx.answer("stop"), 2600));
+          else if (mode === "gonogo") { slowT = setTimeout(() => ctx.answer("slow"), 2200); timers.push(slowT); }
+        }, at));
+      };
+      let alive = true;
+      if (first) speechDone().then(start); else start();
+      timers.push({ stop: () => (alive = false) });
+      return () => timers.forEach((t) => (t && t.stop ? t.stop() : clearTimeout(t)));
     },
   };
   return q;
@@ -115,7 +129,7 @@ const BALL = (r) => `<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30"
 const PAIRS = [
   { id: "size", a: { word: "おおきい", art: BALL(26) }, b: { word: "ちいさい", art: BALL(10) } },
   { id: "updown", a: { word: "うえ", art: ARROW(0) }, b: { word: "した", art: ARROW(180) } },
-  { id: "leftright", a: { word: "ひだり", art: ARROW(-90) }, b: { word: "みぎ", art: ARROW(90) } }, // ひだりの ボタンは ひだりに おく
+  // ひだり⇄みぎ は 3〜5さいには まだ むずかしいので いれない（こたえられないのが がまんの せい では なく なる）
   { id: "many", a: { word: "たくさん", art: DOTS(5) }, b: { word: "ひとつ", art: DOTS(1) } },
 ];
 function oppositeTrial({ first, pair }) {

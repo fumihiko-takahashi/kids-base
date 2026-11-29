@@ -19,6 +19,14 @@ const picChoice = (v) => ({ value: v.icon, label: pic(v) });
 const sampleN = (arr, n) => shuffle(arr).slice(0, n);
 const first = (v) => morae(v.kana)[0];
 
+/** やさしい ことば：のばす おと（ー）・ちいさい っ・ん・きゃ などが ない */
+const plain = (v) => !/[ーっんゃゅょ]/.test(v.kana);
+/** ひらがなで かく ことば（カタカナ・漢字の ことばは ひらがなの もんだいに つかわない） */
+const hiraWord = (v) => /^[ぁ-ゖ]+$/.test(v.word);
+/** だくてん・はんだくてん の ない もじ */
+const PLAIN_KANA = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん";
+const plainKana = (k) => PLAIN_KANA.includes(k); // ⚠️「か-こ」の ような はんいは が・ぎ も ふくむので つかわない
+
 /** れべるの なかで おなじ こたえが つづかない ように つくる */
 const many = (fn) => (n) => {
   const out = [];
@@ -128,8 +136,9 @@ function firstSoundQ(i) {
 }
 
 // ---------- 5. いくつの おと？（はくを かぞえる） ----------
-function countSoundQ() {
-  const v = pick(VOCAB.filter((x) => { const n = morae(x.kana).length; return n >= 2 && n <= 5; }));
+function countSoundQ(i) {
+  // さいしょの 3もんは やさしい ことば だけ（ー・っ・ん は あとで）
+  const v = pick(VOCAB.filter((x) => { const n = morae(x.kana).length; return n >= 2 && n <= 5 && (i >= 3 || plain(x)); }));
   const ms = morae(v.kana);
   let tilesBox = null;
   return {
@@ -166,16 +175,16 @@ function sentenceQ() {
   const [ca, cb] = sampleN(COLORS, 2);
   const [sa, sb] = sampleN(SHAPES, 2);
   const a = tok({ color: ca.id, shape: sa.id }), b = tok({ color: cb.id, shape: sb.id });
-  const rel = pick(Object.keys(REL));
-  const opposite = { up: "down", down: "up", left: "right", right: "left" }[rel];
-  const side = pick(Object.keys(REL).filter((r) => r !== rel && r !== opposite));
+  // うえ・した だけ（みぎ・ひだりは 3〜5さいには まだ むずかしい）。まちがいは いれかえ・よこならび
+  const rel = pick(["up", "down"]);
+  const side = pick(["left", "right"]);
   const sentence = `${ca.adj} ${sa.name}の ${REL[rel]}に ${cb.adj} ${sb.name}`;
   // せいかい：b が a の rel → relPic(b, a, rel)
   const opts = shuffle([{ v: "ok", p: relPic(b, a, rel) }, { v: "swap", p: relPic(a, b, rel) }, { v: "side", p: relPic(b, a, side) }]);
   return {
     key: sentence,
     speech: `${sentence}が あるのは どれかな？`,
-    prompt: `${canSpeak() ? `<span class="ear">🔊</span> よく きいてね` : `「${sentence}」`}<span class="hint">うえ・した・みぎ・ひだり を よく きいてね</span>`,
+    prompt: `${canSpeak() ? `<span class="ear">🔊</span> よく きいてね` : `「${sentence}」`}<span class="hint">うえ と した を よく きいてね</span>`,
     choiceClass: "pics",
     choices: opts.map((o) => ({ value: o.v, label: o.p })),
     answer: "ok",
@@ -205,11 +214,12 @@ function twoCondQ() {
 }
 
 // ---------- 8. ひらがな（もじと おと） ----------
-function kanaQ() {
-  const pool = VOCAB.filter((v) => first(v).length === 1);
+function kanaQ(i) {
+  // ひらがなで かく ことば だけ。さいしょの 3もんは だくてんの ない もじ
+  const pool = VOCAB.filter((v) => first(v).length === 1 && hiraWord(v) && (i >= 3 || plainKana(first(v))));
   const target = pick(pool);
   const ds = [];
-  for (const o of shuffle(pool)) if (first(o) !== first(target) && !ds.some((d) => first(d) === first(o)) && ds.length < 2) ds.push(o);
+  for (const o of shuffle(VOCAB.filter((v) => first(v).length === 1))) if (first(o) !== first(target) && !ds.some((d) => first(d) === first(o)) && ds.length < 2) ds.push(o);
   return {
     key: target.icon,
     speech: "この もじで はじまる ものは どれかな？",
@@ -223,8 +233,8 @@ function kanaQ() {
 }
 
 // ---------- 9. ことばを つくろう（もじを ならべる） ----------
-function buildQ() {
-  const v = pick(VOCAB.filter((x) => { const n = morae(x.kana).length; return n >= 2 && n <= 4 && !x.word.includes("{"); }));
+function buildQ(i) {
+  const v = pick(VOCAB.filter((x) => { const n = morae(x.kana).length; return n >= 2 && n <= 4 && !x.word.includes("{") && (i >= 3 || plain(x)); }));
   // カタカナの ことばは カタカナで ならべる（ひょうきに あわせて じどうで ひらがなにも なる）
   const isKata = /^[ァ-ヶー]+$/.test(v.word);
   const ms = isKata ? kataMorae(v.word) : morae(v.kana);
@@ -274,9 +284,9 @@ runGame("words", {
   "2": { questionCount: 5, makeQuestions: many(() => oddGroupQ()) },
   "3": { questionCount: 5, makeQuestions: many(() => adjQ()) },
   "4": { questionCount: 5, makeQuestions: many((i) => firstSoundQ(i)) },
-  "5": { questionCount: 5, makeQuestions: many(() => countSoundQ()) },
+  "5": { questionCount: 5, makeQuestions: many((i) => countSoundQ(i)) },
   "6": { questionCount: 5, makeQuestions: many(() => sentenceQ()) },
   "7": { questionCount: 5, makeQuestions: many(() => twoCondQ()) },
-  "8": { questionCount: 5, makeQuestions: many(() => kanaQ()) },
-  "9": { questionCount: 5, makeQuestions: many(() => buildQ()) },
+  "8": { questionCount: 5, makeQuestions: many((i) => kanaQ(i)) },
+  "9": { questionCount: 5, makeQuestions: many((i) => buildQ(i)) },
 });

@@ -23,12 +23,12 @@ export const VOCAB = [
   V("pear", "なし", "なし", "fruit"),
   V("pineapple", "パイナップル", "ぱいなっぷる", "fruit"),
   V("corn", "とうもろこし", "とうもろこし", "fruit"),
-  V("cabbage", "キャベツ", "きゃべつ", "fruit"),
+  // キャベツは メロンと にて みえるので いれない
   V("kiwi", "キウイ", "きうい", "fruit"),
   V("panda", "パンダ", "ぱんだ", "animal"),
   V("elephant", "ゾウ", "ぞう", "animal"),
   V("giraffe", "キリン", "きりん", "animal"),
-  V("penguin", "ペンギン", "ぺんぎん", "animal", { cold: true }),
+  V("penguin", "ペンギン", "ぺんぎん", "animal"), // さわっても つめたく ないので cold には しない
   V("lion", "ライオン", "らいおん", "animal"),
   V("kangaroo", "カンガルー", "かんがるー", "animal"),
   V("sheep", "ヒツジ", "ひつじ", "animal"),
@@ -51,7 +51,7 @@ export const VOCAB = [
   V("gelato", "アイス", "あいす", "food", { cold: true }),
   V("curry", "カレー", "かれー", "food", { hot: true }),
   V("dango", "だんご", "だんご", "food"),
-  V("juice", "ジュース", "じゅーす", "food", { cold: true }),
+  V("juice", "ジュース", "じゅーす", "food"),
   V("green-tea", "お茶{ちゃ}", "おちゃ", "food", { hot: true }),
   V("croissant", "パン", "ぱん", "food"),
   V("tulip", "チューリップ", "ちゅーりっぷ", "plant"),
@@ -60,7 +60,7 @@ export const VOCAB = [
   V("bamboo", "竹{たけ}", "たけ", "plant"),
   V("soccer", "ボール", "ぼーる", "thing"),
   V("glasses", "めがね", "めがね", "thing"),
-  V("kite", "たこ", "たこ", "thing"),
+  // 「たこ」は きくと タコ（いきもの）と まちがえやすいので いれない
   V("daruma", "だるま", "だるま", "thing"),
 ];
 

@@ -3,10 +3,10 @@
 // - えらんで こたえる「再認」（なにが きえた？・おつかい）と、じぶんで おもいだす「再生」（どこに・じゅんばん）を わける
 // - まちがえたら もう いちど みせて（きかせて）から やりなおし
 import { runGame } from "../../js/core/game.js";
-import { speak } from "../../js/core/speech.js";
+import { speak, speechDone } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
 import { getSettings } from "../../js/core/storage.js";
-import { el, randInt, pick, shuffle } from "../../js/core/util.js";
+import { el, randInt, pick, shuffle, later } from "../../js/core/util.js";
 import { SHAPES, COLORS, tok, tokSVG, sameTok } from "../../js/core/tokens.js";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -96,12 +96,12 @@ function whereQ(k) {
         picked.clear(); grid.classList.remove("input");
         cells.forEach((c, j) => { c.className = "gcell"; c.innerHTML = places.includes(j) ? tokSVG(item) : ""; });
         const bar = timerBar(ms); stage.append(bar);
-        timers.push(setTimeout(() => { cells.forEach((c) => (c.innerHTML = "")); bar.remove(); grid.classList.add("input"); }, ms));
+        timers.push(setTimeout(() => { cells.forEach((c) => (c.innerHTML = "")); bar.remove(); grid.classList.add("input"); speak("どこに あったかな？ おしてね"); }, ms));
       };
       timers.push(setTimeout(() => showPlaces(1200 + k * 500), 600));
       return () => timers.forEach(clearTimeout);
     },
-    onWrong() { setTimeout(() => showPlaces(1500 + k * 500), 1800); },
+    onWrong() { later(() => showPlaces(1500 + k * 500), 1800); },
   };
 }
 
@@ -165,7 +165,7 @@ function seqQ(len, { mode = "light", reverse = false, intro = false } = {}) {
       play();
       return () => { alive = false; };
     },
-    onWrong() { setTimeout(() => play(), 1200); },
+    onWrong() { later(() => play(), 1200); },
   };
 }
 
@@ -204,17 +204,18 @@ function errandQ(k) {
       const timers = [];
       sayList = () => {
         picked.clear(); items.forEach((it) => (it.className = "shelf-item"));
-        if (listen) { speak(`${words}を かってきてね`); shelfEl.classList.add("input"); return; }
+        if (listen) { shelfEl.classList.remove("input"); speak(`${words}を かってきてね`).then(() => later(() => shelfEl.classList.add("input"), 1000)); return; }
         // よみあげが ない ときは メモを みせて かくす
         memo.innerHTML = want.map(tokSVG).join(""); memo.classList.add("show"); shelfEl.classList.remove("input");
         timers.push(setTimeout(() => { memo.classList.remove("show"); memo.innerHTML = ""; shelfEl.classList.add("input"); }, 1500 + k * 700));
       };
       let used = 0;
       again.addEventListener("click", () => { if (used++ >= 1 || done) return; again.disabled = true; sound.tap(); sayList(); });
-      if (listen) shelfEl.classList.add("input"); else sayList();
+      // よみあげが おわって 1びょう してから えらべる（きいている あいだに えらぶと おぼえる ひつようが なく なる）
+      if (listen) { speechDone().then(() => later(() => shelfEl.classList.add("input"), 1000)); } else sayList();
       return () => timers.forEach(clearTimeout);
     },
-    onWrong() { setTimeout(() => sayList(), 1800); },
+    onWrong() { later(() => sayList(), 1800); },
   };
 }
 

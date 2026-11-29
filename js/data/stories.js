@@ -45,7 +45,7 @@ export const STORIES = [
     nextWrong: scene("snow", snowflakes() + snowman(80, 66) + snowman(100, 66) + kid(40, 40, { mood: "happy", shirt: "#e64980" }) + cake(64, 70, 4)),
     scenes: [
       { art: scene("snow", snowflakes() + kid(44, 40, { mood: "happy", shirt: "#e64980" })), say: "ゆきが たくさん つもったよ。" },
-      { art: scene("snow", sun(104, 14) + snowman(78, 66) + kid(40, 40, { mood: "happy", shirt: "#e64980", arm: "up" })), say: "おおきな ゆきだるまを つくったよ。おひさまが でて きた。" },
+      { art: scene("snow", sun(104, 14) + snowman(78, 66) + kid(40, 40, { mood: "happy", shirt: "#e64980", arm: "up" })), say: "ゆきだるまを つくったよ。おひさまが でて きた。" },
       { art: scene("melt", sun(104, 14) + snowman(76, 70, true) + kid(40, 42, { mood: "sad", shirt: "#e64980" })), say: "あたたかく なって、ゆきだるまが とけちゃった。" },
     ],
     what: { q: "なにを つくった？", choices: ["snowman", "cake", "present"], answer: "snowman" },
@@ -75,7 +75,7 @@ export const STORIES = [
       { art: scene("room", table(74, 60) + cake(74, 56, 0) + kid(36, 42, { mood: "happy", shirt: "#40c057" })), say: "ぜんぶ たべて、おなかが いっぱい。ごちそうさま。" },
     ],
     what: { q: "なにを たべた？", choices: ["cake", "fish", "ball"], answer: "cake" },
-    why: { at: 2, q: "どうして おさらが からっぽ なの？", choices: ["fork", "umbrella", "ball"], answer: "fork", note: "ぜんぶ たべたからだね" },
+    why: { at: 2, q: "どうして おなかが いっぱい なの？", choices: ["cake", "umbrella", "ball"], answer: "cake", note: "おおきな ケーキを ぜんぶ たべたからだね" },
     feel: { who: "おとこのこ", ok: ["happy"], choices: ["happy", "sad", "angry"], note: "おいしい ケーキで おなかが いっぱい。うれしいね",
       art: scene("room", table(74, 60) + cake(74, 56, 0) + kid(36, 42, { shirt: "#40c057" })), say: "おいしい ケーキを ぜんぶ たべて、おなかが いっぱいに なったよ。" },
   },

@@ -1,7 +1,7 @@
 import { runGame } from "../../js/core/game.js";
 import { speak } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
-import { el } from "../../js/core/util.js";
+import { el, later } from "../../js/core/util.js";
 import { makePuzzle, step, startState, isGoal, wallList, firstMistake, makeBuggy, runProgram, oneEditFix } from "./puzzle.js";
 import { robotSVG } from "../../js/data/robot-art.js";
 
@@ -186,7 +186,7 @@ function question(cfg) {
         hintBox.innerHTML = html;
         hintBox.hidden = false;
         setTimeout(() => hintBox.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
-        if (text) setTimeout(() => speak(text), 1700);
+        if (text) later(() => speak(text), 1700);
       };
       const icon = (c) => `<span class="card small">${CMD[c].icon}</span>`;
       onWrong = (n) => {

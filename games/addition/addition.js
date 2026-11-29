@@ -4,7 +4,8 @@ import { sound } from "../../js/core/sound.js";
 import { randInt, numberChoices, pick, el } from "../../js/core/util.js";
 
 // さくらんぼは 1つの 絵に 実が 2つ あって 数えまちがえやすいので 使わない
-const FRUITS = ["🍎", "🍊", "🍓", "🍌", "🍇", "🍑", "🍋"];
+// ぶどう（1つの 絵に たくさん 実が ある）も かぞえにくいので つかわない
+const FRUITS = ["🍎", "🍊", "🍓", "🍌", "🍑", "🍋"];
 
 /**
  * くだものの え。さわると「いち、に、さん…」と ぜんぶを とおして かぞえてくれる。
@@ -109,7 +110,7 @@ function missingQuestion() {
   return {
     key: `m${total}:${a}`,
     speech: `${numJa(a)} たす いくつで ${numJa(total)} かな？`,
-    prompt: `<span class="big" style="font-size:44px;white-space:nowrap">${a} + <span class="qbox">？</span> = ${total}</span><span class="hint">○が ${total}こ。果物{くだもの}が ない ○は いくつ？</span>`,
+    prompt: `<span class="big" style="font-size:44px;white-space:nowrap">${a} + <span class="qbox">？</span> = ${total}</span><span class="hint">ぜんぶで ${total}こ に するには？</span>`,
     choices: numberChoices(b, 3, 1, 10).map((v) => ({ value: v, label: v })),
     answer: b,
     correctSpeech: `${numJa(a)} たす ${numJa(b)} は ${numJa(total)}！`,

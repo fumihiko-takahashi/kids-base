@@ -2,7 +2,7 @@ import { runGame } from "../../js/core/game.js";
 import { iconHTML } from "../../js/core/icon.js";
 import { speak } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
-import { shuffle, el } from "../../js/core/util.js";
+import { shuffle, el, pickApart, similarItem } from "../../js/core/util.js";
 import { PREFECTURES, REGIONS } from "../../js/data/prefectures.js";
 import { createMap, zoomFor, prefsIn, regionName } from "./map.js";
 import { makeZukan, makeFactQuiz } from "../../js/core/facts.js";
@@ -106,11 +106,14 @@ function others(p, count) {
 
 // 3. これは どこ？：いろの ついた けんの なまえを えらぶ
 function nameQuestions(n) {
-  return shuffle(PREFECTURES).slice(0, n).map((p) => ({
+  return shuffle(PREFECTURES).slice(0, n).map((p) => {
+    const opts = shuffle([p, ...others(p, 2)]);
+    return {
     speech: "いろが ついている ところは どこかな？",
     prompt: `色{いろ}が ついている ところは どこ？`,
     choiceClass: "list",
-    choices: shuffle([p, ...others(p, 2)]).map((x) => ({ value: x.code, label: x.kana })),
+    choices: opts.map((x) => ({ value: x.code, label: x.kana })),
+    readChoices: opts.map((x) => x.kana), // もじが よめなくても えらべる ように よみあげる
     answer: p.code,
     correctSpeech: `${p.kana}！ ${p.meibutsu}が 有名{ゆうめい}だよ。 ${p.setsumei}`,
     correctNote: note(p),
@@ -119,13 +122,16 @@ function nameQuestions(n) {
       const map = regionMap(stage, zoomFor(p.region));
       map.mark(p.code, "target");
     },
-  }));
+  };
+  });
 }
 
 // 4. めいぶつ くいず：その けんで ゆうめいな ものを えらぶ
 function meibutsuQuestions(n) {
   return shuffle(PREFECTURES).slice(0, n).map((p) => {
-    const wrong = shuffle(PREFECTURES.filter((x) => x !== p)).slice(0, 2);
+    // おなじ え・なまえが かさなる めいぶつ（みかん と みかんジュース）は いっしょに ださない
+    const item = (x) => ({ icon: x.emoji, name: x.meibutsu });
+    const wrong = pickApart(PREFECTURES.filter((x) => x !== p), 2, (a, b) => similarItem(item(a), item(b)), [p]);
     return {
       speech: `${p.kana}で ゆうめいな ものは どれかな？`,
       prompt: `${p.kana}で 有名{ゆうめい}な ものは どれ？`,
