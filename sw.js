@@ -3,7 +3,7 @@
 // - つながって いるときは いつも あたらしい ファイルを とりにいき、だめなら ほぞんした ものを つかう
 // ⚠️ ASSETS と VERSION は tools/build_sw.py が つくる。ファイルを ふやしたら うごかす。
 // BUILD:START
-const VERSION = "0ed7abb93b";
+const VERSION = "a8529c88d9";
 const ASSETS = [
   "./",
   "board.html",
@@ -84,6 +84,7 @@ const ASSETS = [
   "manifest.webmanifest",
   "parents.html",
   "records.html",
+  "speech-test.html",
 ];
 // BUILD:END
 const CACHE = `kids-base-${VERSION}`;
