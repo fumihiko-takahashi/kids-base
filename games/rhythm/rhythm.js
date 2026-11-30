@@ -7,10 +7,11 @@
 // 6 どっちが たかい おと？：2つの ベルの おとの たかさを くらべる（もとは「よく 見よう」の レベル 8）
 // 7 おんがくを つくろう：たいこと ベルを ならべて じぶんの きょくを つくる（こたえ なし）
 // 8 リズムを つくろう：たいこの おと（ドン・タン・カッ）だけで じぶんの リズムを つくる（こたえ なし）
+// 9 つくって たたこう：じぶんで つくった リズムに あわせて たいこを たたく
 // おとは Web Audio で つくる（おとの ファイルは つかわない）。おとの もんだいなので こうかおんの せっていに かかわらず ならす。
 import { runGame } from "../../js/core/game.js";
 import { speechDone, speak as speechSay } from "../../js/core/speech.js";
-import { audioContext } from "../../js/core/sound.js";
+import { audioContext, sound } from "../../js/core/sound.js";
 import { el, pick, shuffle, randInt, later } from "../../js/core/util.js";
 
 const sampleN = (arr, n) => shuffle(arr).slice(0, n);
@@ -539,6 +540,93 @@ const makeBeat = makeComposer({
   },
 });
 
+// ---------- 9 つくって たたこう（じぶんで つくった リズムに あわせて たたく）----------
+// ドンの 8ます（4ますずつ 2ぎょう）で リズムを つくる → ▶ で 3かい くりかえし ならす。
+// 1かいめは きくだけ、2・3かいめは いっしょに たたく。2・3かいめの おとの 6わり いじょうに あい、
+// たたいた うちの 6わり いじょうが あって いれば 〇。ちがう リズムで 2かい できたら おわり。
+const PLAY_STEPS = 8, PLAY_STEP = 0.4, PLAY_REPS = 3;
+function makePlayAlong({ stage, promptText, speakBtn, feedback }, done) {
+  promptText.innerHTML = `つくって たたこう！<span class="hint">ますで リズムを つくって、▶ で いっしょに たたこう</span>`;
+  const intro = "ますを おして ドンの リズムを つくろう。できたら さんかくの ボタンを おしてね。1かいめは きいて、2かいめから いっしょに たいこを たたこう";
+  speechSay(intro);
+  speakBtn.onclick = () => speechSay(intro);
+  const on = Array(PLAY_STEPS).fill(false);
+  const grid = el("div", { class: "compose playalong", style: "--steps:4" });
+  const cells = [];
+  for (let c = 0; c < PLAY_STEPS; c++) {
+    if (c === 4) grid.append(el("i", { class: "sep" }));
+    if (c % 4 === 0) grid.append(el("span", { class: "vlabel", style: "--c:#ff8787" }, "ドン"));
+    const b = el("button", { class: "cell", style: "--c:#ff8787", "aria-label": `ドン ${c + 1}` }, "");
+    b.addEventListener("click", () => {
+      if (playing) return;
+      on[c] = !on[c];
+      b.classList.toggle("on", on[c]);
+      const a = audio();
+      if (on[c] && a) drum(a, a.currentTime + 0.01);
+    });
+    cells.push(b);
+    grid.append(b);
+  }
+  const label = el("div", { class: "turn-label" }, "");
+  let taps = [], listening = false;
+  const d = makeDrum((t) => { if (listening) taps.push(t); });
+  const playBtn = el("button", { class: "btn", style: "min-height:56px" }, "▶ たたく");
+  const clearBtn = el("button", { class: "btn sub", style: "min-height:56px" }, "けす");
+  const tools = el("div", { class: "compose-tools" });
+  tools.append(playBtn, clearBtn);
+  stage.append(tools, grid, label, d.btn);
+  const made = new Set();
+  let playing = false;
+  const unlock = () => { playing = false; listening = false; playBtn.disabled = false; clearBtn.disabled = false; d.enable(false); cells.forEach((b) => b.classList.remove("now")); };
+  playBtn.addEventListener("click", () => {
+    const a = audio();
+    if (playing || !a) return;
+    const steps = on.map((x, c) => (x ? c : -1)).filter((c) => c >= 0);
+    if (steps.length < 3) { feedback.className = "feedback"; feedback.textContent = "ドンを 3つ いじょう ならべてね"; speechSay("ドンを 3つ いじょう ならべてね"); return; }
+    playing = true; playBtn.disabled = true; clearBtn.disabled = true; taps = [];
+    feedback.className = "feedback"; feedback.textContent = "";
+    const key = on.map(Number).join("");
+    const t0 = a.currentTime + 0.3, loop = PLAY_STEPS * PLAY_STEP;
+    const notes = []; // 2・3かいめの おとの じこく（あわせる ところ）
+    for (let rep = 0; rep < PLAY_REPS; rep++) {
+      for (const c of steps) { const t = t0 + rep * loop + c * PLAY_STEP; drum(a, t); if (rep) notes.push(t); }
+      for (let c = 0; c < PLAY_STEPS; c++) later(() => { if (playing) cells.forEach((b, j) => b.classList.toggle("now", j === c)); }, (0.3 + rep * loop + c * PLAY_STEP) * 1000);
+      later(() => {
+        if (!playing) return;
+        if (rep === 0) { label.textContent = "きいてね"; label.className = "turn-label"; }
+        else { label.textContent = "いっしょに たたいてね"; label.className = "turn-label go"; listening = true; d.enable(true); }
+      }, (0.3 + rep * loop - (rep ? 0.25 : 0)) * 1000);
+    }
+    // がめんを はなれたら（もどる）よやくずみの おとを けす
+    const watch = () => { if (!playing) return; if (!grid.isConnected) { hush(); playing = false; return; } later(watch, 200); };
+    later(watch, 200);
+    later(() => {
+      if (!playing) return;
+      const mine = taps.filter((t) => t >= notes[0] - 0.25);
+      const nearN = (t) => notes.reduce((b, x, k) => (Math.abs(t - x) < Math.abs(t - notes[b]) ? k : b), 0);
+      const offs = mine.map((t) => t - notes[nearN(t)]).sort((x, y) => x - y);
+      const shift = Math.max(-0.05, Math.min(0.15, offs.length ? offs[Math.floor(offs.length / 2)] : 0));
+      const hit = new Set();
+      for (const t of mine) { const k = nearN(t); if (Math.abs(t - notes[k] - shift) <= 0.18) hit.add(k); }
+      unlock();
+      label.textContent = ""; label.className = "turn-label";
+      const ok = hit.size >= Math.ceil(notes.length * 0.6) && hit.size / Math.max(1, mine.length) >= 0.6;
+      if (ok) {
+        sound.correct();
+        made.add(key);
+        feedback.className = "feedback good";
+        if (made.size >= 2) { feedback.textContent = "2つの リズムで たたけたね！"; speechSay("じぶんの リズムで 2かい たたけたね！ すごい！"); later(done, 1500); }
+        else { feedback.textContent = "ぴったり！ ちがう リズムも つくって たたこう"; speechSay("ぴったり！ こんどは ちがう リズムを つくって たたいて みよう"); }
+      } else {
+        feedback.className = "feedback bad";
+        feedback.textContent = "おとを よく きいて もう いちど";
+        speechSay(mine.length ? "おしい！ おとを よく きいて、もう いちど たたいて みよう" : "2かいめから いっしょに たいこを たたいてね");
+      }
+    }, (0.3 + PLAY_REPS * loop + 0.3) * 1000);
+  });
+  clearBtn.addEventListener("click", () => { if (playing) return; on.fill(false); cells.forEach((b) => b.classList.remove("on")); });
+}
+
 runGame("rhythm", {
   "1": { questionCount: 6, makeQuestions: many((i) => countQ(i)) },
   "2": { questionCount: 5, makeQuestions: many((i) => sameRhythmQ(i)) },
@@ -549,6 +637,7 @@ runGame("rhythm", {
   "6": { questionCount: 6, makeQuestions: (n) => { const order = shuffle(Array.from({ length: n }, (_, k) => k % 2 === 0)); return Array.from({ length: n }, (_, i) => pitchCompareQ(i, order)); } },
   "7": { explore: makeCompose, exploreDone: "きょくを 2つ つくれたね！" },
   "8": { explore: makeBeat, exploreDone: "リズムを 2つ つくれたね！" },
+  "9": { explore: makePlayAlong, exploreDone: "じぶんの リズムで たたけたね！" },
   // こどもが しぜんに たたく はやさ（0.5〜0.6びょう）に ちかい ほうが あわせやすい。おそすぎる はやさ（0.8びょう）は つかわない。
   // むずかしく する ときは、とちゅうから ひかりを けして おとだけで あわせる
   "5": { questionCount: 4, makeQuestions: (n) => Array.from({ length: n }, (_, i) => beatQ(i, [0.6, 0.55, 0.6, 0.5][i] || 0.55, i >= 2)) },
