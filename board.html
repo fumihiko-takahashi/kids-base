@@ -20,16 +20,29 @@
     body { --accent: #f58cba; }
     main { display: flex; flex-direction: column; gap: 10px; }
 
-    .bg-picker { display: flex; justify-content: center; gap: 10px; }
-    /* ページ（そら・うみ・もり・よる）の タブ */
+    /* ページの タブ（はいけいの しるし＋ばんごう）。おおいときは よこに すべらせる */
+    .bg-picker { display: flex; gap: 8px; overflow-x: auto; padding: 6px 4px 2px; scrollbar-width: none; justify-content: safe center; }
+    .bg-picker::-webkit-scrollbar { display: none; }
     .bg-btn {
-      display: flex; flex-direction: column; align-items: center; gap: 0; min-width: 62px; padding: 4px 8px 6px;
+      flex: none; display: flex; flex-direction: column; align-items: center; gap: 0; min-width: 52px; padding: 4px 6px 6px;
       border-radius: 14px 14px 6px 6px; background: var(--surface); border: 3px solid #fff; box-shadow: var(--shadow);
     }
     .bg-btn .bg-ic { font-size: 22px; line-height: 1.2; }
-    .bg-btn .bg-name { font-size: 13px; font-weight: 800; color: var(--ink-soft); }
+    .bg-btn .bg-name { font-size: 14px; font-weight: 800; color: var(--ink-soft); }
     .bg-btn.on { border-color: var(--accent); transform: translateY(-3px); }
     .bg-btn.on .bg-name { color: var(--ink); }
+    .bg-btn.add { justify-content: center; font-size: 28px; font-weight: 800; color: var(--accent); border-style: dashed; border-color: var(--accent); }
+
+    /* ページを ふやす：はいけいを えらぶ */
+    .add-dlg { border: none; border-radius: var(--radius); padding: 18px 16px; width: min(92vw, 420px); box-shadow: var(--shadow); }
+    .add-dlg::backdrop { background: rgba(0, 0, 0, .35); }
+    .add-dlg h2 { margin: 0 0 12px; text-align: center; font-size: 22px; }
+    .add-dlg .bg-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .add-dlg .bg-choice { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); font-size: 20px; font-weight: 800; }
+    .add-dlg .bg-choice .board { width: 100%; max-height: none; border-width: 3px; }
+    .add-dlg .bg-choice:active { transform: scale(.96); }
+    .add-dlg .cancel { display: block; margin: 14px auto 0; }
+    .page-del { font-size: 17px; min-height: 48px; padding: 8px 18px; border-radius: 999px; background: #ffe1e1; font-weight: 800; margin-left: 8px; }
 
     .board {
       position: relative; width: 100%; max-width: 480px; margin: 0 auto;
@@ -64,7 +77,7 @@
     }
     .tool:active { transform: translateY(2px); }
     .tool.peel { background: #ffe1e1; }
-    .hint-line { text-align: center; font-size: 16px; font-weight: 800; color: var(--ink-soft); min-height: 56px; display: flex; align-items: center; justify-content: center; }
+    .hint-line { flex-wrap: wrap; gap: 4px 0; text-align: center; font-size: 16px; font-weight: 800; color: var(--ink-soft); min-height: 56px; display: flex; align-items: center; justify-content: center; }
 
     .hint-line[hidden] { display: none; }
     .tray-panel { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px; }
@@ -90,6 +103,11 @@
       <button class="tool" data-act="done" aria-label="できた">✓</button>
     </div>
     <div class="hint-line" id="hint-line">シールを 指{ゆび}で 動{うご}かせるよ</div>
+    <dialog class="add-dlg" id="add-dlg" aria-label="ページを ふやす">
+      <h2>どの ページを ふやす？</h2>
+      <div class="bg-choices" id="bg-choices"></div>
+      <button class="btn sub cancel" id="add-cancel">やめる</button>
+    </dialog>
     <section class="tray-panel">
       <h2 id="tray-title">はれる シール</h2>
       <div class="tray" id="tray"></div>
@@ -97,7 +115,7 @@
   </main>
 
   <script type="module">
-    import { load, getBoard, saveBoard } from "./js/core/storage.js";
+    import { load, getBoard, saveBoard, BOARD_MAX_PAGES } from "./js/core/storage.js";
     import "./js/core/text.js";
     import "./js/core/pwa.js";
     import { STICKERS, STARS_PER_STICKER, stickerCount } from "./js/core/stickers.js";
@@ -110,6 +128,7 @@
       { id: "forest", icon: "🌳", name: "森{もり}" },
       { id: "night", icon: "🌙", name: "夜{よる}" },
     ];
+    const bgOf = (id) => BGS.find((b) => b.id === id) || BGS[0];
     const boardEl = document.getElementById("board");
     const trayEl = document.getElementById("tray");
     const toolsEl = document.getElementById("tools");
@@ -118,39 +137,78 @@
     const have = stickerCount(load().totalStars);
     document.getElementById("star-count").textContent = load().totalStars;
 
-    // はいけいごとに べつの ページ（そら・うみ・もり・よる）。もっている しーるは どこか 1つの ページにだけ はれる
-    const pageOf = (id) => (board.pages[id] ||= { items: [] });
+    // ページは さいだい 20。ページを ふやす ときに はいけいを えらぶ。もっている しーるは どこか 1つの ページにだけ はれる
     const used = new Set();
-    for (const b of BGS) {
-      const pg = pageOf(b.id);
+    for (const pg of board.list) {
       // もっている しーるだけ（きろくを りせっと した ときなど）。おなじ しーるが 2つの ページに あったら さきの ページだけ のこす
       pg.items = pg.items.filter((it) => it.i < have && !used.has(it.i) && used.add(it.i));
       pg.items.forEach((it) => delete it.s); // まえの ばーじょんで おおきさを かえた しーるも おなじ おおきさに
     }
     /** どこかの ページに はってある しーる */
-    const placedAnywhere = () => new Set(BGS.flatMap((b) => pageOf(b.id).items.map((it) => it.i)));
-    let cur = pageOf(board.bg); // いま ひらいている ページ
+    const placedAnywhere = () => new Set(board.list.flatMap((pg) => pg.items.map((it) => it.i)));
+    let cur = board.list[board.cur]; // いま ひらいている ページ
     let selected = null; // cur.items の ようそ
 
     const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-    // ---- はいけい ----
+    // ---- ページの タブ ----
     const picker = document.getElementById("bg-picker");
-    BGS.forEach((b) => {
-      const btn = document.createElement("button");
-      btn.className = "bg-btn"; btn.innerHTML = `<span class="bg-ic">${b.icon}</span><span class="bg-name">${b.name}</span>`; btn.setAttribute("aria-label", b.name);
-      // ページを めくる：はいけいと はった しーるが その ページの ものに かわる
-      btn.addEventListener("click", () => {
-        if (board.bg === b.id) return;
-        board.bg = b.id; cur = pageOf(b.id); selected = null;
-        sound.tap(); speak(`${b.name}の ページ`); saveBoard(board); renderBg(); render();
-      });
-      picker.appendChild(btn);
-      b.el = btn;
-    });
+    function openPage(k, say = true) {
+      board.cur = k; cur = board.list[k]; selected = null;
+      saveBoard(board); renderBg(); render();
+      if (say) { sound.tap(); speak(`${k + 1}ページめ。${bgOf(cur.bg).name}の ページ`); }
+    }
     function renderBg() {
-      boardEl.dataset.bg = board.bg;
-      BGS.forEach((b) => b.el.classList.toggle("on", b.id === board.bg));
+      boardEl.dataset.bg = cur.bg;
+      picker.innerHTML = "";
+      board.list.forEach((pg, k) => {
+        const b = bgOf(pg.bg);
+        const btn = document.createElement("button");
+        btn.className = "bg-btn" + (k === board.cur ? " on" : "");
+        btn.innerHTML = `<span class="bg-ic">${b.icon}</span><span class="bg-name">${k + 1}</span>`;
+        btn.setAttribute("aria-label", `${k + 1}ページめ ${b.name}`);
+        // ページを めくる：はいけいと はった しーるが その ページの ものに かわる
+        btn.addEventListener("click", () => { if (k !== board.cur) openPage(k); });
+        picker.appendChild(btn);
+      });
+      if (board.list.length < BOARD_MAX_PAGES) {
+        const add = document.createElement("button");
+        add.className = "bg-btn add"; add.textContent = "＋"; add.setAttribute("aria-label", "ページを ふやす");
+        add.addEventListener("click", openAdd);
+        picker.appendChild(add);
+      }
+      picker.querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "center" });
+    }
+
+    // ---- ページを ふやす（はいけいを えらぶ） ----
+    const addDlg = document.getElementById("add-dlg");
+    const choices = document.getElementById("bg-choices");
+    BGS.forEach((b) => {
+      const c = document.createElement("button");
+      c.className = "bg-choice";
+      c.innerHTML = `<span class="board" data-bg="${b.id}" style="aspect-ratio:3/4"></span><span>${b.name}</span>`;
+      c.addEventListener("click", () => {
+        addDlg.close();
+        if (board.list.length >= BOARD_MAX_PAGES) return;
+        board.list.push({ bg: b.id, items: [] });
+        openPage(board.list.length - 1, false);
+        sound.tap(); speak(`${b.name}の ページを ふやしたよ`);
+      });
+      choices.appendChild(c);
+    });
+    function openAdd() {
+      sound.tap();
+      addDlg.showModal();
+      speak("どの ページを ふやす？");
+    }
+    document.getElementById("add-cancel").addEventListener("click", () => { sound.tap(); addDlg.close(); });
+
+    // からっぽの ページは けせる（まちがえて ふやした とき。ページが 1つ だけの ときは けさない）
+    function deletePage() {
+      if (cur.items.length || board.list.length <= 1) return;
+      board.list.splice(board.cur, 1);
+      openPage(Math.min(board.cur, board.list.length - 1), false);
+      sound.tap(); speak("ページを けしたよ");
     }
 
     // ---- はった しーる ----
@@ -169,6 +227,7 @@
       toolsEl.hidden = !selected;
       hintEl.hidden = !!selected;
       renderTray();
+      addDelete();
     }
 
     function renderTray() {
@@ -181,7 +240,8 @@
         hintEl.textContent = "ゲームで 遊{あそ}んで シールを 集{あつ}めよう！";
         return;
       }
-      const left = STICKERS.slice(0, have).map((s, i) => i).filter((i) => !placed.has(i));
+      // あたらしく もらった シールが さきに くる ように（いちばん おくに かくれない）
+      const left = STICKERS.slice(0, have).map((s, i) => i).filter((i) => !placed.has(i)).reverse();
       title.textContent = left.length ? `はれる シール（${left.length}枚{まい}）` : "はれる シール";
       if (!left.length) {
         trayEl.innerHTML = `<div class="tray-empty">全部{ぜんぶ} はったよ！ ほかの ページに はりたい ときは、はがしてから はってね</div>`;
@@ -193,6 +253,15 @@
         trayEl.appendChild(b);
       }
       hintEl.textContent = cur.items.length ? "シールを 指{ゆび}で 動{うご}かせるよ" : "下{した}の シールを さわると はれるよ";
+    }
+
+    function addDelete() {
+      if (!cur.items.length && board.list.length > 1) {
+        const del = document.createElement("button");
+        del.className = "page-del"; del.textContent = "この ページを けす";
+        del.addEventListener("click", deletePage);
+        hintEl.appendChild(del);
+      }
     }
 
     function place(i) {

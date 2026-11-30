@@ -14,9 +14,9 @@ const defaults = () => ({
   games: {},       // { [gameId]: { levels: { [levelId]: { best, cleared, plays, lastPlayed, q, ok, ms } } } }
                    //   q: こたえた もんだいの かず / ok: 1かいめで せいかい した かず / ms: あそんだ じかん
   settings: { speech: true, sound: true },
-  // しーるちょう：はいけい（そら・うみ・もり・よる）ごとに べつの ページ。bg は いま ひらいている ページ
-  //   pages[bg].items：はった しーる { i: しーるの ばんごう, x, y: 0〜1, r: かくど }
-  board: { bg: "sky", pages: {} },
+  // しーるちょう：ページの ならび（さいだい BOARD_MAX_PAGES）。cur は いま ひらいている ページの ばんごう
+  //   list[k] = { bg: はいけい（sky・sea・forest・night）, items: はった しーる { i: しーるの ばんごう, x, y: 0〜1, r: かくど } }
+  board: { cur: 0, list: [] },
 });
 
 let data = null;
@@ -40,15 +40,36 @@ function sanitize(parsed) {
   d.settings = { ...defaults().settings, ...(p.settings && typeof p.settings === "object" ? p.settings : {}) };
   d.games = p.games && typeof p.games === "object" ? p.games : {};
   for (const g of Object.values(d.games)) if (g && (typeof g.levels !== "object" || g.levels === null)) g.levels = {};
-  d.board = { ...defaults().board, ...(p.board && typeof p.board === "object" ? p.board : {}) };
-  if (!d.board.pages || typeof d.board.pages !== "object") d.board.pages = {};
-  // まえの かたち（ページが ひとつ：board.items）は、そのとき えらんでいた はいけいの ページに うつす
-  if (Array.isArray(d.board.items)) {
-    if (!d.board.pages[d.board.bg]) d.board.pages[d.board.bg] = { items: d.board.items };
-    delete d.board.items;
-  }
-  for (const pg of Object.values(d.board.pages)) if (!pg || !Array.isArray(pg.items)) pg.items = [];
+  d.board = normalizeBoard(p.board);
   return d;
+}
+
+export const BOARD_BGS = ["sky", "sea", "forest", "night"];
+export const BOARD_MAX_PAGES = 20;
+
+/**
+ * しーるちょうを いまの かたち（list・cur）に なおす。まえの かたち も ひきつぐ：
+ *   - { bg, pages: { sky: { items }, ... } }（はいけいごとに 1ページ）→ そら・うみ・もり・よる の 4ページ
+ *   - { bg, items }（ページが ひとつ）→ そのとき えらんでいた はいけいの ページへ
+ */
+function normalizeBoard(b) {
+  b = b && typeof b === "object" ? b : {};
+  const items = (x) => (x && Array.isArray(x.items) ? x.items : []);
+  let list, cur;
+  if (Array.isArray(b.list)) {
+    list = b.list.filter((pg) => pg && typeof pg === "object")
+      .map((pg) => ({ bg: BOARD_BGS.includes(pg.bg) ? pg.bg : "sky", items: items(pg) }));
+    cur = Number(b.cur) || 0;
+  } else {
+    const pages = b.pages && typeof b.pages === "object" ? { ...b.pages } : {};
+    const bg = BOARD_BGS.includes(b.bg) ? b.bg : "sky";
+    if (Array.isArray(b.items) && !pages[bg]) pages[bg] = { items: b.items };
+    list = BOARD_BGS.map((id) => ({ bg: id, items: items(pages[id]) }));
+    cur = BOARD_BGS.indexOf(bg);
+  }
+  if (!list.length) list = BOARD_BGS.map((id) => ({ bg: id, items: [] })); // はじめは そら・うみ・もり・よる の 4ページ
+  list = list.slice(0, BOARD_MAX_PAGES);
+  return { cur: Math.min(Math.max(0, Math.floor(cur)), list.length - 1), list };
 }
 
 function readStored() {

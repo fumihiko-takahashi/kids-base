@@ -174,7 +174,7 @@ export const STORIES = [
 ];
 
 /**
- * こころを よもう（ごしんねん）：A が ものを いれもの1 に いれて でかける → B が いれもの2 に うごかす → A は どこを さがす？
+ * どう おもうかな（ごしんねん）：A が ものを いれもの1 に いれて でかける → B が いれもの2 に うごかす → A は どこを さがす？
  * A は うごかした ところを みて いないので、いれもの1 を さがす。
  */
 const WHO = { bear: "くまさん", rabbit: "うさぎさん", cat: "ねこさん" };
@@ -211,7 +211,7 @@ export const BELIEFS = [
   ["rabbit", "bear", "ball", "jar", "box"],
 ];
 
-// ---------- こころを よもう：ほかの かたち（いつも「いれかえ」に ならない ように） ----------
+// ---------- どう おもうかな：ほかの かたち（いつも「いれかえ」に ならない ように） ----------
 const Q_MARK = (x = 40) => `<text x="${x}" y="22" font-size="14" font-weight="bold" fill="#9c36b5">？</text>`;
 /** クッキーの えが ついた はこ。open なら なかの もの（inside）が みえる */
 const cookieBox = (x, y, open = false, inside = null) =>
@@ -271,7 +271,7 @@ export function seeingStory(a, b, thing) {
   };
 }
 
-/** こころを よもう の もんだい：4つの かたちを 1つずつ（じゅんばんは ばらばら） */
+/** どう おもうかな の もんだい：4つの かたちを 1つずつ（じゅんばんは ばらばら） */
 export function beliefSet() {
   const two = () => shuffle(["bear", "rabbit", "cat"]).slice(0, 2);
   const [a1, b1] = two(), [a2, b2] = two(), [a3, b3] = two();

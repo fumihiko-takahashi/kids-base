@@ -29,6 +29,7 @@ body.theme-memory { --accent: #d6336c; }
 body.theme-words { --accent: #1971c2; }
 body.theme-look { --accent: #5c940d; }
 body.theme-story { --accent: #9c36b5; }
+body.theme-rhythm { --accent: #f76707; }
 body.theme-records { --accent: #f5a623; }
 
 * { box-sizing: border-box; }
