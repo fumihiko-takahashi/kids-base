@@ -530,7 +530,11 @@ iPhone はマナーモード（サイレントスイッチ）だと効果音が�
 - 効果音・音の問題は Web Audio、読み上げは speechSynthesis。どちらも iOS Safari では**タップの中で一度動かさないと**鳴らない。
 - `js/core/sound.js`：AudioContext は pointerup・touchend・click・keydown のたびに、動いていなければ `resume()` する（ゆびの pointerdown は iOS ではタップとみなされないので使わない）。最初に無音の音を1回鳴らす。裏から戻ったときも再開。音の問題（よく聞こう）も同じ `audioContext()` を使う。
 - iOS は本体の消音（マナー）スイッチがオンだと Web Audio が鳴らない。Safari 16.4+ では `navigator.audioSession.type = "playback"` でマナーモードでも鳴らす。それより古い iOS ではマナーモードを切ってもらう必要がある。
-- `js/core/speech.js`：最初のタップで音量0の短い読み上げを1回して、読み上げを使える状態にする。
+- `js/core/speech.js`：iOS（Chrome など他のブラウザも中身は Safari）では、ページを開いて最初の読み上げをタップの中で始めないと読まない。
+  - 読み上げが一度でも始まる（`onstart`）までは、まだ始まっていない最後の読み上げを覚えておき、タップ（touchend・click・keydown）のたびにタップの中で読み直す。覚えているものが無ければ音量0の短い読み上げで準備だけする。
+  - iOS では `u.voice` を指定しない（声の一覧に入っていない声があり、選ぶと無音になる）。`lang` だけ決めて OS に任せる。
+  - 読んでいないときは `cancel()` を呼ばない。
+  - iOS の読み上げも、マナーモードで鳴らないことがある。
 
 ### アプリとして入れる（PWA）
 - `manifest.webmanifest`（`display: standalone`）で、ホーム画面から開くとアドレスバーなしの全画面になる。
