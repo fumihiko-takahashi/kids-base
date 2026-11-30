@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f76707">
-  <title>リズム | キッズベース</title>
+  <title>リズムと 音楽{おんがく} | キッズベース</title>
   <link rel="icon" href="../../icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../../icon-180.png">
   <link rel="manifest" href="../../manifest.webmanifest">
@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="../../css/base.css">
   <link rel="stylesheet" href="../../css/game.css">
   <style>
+    .bar h1 { font-size: clamp(16px, 5.2vw, 21px); }
     .play { gap: 10px; }
     .stage { display: flex; flex-direction: column; align-items: center; gap: 12px; }
     /* きく ボタン */
@@ -51,12 +52,29 @@
     .metro i { width: 26px; height: 26px; border-radius: 50%; background: #ffe8cc; transition: background .08s, transform .08s; }
     .metro i.now { background: var(--accent); transform: scale(1.25); }
     .metro i.ok { box-shadow: 0 0 0 4px #b2f2bb; }
+    /* ベル：ならして いる あいだも みえる（おせない だけ）。なって いる ベルは ゆれる */
+    .lpic { display: grid; place-items: center; width: 80px; height: 80px; margin: auto; }
+    .lpic svg { display: block; width: 100%; height: 100%; }
+    .choices.two { grid-template-columns: 1fr 1fr; }
+    .choices .animal { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 18px; font-weight: 800; }
+    .choices.bells.hidden { visibility: visible; pointer-events: none; }
+    .choices.bells.hidden .choice { opacity: .85; }
+    .choice.ringing { animation: ring .16s infinite alternate; box-shadow: 0 0 0 5px #ffe066; }
+    @keyframes ring { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+    /* おんがくを つくろう */
+    .compose { display: grid; grid-template-columns: 34px repeat(6, minmax(0, 1fr)); gap: 5px; width: min(100%, 380px); }
+    .compose .vlabel { display: grid; place-items: center; font-size: 18px; font-weight: 800; border-radius: 10px; background: color-mix(in srgb, var(--c) 35%, #fff); }
+    .compose .cell { aspect-ratio: 1; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--c) 45%, #fff); padding: 0; }
+    .compose .cell.on { background: var(--c); box-shadow: inset 0 -4px 0 rgba(0,0,0,.15); }
+    .compose .cell.now { outline: 3px solid var(--accent); outline-offset: 1px; }
+    .compose .cell.on.now { transform: scale(1.1); }
+    .compose-tools { display: flex; gap: 10px; justify-content: center; }
   </style>
 </head>
 <body class="theme-rhythm">
   <header class="bar">
     <a id="back" class="btn-icon" href="../../index.html" aria-label="もどる">←</a>
-    <h1>リズム</h1>
+    <h1>リズムと 音楽{おんがく}</h1>
     <div class="star-count"><span class="s">★</span><span id="star-count">0</span></div>
   </header>
   <main id="app"></main>

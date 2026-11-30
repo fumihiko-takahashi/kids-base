@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#5c940d">
-  <title>よく 見{み}よう・よく 聞{き}こう | キッズベース</title>
+  <title>よく 見{み}よう | キッズベース</title>
   <link rel="icon" href="../../icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../../icon-180.png">
   <link rel="manifest" href="../../manifest.webmanifest">
@@ -33,7 +33,7 @@
     .choices.pics .choice { min-height: 104px; padding: 8px; }
     /* かくれんぼ：たくさんの え */
     /* えが おおい ときは したに とめない（うえの「これ」「上の 絵」が かくれない ように） */
-    .dock:has(.choices.find), .dock:has(.choices.spot) { position: static; background: none; box-shadow: none; }
+    .dock:has(.choices.find), .dock:has(.choices.spot), .dock:has(.choices.ends) { position: static; background: none; box-shadow: none; }
     .choices.find { gap: 6px; }
     .choices.find.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 280px); margin: 0 auto; }
     .choices.find.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -55,25 +55,34 @@
     .peek .tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
     .peek .tiles i { background: #ced4da; border: 2px solid #adb5bd; transition: opacity .5s, transform .5s; }
     .peek .tiles i.off { opacity: 0; transform: scale(.4); }
-    /* おと */
-    .listen { width: 120px; height: 120px; border-radius: 50%; background: #e9fac8; box-shadow: 0 6px 0 #a9e34b; font-size: 54px; display: grid; place-items: center; }
-    .listen:active { transform: translateY(3px); box-shadow: 0 3px 0 #a9e34b; }
-    .listen.on { animation: pulse .5s infinite alternate; }
-    @keyframes pulse { to { transform: scale(1.08); background: #d8f5a2; } }
-    .listen-note { font-size: 15px; font-weight: 800; color: var(--ink-soft); }
-    .choices .animal { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 18px; font-weight: 800; }
-    .choices .animal .lpic { width: 80px; height: 80px; }
-    /* ベル：ならして いる あいだも みえる（おせない だけ）。なって いる ベルは ゆれる */
-    .choices.bells.hidden { visibility: visible; pointer-events: none; }
-    .choices.bells.hidden .choice { opacity: .85; }
-    .choice.ringing { animation: ring .16s infinite alternate; box-shadow: 0 0 0 5px #ffe066; }
-    @keyframes ring { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+    /* せんを たどろう */
+    .trace { width: min(100%, 320px); display: flex; flex-direction: column; gap: 0; padding: 8px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); }
+    .trace-row { display: grid; grid-template-columns: repeat(var(--n), 1fr); justify-items: center; }
+    .trace-row span { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px; }
+    .trace-row .lpic { width: 46px; height: 46px; }
+    .trace-row .tok { width: 44px; height: 44px; }
+    .trace-row span.start { background: #fff3bf; box-shadow: 0 0 0 4px #ffd43b; animation: glow 1s infinite alternate; }
+    @keyframes glow { to { box-shadow: 0 0 0 7px #ffe066; } }
+    .trace-lines svg { display: block; width: 100%; height: 190px; }
+    .choices.ends { width: min(100%, 320px); margin: 0 auto; gap: 6px; padding: 0 8px 8px; }
+    .choices.ends.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .choices.ends.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .choices.ends .choice { min-height: 0; aspect-ratio: 1; padding: 6px; }
+    .trace-lines path { fill: none; stroke: #868e96; stroke-width: 5; stroke-linecap: round; }
+    .trace-lines path.hint { stroke: #ffa94d; stroke-dasharray: 2 10; }
+    .trace-lines path.hit { stroke: var(--accent); stroke-width: 7; stroke-dasharray: none; }
+    /* かさなった かたち */
+    .overlap { width: 220px; height: 220px; padding: 10px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); }
+    .overlap svg { width: 100%; height: 100%; display: block; }
+    .overlap g, .tok .ol { fill: none; stroke: #343a40; stroke-width: 2.4; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+    .tok .ol { stroke-width: 3; }
+    .overlap g.hit { stroke: var(--accent); stroke-width: 5; fill: rgba(92, 148, 13, .15); }
   </style>
 </head>
 <body class="theme-look">
   <header class="bar">
     <a id="back" class="btn-icon" href="../../index.html" aria-label="もどる">←</a>
-    <h1>よく 見{み}よう・よく 聞{き}こう</h1>
+    <h1>よく 見{み}よう</h1>
     <div class="star-count"><span class="s">★</span><span id="star-count">0</span></div>
   </header>
   <main id="app"></main>

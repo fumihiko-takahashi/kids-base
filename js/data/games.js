@@ -65,6 +65,7 @@ export const GAMES = [
       { id: "6", name: "回{まわ}すと どれ？", desc: "頭{あたま}の 中{なか}で 回{まわ}して 同{おな}じ 形{かたち}を さがそう", skills: S(["spatial.mental_rotation"], ["perception.visual_discrimination", "executive.working_memory", "spatial.symmetry"]) },
       { id: "7", name: "上{うえ}から 見{み}ると？", desc: "真上{まうえ}から 見{み}た 形{かたち}は どれ？", skills: S(["spatial.perspective"], ["spatial.occlusion", "spatial.relations"]) },
       { id: "8", name: "同{おな}じ 形{かたち}を つくろう", desc: "マスを 押{お}して キューブを 積{つ}もう", skills: S(["spatial.construction", "spatial.visualization"], ["spatial.relations", "spatial.perspective", "executive.self_monitoring"]) },
+      { id: "9", name: "かがみの 形{かたち}", desc: "おりかえすと どんな 形{かたち}？", skills: S(["spatial.symmetry"], ["perception.visual_discrimination", "spatial.relations"]) },
     ],
   },
   {
@@ -166,6 +167,7 @@ export const GAMES = [
       { id: "5", name: "なかまはずれ", desc: "1つだけ ちがうのは どれ？", skills: S(["reasoning.classification"], ["perception.feature_extraction", "executive.flexibility"]) },
       { id: "6", name: "同{おな}じ へんか", desc: "上{うえ}と 同{おな}じ ように かわると？", skills: S(["reasoning.analogy"], ["perception.feature_extraction"]) },
       { id: "7", name: "ちがう もので 同{おな}じ きまり", desc: "色{いろ}の きまりと 同{おな}じ 形{かたち}の ならび", skills: S(["reasoning.abstraction", "reasoning.pattern"], ["reasoning.analogy"]) },
+      { id: "9", name: "だれの いえ？", desc: "ヒントから かんがえよう", skills: S(["reasoning.deduction"], ["executive.working_memory", "language.listening_comprehension"]) },
       { id: "8", name: "きまりを つくろう", desc: "自分{じぶん}で くりかえしを つくる", skills: S(["creativity_inquiry.construction", "reasoning.pattern"], ["creativity_inquiry.self_directed", "creativity_inquiry.trial_error"]) },
     ],
   },
@@ -234,7 +236,7 @@ export const GAMES = [
       { id: "3", name: "どうして かな？", desc: "りゆうを 考{かんが}えよう", skills: S(["reasoning.causal", "language.narrative"], ["language.listening_comprehension"]) },
       { id: "4", name: "つぎは どうなる？", desc: "おはなしの つづきを えらぼう", skills: S(["reasoning.causal", "language.narrative"], ["creativity_inquiry.hypothesis"]) },
       // id "5"（どんな きもち？：きもちを あてる）は ほうしんに より けした。id は つかいまわさない
-      { id: "6", name: "こころを よもう", desc: "みて いなかったら どう 思{おも}う？", skills: S(["social_emotional.theory_of_mind", "social_emotional.perspective"], ["language.narrative", "executive.working_memory"]) },
+      { id: "6", name: "どう 思{おも}うかな？", desc: "見{み}て いなかったら どう 思{おも}う？", skills: S(["social_emotional.theory_of_mind", "social_emotional.perspective"], ["language.narrative", "executive.working_memory"]) },
       { id: "7", name: "おはなしを つくろう", desc: "絵{え}を えらんで じぶんの おはなし", skills: S(["language.expression", "creativity_inquiry.construction"], ["language.narrative", "creativity_inquiry.self_directed"]) },
     ],
   },
@@ -243,8 +245,8 @@ export const GAMES = [
 /** トップ画面に「じゅんびちゅう」として出すもの（記録はない） */
 GAMES.push({
   id: "look",
-  name: "よく 見{み}よう・よく 聞{き}こう",
-  sub: "さがす・くらべる・きく",
+  name: "よく 見{み}よう",
+  sub: "さがす・くらべる・たどる",
   emoji: "svg:look",
   color: "#74b816",
   path: "games/look/index.html",
@@ -254,25 +256,29 @@ GAMES.push({
     { id: "3", name: "どこが ちがう？", desc: "2つの 絵{え}を くらべよう", skills: S(["perception.visual_discrimination", "executive.selective_attention"], ["perception.visual_search", "memory.visual"]) },
     { id: "4", name: "かげは どれ？", desc: "かたちだけで わかるかな", skills: S(["perception.feature_extraction", "perception.figure_ground"], ["perception.visual_discrimination"]) },
     { id: "5", name: "なにが かくれてる？", desc: "すこしずつ 見{み}えて くるよ", skills: S(["perception.visual_closure"], ["reasoning.induction", "executive.inhibition"]) },
-    // id "6"（たかい おと・ひくい おと：1つの おとで きいていた）は くらべない と きまらないので けした。id は つかいまわさない
-    { id: "8", name: "どっちが たかい おと？", desc: "2つの ベルの おとを くらべよう", skills: S(["perception.auditory_discrimination"], ["executive.selective_attention", "memory.auditory"]) },
-    // id "7"（おなじ リズム）は ゲーム「リズム」の レベル 2 に うつした。id は つかいまわさない
+    // id "6"（たかい おと・ひくい おと：1つの おとで きいていた）は くらべない と きまらないので けした。
+    // id "8"（どっちが たかい おと？）と id "7"（おなじ リズム）は ゲーム「リズムと 音楽」に うつした。id は つかいまわさない
+    { id: "9", name: "せんを たどろう", desc: "からまった せんの さきは どこ？", skills: S(["perception.visual_tracking"], ["executive.selective_attention", "executive.sustained_attention"]) },
+    { id: "10", name: "かさなった かたち", desc: "かさなりの 中{なか}に ある かたちは？", skills: S(["perception.figure_ground", "perception.feature_extraction"], ["perception.visual_discrimination", "spatial.shape_constancy"]) },
   ],
 });
 
 GAMES.push({
   id: "rhythm",
-  name: "リズム",
-  sub: "きく・かぞえる・たたく",
+  name: "リズムと 音楽{おんがく}",
+  sub: "きく・たたく・つくる",
   emoji: "svg:rhythm",
   color: "#f76707",
   path: "games/rhythm/index.html",
   levels: [
     { id: "1", name: "いくつ なった？", desc: "てを たたく おとを かぞえよう", skills: S(["numerical.counting", "memory.auditory"], ["executive.sustained_attention", "perception.auditory_discrimination"]) },
     { id: "2", name: "おなじ リズム", desc: "聞{き}こえた リズムは どれ？", skills: S(["perception.auditory_discrimination", "memory.auditory"], ["reasoning.pattern", "executive.sustained_attention"]) },
+    // id "6" は もとの「よく 見よう」の id "8"（ほしは ひきつがれない）
+    { id: "6", name: "どっちが たかい おと？", desc: "2つの ベルの おとを くらべよう", skills: S(["perception.auditory_discrimination"], ["executive.selective_attention", "memory.auditory"]) },
     { id: "3", name: "まねっこ たいこ", desc: "きいた リズムを たたこう", skills: S(["memory.auditory", "memory.sequential"], ["sensorimotor.motor_planning", "perception.auditory_discrimination"]) },
     { id: "4", name: "よんで たたこう", desc: "● の しるしを みて たたこう", skills: S(["reasoning.abstraction", "sensorimotor.motor_planning"], ["reasoning.pattern", "sensorimotor.eye_hand"]) },
     { id: "5", name: "おとに あわせて", desc: "カッ カッ に あわせて たたこう", skills: S(["sensorimotor.motor_planning", "executive.sustained_attention"], ["perception.auditory_discrimination", "executive.inhibition"]) },
+    { id: "7", name: "おんがくを つくろう", desc: "たいこと ベルで じぶんの きょく", skills: S(["creativity_inquiry.divergent", "creativity_inquiry.construction"], ["creativity_inquiry.self_directed", "reasoning.pattern"]) },
   ],
 });
 

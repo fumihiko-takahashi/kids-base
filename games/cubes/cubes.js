@@ -364,6 +364,42 @@ function buildQuestion(i) {
   };
 }
 
+// ---------- 9 かがみの かたち（せんたいしょう）----------
+// ひだりはんぶんの もようを まんなかの せんで おりかえすと、みぎは どうなる？
+// こたえ：かがみに うつした もよう。まちがい：そのまま うつした もよう（おりかえして いない）・1ます ちがう もよう。
+const MIRROR_COLOR = "#8b7cf6";
+const halfHTML = (cells, cls = "") => `<span class="half ${cls}" style="--c:${cells[0].length}">${cells.map((row) => row.map((v) => `<i class="${v ? "on" : ""}"></i>`).join("")).join("")}</span>`;
+const flip = (cells) => cells.map((row) => [...row].reverse());
+const cellsKey = (cells) => cells.map((r) => r.map(Number).join("")).join("/");
+function mirrorQuestion(i) {
+  const rows = i < 2 ? 3 : 4, cols = i < 2 ? 2 : 3;
+  let left;
+  // おりかえすと かわる もよう（どの だんも ひだりと みぎが おなじ では ない）で、ぬりが すくなすぎない もの
+  do left = Array.from({ length: rows }, () => Array.from({ length: cols }, () => Math.random() < 0.5));
+  while (cellsKey(left) === cellsKey(flip(left)) || left.flat().filter(Boolean).length < rows || left.some((r) => r.every(Boolean)));
+  const right = flip(left);
+  const copy = left.map((r) => [...r]);
+  let odd;
+  do { odd = right.map((r) => [...r]); const y = randInt(0, rows - 1), x = randInt(0, cols - 1); odd[y][x] = !odd[y][x]; }
+  while ([cellsKey(right), cellsKey(copy)].includes(cellsKey(odd)));
+  const opts = shuffle([right, copy, odd]);
+  let fig = null;
+  return {
+    key: cellsKey(left),
+    speech: i === 0 ? "まんなかの せんに かがみを おくと、みぎがわは どう みえるかな？" : "かがみに うつすと どう なる？",
+    prompt: `かがみに うつすと どう なる？<span class="hint">まんなかの せんで おりかえすと ぴったり かさなるよ</span>`,
+    choiceClass: "mirrors",
+    choices: opts.map((c) => ({ value: cellsKey(c), label: halfHTML(c) })),
+    answer: cellsKey(right),
+    correctSpeech: "せんで おりかえすと ぴったり だね",
+    render(stage) {
+      fig = el("div", { class: "mirror", style: `--mc:${MIRROR_COLOR}` }, `${halfHTML(left)}<b class="line"></b>${halfHTML(left.map((r) => r.map(() => false)), "q")}`);
+      stage.append(fig);
+    },
+    onCorrect() { if (fig) fig.querySelector(".half.q").outerHTML = halfHTML(right, "fill"); },
+  };
+}
+
 runGame("cubes", {
   "1": { questionCount: 5, makeQuestions: make(() => stack({ w: 2, d: 2, maxH: 2, min: 2, max: 4 }, 1), TURN) },
   "2": { questionCount: 5, makeQuestions: make(() => stack({ w: 3, d: 2, maxH: 2, min: 4, max: 6 }, 2), "後{うし}ろや 下{した}にも あるかな？") },
@@ -372,5 +408,6 @@ runGame("cubes", {
   "5": { questionCount: 5, makeQuestions: make(bigMountain, "かくれた キューブが いっぱい！ 回{まわ}して 見{み}てね") },
   "6": { questionCount: 5, makeQuestions: (n) => Array.from({ length: n }, (_, i) => rotationQuestion(i < 2 ? { min: 4, max: 4 } : { min: 4, max: 5 })) },
   "7": { questionCount: 5, makeQuestions: (n) => Array.from({ length: n }, (_, i) => topViewQuestion(i < 2 ? { min: 4, max: 5 } : { min: 5, max: 7 })) },
+  "9": { questionCount: 5, makeQuestions: (n) => { const out = []; for (let g = 0; out.length < n && g < 200; g++) { const q = mirrorQuestion(out.length); if (!out.some((o) => o.key === q.key)) out.push(q); } return out; } },
   "8": { questionCount: 5, makeQuestions: (n) => { const out = []; for (let g = 0; out.length < n && g < 200; g++) { const q = buildQuestion(out.length); if (!out.some((o) => sameShape(heightsToList(JSON.parse(o.goal)), heightsToList(JSON.parse(q.goal))))) out.push(q); } return out; } },
 });

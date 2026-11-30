@@ -145,7 +145,7 @@ function nextQ(story) {
   return q;
 }
 
-// ---------- 6. こころを よもう（ごしんねん） ----------
+// ---------- 6. どう おもうかな（ごしんねん） ----------
 function beliefQ(st) {
   const b = st.belief;
   const q = {

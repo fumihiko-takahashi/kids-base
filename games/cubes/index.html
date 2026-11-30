@@ -69,6 +69,19 @@
       width: 34px; height: 34px; border-radius: 7px; display: grid; place-items: center;
       border: 2px solid rgba(70,50,30,0.55); font-size: 18px; font-weight: 800; animation: pop 0.3s;
     }
+    /* かがみの かたち */
+    .mirror { display: flex; align-items: stretch; gap: 0; padding: 12px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); }
+    .half { display: grid; grid-template-columns: repeat(var(--c), 34px); grid-auto-rows: 34px; gap: 3px; }
+    .half i { border-radius: 6px; background: #f1f3f5; }
+    .half i.on { background: var(--mc, #8b7cf6); box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); }
+    .mirror .line { width: 0; margin: -6px 8px; border-left: 4px dashed #868e96; }
+    .mirror .half.q i { background: none; border: 2px dashed #ced4da; }
+    .mirror .half.fill i.on { animation: pop .35s; }
+    .choices.mirrors { grid-template-columns: repeat(3, 1fr); }
+    .choices.mirrors .choice { padding: 8px 4px; }
+    .choices.mirrors .half { grid-template-columns: repeat(var(--c), 20px); grid-auto-rows: 20px; gap: 2px; margin: auto; }
+    .choices.mirrors .half i.on { background: #8b7cf6; }
+    @keyframes pop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
   </style>
 </head>
 <body class="theme-cubes">

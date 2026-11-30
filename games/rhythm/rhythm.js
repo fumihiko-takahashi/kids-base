@@ -1,12 +1,14 @@
-// リズム（おとを きく・かぞえる・おぼえて たたく・きごうを よむ・あわせる）
+// リズムと おんがく（おとを きく・かぞえる・くらべる・おぼえて たたく・きごうを よむ・あわせる・つくる）
 // 1 いくつ なった？：てを たたく おとを かぞえる（かず）
 // 2 おなじ リズム：きこえた リズムを ● の しるしから えらぶ（もとは「よく 見よう・よく 聞こう」の レベル 7）
 // 3 まねっこ たいこ：きいた リズムを おぼえて、たいこで おなじように たたく
 // 4 よんで たたこう：● の しるしを みて、たいこで たたく（きごう → うごき）
 // 5 おとに あわせて：いっていの はやさで なる おとに あわせて たたく
+// 6 どっちが たかい おと？：2つの ベルの おとの たかさを くらべる（もとは「よく 見よう」の レベル 8）
+// 7 おんがくを つくろう：たいこと ベルを ならべて じぶんの きょくを つくる（こたえ なし）
 // おとは Web Audio で つくる（おとの ファイルは つかわない）。おとの もんだいなので こうかおんの せっていに かかわらず ならす。
 import { runGame } from "../../js/core/game.js";
-import { speechDone } from "../../js/core/speech.js";
+import { speechDone, speak as speechSay } from "../../js/core/speech.js";
 import { audioContext } from "../../js/core/sound.js";
 import { el, pick, shuffle, randInt, later } from "../../js/core/util.js";
 
@@ -53,6 +55,18 @@ function noise(a, t, dur, freq, vol) {
   src.buffer = buf; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 0.8; g.gain.value = vol;
   src.connect(f).connect(g).connect(a.destination);
   src.start(t);
+}
+/** のびる おと（ベル・メロディ）：たちあがって のびて きえる */
+function tone(a, t, freq, dur, { type = "triangle", vol = 0.3 } = {}) {
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+  g.gain.setValueAtTime(vol, t + Math.max(0.03, dur - 0.08));
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(a.destination);
+  o.start(t); o.stop(t + dur + 0.05);
 }
 /** てを たたく ような みじかい おと */
 function clap(a, t) { noise(a, t, 0.09, 1500, 0.9); note(a, t, 900, 0.06, { type: "triangle", vol: 0.2 }); }
@@ -152,6 +166,48 @@ function sameRhythmQ(i) {
     choiceClass: "list",
     choices: set.map((r) => ({ value: rKey(r), label: beatsHTML(r) })),
     answer: rKey(ans),
+    ...soundQuestion(play),
+  };
+}
+
+// ---------- 6 どっちが たかい おと？（もとは「よく 見よう」の id 8） ----------
+// おとの たかさは くらべて きまる もの なので、1つの おとだけ きいて「たかい？ ひくい？」とは きかない。
+// あかい ベル → あおい ベル の じゅんに おなじ ねいろで ならし、たかい ほうを えらぶ。ならして いる ベルは ゆれる。
+// はじめは たかさの ちがいが おおきく（2オクターブ）、だんだん ちいさく（1オクターブ → 5ど）。
+const bellSVG = (fill, dark) => `<svg viewBox="0 0 64 64" aria-hidden="true">
+  <path d="M32 8 C20 8 15 18 15 30 L15 40 L9 48 L55 48 L49 40 L49 30 C49 18 44 8 32 8 Z" fill="${fill}" stroke="${dark}" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="32" cy="7" r="4" fill="${dark}"/><circle cx="32" cy="52" r="5" fill="${dark}"/>
+  <path d="M23 20 Q25 15 30 14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>`;
+const BELLS = [
+  { value: "red", word: "あかい ベル", label: `<span class="animal bell"><span class="lpic">${bellSVG("#ff8787", "#c92a2a")}</span>あか</span>` },
+  { value: "blue", word: "あおい ベル", label: `<span class="animal bell"><span class="lpic">${bellSVG("#74c0fc", "#1864ab")}</span>あお</span>` },
+];
+function pitchCompareQ(i, order) {
+  const firstHigh = order[i]; // あか（さき）が たかいか
+  const ratio = i < 2 ? 4 : i < 4 ? 2 : 1.5;
+  const low = pick([196, 220, 247, 262]), high = low * ratio;
+  const freqs = firstHigh ? [high, low] : [low, high];
+  const GAP = 1.3, LEN = 0.8;
+  const ring = (k, on) => { const b = document.querySelectorAll(".choices.bells .choice")[k]; if (b) b.classList.toggle("ringing", on); };
+  const play = (a, t) => {
+    freqs.forEach((f, k) => {
+      // ひくい おとは ちいさく きこえやすいので すこし おおきく
+      tone(a, t + k * GAP, f, LEN, { type: "triangle", vol: f < 400 ? 0.45 : 0.28 });
+      later(() => ring(k, true), (t - a.currentTime + k * GAP) * 1000);
+      later(() => ring(k, false), (t - a.currentTime + k * GAP + LEN) * 1000);
+    });
+    return GAP + LEN;
+  };
+  const answer = firstHigh ? "red" : "blue";
+  return {
+    key: `${i}${firstHigh}`,
+    speech: i === 0 ? "あかい ベルと あおい ベルが じゅんばんに なるよ。たかい おとが したのは どっち？" : "たかい おとは どっち？",
+    prompt: "たかい おとは どっち？",
+    deferChoices: true,
+    choiceClass: "two bells",
+    choices: BELLS.map((b) => ({ value: b.value, label: b.label })),
+    answer,
+    correctSpeech: `${BELLS.find((b) => b.value === answer).word}の ほうが たかい おと だったね`,
     ...soundQuestion(play),
   };
 }
@@ -334,11 +390,83 @@ function beatQ(i, interval) {
   };
 }
 
+// ---------- 7 おんがくを つくろう（こたえ なし） ----------
+// ベル 3つ（ド・ミ・ソ）と たいこ の 4だん × 6ます。ますを おすと おとが でて しるしが つく。▶ で 2かい くりかえして きく。
+// 4つ いじょう おとを ならべた きょくを 2つ（ちがう もの）きいたら おわり。
+const STEPS = 6, STEP_SEC = 0.42;
+const VOICES = [
+  { id: "so", label: "ソ", color: "#4dabf7", play: (a, t) => tone(a, t, 392, 0.38, { vol: 0.28 }) },
+  { id: "mi", label: "ミ", color: "#69db7c", play: (a, t) => tone(a, t, 329.6, 0.38, { vol: 0.3 }) },
+  { id: "do", label: "ド", color: "#ffd43b", play: (a, t) => tone(a, t, 261.6, 0.38, { vol: 0.34 }) },
+  { id: "drum", label: "🥁", color: "#ff8787", play: (a, t) => drum(a, t) },
+];
+function makeCompose({ stage, promptText, speakBtn, feedback }, done) {
+  promptText.innerHTML = `じぶんの きょくを つくろう！<span class="hint">ますを おして、▶ で きいてね</span>`;
+  const intro = "ますを おすと おとが ならぶよ。すきに ならべて、さいごに さんかくの ボタンで きいて みてね";
+  speechSay(intro);
+  speakBtn.onclick = () => speechSay(intro);
+  const on = VOICES.map(() => Array(STEPS).fill(false));
+  const grid = el("div", { class: "compose" });
+  const cells = [];
+  VOICES.forEach((v, r) => {
+    grid.append(el("span", { class: "vlabel", style: `--c:${v.color}`, "data-raw": "" }, v.label));
+    cells[r] = [];
+    for (let c = 0; c < STEPS; c++) {
+      const b = el("button", { class: "cell", style: `--c:${v.color}`, "aria-label": `${v.label} ${c + 1}` }, "");
+      b.addEventListener("click", () => {
+        on[r][c] = !on[r][c];
+        b.classList.toggle("on", on[r][c]);
+        const a = audio();
+        if (on[r][c] && a) v.play(a, a.currentTime + 0.01);
+      });
+      cells[r][c] = b;
+      grid.append(b);
+    }
+  });
+  const playBtn = el("button", { class: "btn", style: "min-height:56px" }, "▶ きく");
+  const clearBtn = el("button", { class: "btn sub", style: "min-height:56px" }, "けす");
+  const tools = el("div", { class: "compose-tools" });
+  tools.append(playBtn, clearBtn);
+  stage.append(grid, tools);
+  const made = new Set();
+  let playing = false;
+  playBtn.addEventListener("click", () => {
+    const a = audio();
+    if (playing) return;
+    const count = on.flat().filter(Boolean).length;
+    if (!count) { speechSay("さきに ますを おして おとを ならべてね"); return; }
+    playing = true; playBtn.disabled = true;
+    const t0 = (a ? a.currentTime : 0) + 0.1;
+    for (let rep = 0; rep < 2; rep++) for (let c = 0; c < STEPS; c++) {
+      const t = t0 + (rep * STEPS + c) * STEP_SEC;
+      VOICES.forEach((v, r) => { if (on[r][c] && a) v.play(a, t); });
+      later(() => { cells.forEach((row) => row.forEach((b, j) => b.classList.toggle("now", j === c))); }, (t - t0 + 0.1) * 1000);
+    }
+    later(() => {
+      playing = false; playBtn.disabled = false;
+      cells.forEach((row) => row.forEach((b) => b.classList.remove("now")));
+      const key = on.map((row) => row.map(Number).join("")).join("/");
+      if (count >= 4 && !made.has(key)) {
+        made.add(key);
+        feedback.className = "feedback good";
+        if (made.size >= 2) { feedback.textContent = "きょくが 2つ できたね！"; speechSay("すてきな きょくが 2つ できたね！"); later(done, 1500); }
+        else { feedback.textContent = "すてきな きょく！ ちがう きょくも つくって みよう"; speechSay("すてきな きょく！ こんどは ちがう きょくも つくって みよう"); }
+      } else if (count < 4) {
+        feedback.className = "feedback"; feedback.textContent = "おとを 4つ いじょう ならべて みよう";
+      }
+    }, (2 * STEPS * STEP_SEC + 0.3) * 1000);
+  });
+  clearBtn.addEventListener("click", () => { on.forEach((row) => row.fill(false)); cells.flat().forEach((b) => b.classList.remove("on")); });
+}
+
 runGame("rhythm", {
   "1": { questionCount: 6, makeQuestions: many((i) => countQ(i)) },
   "2": { questionCount: 5, makeQuestions: many((i) => sameRhythmQ(i)) },
   "3": { questionCount: 5, makeQuestions: many((i) => echoQ(i)) },
   "4": { questionCount: 5, makeQuestions: many((i) => readQ(i)) },
   // だんだん はやく（0.8 → 0.6 びょう ごと）
+  // あか・あお の どちらが たかいかは はんぶんずつ（ぜんぶ おなじ こたえ に ならない ように）
+  "6": { questionCount: 6, makeQuestions: (n) => { const order = shuffle(Array.from({ length: n }, (_, k) => k % 2 === 0)); return Array.from({ length: n }, (_, i) => pitchCompareQ(i, order)); } },
+  "7": { explore: makeCompose, exploreDone: "きょくを 2つ つくれたね！" },
   "5": { questionCount: 4, makeQuestions: (n) => Array.from({ length: n }, (_, i) => beatQ(i, [0.8, 0.72, 0.66, 0.6][i] || 0.6)) },
 });
