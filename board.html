@@ -42,7 +42,7 @@
     .add-dlg .bg-choice .board { width: 100%; max-height: none; border-width: 3px; }
     .add-dlg .bg-choice:active { transform: scale(.96); }
     .add-dlg .cancel { display: block; margin: 14px auto 0; }
-    .page-del { font-size: 15px; padding: 8px 14px; border-radius: 999px; background: #ffe1e1; font-weight: 800; margin-left: 8px; }
+    .page-del { font-size: 17px; min-height: 48px; padding: 8px 18px; border-radius: 999px; background: #ffe1e1; font-weight: 800; margin-left: 8px; }
 
     .board {
       position: relative; width: 100%; max-width: 480px; margin: 0 auto;
@@ -240,7 +240,8 @@
         hintEl.textContent = "ゲームで 遊{あそ}んで シールを 集{あつ}めよう！";
         return;
       }
-      const left = STICKERS.slice(0, have).map((s, i) => i).filter((i) => !placed.has(i));
+      // あたらしく もらった シールが さきに くる ように（いちばん おくに かくれない）
+      const left = STICKERS.slice(0, have).map((s, i) => i).filter((i) => !placed.has(i)).reverse();
       title.textContent = left.length ? `はれる シール（${left.length}枚{まい}）` : "はれる シール";
       if (!left.length) {
         trayEl.innerHTML = `<div class="tray-empty">全部{ぜんぶ} はったよ！ ほかの ページに はりたい ときは、はがしてから はってね</div>`;

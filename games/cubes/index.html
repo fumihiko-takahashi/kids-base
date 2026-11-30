@@ -77,10 +77,13 @@
     .mirror .line { width: 0; margin: -6px 8px; border-left: 4px dashed #868e96; }
     .mirror .half.q i { background: none; border: 2px dashed #ced4da; }
     .mirror .half.fill i.on { animation: pop .35s; }
-    .choices.mirrors { grid-template-columns: repeat(3, 1fr); }
-    .choices.mirrors .choice { padding: 8px 4px; }
-    .choices.mirrors .half { grid-template-columns: repeat(var(--c), 20px); grid-auto-rows: 20px; gap: 2px; margin: auto; }
-    .choices.mirrors .half i.on { background: #8b7cf6; }
+    .dock:has(.choices.mirrors) { position: static; background: none; box-shadow: none; } /* うえの おてほんが かくれない ように */
+    .choices.mirrors .choice { padding: 6px; min-height: 0; }
+    .choices.mirrors .whole { display: flex; justify-content: center; align-items: stretch; }
+    .choices.mirrors .half { grid-template-columns: repeat(var(--c), 17px); grid-auto-rows: 17px; gap: 2px; }
+    .choices.mirrors .half i.on { background: #8b7cf6; box-shadow: none; }
+    .choices.mirrors .line { width: 0; margin: -3px 5px; border-left: 3px dashed #868e96; }
+    .mirror .half { grid-template-columns: repeat(var(--c), 28px); grid-auto-rows: 28px; }
     @keyframes pop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
   </style>
 </head>

@@ -72,6 +72,12 @@
     .compose .cell.now { outline: 3px solid var(--accent); outline-offset: 1px; }
     .compose .cell.on.now { transform: scale(1.1); }
     .compose-tools { display: flex; gap: 10px; justify-content: center; }
+    .cnum { display: block; font-size: 34px; line-height: 1.1; }
+    .cdots { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; max-width: 60px; margin: 2px auto 0; }
+    .cdots i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+    .start-audio { min-height: 64px; font-size: 24px; padding: 0 28px; }
+    /* えらぶ リストが 👂 ボタンに かさならない ように */
+    .dock:has(.choices.list) { position: static; background: none; box-shadow: none; }
   </style>
 </head>
 <body class="theme-rhythm">

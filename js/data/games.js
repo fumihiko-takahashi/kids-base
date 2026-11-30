@@ -65,7 +65,7 @@ export const GAMES = [
       { id: "6", name: "回{まわ}すと どれ？", desc: "頭{あたま}の 中{なか}で 回{まわ}して 同{おな}じ 形{かたち}を さがそう", skills: S(["spatial.mental_rotation"], ["perception.visual_discrimination", "executive.working_memory", "spatial.symmetry"]) },
       { id: "7", name: "上{うえ}から 見{み}ると？", desc: "真上{まうえ}から 見{み}た 形{かたち}は どれ？", skills: S(["spatial.perspective"], ["spatial.occlusion", "spatial.relations"]) },
       { id: "8", name: "同{おな}じ 形{かたち}を つくろう", desc: "マスを 押{お}して キューブを 積{つ}もう", skills: S(["spatial.construction", "spatial.visualization"], ["spatial.relations", "spatial.perspective", "executive.self_monitoring"]) },
-      { id: "9", name: "かがみの 形{かたち}", desc: "おりかえすと どんな 形{かたち}？", skills: S(["spatial.symmetry"], ["perception.visual_discrimination", "spatial.relations"]) },
+      { id: "9", name: "ぱたんと おると？", desc: "おって ぴったり かさなる 形{かたち}", skills: S(["spatial.symmetry"], ["perception.visual_discrimination", "spatial.visualization"]) },
     ],
   },
   {
@@ -242,7 +242,6 @@ export const GAMES = [
   },
 ];
 
-/** トップ画面に「じゅんびちゅう」として出すもの（記録はない） */
 GAMES.push({
   id: "look",
   name: "よく 見{み}よう",
@@ -258,7 +257,7 @@ GAMES.push({
     { id: "5", name: "なにが かくれてる？", desc: "すこしずつ 見{み}えて くるよ", skills: S(["perception.visual_closure"], ["reasoning.induction", "executive.inhibition"]) },
     // id "6"（たかい おと・ひくい おと：1つの おとで きいていた）は くらべない と きまらないので けした。
     // id "8"（どっちが たかい おと？）と id "7"（おなじ リズム）は ゲーム「リズムと 音楽」に うつした。id は つかいまわさない
-    { id: "9", name: "せんを たどろう", desc: "からまった せんの さきは どこ？", skills: S(["perception.visual_tracking"], ["executive.selective_attention", "executive.sustained_attention"]) },
+    { id: "9", name: "せんを たどろう", desc: "からまった せんの さきは どこ？", skills: S(["perception.visual_tracking"], ["executive.selective_attention", "perception.figure_ground"]) },
     { id: "10", name: "かさなった かたち", desc: "かさなりの 中{なか}に ある かたちは？", skills: S(["perception.figure_ground", "perception.feature_extraction"], ["perception.visual_discrimination", "spatial.shape_constancy"]) },
   ],
 });
@@ -271,13 +270,13 @@ GAMES.push({
   color: "#f76707",
   path: "games/rhythm/index.html",
   levels: [
-    { id: "1", name: "いくつ なった？", desc: "てを たたく おとを かぞえよう", skills: S(["numerical.counting", "memory.auditory"], ["executive.sustained_attention", "perception.auditory_discrimination"]) },
-    { id: "2", name: "おなじ リズム", desc: "聞{き}こえた リズムは どれ？", skills: S(["perception.auditory_discrimination", "memory.auditory"], ["reasoning.pattern", "executive.sustained_attention"]) },
-    // id "6" は もとの「よく 見よう」の id "8"（ほしは ひきつがれない）
+    // id "6" は もとの「よく 見よう」の id "8"（ほしは ひきつがれない）。いちばん やさしい 2たく なので さいしょ
     { id: "6", name: "どっちが たかい おと？", desc: "2つの ベルの おとを くらべよう", skills: S(["perception.auditory_discrimination"], ["executive.selective_attention", "memory.auditory"]) },
+    { id: "1", name: "いくつ なった？", desc: "てを たたく おとを かぞえよう", skills: S(["numerical.counting", "executive.sustained_attention"], ["executive.working_memory", "perception.auditory_discrimination"]) },
+    { id: "2", name: "おなじ リズム", desc: "聞{き}こえた リズムは どれ？", skills: S(["perception.auditory_discrimination", "memory.auditory"], ["reasoning.pattern", "executive.sustained_attention"]) },
     { id: "3", name: "まねっこ たいこ", desc: "きいた リズムを たたこう", skills: S(["memory.auditory", "memory.sequential"], ["sensorimotor.motor_planning", "perception.auditory_discrimination"]) },
-    { id: "4", name: "よんで たたこう", desc: "● の しるしを みて たたこう", skills: S(["reasoning.abstraction", "sensorimotor.motor_planning"], ["reasoning.pattern", "sensorimotor.eye_hand"]) },
-    { id: "5", name: "おとに あわせて", desc: "カッ カッ に あわせて たたこう", skills: S(["sensorimotor.motor_planning", "executive.sustained_attention"], ["perception.auditory_discrimination", "executive.inhibition"]) },
+    { id: "4", name: "よんで たたこう", desc: "● の しるしを みて たたこう", skills: S(["sensorimotor.motor_planning", "reasoning.pattern"], ["reasoning.abstraction", "sensorimotor.eye_hand"]) },
+    { id: "5", name: "おとに あわせて", desc: "ピッ ピッ に あわせて たたこう", skills: S(["sensorimotor.motor_planning", "executive.sustained_attention"], ["perception.auditory_discrimination", "executive.inhibition"]) },
     { id: "8", name: "リズムを つくろう", desc: "ドン・タン・カッで じぶんの リズム", skills: S(["creativity_inquiry.construction", "creativity_inquiry.divergent"], ["reasoning.pattern", "perception.auditory_discrimination"]) },
     { id: "7", name: "おんがくを つくろう", desc: "たいこと ベルで じぶんの きょく", skills: S(["creativity_inquiry.divergent", "creativity_inquiry.construction"], ["creativity_inquiry.self_directed", "reasoning.pattern"]) },
   ],

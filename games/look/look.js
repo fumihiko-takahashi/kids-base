@@ -172,17 +172,30 @@ function peekQ() {
 // うえの え から からまった せんを たどって、したの どれに つくか。せんは ぜんぶ おなじ いろ（いろで わからない ように）。
 // とちゅうの まがりかどは だんごとに べつべつの ばしょ（2ほんの せんが ずっと かさなる ことは ない）。
 const TW = 300, TH = 240;
+const cubic = (p0, p1, p2, p3, t) => { const u = 1 - t; return [0, 1].map((k) => u * u * u * p0[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t * t * t * p3[k]); };
 function tracePaths(n) {
   const slot = (k) => (TW * (k + 0.5)) / n;
-  const end = shuffle([...Array(n).keys()]);
-  if (end.every((e, k) => e === k)) end.reverse(); // まっすぐ だけ には しない
-  const mid1 = shuffle([...Array(n).keys()]), mid2 = shuffle([...Array(n).keys()]);
-  const j = () => randInt(-14, 14);
-  return Array.from({ length: n }, (_, k) => {
-    const x0 = slot(k), w1 = slot(mid1[k]) + j(), w2 = slot(mid2[k]) + j(), x3 = slot(end[k]);
-    const d = `M${x0} 0 C${x0} ${TH * 0.14} ${w1} ${TH * 0.16} ${w1} ${TH / 3} S${w2} ${TH * 0.5} ${w2} ${(TH * 2) / 3} S${x3} ${TH * 0.86} ${x3} ${TH}`;
-    return { d, end: end[k] };
-  });
+  for (let tries = 0; ; tries++) {
+    const end = shuffle([...Array(n).keys()]);
+    if (end.every((e, k) => e === k)) end.reverse(); // まっすぐ だけ には しない
+    const mid1 = shuffle([...Array(n).keys()]), mid2 = shuffle([...Array(n).keys()]);
+    const j = () => randInt(-14, 14), dy = () => randInt(-16, 16);
+    const lines = Array.from({ length: n }, (_, k) => {
+      // まがりかどの たかさも せんごとに すこし ずらす（ぜんぶの せんが おなじ ところで まじわらない ように）
+      const y1 = TH / 3 + dy(), y2 = (TH * 2) / 3 + dy();
+      const x0 = slot(k), w1 = slot(mid1[k]) + j(), w2 = slot(mid2[k]) + j(), x3 = slot(end[k]);
+      const P = [[x0, 0], [x0, TH * 0.14], [w1, y1 - TH * 0.17], [w1, y1], [w1, 2 * y1 - (y1 - TH * 0.17)], [w2, y2 - TH * 0.16], [w2, y2], [w2, y2 + TH * 0.16], [x3, TH * 0.86], [x3, TH]];
+      const d = `M${P[0]} C${P[1]} ${P[2]} ${P[3]} C${P[4]} ${P[5]} ${P[6]} C${P[7]} ${P[8]} ${P[9]}`;
+      const pts = [];
+      for (let sgm = 0; sgm < 3; sgm++) for (let t = 0; t <= 1; t += 0.04) pts.push(cubic(P[sgm * 3], P[sgm * 3 + 1], P[sgm * 3 + 2], P[sgm * 3 + 3], t));
+      return { d, end: end[k], pts };
+    });
+    // 3ぼん いじょうが 1つの ところに あつまる（がめんで 10px いない）と どれを たどるか わからない → つくりなおす
+    const sy = 190 / TH; // がめんでの たかさの ちぢみ
+    const near = (a, b) => Math.hypot(a[0] - b[0], (a[1] - b[1]) * sy) < 10;
+    const crowded = lines.some((L, a) => L.pts.some((p) => lines.filter((M, b) => b !== a && M.pts.some((q) => near(p, q))).length >= 2));
+    if (!crowded || tries > 60) return lines;
+  }
 }
 function traceQ(i) {
   const n = i < 2 ? 3 : 4;
@@ -194,7 +207,7 @@ function traceQ(i) {
   let svg = null;
   return {
     key: `${i < 2 ? 0 : 1}:${tops[start]}`,
-    speech: i === 0 ? "ひかって いる えから せんを ゆびで たどってね。どこに つくかな？" : "ひかって いる えの せんは どこに つく？",
+    speech: i === 0 ? "ひかって いる えから せんを めで たどってね。どこに つくかな？" : "ひかって いる えの せんは どこに つく？",
     prompt: `せんを たどると どこに つく？`,
     choiceClass: `toks ends c${n}`, // せんの さきに ならぶ ボタン（せんの おわりと おなじ ならび）
     choices: bottoms.map((t, k) => ({ value: k, label: tokSVG(t) })),
@@ -221,16 +234,23 @@ const OUTLINE = {
   star: { name: "ほし", d: '<path d="M20 3 L24.7 14.6 L37 15.2 L27.4 23.1 L30.6 35.2 L20 28.3 L9.4 35.2 L12.6 23.1 L3 15.2 L15.3 14.6 Z"/>', turn: true },
   heart: { name: "ハート", d: '<path d="M20 35 C6 25 2 17 7 10 C11 5 18 6 20 12 C22 6 29 5 33 10 C38 17 34 25 20 35 Z"/>', turn: true },
   diamond: { name: "ひしがた", d: '<path d="M20 2 L35 20 L20 38 L5 20 Z"/>', turn: false },
-  moon: { name: "みかづき", d: '<path d="M26 4 A16 16 0 1 0 26 36 A12 12 0 1 1 26 4 Z"/>', turn: true },
+  moon: { name: "みかづき", d: '<path d="M26 4 A16 16 0 1 0 26 36 A20 20 0 0 1 26 4 Z"/>', turn: true }, // うちがわの ゆみの はんけいは げん（32）より おおきく（ちいさいと はんえんに なる）
+  cross: { name: "たす", d: '<path d="M15 4 H25 V15 H36 V25 H25 V36 H15 V25 H4 V15 H15 Z"/>', turn: false },
+  house: { name: "いえの かたち", d: '<path d="M20 3 L36 17 V36 H4 V17 Z"/>', turn: true },
 };
+const OUTLINE_ALIKE = [["circle", "moon"], ["square", "diamond"], ["square", "house"]];
 const outlineSVG = (id) => `<svg class="tok" viewBox="0 0 40 40" aria-hidden="true"><g class="ol">${OUTLINE[id].d}</g></svg>`;
 function overlapQ(i) {
   const n = i < 2 ? 3 : 4;
-  const ids = shuffle(Object.keys(OUTLINE));
+  // にて みえる くみあわせ（みかづきの そとがわは まると おなじ まる・まわした しかくは ひしがたに みえる）は
+  // おなじ もんだいに いれない（え の なかと せんたくしの どちらにも）
+  let ids, guard = 0;
+  do ids = shuffle(Object.keys(OUTLINE)).slice(0, n + 2);
+  while (OUTLINE_ALIKE.some(([a, b]) => ids.includes(a) && ids.includes(b)) && ++guard < 500);
   const inside = ids.slice(0, n), outside = ids.slice(n, n + 2);
   const answer = pick(inside);
   // まんなかの まわりに すこしずつ ずらして かさねる
-  const spots = shuffle([[-18, -16], [18, -14], [-14, 18], [16, 16], [0, 0]]).slice(0, n);
+  const spots = shuffle([[-15, -14], [15, -12], [-12, 15], [14, 14], [0, 0]]).slice(0, n);
   let fig = null;
   return {
     key: `${i < 2 ? 0 : 1}:${answer}:${inside.sort().join()}`,
@@ -242,8 +262,8 @@ function overlapQ(i) {
     correctSpeech: `${OUTLINE[answer].name}が あったね`,
     render(stage) {
       const body = inside.map((id, k) => {
-        const [dx, dy] = spots[k], rot = OUTLINE[id].turn && i >= 2 ? randInt(-30, 30) : 0;
-        return `<g data-id="${id}" transform="translate(${50 + dx} ${50 + dy}) rotate(${rot}) scale(1.45) translate(-20 -20)">${OUTLINE[id].d}</g>`;
+        const [dx, dy] = spots[k], rot = OUTLINE[id].turn && i >= 2 ? randInt(-15, 15) : 0; // わくから はみださない ように すこしだけ
+        return `<g data-id="${id}" transform="translate(${50 + dx} ${50 + dy}) rotate(${rot}) scale(1.3) translate(-20 -20)">${OUTLINE[id].d}</g>`;
       }).join("");
       fig = el("div", { class: "overlap" }, `<svg viewBox="0 0 100 100" aria-hidden="true">${body}</svg>`);
       stage.append(fig);

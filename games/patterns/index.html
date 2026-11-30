@@ -64,8 +64,16 @@
     .clue .who { width: 54px; height: 58px; }
     .clue .house { width: 56px; height: 52px; }
     .clue .arrow { font-size: 22px; font-weight: 800; color: var(--ink-soft); }
-    .clue b { font-size: 30px; width: 36px; text-align: center; color: #2f9e44; }
-    .clue.no b { color: #e03131; }
+    .clue .hx { position: relative; display: grid; place-items: center; }
+    .clue .hx b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 40px; line-height: 1; color: #2f9e44; text-shadow: 0 0 4px #fff, 0 0 4px #fff; }
+    .clue.no .hx svg { filter: grayscale(.85); opacity: .55; }
+    .clue.no .hx b { color: #495057; }
+    .row-homes { display: flex; justify-content: center; gap: 14px; }
+    .row-homes .home { display: flex; flex-direction: column; align-items: center; }
+    .row-homes .house { width: 50px; height: 46px; }
+    .row-homes .slot { width: 44px; height: 46px; border: 2px dashed #ced4da; border-radius: 10px; display: grid; place-items: center; }
+    .row-homes .slot.in { border-color: transparent; animation: pop .35s; }
+    .row-homes .slot .who { width: 44px; height: 46px; }
     .clue.ask { background: #fff9db; border: 3px dashed var(--accent); }
     .clue .qm { width: 56px; text-align: center; font-size: 36px; font-weight: 800; color: var(--accent); }
     .choices.houses { grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); }

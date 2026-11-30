@@ -36,6 +36,35 @@ function afterSpeech(fn, wait, alive) {
 
 // ---------- おと ----------
 const audio = audioContext;
+// おとは みんな この「バス」を とおす。もんだいを ぬけた とき（もどる・つぎの もんだい）に hush() で
+// まだ なって いない よやくずみの おとも ぜんぶ けす（Web Audio に よやくした おとは タイマーを とめても なる）。
+let bus = null;
+function out(a) {
+  if (!bus || bus.context !== a) { bus = a.createGain(); bus.connect(a.destination); }
+  return bus;
+}
+function hush() {
+  if (!bus) return;
+  try { bus.gain.setValueAtTime(0, bus.context.currentTime); bus.disconnect(); } catch {}
+  bus = null;
+}
+/**
+ * おとが まだ だせない とき（ページを ひらいて まだ いちども さわって いない：おすすめの リンクから きた とき など）は
+ * おおきな「はじめる」ボタンを だし、おして おとが でる ように なってから go() する。
+ */
+function whenAudioReady(stage, go) {
+  const a = audio();
+  if (!a || a.state === "running") { go(); return () => {}; }
+  const b = el("button", { class: "btn start-audio", "data-raw": "" }, "▶ はじめる");
+  let gone = false;
+  b.addEventListener("click", () => {
+    const start = () => { if (gone) return; gone = true; b.remove(); go(); };
+    a.resume().then(start, start);
+    later(start, 600); // resume が おわらない たんまつでも すすむ
+  });
+  stage.prepend(b);
+  return () => { gone = true; };
+}
 
 function note(a, t, freq, dur, { type = "sine", vol = 0.3, slide = 0 } = {}) {
   const o = a.createOscillator(), g = a.createGain();
@@ -45,7 +74,7 @@ function note(a, t, freq, dur, { type = "sine", vol = 0.3, slide = 0 } = {}) {
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(a.destination);
+  o.connect(g).connect(out(a));
   o.start(t); o.stop(t + dur + 0.05);
 }
 function noise(a, t, dur, freq, vol) {
@@ -54,7 +83,7 @@ function noise(a, t, dur, freq, vol) {
   for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
   const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
   src.buffer = buf; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 0.8; g.gain.value = vol;
-  src.connect(f).connect(g).connect(a.destination);
+  src.connect(f).connect(g).connect(out(a));
   src.start(t);
 }
 /** のびる おと（ベル・メロディ）：たちあがって のびて きえる */
@@ -66,7 +95,7 @@ function tone(a, t, freq, dur, { type = "triangle", vol = 0.3 } = {}) {
   g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
   g.gain.setValueAtTime(vol, t + Math.max(0.03, dur - 0.08));
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(a.destination);
+  o.connect(g).connect(out(a));
   o.start(t); o.stop(t + dur + 0.05);
 }
 /** てを たたく ような みじかい おと */
@@ -123,8 +152,8 @@ function soundQuestion(play) {
       btn.addEventListener("click", run);
       stage.append(btn, el("div", { class: "listen-note" }, "おすと もう 一度{いちど} 聞{き}けるよ"));
       firstDone = ctx.ready;
-      later(() => afterSpeech(run, 400, () => alive), 60);
-      return () => { alive = false; }; // もどる ぼたんで ぬけたら ならさない
+      const stopGate = whenAudioReady(stage, () => later(() => afterSpeech(run, 400, () => alive), 60));
+      return () => { alive = false; stopGate(); hush(); }; // もどる・つぎの もんだい：よやくずみの おとも けす
     },
     replay: () => later(() => afterSpeech(run, 300, () => alive), 60),
   };
@@ -132,16 +161,19 @@ function soundQuestion(play) {
 
 // ---------- 1 いくつ なった？ ----------
 function countQ(i) {
-  const n = i < 2 ? randInt(2, 3) : i < 4 ? randInt(3, 5) : randInt(4, 6);
-  const gap = i < 4 ? 0.55 : 0.42;
+  // こえに だして かぞえられる はやさ（3〜4さいは 1びょうに 1かい くらい）。おおい かずは あとの もんだい だけ
+  const n = i < 2 ? randInt(2, 3) : i < 4 ? randInt(3, 4) : randInt(4, 6);
+  const gap = i < 2 ? 0.8 : 0.7;
   const play = (a, t) => { for (let k = 0; k < n; k++) clap(a, t + k * gap); return (n - 1) * gap + 0.2; };
   const near = shuffle([n - 1, n + 1, n + 2, n - 2].filter((x) => x >= 1 && x <= 7)).slice(0, 2);
   const nums = [n, ...near].sort((x, y) => x - y);
+  // すうじが よめなくても えらべる ように、すうじの したに その かずの ● を ならべる
+  const dots = (x) => `<span class="cdots">${"<i></i>".repeat(x)}</span>`;
   return {
     key: `${i < 2 ? 0 : i < 4 ? 1 : 2}:${n}`,
     speech: i === 0 ? "てを たたく おとが するよ。なんかい なったか かぞえてね" : "なんかい なったかな？",
     prompt: "なんかい なった？",
-    choices: nums.map((x) => ({ value: x, label: `<b style="font-size:34px">${x}</b>` })),
+    choices: nums.map((x) => ({ value: x, label: `<b class="cnum">${x}</b>${dots(x)}` })),
     answer: n,
     correctSpeech: `${n}かい だったね`,
     ...soundQuestion(play),
@@ -161,7 +193,7 @@ function sameRhythmQ(i) {
   const ans = pick(set);
   const play = (a, t) => { const ts = rTimes(ans); ts.forEach((x) => clap(a, t + x)); return ts.at(-1) + 0.2; };
   return {
-    key: `${i}:${rKey(ans)}:${set.map(rKey).sort().join("/")}`,
+    key: `${i < 2 ? 0 : i < 4 ? 1 : 2}:${rKey(ans)}:${set.map(rKey).sort().join("/")}`, // おなじ もんだいは 2かい ださない
     speech: "よく 聞{き}いてね。おなじ リズムは どれ？",
     prompt: "おなじ リズムは どれ？",
     choiceClass: "list",
@@ -258,7 +290,7 @@ function drumQ(r, { listen, first, key }) {
     prompt: listen ? "おなじ ように たたこう" : "この リズムで たたこう",
     choices: [],
     answer: "ok",
-    wrongSpeech: (v) => (v === "count" ? "たたいた かずが ちがったよ。" : "まの とりかたが ちがったよ。") + (listen ? "もう いちど きいてね" : "おてほんを きいてね"),
+    wrongSpeech: (v) => (v === "count" ? "たたいた かずが ちがったよ。" : "まつ ところが ちがったよ。") + (listen ? "もう いちど きいてね" : "おてほんを きいてね"),
     render(stage, ctx) {
       alive = true;
       const isAlive = () => alive;
@@ -276,11 +308,15 @@ function drumQ(r, { listen, first, key }) {
         idle = setTimeout(finish, taps.length >= r.length ? 700 : 2200);
       });
       const replayBtn = el("button", { class: "btn sub", style: "min-height:48px" }, listen ? "👂 もう 一度{いちど} きく" : "👂 おてほん");
+      // よんで たたこう：しるしを よむ もんだい なので、おてほんは 1かい まちがえて から（きいて まねすれば とける ように しない）
+      if (!listen) replayBtn.hidden = true;
       if (sign) stage.append(sign);
       stage.append(label, d.btn, replayBtn);
 
+      let solved = false;
       const myTurn = () => {
-        if (!alive) return;
+        if (!alive || solved || playing) return;
+        clearTimeout(idle);
         taps = []; mine = true;
         dots().forEach((e) => e.classList.remove("lit"));
         label.textContent = "どうぞ！"; label.className = "turn-label go";
@@ -290,7 +326,7 @@ function drumQ(r, { listen, first, key }) {
       let playing = false;
       const demo = (then) => {
         const a = audio();
-        if (playing || !alive) return;
+        if (playing || !alive || solved) return;
         playing = true; mine = false; clearTimeout(idle);
         d.enable(false);
         label.textContent = "きいてね"; label.className = "turn-label";
@@ -307,14 +343,14 @@ function drumQ(r, { listen, first, key }) {
         mine = false; clearTimeout(idle); d.enable(false);
         const v = judgeTaps(taps, r);
         label.textContent = ""; label.className = "turn-label";
-        if (!ctx.answer(v)) {
-          // まちがえたら おてほんを きいて もう いちど
-          later(() => afterSpeech(() => demo(myTurn), 300, isAlive), 60);
-        }
+        if (ctx.answer(v)) { solved = true; replayBtn.disabled = true; return; }
+        // まちがえたら おてほんを きいて もう いちど
+        replayBtn.hidden = false;
+        later(() => afterSpeech(() => demo(myTurn), 300, isAlive), 60);
       }
-      replayBtn.addEventListener("click", () => demo(myTurn));
-      later(() => afterSpeech(() => (listen ? demo(myTurn) : myTurn()), listen ? 400 : 100, isAlive), 60);
-      return () => { alive = false; clearTimeout(idle); };
+      replayBtn.addEventListener("click", () => { if (!solved) demo(myTurn); });
+      const stopGate = whenAudioReady(stage, () => later(() => afterSpeech(() => (listen ? demo(myTurn) : myTurn()), listen ? 400 : 100, isAlive), 60));
+      return () => { alive = false; clearTimeout(idle); stopGate(); hush(); };
     },
   };
 }
@@ -322,7 +358,7 @@ function echoQ(i) {
   // さいしょは ぜんぶ おなじ ま、だんだん ながい ま が はいる
   const pool = i < 2 ? RHYTHMS.filter((r) => evenR(r) && r.length <= 3) : i < 4 ? RHYTHMS.filter((r) => r.length === 3 && !evenR(r)) : RHYTHMS.filter((r) => r.length === 4 && !evenR(r));
   const r = pick(pool);
-  return drumQ(r, { listen: true, first: i === 0, key: `${i < 2 ? 0 : i}:${rKey(r)}` });
+  return drumQ(r, { listen: true, first: i === 0, key: `${i < 2 ? 0 : i < 4 ? 1 : 2}:${rKey(r)}` });
 }
 function readQ(i) {
   const pool = i < 1 ? RHYTHMS.filter((r) => evenR(r) && r.length <= 3) : i < 3 ? RHYTHMS.filter((r) => r.length === 3 && !evenR(r)) : RHYTHMS.filter((r) => r.length === 4 && !evenR(r));
@@ -337,11 +373,11 @@ const BEATS = 8;
  * 3つめ からの 6つの おとの うち 4つ いじょう あえば 〇（さいしょの 2つは きいて あわせる ための もの）。
  * たたいて から おとが でるまでの おくれは たんまつで ちがうので、ずれの まんなか を ひいてから くらべる。
  */
-function beatQ(i, interval) {
+function beatQ(i, interval, blind = false) {
   let alive = false;
   return {
     key: `${i}`,
-    speech: i === 0 ? "カッ カッ と なる おとに あわせて、たいこを たたいてね" : "おとに あわせて たたこう",
+    speech: i === 0 ? "ピッ ピッ と なる おとに あわせて、たいこを たたいてね" : blind && i === 2 ? "こんどは とちゅうで ひかりが きえるよ。おとを よく きいて たたいてね" : "おとに あわせて たたこう",
     prompt: "おとに あわせて たたこう",
     choices: [],
     answer: "ok",
@@ -363,7 +399,9 @@ function beatQ(i, interval) {
         beats = Array.from({ length: BEATS }, (_, k) => t0 + k * interval);
         beats.forEach((t, k) => {
           if (a) tick(a, t, k % 4 === 0);
-          later(() => { if (!alive) return; lamps.forEach((e, j) => e.classList.toggle("now", j === k)); }, 300 + k * interval * 1000);
+          // blind：3つめ からは ひからない（おとだけで あわせる。むずかしく する ときは はやさ では なく これで）
+          if (!blind || k < 2) later(() => { if (!alive) return; lamps.forEach((e, j) => e.classList.toggle("now", j === k)); }, 300 + k * interval * 1000);
+          else later(() => { if (alive) lamps.forEach((e) => e.classList.remove("now")); }, 300 + k * interval * 1000);
         });
         label.textContent = "いっしょに たたいてね"; label.className = "turn-label go";
         on = true; d.enable(true);
@@ -373,20 +411,22 @@ function beatQ(i, interval) {
         if (!alive) return;
         on = false; d.enable(false);
         lamps.forEach((e) => e.classList.remove("now"));
-        const tol = Math.min(0.2, interval * 0.3);
+        const tol = Math.min(0.15, interval * 0.22);
         const near = (t) => beats.reduce((b, x, k) => (Math.abs(t - x) < Math.abs(t - beats[b]) ? k : b), 0);
-        const offs = taps.filter((t) => near(t) >= 2).map((t) => t - beats[near(t)]).sort((x, y) => x - y);
+        const judged = taps.filter((t) => near(t) >= 2); // 3つめ からの おとに むけて たたいた もの
+        const offs = judged.map((t) => t - beats[near(t)]).sort((x, y) => x - y);
         const mid = offs.length ? offs[Math.floor(offs.length / 2)] : 0;
-        const shift = Math.max(-0.12, Math.min(0.25, mid)); // おくれ（たんまつ・こども）を すこし ゆるす
+        const shift = Math.max(-0.05, Math.min(0.15, mid)); // おくれ（たんまつ・こども）を すこし ゆるす
         const hit = new Set();
-        for (const t of taps) { const k = near(t); if (k >= 2 && Math.abs(t - beats[k] - shift) <= tol) hit.add(k); }
-        hit.forEach((k) => lamps[k].classList.add("ok"));
-        const v = hit.size >= 4 && taps.length <= BEATS + 3 ? "ok" : taps.length > BEATS + 3 ? "many" : "few";
+        for (const t of judged) { const k = near(t); if (Math.abs(t - beats[k] - shift) <= tol) hit.add(k); }
+        // じぶんの はやさで たたきつづけたり、でたらめに たくさん たたいたり しても 〇に ならない ように：
+        // あった かずが 4つ いじょう、たたいた かずは 8かい まで、たたいた うちの 6わり いじょうが あって いる
+        const v = hit.size >= 4 && judged.length <= 8 && hit.size / Math.max(1, judged.length) >= 0.6 ? "ok" : judged.length > 8 ? "many" : "few";
         label.textContent = ""; label.className = "turn-label";
         if (!ctx.answer(v)) later(() => afterSpeech(start, 500, isAlive), 60);
       }
-      later(() => afterSpeech(start, 300, isAlive), 60);
-      return () => { alive = false; };
+      const stopGate = whenAudioReady(stage, () => later(() => afterSpeech(start, 300, isAlive), 60));
+      return () => { alive = false; stopGate(); hush(); };
     },
   };
 }
@@ -429,10 +469,11 @@ const makeComposer = ({ voices, steps, stepSec, cls, words, wrap = 0 }) => ({ st
   const cells = VOICES.map(() => []);
   for (let from = 0; from < STEPS; from += per) VOICES.forEach((v, r) => {
     if (from && !r) grid.append(el("i", { class: "sep" })); // 1ぎょうめ と 2ぎょうめ の あいだ（つづけて ならす）
-    grid.append(el("span", { class: "vlabel", style: `--c:${v.color}`, "data-raw": "" }, v.label));
+    grid.append(el("span", { class: "vlabel", style: `--c:${v.color}` }, v.label));
     for (let c = from; c < from + per; c++) {
       const b = el("button", { class: "cell", style: `--c:${v.color}`, "aria-label": `${v.label} ${c + 1}` }, "");
       b.addEventListener("click", () => {
+        if (playing) return; // きいて いる あいだは かえない
         on[r][c] = !on[r][c];
         b.classList.toggle("on", on[r][c]);
         const a = audio();
@@ -446,7 +487,7 @@ const makeComposer = ({ voices, steps, stepSec, cls, words, wrap = 0 }) => ({ st
   const clearBtn = el("button", { class: "btn sub", style: "min-height:56px" }, "けす");
   const tools = el("div", { class: "compose-tools" });
   tools.append(playBtn, clearBtn);
-  stage.append(grid, tools);
+  stage.append(tools, grid); // ▶ は うえ（ちいさい がめんでも スクロール しないで おせる）
   const made = new Set();
   let playing = false;
   playBtn.addEventListener("click", () => {
@@ -454,7 +495,11 @@ const makeComposer = ({ voices, steps, stepSec, cls, words, wrap = 0 }) => ({ st
     if (playing) return;
     const count = on.flat().filter(Boolean).length;
     if (!count) { speechSay("さきに ますを おして おとを ならべてね"); return; }
-    playing = true; playBtn.disabled = true;
+    playing = true; playBtn.disabled = true; clearBtn.disabled = true;
+    const key = on.map((row) => row.map(Number).join("")).join("/"); // ならしはじめ の きょく（とちゅうで かえても かわらない）
+    // がめんを はなれたら（もどる）よやくずみの おとを けす
+    const watch = () => { if (!playing) return; if (!grid.isConnected) { hush(); playing = false; return; } later(watch, 200); };
+    later(watch, 200);
     const t0 = (a ? a.currentTime : 0) + 0.1;
     for (let rep = 0; rep < 2; rep++) for (let c = 0; c < STEPS; c++) {
       const t = t0 + (rep * STEPS + c) * STEP_SEC;
@@ -462,9 +507,9 @@ const makeComposer = ({ voices, steps, stepSec, cls, words, wrap = 0 }) => ({ st
       later(() => { cells.forEach((row) => row.forEach((b, j) => b.classList.toggle("now", j === c))); }, (t - t0 + 0.1) * 1000);
     }
     later(() => {
-      playing = false; playBtn.disabled = false;
+      if (!playing) return;
+      playing = false; playBtn.disabled = false; clearBtn.disabled = false;
       cells.forEach((row) => row.forEach((b) => b.classList.remove("now")));
-      const key = on.map((row) => row.map(Number).join("")).join("/");
       if (count >= 4 && !made.has(key)) {
         made.add(key);
         feedback.className = "feedback good";
@@ -475,7 +520,7 @@ const makeComposer = ({ voices, steps, stepSec, cls, words, wrap = 0 }) => ({ st
       }
     }, (2 * STEPS * STEP_SEC + 0.3) * 1000);
   });
-  clearBtn.addEventListener("click", () => { on.forEach((row) => row.fill(false)); cells.flat().forEach((b) => b.classList.remove("on")); });
+  clearBtn.addEventListener("click", () => { if (playing) return; on.forEach((row) => row.fill(false)); cells.flat().forEach((b) => b.classList.remove("on")); });
 };
 const makeCompose = makeComposer({
   voices: MELODY, steps: 6, stepSec: 0.42, cls: "melody",
@@ -504,5 +549,7 @@ runGame("rhythm", {
   "6": { questionCount: 6, makeQuestions: (n) => { const order = shuffle(Array.from({ length: n }, (_, k) => k % 2 === 0)); return Array.from({ length: n }, (_, i) => pitchCompareQ(i, order)); } },
   "7": { explore: makeCompose, exploreDone: "きょくを 2つ つくれたね！" },
   "8": { explore: makeBeat, exploreDone: "リズムを 2つ つくれたね！" },
-  "5": { questionCount: 4, makeQuestions: (n) => Array.from({ length: n }, (_, i) => beatQ(i, [0.8, 0.72, 0.66, 0.6][i] || 0.6)) },
+  // こどもが しぜんに たたく はやさ（0.5〜0.6びょう）に ちかい ほうが あわせやすい。おそすぎる はやさ（0.8びょう）は つかわない。
+  // むずかしく する ときは、とちゅうから ひかりを けして おとだけで あわせる
+  "5": { questionCount: 4, makeQuestions: (n) => Array.from({ length: n }, (_, i) => beatQ(i, [0.6, 0.55, 0.6, 0.5][i] || 0.55, i >= 2)) },
 });

@@ -364,8 +364,8 @@ function buildQuestion(i) {
   };
 }
 
-// ---------- 9 かがみの かたち（せんたいしょう）----------
-// ひだりはんぶんの もようを まんなかの せんで おりかえすと、みぎは どうなる？
+// ---------- 9 ぱたんと おると？（せんたいしょう）----------
+// はんぶんの もようを まんなかの せんで おりがみの ように おると、ぴったり かさなる のは どれ？（ことばでは ひだり・みぎ を いわない）
 // こたえ：かがみに うつした もよう。まちがい：そのまま うつした もよう（おりかえして いない）・1ます ちがう もよう。
 const MIRROR_COLOR = "#8b7cf6";
 const halfHTML = (cells, cls = "") => `<span class="half ${cls}" style="--c:${cells[0].length}">${cells.map((row) => row.map((v) => `<i class="${v ? "on" : ""}"></i>`).join("")).join("")}</span>`;
@@ -386,12 +386,13 @@ function mirrorQuestion(i) {
   let fig = null;
   return {
     key: cellsKey(left),
-    speech: i === 0 ? "まんなかの せんに かがみを おくと、みぎがわは どう みえるかな？" : "かがみに うつすと どう なる？",
-    prompt: `かがみに うつすと どう なる？<span class="hint">まんなかの せんで おりかえすと ぴったり かさなるよ</span>`,
-    choiceClass: "mirrors",
-    choices: opts.map((c) => ({ value: cellsKey(c), label: halfHTML(c) })),
+    speech: i === 0 ? "おりがみを まんなかの せんで ぱたんと おるよ。ぴったり かさなる のは どれかな？" : "せんで ぱたんと おると ぴったり かさなる のは どれ？",
+    prompt: `ぱたんと おると ぴったり かさなる のは どれ？<span class="hint">点線{てんせん}で おって みよう</span>`,
+    choiceClass: "list mirrors",
+    // せんたくしは ひだりはんぶん ＋ こうほ の ぜんたいの かたち（はんぶんだけを あたまの なかで うらがえさなくて よい）
+    choices: opts.map((c) => ({ value: cellsKey(c), label: `<span class="whole">${halfHTML(left)}<b class="line"></b>${halfHTML(c)}</span>` })),
     answer: cellsKey(right),
-    correctSpeech: "せんで おりかえすと ぴったり だね",
+    correctSpeech: "ぱたんと おると ぴったり だね",
     render(stage) {
       fig = el("div", { class: "mirror", style: `--mc:${MIRROR_COLOR}` }, `${halfHTML(left)}<b class="line"></b>${halfHTML(left.map((r) => r.map(() => false)), "q")}`);
       stage.append(fig);
