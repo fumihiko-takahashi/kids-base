@@ -278,6 +278,7 @@ GAMES.push({
     { id: "3", name: "まねっこ たいこ", desc: "きいた リズムを たたこう", skills: S(["memory.auditory", "memory.sequential"], ["sensorimotor.motor_planning", "perception.auditory_discrimination"]) },
     { id: "4", name: "よんで たたこう", desc: "● の しるしを みて たたこう", skills: S(["reasoning.abstraction", "sensorimotor.motor_planning"], ["reasoning.pattern", "sensorimotor.eye_hand"]) },
     { id: "5", name: "おとに あわせて", desc: "カッ カッ に あわせて たたこう", skills: S(["sensorimotor.motor_planning", "executive.sustained_attention"], ["perception.auditory_discrimination", "executive.inhibition"]) },
+    { id: "8", name: "リズムを つくろう", desc: "ドン・タン・カッで じぶんの リズム", skills: S(["creativity_inquiry.construction", "creativity_inquiry.divergent"], ["reasoning.pattern", "perception.auditory_discrimination"]) },
     { id: "7", name: "おんがくを つくろう", desc: "たいこと ベルで じぶんの きょく", skills: S(["creativity_inquiry.divergent", "creativity_inquiry.construction"], ["creativity_inquiry.self_directed", "reasoning.pattern"]) },
   ],
 });
