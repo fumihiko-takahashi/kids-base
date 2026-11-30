@@ -75,8 +75,9 @@ function signalTrial({ mode, first }) {
 }
 
 function carSVG() {
-  return `<svg viewBox="0 0 60 34" aria-hidden="true"><path d="M4 22 Q4 16 10 15 L17 14 L23 6 Q25 4 28 4 L40 4 Q44 4 46 7 L51 14 Q57 15 57 21 L57 25 Q57 28 54 28 L7 28 Q4 28 4 25Z" fill="#3b82f6"/>
-    <path d="M20 14 L25 8 L32 8 L32 14Z M35 8 L41 8 L46 14 L35 14Z" fill="#d6f0ff"/><circle cx="16" cy="28" r="5" fill="#333"/><circle cx="45" cy="28" r="5" fill="#333"/></svg>`;
+  // すすむ むき（みぎ）に まえを むける：ながい ボンネットと ライトが みぎ
+  return `<svg viewBox="0 0 60 34" aria-hidden="true"><g transform="translate(61 0) scale(-1 1)"><path d="M4 22 Q4 16 10 15 L17 14 L23 6 Q25 4 28 4 L40 4 Q44 4 46 7 L51 14 Q57 15 57 21 L57 25 Q57 28 54 28 L7 28 Q4 28 4 25Z" fill="#3b82f6"/>
+    <path d="M20 14 L25 8 L32 8 L32 14Z M35 8 L41 8 L46 14 L35 14Z" fill="#d6f0ff"/><circle cx="16" cy="28" r="5" fill="#333"/><circle cx="45" cy="28" r="5" fill="#333"/><circle cx="7" cy="19.5" r="2.2" fill="#ffd43b"/></g></svg>`;
 }
 
 // ---------- わけよう（いろ／かたち） ----------
