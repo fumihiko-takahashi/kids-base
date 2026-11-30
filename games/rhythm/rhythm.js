@@ -1,0 +1,344 @@
+// リズム（おとを きく・かぞえる・おぼえて たたく・きごうを よむ・あわせる）
+// 1 いくつ なった？：てを たたく おとを かぞえる（かず）
+// 2 おなじ リズム：きこえた リズムを ● の しるしから えらぶ（もとは「よく 見よう・よく 聞こう」の レベル 7）
+// 3 まねっこ たいこ：きいた リズムを おぼえて、たいこで おなじように たたく
+// 4 よんで たたこう：● の しるしを みて、たいこで たたく（きごう → うごき）
+// 5 おとに あわせて：いっていの はやさで なる おとに あわせて たたく
+// おとは Web Audio で つくる（おとの ファイルは つかわない）。おとの もんだいなので こうかおんの せっていに かかわらず ならす。
+import { runGame } from "../../js/core/game.js";
+import { speechDone } from "../../js/core/speech.js";
+import { audioContext } from "../../js/core/sound.js";
+import { el, pick, shuffle, randInt, later } from "../../js/core/util.js";
+
+const sampleN = (arr, n) => shuffle(arr).slice(0, n);
+/** れべるの なかで おなじ もんだいが つづかない ように つくる */
+const many = (fn) => (n) => {
+  const out = [];
+  for (let g = 0; out.length < n && g < 300; g++) {
+    const q = fn(out.length);
+    if (out.some((o) => o.key === q.key)) continue;
+    out.push(q);
+  }
+  return out;
+};
+/** いまの よみあげが ほんとうに おわってから fn（とちゅうで べつの よみあげが はじまったら、それを まつ） */
+function afterSpeech(fn, wait, alive) {
+  const p = speechDone();
+  p.then(() => {
+    if (!alive()) return;
+    if (speechDone() !== p) return afterSpeech(fn, wait, alive);
+    later(() => alive() && fn(), wait);
+  });
+}
+
+// ---------- おと ----------
+const audio = audioContext;
+
+function note(a, t, freq, dur, { type = "sine", vol = 0.3, slide = 0 } = {}) {
+  const o = a.createOscillator(), g = a.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(a.destination);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function noise(a, t, dur, freq, vol) {
+  const len = Math.floor(a.sampleRate * dur);
+  const buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  src.buffer = buf; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = 0.8; g.gain.value = vol;
+  src.connect(f).connect(g).connect(a.destination);
+  src.start(t);
+}
+/** てを たたく ような みじかい おと */
+function clap(a, t) { noise(a, t, 0.09, 1500, 0.9); note(a, t, 900, 0.06, { type: "triangle", vol: 0.2 }); }
+/** たいこの おと（ドン） */
+function drum(a, t) { note(a, t, 170, 0.28, { vol: 0.7, slide: 0.45 }); noise(a, t, 0.05, 700, 0.35); }
+/** はやさの めやすの おと（カッ） */
+function tick(a, t, strong) { note(a, t, strong ? 1320 : 1050, 0.05, { type: "triangle", vol: 0.28 }); }
+
+// ---------- リズム ----------
+// うつ ばしょ（0,1,2…）。となりは みじかい ま、1つ とばすと ながい ま
+const RHYTHMS = [[0, 1], [0, 1, 2], [0, 1, 2, 3], [0, 1, 3], [0, 2, 3], [0, 2, 4], [0, 1, 3, 4], [0, 2, 3, 4], [0, 1, 2, 4]];
+const SHORT = 0.3, LONG = 0.8;
+const rKey = (r) => r.join("");
+/** ●●● と ● ● ● は はやさが ちがう だけで おなじ リズムに きこえる（ぜんぶ おなじ ま） */
+const evenR = (r) => r.every((x, k) => !k || x - r[k - 1] === r[1] - r[0]);
+/** ならす じこく（0 から、びょう） */
+const rTimes = (r) => { let at = 0; return r.map((x, k) => (k ? (at += x - r[k - 1] > 1 ? LONG : SHORT) : 0)); };
+const beatsHTML = (r, cls = "") => `<span class="beats ${cls}" aria-hidden="true">${r.map((x, k) => (k ? `<b class="${x - r[k - 1] > 1 ? "gap" : ""}"></b>` : "") + "<i></i>").join("")}</span>`;
+
+/**
+ * たたいた じこく が リズム r と おなじか。
+ * はやさは とわない。ながい ま と みじかい ま の ならびが おなじなら 〇（こどもの たたく はやさは ばらつくので ゆるめ）。
+ * かえりち："ok" ／ "count"（かずが ちがう）／ "gap"（まの とりかたが ちがう）
+ */
+function judgeTaps(times, r) {
+  if (times.length !== r.length) return "count";
+  if (r.length < 2) return "ok";
+  const g = times.slice(1).map((t, k) => t - times[k]);
+  const mn = Math.min(...g), mx = Math.max(...g);
+  if (evenR(r)) return mx <= Math.max(mn * 2.2, mn + 0.25) ? "ok" : "gap";
+  const long = r.slice(1).map((x, k) => x - r[k] > 1);
+  const L = g.filter((_, k) => long[k]), S = g.filter((_, k) => !long[k]);
+  return Math.min(...L) > Math.max(...S) * 1.35 ? "ok" : "gap";
+}
+
+// ---------- おとの もんだい（きいて えらぶ）----------
+/** よみあげの あとに おとを ならす。👂 で もう いちど。ならしおわったら せんたくしを だす */
+function soundQuestion(play) {
+  let btn = null, busy = false, firstDone = null, alive = false;
+  const run = () => {
+    if (busy || !alive) return;
+    const a = audio();
+    busy = true;
+    if (btn) btn.classList.add("on");
+    const sec = a ? play(a, a.currentTime + 0.05) : 1;
+    later(() => { busy = false; if (btn) btn.classList.remove("on"); if (firstDone) { firstDone(); firstDone = null; } }, sec * 1000 + 250);
+  };
+  return {
+    deferChoices: true,
+    render(stage, ctx) {
+      alive = true;
+      btn = el("button", { class: "listen", "aria-label": "もう いちど きく", "data-raw": "" }, "👂");
+      btn.addEventListener("click", run);
+      stage.append(btn, el("div", { class: "listen-note" }, "おすと もう 一度{いちど} 聞{き}けるよ"));
+      firstDone = ctx.ready;
+      later(() => afterSpeech(run, 400, () => alive), 60);
+      return () => { alive = false; }; // もどる ぼたんで ぬけたら ならさない
+    },
+    replay: () => later(() => afterSpeech(run, 300, () => alive), 60),
+  };
+}
+
+// ---------- 1 いくつ なった？ ----------
+function countQ(i) {
+  const n = i < 2 ? randInt(2, 3) : i < 4 ? randInt(3, 5) : randInt(4, 6);
+  const gap = i < 4 ? 0.55 : 0.42;
+  const play = (a, t) => { for (let k = 0; k < n; k++) clap(a, t + k * gap); return (n - 1) * gap + 0.2; };
+  const near = shuffle([n - 1, n + 1, n + 2, n - 2].filter((x) => x >= 1 && x <= 7)).slice(0, 2);
+  const nums = [n, ...near].sort((x, y) => x - y);
+  return {
+    key: `${i < 2 ? 0 : i < 4 ? 1 : 2}:${n}`,
+    speech: i === 0 ? "てを たたく おとが するよ。なんかい なったか かぞえてね" : "なんかい なったかな？",
+    prompt: "なんかい なった？",
+    choices: nums.map((x) => ({ value: x, label: `<b style="font-size:34px">${x}</b>` })),
+    answer: n,
+    correctSpeech: `${n}かい だったね`,
+    ...soundQuestion(play),
+  };
+}
+
+// ---------- 2 おなじ リズム ----------
+function sameRhythmQ(i) {
+  let set;
+  if (i < 2) set = shuffle([[0, 1], [0, 1, 2], [0, 1, 2, 3]]); // かずが ちがう
+  else {
+    const n = i < 4 ? 3 : 4; // かずは おなじ で まの とりかたが ちがう
+    // （●●● と ● ● ● は はやさが ちがう だけで おなじ リズムに きこえるので いっしょに しない）
+    do set = sampleN(RHYTHMS.filter((r) => r.length === n), 3);
+    while (set.filter(evenR).length > 1);
+  }
+  const ans = pick(set);
+  const play = (a, t) => { const ts = rTimes(ans); ts.forEach((x) => clap(a, t + x)); return ts.at(-1) + 0.2; };
+  return {
+    key: `${i}:${rKey(ans)}:${set.map(rKey).sort().join("/")}`,
+    speech: "よく 聞{き}いてね。おなじ リズムは どれ？",
+    prompt: "おなじ リズムは どれ？",
+    choiceClass: "list",
+    choices: set.map((r) => ({ value: rKey(r), label: beatsHTML(r) })),
+    answer: rKey(ans),
+    ...soundQuestion(play),
+  };
+}
+
+// ---------- たいこ ----------
+function drumSVG() {
+  return `<svg viewBox="0 0 120 120" aria-hidden="true">
+    <ellipse cx="60" cy="88" rx="50" ry="16" fill="#c2410c"/>
+    <rect x="10" y="44" width="100" height="44" fill="#ea580c"/>
+    <path d="M10 50 L30 84 L50 50 L70 84 L90 50 L110 84" stroke="#fde68a" stroke-width="5" fill="none" stroke-linejoin="round"/>
+    <ellipse cx="60" cy="44" rx="50" ry="16" fill="#fff7ed" stroke="#9a3412" stroke-width="4"/>
+    <ellipse cx="60" cy="44" rx="20" ry="6" fill="#fed7aa"/>
+  </svg>`;
+}
+/**
+ * たいこを たたく ばしょ。enable(true) の あいだだけ たたける。
+ * たたくと ドンと なって、onTap(じこく〔びょう〕) が よばれる。
+ */
+function makeDrum(onTap) {
+  const btn = el("button", { class: "drum", "aria-label": "たいこ", "data-raw": "" }, drumSVG());
+  btn.disabled = true;
+  const bump = () => { btn.classList.remove("hit"); void btn.offsetWidth; btn.classList.add("hit"); };
+  // ゆびが ふれた しゅんかんに ならす（はなす まで まつと おくれる）
+  btn.addEventListener("pointerdown", (e) => {
+    if (btn.disabled) return;
+    e.preventDefault();
+    const a = audio();
+    const t = a ? a.currentTime : performance.now() / 1000;
+    if (a) drum(a, t);
+    bump();
+    onTap(t);
+  });
+  return { btn, bump, enable(on) { btn.disabled = !on; btn.classList.toggle("turn", on); } };
+}
+
+/**
+ * たいこで リズムを たたく もんだい（3 まねっこ・4 よんで たたこう）。
+ * listen：さきに おてほんを きく（まねっこ）。きかない ときは ● の しるしを みて たたく。
+ */
+function drumQ(r, { listen, first, key }) {
+  let alive = false;
+  return {
+    key,
+    speech: listen
+      ? (first ? "おとを よく きいてね。おわったら、おなじ ように たいこを たたいてね" : "よく きいてね")
+      : (first ? "まるが おとの しるし だよ。あいだが ひろい ところは すこし まってね。この リズムで たいこを たたこう" : "この リズムで たたこう"),
+    prompt: listen ? "おなじ ように たたこう" : "この リズムで たたこう",
+    choices: [],
+    answer: "ok",
+    wrongSpeech: (v) => (v === "count" ? "たたいた かずが ちがったよ。" : "まの とりかたが ちがったよ。") + (listen ? "もう いちど きいてね" : "おてほんを きいてね"),
+    render(stage, ctx) {
+      alive = true;
+      const isAlive = () => alive;
+      stage.dataset.r = rKey(r); // てすと よう
+      const sign = listen ? null : el("div", {}, beatsHTML(r, "big"));
+      const dots = () => (sign ? [...sign.querySelectorAll("i")] : []);
+      const label = el("div", { class: "turn-label" }, "");
+      let taps = [], idle = 0, mine = false;
+      const d = makeDrum((t) => {
+        if (!mine) return;
+        taps.push(t);
+        dots().forEach((e, k) => e.classList.toggle("lit", k < taps.length));
+        clearTimeout(idle);
+        // かずが そろっても すこし まつ（おおく たたいた ときも わかる ように）。とちゅうで やめたら 2びょう ちょっとで おわり
+        idle = setTimeout(finish, taps.length >= r.length ? 700 : 2200);
+      });
+      const replayBtn = el("button", { class: "btn sub", style: "min-height:48px" }, listen ? "👂 もう 一度{いちど} きく" : "👂 おてほん");
+      if (sign) stage.append(sign);
+      stage.append(label, d.btn, replayBtn);
+
+      const myTurn = () => {
+        if (!alive) return;
+        taps = []; mine = true;
+        dots().forEach((e) => e.classList.remove("lit"));
+        label.textContent = "どうぞ！"; label.className = "turn-label go";
+        d.enable(true);
+      };
+      // おてほん：たいこが ひとりでに なる（しるしも じゅんに ひかる）
+      let playing = false;
+      const demo = (then) => {
+        const a = audio();
+        if (playing || !alive) return;
+        playing = true; mine = false; clearTimeout(idle);
+        d.enable(false);
+        label.textContent = "きいてね"; label.className = "turn-label";
+        const ts = rTimes(r), t0 = a ? a.currentTime + 0.1 : 0;
+        dots().forEach((e) => e.classList.remove("lit"));
+        ts.forEach((x, k) => {
+          if (a) drum(a, t0 + x);
+          later(() => { if (!alive) return; d.bump(); dots().forEach((e, j) => e.classList.toggle("lit", j <= k)); }, 100 + x * 1000);
+        });
+        later(() => { playing = false; if (then) then(); }, 100 + ts.at(-1) * 1000 + 500);
+      };
+      function finish() {
+        if (!mine) return;
+        mine = false; clearTimeout(idle); d.enable(false);
+        const v = judgeTaps(taps, r);
+        label.textContent = ""; label.className = "turn-label";
+        if (!ctx.answer(v)) {
+          // まちがえたら おてほんを きいて もう いちど
+          later(() => afterSpeech(() => demo(myTurn), 300, isAlive), 60);
+        }
+      }
+      replayBtn.addEventListener("click", () => demo(myTurn));
+      later(() => afterSpeech(() => (listen ? demo(myTurn) : myTurn()), listen ? 400 : 100, isAlive), 60);
+      return () => { alive = false; clearTimeout(idle); };
+    },
+  };
+}
+function echoQ(i) {
+  // さいしょは ぜんぶ おなじ ま、だんだん ながい ま が はいる
+  const pool = i < 2 ? RHYTHMS.filter((r) => evenR(r) && r.length <= 3) : i < 4 ? RHYTHMS.filter((r) => r.length === 3 && !evenR(r)) : RHYTHMS.filter((r) => r.length === 4 && !evenR(r));
+  const r = pick(pool);
+  return drumQ(r, { listen: true, first: i === 0, key: `${i < 2 ? 0 : i}:${rKey(r)}` });
+}
+function readQ(i) {
+  const pool = i < 1 ? RHYTHMS.filter((r) => evenR(r) && r.length <= 3) : i < 3 ? RHYTHMS.filter((r) => r.length === 3 && !evenR(r)) : RHYTHMS.filter((r) => r.length === 4 && !evenR(r));
+  const r = pick(pool);
+  return drumQ(r, { listen: false, first: i === 0, key: rKey(r) });
+}
+
+// ---------- 5 おとに あわせて ----------
+const BEATS = 8;
+/**
+ * カッ・カッ… と おなじ はやさで なる おとに あわせて たたく。
+ * 3つめ からの 6つの おとの うち 4つ いじょう あえば 〇（さいしょの 2つは きいて あわせる ための もの）。
+ * たたいて から おとが でるまでの おくれは たんまつで ちがうので、ずれの まんなか を ひいてから くらべる。
+ */
+function beatQ(i, interval) {
+  let alive = false;
+  return {
+    key: `${i}`,
+    speech: i === 0 ? "カッ カッ と なる おとに あわせて、たいこを たたいてね" : "おとに あわせて たたこう",
+    prompt: "おとに あわせて たたこう",
+    choices: [],
+    answer: "ok",
+    wrongSpeech: (v) => (v === "few" ? "おとを よく きいて、いっしょに たたいてね。" : "おとより はやく たたきすぎたかな。おとを きいてから たたいてね。") + "もう いちど",
+    render(stage, ctx) {
+      alive = true;
+      const isAlive = () => alive;
+      const row = el("div", { class: "metro" }, Array.from({ length: BEATS }, () => "<i></i>").join(""));
+      const lamps = [...row.children];
+      const label = el("div", { class: "turn-label" }, "");
+      let taps = [], beats = [], on = false;
+      const d = makeDrum((t) => { if (on) taps.push(t); });
+      stage.append(row, label, d.btn);
+      const start = () => {
+        const a = audio();
+        if (!alive) return;
+        taps = []; lamps.forEach((e) => (e.className = ""));
+        const t0 = (a ? a.currentTime : performance.now() / 1000) + 0.3;
+        beats = Array.from({ length: BEATS }, (_, k) => t0 + k * interval);
+        beats.forEach((t, k) => {
+          if (a) tick(a, t, k % 4 === 0);
+          later(() => { if (!alive) return; lamps.forEach((e, j) => e.classList.toggle("now", j === k)); }, 300 + k * interval * 1000);
+        });
+        label.textContent = "いっしょに たたいてね"; label.className = "turn-label go";
+        on = true; d.enable(true);
+        later(finish, 300 + (BEATS - 1) * interval * 1000 + interval * 600);
+      };
+      function finish() {
+        if (!alive) return;
+        on = false; d.enable(false);
+        lamps.forEach((e) => e.classList.remove("now"));
+        const tol = Math.min(0.2, interval * 0.3);
+        const near = (t) => beats.reduce((b, x, k) => (Math.abs(t - x) < Math.abs(t - beats[b]) ? k : b), 0);
+        const offs = taps.filter((t) => near(t) >= 2).map((t) => t - beats[near(t)]).sort((x, y) => x - y);
+        const mid = offs.length ? offs[Math.floor(offs.length / 2)] : 0;
+        const shift = Math.max(-0.12, Math.min(0.25, mid)); // おくれ（たんまつ・こども）を すこし ゆるす
+        const hit = new Set();
+        for (const t of taps) { const k = near(t); if (k >= 2 && Math.abs(t - beats[k] - shift) <= tol) hit.add(k); }
+        hit.forEach((k) => lamps[k].classList.add("ok"));
+        const v = hit.size >= 4 && taps.length <= BEATS + 3 ? "ok" : taps.length > BEATS + 3 ? "many" : "few";
+        label.textContent = ""; label.className = "turn-label";
+        if (!ctx.answer(v)) later(() => afterSpeech(start, 500, isAlive), 60);
+      }
+      later(() => afterSpeech(start, 300, isAlive), 60);
+      return () => { alive = false; };
+    },
+  };
+}
+
+runGame("rhythm", {
+  "1": { questionCount: 6, makeQuestions: many((i) => countQ(i)) },
+  "2": { questionCount: 5, makeQuestions: many((i) => sameRhythmQ(i)) },
+  "3": { questionCount: 5, makeQuestions: many((i) => echoQ(i)) },
+  "4": { questionCount: 5, makeQuestions: many((i) => readQ(i)) },
+  // だんだん はやく（0.8 → 0.6 びょう ごと）
+  "5": { questionCount: 4, makeQuestions: (n) => Array.from({ length: n }, (_, i) => beatQ(i, [0.8, 0.72, 0.66, 0.6][i] || 0.6)) },
+});

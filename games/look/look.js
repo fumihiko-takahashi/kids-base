@@ -1,6 +1,6 @@
 // よく みよう・よく きこう（ちかく・かんさつ）
 // - みる：おなじ ものを みわける・たくさんの なかから さがす・2つを くらべる・かたち（かげ）だけで わかる・すこしだけ みえる ものを あてる
-// - きく：2つの おとの たかさを くらべる・リズムの ちがい
+// - きく：2つの おとの たかさを くらべる（リズムは ゲーム「リズム」へ うつした）
 // え は すでに ある オリジナルの アイコン と、いろ・かたちの トークン。おとは Web Audio で つくる（おとの ファイルは つかわない）。
 import { runGame } from "../../js/core/game.js";
 import { speechDone } from "../../js/core/speech.js";
@@ -53,18 +53,6 @@ function note(a, t, freq, dur, { type = "sine", vol = 0.3, slide = 0 } = {}) {
   o.connect(g).connect(a.destination);
   o.start(t); o.stop(t + dur + 0.05);
 }
-/** てを たたく ような みじかい おと */
-function clap(a, t) {
-  const len = Math.floor(a.sampleRate * 0.09);
-  const buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
-  const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
-  src.buffer = buf; f.type = "bandpass"; f.frequency.value = 1500; f.Q.value = 0.8; g.gain.value = 0.9;
-  src.connect(f).connect(g).connect(a.destination);
-  src.start(t);
-  note(a, t, 900, 0.06, { type: "triangle", vol: 0.2 });
-}
-
 /**
  * おとの もんだいの きょうつう：よみあげの あとに おとを ならす。ならして いる あいだは ボタンが うごく。
  * play(a, t0) は おとを ならして、ながさ（びょう）を かえす。
@@ -277,39 +265,6 @@ function pitchCompareQ(i, order) {
   };
 }
 
-// ---------- 7 おなじ リズム ----------
-// うつ ばしょ（0,1,2…）。となりは みじかい ま、1つ とばすと ながい ま
-const RHYTHMS = [[0, 1], [0, 1, 2], [0, 1, 2, 3], [0, 1, 3], [0, 2, 3], [0, 2, 4], [0, 1, 3, 4], [0, 2, 3, 4], [0, 1, 2, 4]];
-const SHORT = 0.3, LONG = 0.8;
-const rKey = (r) => r.join("");
-const beatsHTML = (r) => `<span class="beats" aria-hidden="true">${r.map((x, k) => (k ? `<b class="${x - r[k - 1] > 1 ? "gap" : ""}"></b>` : "") + "<i></i>").join("")}</span>`;
-function rhythmQ(i) {
-  let set;
-  if (i < 2) set = shuffle([[0, 1], [0, 1, 2], [0, 1, 2, 3]]); // かずが ちがう
-  else {
-    const n = i < 4 ? 3 : 4; // かずは おなじ で まの とりかたが ちがう
-    // （●●● と ● ● ● は はやさが ちがう だけで おなじ リズムに きこえるので いっしょに しない）
-    do set = sampleN(RHYTHMS.filter((r) => r.length === n), 3);
-    while (set.some((r) => rKey(r) === "012") && set.some((r) => rKey(r) === "024"));
-  }
-  const ans = pick(set);
-  const play = (a, t) => {
-    let at = 0;
-    ans.forEach((x, k) => { if (k) at += x - ans[k - 1] > 1 ? LONG : SHORT; clap(a, t + at); });
-    return at + 0.2;
-  };
-  return {
-    key: `${i}:${rKey(ans)}:${set.map(rKey).sort().join("/")}`,
-    speech: "よく 聞{き}いてね。おなじ リズムは どれ？",
-    prompt: "おなじ リズムは どれ？",
-    deferChoices: true,
-    choiceClass: "list",
-    choices: set.map((r) => ({ value: rKey(r), label: beatsHTML(r) })),
-    answer: rKey(ans),
-    ...soundQuestion(play),
-  };
-}
-
 runGame("look", {
   "1": { questionCount: 6, makeQuestions: many((i) => sameQ(i)) },
   "2": { questionCount: 5, makeQuestions: many((i) => findQ(i)) },
@@ -318,5 +273,4 @@ runGame("look", {
   "5": { questionCount: 5, makeQuestions: many(() => peekQ()) },
   // あか・あお の どちらが たかいかは はんぶんずつ（ぜんぶ おなじ こたえ に ならない ように）
   "8": { questionCount: 6, makeQuestions: (n) => { const order = shuffle(Array.from({ length: n }, (_, k) => k % 2 === 0)); return Array.from({ length: n }, (_, i) => pitchCompareQ(i, order)); } },
-  "7": { questionCount: 5, makeQuestions: many((i) => rhythmQ(i)) },
 });
