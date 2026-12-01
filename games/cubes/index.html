@@ -48,10 +48,16 @@
     .bcell[data-h="2"] { background: #845ef7; border: 3px solid #7048e8; }
     .bcell[data-h="3"] { background: #6741d9; border: 3px solid #5f3dc4; }
     .bcell:active { transform: scale(.94); }
+    .build-grid { padding: 6px; border-radius: 14px; box-shadow: 0 0 0 4px #8ce99a; }
+    .build-grid.removing { box-shadow: 0 0 0 4px #ff8787; }
     .build-grid.removing .bcell { box-shadow: 0 0 0 3px #ff8787; }
+    /* ふやす・へらす の きりかえ（えらんで いる ほうに いろ） */
+    .build-mode { display: flex; justify-content: center; gap: 0; margin: 2px auto 0; border-radius: 999px; background: var(--surface); box-shadow: var(--shadow); padding: 4px; width: fit-content; }
+    .mbtn { min-height: 52px; padding: 0 20px; border-radius: 999px; font-size: 20px; font-weight: 800; background: none; color: var(--ink-soft); }
+    .mbtn.plus.on { background: #2f9e44; color: #fff; }
+    .mbtn.minus.on { background: #e03131; color: #fff; }
     .build-row { display: flex; gap: 10px; justify-content: center; }
     .bbtn { min-height: 56px; padding: 0 22px; border-radius: 999px; font-size: 22px; font-weight: 800; background: var(--surface); box-shadow: var(--shadow); }
-    .bbtn.minus.on { background: #ffe3e3; color: #e03131; box-shadow: inset 0 0 0 3px #ff8787; }
     .bbtn.done { background: var(--accent); color: #fff; }
     .build-hint { text-align: center; font-weight: 800; color: var(--ink-soft); }
     .rot-btn {
