@@ -250,11 +250,16 @@ function makeExplore({ stage, promptText, speakBtn, feedback }, done) {
 // クイズの いろ（ぜんぶ おなじ いろ。いろで こたえが わからない ように）
 const QUIZ_COLOR = "#74c0fc";
 const ALIKE = [["cylinder", "cone"], ["tetra", "pyramid"], ["cube", "tprism"], ["pyramid", "cone"]];
-function solidOptions(i, answer) {
-  const others = SOLIDS.map((x) => x.id).filter((id) => id !== answer);
+/**
+ * えらぶ 3つ（こたえ ＋ 2つ）。avoid：いっしょに ださない くみ
+ * （どの 形に なる？ では、選択肢は ちいさな え なので 四角すい と 四面体 を いっしょに だすと 見分けが つかない）
+ */
+function solidOptions(i, answer, avoid = []) {
+  const bad = new Set(avoid.filter((g) => g.includes(answer)).flat().filter((x) => x !== answer));
+  const others = SOLIDS.map((x) => x.id).filter((id) => id !== answer && !bad.has(id));
   let picks;
-  const twin = ALIKE.find((g) => g.includes(answer));
-  if (i >= 2 && twin) { const t = twin.find((x) => x !== answer); picks = [t, pick(others.filter((x) => x !== t))]; }
+  const twins = ALIKE.filter((g) => g.includes(answer)).map((g) => g.find((x) => x !== answer)).filter((t) => !bad.has(t));
+  if (i >= 2 && twins.length) { const t = pick(twins); picks = [t, pick(others.filter((x) => x !== t))]; }
   else picks = shuffle(others).slice(0, 2);
   return shuffle([answer, ...picks]);
 }
@@ -266,7 +271,7 @@ function toSolidQ(i) {
     speech: i === 0 ? "この 紙{かみ}を 組{~く}み立{~た}てると、どの 形{かたち}に なるかな？" : "組{~く}み立{~た}てると どの 形{かたち}に なる？",
     prompt: `組{~く}み立{~た}てると どの 形{かたち}に なる？<span class="hint">まるや さんかくの 数{かず}を 見{み}てね</span>`,
     choiceClass: "cubes3",
-    choices: solidOptions(i, solid.id).map((id) => ({ value: id, label: solidPic(id, QUIZ_COLOR) })),
+    choices: solidOptions(i, solid.id, [["pyramid", "tetra"]]).map((id) => ({ value: id, label: solidPic(id, QUIZ_COLOR) })),
     answer: solid.id,
     correctSpeech: `${solid.say}に なるね`,
     render(stage) {
