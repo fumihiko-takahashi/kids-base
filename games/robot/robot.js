@@ -1,4 +1,6 @@
 import { runGame } from "../../js/core/game.js";
+import { iconHTML } from "../../js/core/icon.js";
+const ic = (name) => iconHTML(`svg:${name}`); // オリジナルの アイコン（絵文字は 端末ごとに 絵が ちがう）
 import { speak } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
 import { el, later } from "../../js/core/util.js";
@@ -6,11 +8,11 @@ import { makePuzzle, step, startState, isGoal, wallList, firstMistake, makeBuggy
 import { robotSVG } from "../../js/data/robot-art.js";
 
 const CMD = {
-  F: { icon: "⬆", label: "前{まえ}", say: "前{まえ}" },
-  B: { icon: "⬇", label: "後{うし}ろ", say: "後{うし}ろ" },
+  F: { icon: ic("arrow-up"), label: "前{まえ}", say: "前{まえ}" },
+  B: { icon: ic("arrow-down"), label: "後{うし}ろ", say: "後{うし}ろ" },
   R: { icon: "↻", label: "右{みぎ}を 向{む}く", say: "右{みぎ}" },
   L: { icon: "↺", label: "左{ひだり}を 向{む}く", say: "左{ひだり}" },
-  P: { icon: "✋", label: "拾{ひろ}う", say: "拾{~ひろ}う" },
+  P: { icon: ic("hand"), label: "拾{ひろ}う", say: "拾{~ひろ}う" },
 };
 const PALETTE_ORDER = ["L", "F", "B", "P", "R"];
 const MAX_PROGRAM = 16;
@@ -48,7 +50,7 @@ function question(cfg) {
       : hasItems ? "星{ほし}を 全部{ぜんぶ} 拾{~ひろ}って、旗{~はた}の ところまで ロボットを 動{うご}かそう" : "ロボットを 旗{~はた}の ところまで 動{うご}かそう",
     prompt: buggy
       ? `命令{めいれい}の 間違{~まちが}いを 直{なお}そう<span class="hint">▶ で 動{うご}かして みてね。カードを 押{~お}すと 選{~えら}べるよ</span>`
-      : `${hasItems ? "⭐を 全部{ぜんぶ} 拾{ひろ}って 🏁へ" : "ロボットを 🏁へ 動{うご}かそう"}<span class="hint">命令{めいれい}を 並{~なら}べて ▶ を 押{~お}してね</span>`,
+      : `${hasItems ? `${ic("star")}を 全部{ぜんぶ} 拾{ひろ}って ${ic("goal-flag")}へ` : `ロボットを ${ic("goal-flag")}へ 動{うご}かそう`}<span class="hint">命令{めいれい}を 並{~なら}べて ▶ を 押{~お}してね</span>`,
     choices: [],
     answer: "goal",
     wrongSpeech: (why) => WHY[why] || "",
@@ -59,8 +61,8 @@ function question(cfg) {
       board.style.setProperty("--n", p.size);
       for (let y = 0; y < p.size; y++) for (let x = 0; x < p.size; x++) board.appendChild(el("div", { class: "cell" }));
       const at = (e, x, y) => { e.style.left = `${(x / p.size) * 100}%`; e.style.top = `${(y / p.size) * 100}%`; };
-      const goal = el("div", { class: "piece goal" }, "🏁"); at(goal, p.goal.x, p.goal.y); board.appendChild(goal);
-      const itemEls = p.items.map((it) => { const e = el("div", { class: "piece item" }, "⭐"); at(e, it.x, it.y); board.appendChild(e); return e; });
+      const goal = el("div", { class: "piece goal" }, ic("goal-flag")); at(goal, p.goal.x, p.goal.y); board.appendChild(goal);
+      const itemEls = p.items.map((it) => { const e = el("div", { class: "piece item" }, ic("star")); at(e, it.x, it.y); board.appendChild(e); return e; });
       for (const w of wallList(p)) {
         const e = el("div", { class: "wall " + (w.d === 1 ? "v" : "h") });
         // みぎの かべ：せるの みぎはし / したの かべ：せるの したはし
@@ -79,7 +81,7 @@ function question(cfg) {
       };
       // ひろった かず（⭐が ある れべるだけ）
       const counter = el("div", { class: "pick-counter" });
-      const drawCounter = (n) => { counter.innerHTML = `拾{ひろ}った ⭐ <b>${n}</b> / ${p.items.length}`; };
+      const drawCounter = (n) => { counter.innerHTML = `拾{ひろ}った ${ic("star")} <b>${n}</b> / ${p.items.length}`; };
       if (hasItems) drawCounter(0);
 
       // ---- えふぇくと ----
@@ -196,7 +198,7 @@ function question(cfg) {
           endMark.hidden = false;
           if (lastRun.crashAt >= 0) mark = { index: lastRun.crashAt, kind: "crash" };
           drawProgram();
-          say(lastRun.crashAt >= 0 ? "赤{あか}い カードの ところで うまく いかなかったよ" : "ロボットは「ここ」で 止{と}まったよ。🏁まで 行{い}けるかな？",
+          say(lastRun.crashAt >= 0 ? "赤{あか}い カードの ところで うまく いかなかったよ" : `ロボットは「ここ」で 止{と}まったよ。${ic("goal-flag")}まで 行{い}けるかな？`,
             lastRun.crashAt >= 0 ? "赤{あか}い カードの ところで うまく いかなかったよ" : "ロボットが 止{と}まった ところを 見{み}てね");
           return;
         }
@@ -262,7 +264,7 @@ function question(cfg) {
             if (r.reason === "nothing") {
               // ひろう ものが なかった：✕ と ふきだしを みせてから おわる
               cross(s.x, s.y);
-              popup(s.x, s.y, "✋ 何{=なに}も ないよ", "bad");
+              popup(s.x, s.y, `${ic("hand")} 何{=なに}も ないよ`, "bad");
               sound.miss();
               speak("何{=なに}も ないよ");
               timers.push(setTimeout(() => finish(r.reason, i), 1000));
@@ -278,7 +280,7 @@ function question(cfg) {
             // ひろえた：⭐が はじけて、かずが ふえる
             itemEls[p.items.findIndex((it) => it.x === r.state.x && it.y === r.state.y)].classList.add("got");
             sparkle(r.state.x, r.state.y);
-            popup(r.state.x, r.state.y, "ゲット！ ⭐", "good");
+            popup(r.state.x, r.state.y, `ゲット！ ${ic("star")}`, "good");
             sound.pickup();
             speak("拾{~ひろ}った！");
             const n = p.items.filter((_, k) => r.state.got & (1 << k)).length;

@@ -1,5 +1,6 @@
 import { runGame } from "../../js/core/game.js";
 import { iconHTML } from "../../js/core/icon.js";
+const ic = (name) => iconHTML(`svg:${name}`); // オリジナルの アイコン（絵文字は 端末ごとに 絵が ちがう）
 import { speak } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
 import { shuffle, el, pickApart, similarItem } from "../../js/core/util.js";
@@ -35,7 +36,7 @@ function zoom(map, c) {
 const zoomLabel = (c) => (c.code === "RUS" ? "ヨーロッパ・アジア" : continentName(c.continent));
 
 /** せいかいの あとに みせる せつめい */
-const note = (c) => `<span class="note-emoji">${c.flag} ${iconHTML(c.emoji)}</span><span>${c.kana}で 有名{ゆうめい}なのは「${c.meibutsu}」<br>${c.setsumei}</span>`;
+const note = (c) => `<span class="note-emoji">${iconHTML(c.flag)} ${iconHTML(c.emoji)}</span><span>${c.kana}で 有名{ゆうめい}なのは「${c.meibutsu}」<br>${c.setsumei}</span>`;
 
 // 1. ちずを みてみよう
 function explore({ stage, promptText, speakBtn, feedback }, done) {
@@ -50,7 +51,7 @@ function explore({ stage, promptText, speakBtn, feedback }, done) {
     map.mark(code, "target");
     map.mark(code, "seen");
     touched.add(code);
-    promptText.innerHTML = `<span class="pin-emoji">${c.flag}</span> ${c.kana}<span class="hint">${iconHTML(c.emoji)} <b>${c.meibutsu}</b>：${c.setsumei}</span>`;
+    promptText.innerHTML = `<span class="pin-emoji">${iconHTML(c.flag)}</span> ${c.kana}<span class="hint">${iconHTML(c.emoji)} <b>${c.meibutsu}</b>：${c.setsumei}</span>`;
     sayCountry(c);
     const left = EXPLORE_GOAL - touched.size;
     if (left > 0) { feedback.textContent = `あと ${left}か国{こく} さわってみよう`; feedback.className = "feedback"; }
@@ -101,7 +102,7 @@ function whereQuestions(n) {
     let map;
     return {
       speech: `${c.kana}は どこかな？`,
-      prompt: `${c.flag} ${c.kana}は どこ？<span class="hint">地図{ちず}を さわってね</span>`,
+      prompt: `${iconHTML(c.flag)} ${c.kana}は どこ？<span class="hint">地図{ちず}を さわってね</span>`,
       choices: [],
       answer: c.code,
       wrongSpeech: (code) => `そこは ${byCode[code].kana}。`,
@@ -154,7 +155,7 @@ function meibutsuQuestions(n) {
     const wrong = pickApart(COUNTRIES.filter((x) => x !== c), 2, (a, b) => similarItem(item(a), item(b)), [c]);
     return {
       speech: `${c.kana}で 有名{ゆうめい}な ものは どれかな？`,
-      prompt: `${c.flag} ${c.kana}で 有名{ゆうめい}な ものは どれ？`,
+      prompt: `${iconHTML(c.flag)} ${c.kana}で 有名{ゆうめい}な ものは どれ？`,
       choiceClass: "pictures",
       choices: shuffle([c, ...wrong]).map((x) => ({ value: x.code, label: `<span class="emoji-choice">${iconHTML(x.emoji)}</span><span class="choice-name">${x.meibutsu}</span>` })),
       answer: c.code,
@@ -175,20 +176,20 @@ function flagQuestions(n) {
     speech: `${c.kana}の 旗{はた}は どれかな？`,
     prompt: `${c.kana}の 旗{はた}は どれ？`,
     choiceClass: "flags",
-    choices: shuffle([c, ...shuffle(COUNTRIES.filter((x) => x !== c)).slice(0, 2)]).map((x) => ({ value: x.code, label: `<span class="flag-choice">${x.flag}</span>` })),
+    choices: shuffle([c, ...shuffle(COUNTRIES.filter((x) => x !== c)).slice(0, 2)]).map((x) => ({ value: x.code, label: `<span class="flag-choice">${iconHTML(x.flag)}</span>` })),
     answer: c.code,
     correctSpeech: `${c.kana}の 旗{はた}だよ！`,
     correctNote: note(c),
     wrongSpeech: (code) => `${byCode[code].kana}の 旗{はた}じゃ ないよ。`,
     render(stage) {
-      stage.appendChild(el("div", { class: "flag-ask" }, `🔊 ${c.kana}`));
+      stage.appendChild(el("div", { class: "flag-ask" }, `${ic("speaker")} ${c.kana}`));
     },
   }));
 }
 
 // 6・7. ものしり ずかん・くいず（たてもの・ぶんか・しぜん・たべもの）
 const factsOf = (code) => COUNTRY_FACTS[code];
-const flag = (c) => c.flag;
+const flag = (c) => iconHTML(c.flag);
 const zukan = makeZukan({ goal: 6, byCode, factsOf, badge: flag, setupMap: mapWithTabs, placeWord: "か国{こく}" });
 const factQuiz = makeFactQuiz({
   places: COUNTRIES,

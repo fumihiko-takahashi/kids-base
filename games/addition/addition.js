@@ -1,11 +1,13 @@
 import { runGame } from "../../js/core/game.js";
+import { iconHTML } from "../../js/core/icon.js";
 import { speak, numJa } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
 import { randInt, numberChoices, pick, el } from "../../js/core/util.js";
 
 // さくらんぼは 1つの 絵に 実が 2つ あって 数えまちがえやすいので 使わない
 // ぶどう（1つの 絵に たくさん 実が ある）も かぞえにくいので つかわない
-const FRUITS = ["🍎", "🍊", "🍓", "🍌", "🍑", "🍋"];
+// くだものは オリジナルの アイコン（絵文字は 端末ごとに 絵が ちがうので つかわない）。かずを かぞえる ので かたちと いろが はっきり ちがう もの
+const FRUITS = ["apple", "orange", "strawberry", "banana", "peach", "lemon"].map((n) => iconHTML(`svg:${n}`));
 
 /**
  * くだものの え。さわると「いち、に、さん…」と ぜんぶを とおして かぞえてくれる。
@@ -95,7 +97,7 @@ function frameQuestion(total) {
     },
     onCorrect() {
       // あいた ますを うめて、しきを みせる
-      [...frame.querySelectorAll(".cell.empty")].forEach((c, i) => setTimeout(() => { c.textContent = f2; c.classList.remove("empty"); c.classList.add("fill"); }, i * 120));
+      [...frame.querySelectorAll(".cell.empty")].forEach((c, i) => setTimeout(() => { c.innerHTML = f2; c.classList.remove("empty"); c.classList.add("fill"); }, i * 120));
       const q = document.querySelector(".eq .q"); if (q) { q.textContent = b; q.classList.add("ok"); }
     },
   };

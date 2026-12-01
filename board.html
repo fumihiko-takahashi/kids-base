@@ -119,14 +119,15 @@
     import "./js/core/text.js";
     import "./js/core/pwa.js";
     import { STICKERS, STARS_PER_STICKER, stickerCount } from "./js/core/stickers.js";
+    import { iconHTML } from "./js/core/icon.js";
     import { sound } from "./js/core/sound.js";
     import { speak } from "./js/core/speech.js";
 
     const BGS = [
-      { id: "sky", icon: "🌤️", name: "空{そら}" },
-      { id: "sea", icon: "🌊", name: "海{うみ}" },
-      { id: "forest", icon: "🌳", name: "森{もり}" },
-      { id: "night", icon: "🌙", name: "夜{よる}" },
+      { id: "sky", icon: "svg:sky", name: "空{そら}" },
+      { id: "sea", icon: "svg:wave", name: "海{うみ}" },
+      { id: "forest", icon: "svg:tree", name: "森{もり}" },
+      { id: "night", icon: "svg:moon", name: "夜{よる}" },
     ];
     const bgOf = (id) => BGS.find((b) => b.id === id) || BGS[0];
     const boardEl = document.getElementById("board");
@@ -165,7 +166,7 @@
         const b = bgOf(pg.bg);
         const btn = document.createElement("button");
         btn.className = "bg-btn" + (k === board.cur ? " on" : "");
-        btn.innerHTML = `<span class="bg-ic">${b.icon}</span><span class="bg-name">${k + 1}</span>`;
+        btn.innerHTML = `<span class="bg-ic">${iconHTML(b.icon)}</span><span class="bg-name">${k + 1}</span>`;
         btn.setAttribute("aria-label", `${k + 1}ページめ ${b.name}`);
         // ページを めくる：はいけいと はった しーるが その ページの ものに かわる
         btn.addEventListener("click", () => { if (k !== board.cur) openPage(k); });
@@ -217,7 +218,7 @@
       for (const it of cur.items) {
         const e = document.createElement("div");
         e.className = "placed sticker-art" + (it === selected ? " selected" : "") + (it === popItem ? " pop" : "");
-        e.textContent = STICKERS[it.i];
+        e.innerHTML = iconHTML(STICKERS[it.i]);
         e.style.left = it.x * 100 + "%";
         e.style.top = it.y * 100 + "%";
         e.style.setProperty("--r", it.r + "deg");
@@ -248,7 +249,7 @@
       }
       for (const i of left) {
         const b = document.createElement("button");
-        b.className = "sticker-art"; b.textContent = STICKERS[i]; b.setAttribute("aria-label", "シールを はる");
+        b.className = "sticker-art"; b.innerHTML = iconHTML(STICKERS[i]); b.setAttribute("aria-label", "シールを はる");
         b.addEventListener("click", () => place(i));
         trayEl.appendChild(b);
       }

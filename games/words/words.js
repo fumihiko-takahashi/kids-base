@@ -7,13 +7,14 @@ import { sound } from "../../js/core/sound.js";
 import { getSettings } from "../../js/core/storage.js";
 import { el, pick, shuffle } from "../../js/core/util.js";
 import { iconHTML } from "../../js/core/icon.js";
+const ic = (name) => iconHTML(`svg:${name}`); // オリジナルの アイコン（絵文字は 端末ごとに 絵が ちがう）
 import { toSpeech } from "../../js/core/text.js";
 import { SHAPES, COLORS, tok, tokSVG } from "../../js/core/tokens.js";
 import { VOCAB, GROUPS, morae } from "../../js/data/vocab.js";
 
 const canSpeak = () => getSettings().speech && typeof window !== "undefined" && "speechSynthesis" in window;
 /** きいて こたえる もんだいの ことば：よみあげ できる ときは かくす */
-const heard = (markup) => (canSpeak() ? `<span class="ear" aria-label="きこえた ことば">🔊</span>` : `「${markup}」`);
+const heard = (markup) => (canSpeak() ? `<span class="ear" aria-label="きこえた ことば">${ic("speaker")}</span>` : `「${markup}」`);
 const pic = (v) => `<span class="vpic">${iconHTML(v.icon)}</span>`;
 const picChoice = (v) => ({ value: v.icon, label: pic(v) });
 const sampleN = (arr, n) => shuffle(arr).slice(0, n);
@@ -150,11 +151,11 @@ function countSoundQ(i) {
     correctSpeech: `${ms.join("、")}。 ${ms.length}つ！`,
     render(stage) {
       const card = el("div", { class: "word-card" }, `${pic(v)}<span class="word">${canSpeak() ? "" : v.word}</span>`);
-      const drum = el("button", { class: "drum" }, "🥁");
+      const drum = el("button", { class: "drum" }, ic("drum"));
       let hits = 0;
       const dots = el("div", { class: "hit-dots" });
       drum.addEventListener("click", () => { hits = hits >= 6 ? 1 : hits + 1; sound.note(330); dots.innerHTML = "●".repeat(hits); });
-      const again = el("button", { class: "mini-btn" }, "🔊 もう 一回{=いっかい} 聞{き}く");
+      const again = el("button", { class: "mini-btn" }, `${ic("speaker")} もう 一回{=いっかい} 聞{き}く`);
       again.addEventListener("click", () => { sound.tap(); speak(v.word); });
       tilesBox = el("div", { class: "tiles" });
       stage.append(card, again, drum, dots, tilesBox);
@@ -184,7 +185,7 @@ function sentenceQ() {
   return {
     key: sentence,
     speech: `${sentence}が あるのは どれかな？`,
-    prompt: `${canSpeak() ? `<span class="ear">🔊</span> よく 聞{き}いてね` : `「${sentence}」`}<span class="hint">上{うえ} と 下{した} を よく 聞{き}いてね</span>`,
+    prompt: `${canSpeak() ? `<span class="ear">${ic("speaker")}</span> よく 聞{き}いてね` : `「${sentence}」`}<span class="hint">上{うえ} と 下{した} を よく 聞{き}いてね</span>`,
     choiceClass: "pics",
     choices: opts.map((o) => ({ value: o.v, label: o.p })),
     answer: "ok",
@@ -205,7 +206,7 @@ function twoCondQ() {
   return {
     key: c.id + s.id,
     speech: `${sentence}を 押{~お}してね`,
-    prompt: `${canSpeak() ? `<span class="ear">🔊</span> お願{~ねが}いを 聞{き}いてね` : `「${sentence}」`}<span class="hint">色{いろ} と 形{かたち}、どっちも 合{あ}う もの</span>`,
+    prompt: `${canSpeak() ? `<span class="ear">${ic("speaker")}</span> お願{~ねが}いを 聞{き}いてね` : `「${sentence}」`}<span class="hint">色{いろ} と 形{かたち}、どっちも 合{あ}う もの</span>`,
     choiceClass: "pics four",
     choices: items.map((o) => ({ value: o.v, label: `<span class="vpic">${tokSVG(o.t)}</span>` })),
     answer: "ok",
@@ -265,7 +266,7 @@ function buildQ(i) {
         });
         pad.appendChild(b);
       });
-      const again = el("button", { class: "mini-btn" }, "🔊 聞{き}く");
+      const again = el("button", { class: "mini-btn" }, `${ic("speaker")} 聞{き}く`);
       again.addEventListener("click", () => { sound.tap(); speak(v.word); });
       stage.append(card, again, slots, pad);
     },

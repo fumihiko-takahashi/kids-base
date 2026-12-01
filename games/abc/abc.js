@@ -1,4 +1,6 @@
 import { runGame } from "../../js/core/game.js";
+import { iconHTML } from "../../js/core/icon.js";
+const ic = (name) => iconHTML(`svg:${name}`); // オリジナルの アイコン（絵文字は 端末ごとに 絵が ちがう）
 import { speak } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
 import { shuffle, el } from "../../js/core/util.js";
@@ -20,7 +22,7 @@ function explore({ stage, promptText, speakBtn, feedback }, done) {
   let current = null;
   const showCard = (a) => {
     promptText.innerHTML = a
-      ? `<span class="big">${a.letter} ${a.letter.toLowerCase()}</span> <span style="font-size:44px">${a.emoji}</span>
+      ? `<span class="big">${a.letter} ${a.letter.toLowerCase()}</span> <span style="font-size:44px">${iconHTML(a.emoji)}</span>
          <span class="hint">${a.word}（${a.imi}）</span>`
       : `文字{もじ}を さわってみよう！<span class="hint">全部{ぜんぶ} さわったら クリア</span>`;
   };
@@ -58,7 +60,7 @@ runGame("abc", {
     questionCount: 5,
     makeQuestions: (n) => deck(n).map((a) => ({
       speech: [say(a), { text: "は どれかな？" }],
-      prompt: `<span class="big">？</span> <span class="hint">🔊を おすと もう一度{いちど} 聞{き}けるよ</span>`,
+      prompt: `<span class="big">？</span> <span class="hint">${ic("speaker")}を おすと もう一度{いちど} 聞{き}けるよ</span>`,
       choices: withOthers(a).map((x) => ({ value: x.letter, label: x.letter })),
       answer: a.letter,
     })),

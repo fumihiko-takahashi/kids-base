@@ -112,9 +112,9 @@
       <section class="panel">
         <h2>シール ${have} / ${STICKERS.length}</h2>
         <div class="sticker-book">
-          ${STICKERS.map((s, i) => (i < have ? `<span><span class="sticker-art">${s}</span></span>` : `<span class="empty">？</span>`)).join("")}
+          ${STICKERS.map((s, i) => (i < have ? `<span><span class="sticker-art">${iconHTML(s)}</span></span>` : `<span class="empty">？</span>`)).join("")}
         </div>
-        <a class="board-link" href="board.html">🖼️ シールを はりに 行{い}く</a>
+        <a class="board-link" href="board.html">${iconHTML("svg:sticker-book")} シールを はりに 行{い}く</a>
       </section>`;
 
     /** せいかいりつ の ひょうじ（ばー つき）。まだ ない ときは なし */
@@ -135,7 +135,7 @@
             <span class="n" style="background:${g.color}">${i + 1}</span>
             <span class="nm">${lv.name}<small>${rec.plays ? `${rec.plays}回{かい} 遊{あそ}んだ` : rec.ms ? "途中{とちゅう}まで 遊{あそ}んだ" : "まだ 遊{あそ}んでないよ"}</small></span>
             ${starsHTML(rec.best)}
-            <span class="md">${rec.best === 3 ? "🏅" : rec.cleared ? "⭕" : ""}</span>
+            <span class="md">${rec.best === 3 ? iconHTML("svg:medal") : rec.cleared ? iconHTML("svg:ok-circle") : ""}</span>
             ${rec.plays || rec.ms ? `<span class="stats">${accHTML(accuracy(rec))}${rec.ms ? `<span>時間{じかん} <b>${formatTime(rec.ms)}</b></span>` : ""}</span>` : ""}
           </div>`;
       });

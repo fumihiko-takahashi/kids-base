@@ -30,8 +30,8 @@
     <p class="hello">なにで 遊{あそ}ぶ？</p>
     <div class="game-grid" id="game-grid"></div>
     <div class="link-row">
-      <a class="records-link" href="records.html">🏆 記録{きろく}</a>
-      <a class="records-link board" href="board.html">🖼️ シール帳{ちょう}</a>
+      <a class="records-link" href="records.html"><span data-icon="trophy"></span> 記録{きろく}</a>
+      <a class="records-link board" href="board.html"><span data-icon="sticker-book"></span> シール帳{ちょう}</a>
     </div>
   </main>
 
@@ -101,6 +101,8 @@
             <span class="sub">準備中{じゅんびちゅう}</span>
           </div>`).join("");
     }
+    // オリジナルの アイコン（絵文字は 端末ごとに 絵が ちがうので つかわない）
+    document.querySelectorAll("[data-icon]").forEach((e) => (e.innerHTML = iconHTML(`svg:${e.dataset.icon}`)));
     render();
     setupSettings(render);
     window.addEventListener("pageshow", render); // 戻るボタンで戻ったときも更新

@@ -4,6 +4,9 @@ import { speak, stopSpeaking, speechDone } from "./speech.js";
 import { sound } from "./sound.js";
 import { el, starsHTML, confetti, pick, cancelLater } from "./util.js";
 import { newStickers } from "./stickers.js";
+import { iconHTML } from "./icon.js";
+/** オリジナルの アイコン（絵文字は 端末ごとに 絵が ちがうので つかわない） */
+const ic = (name) => iconHTML(`svg:${name}`);
 import { getGame } from "../data/games.js";
 import "./text.js"; // がめんの もじを せっていの ひょうきに する
 import "./pwa.js"; // アプリとして いれられるように
@@ -163,7 +166,7 @@ export function runGame(gameId, logic) {
           <span class="ldesc">${lv.desc}</span>
           ${starsHTML(rec.best)}
         </span>
-        <span class="medal">${rec.best === 3 ? "🏅" : rec.cleared ? "⭕" : ""}</span>`);
+        <span class="medal">${rec.best === 3 ? ic("medal") : rec.cleared ? ic("ok-circle") : ""}</span>`);
       card.addEventListener("click", () => {
         sound.tap();
         play(i);
@@ -181,7 +184,7 @@ export function runGame(gameId, logic) {
     const wrap = el("div", { class: "play" });
     const dots = el("div", { class: "dots" });
     const prompt = el("div", { class: "prompt" });
-    const speakBtn = el("button", { class: "speak-btn", "aria-label": "もういちど きく" }, "🔊");
+    const speakBtn = el("button", { class: "speak-btn", "aria-label": "もういちど きく" }, ic("speaker"));
     const promptText = el("div", { class: "prompt-text" });
     prompt.append(speakBtn, promptText);
     const stage = el("div", { class: "stage" });
@@ -382,16 +385,16 @@ export function runGame(gameId, logic) {
 
     const news = el("div", { class: "news" });
     const items = [];
-    if (rec.newBest) items.push(`🎉 最高{さいこう} 記録{きろく}！`);
+    if (rec.newBest) items.push(`${ic("party")} 最高{さいこう} 記録{きろく}！`);
     const allCleared = cfg.levels.every((l) => getLevel(cfg.id, l.id).cleared);
-    if (rec.firstClear && allCleared) items.push(`🏆 全部{ぜんぶ}の 問題{もんだい}を クリア！`);
-    else if (rec.firstClear) items.push(`⭕ 初{~はじ}めて クリア！`);
-    for (const s of stickers) items.push(`<span class="sticker sticker-art">${s}</span>シールを もらったよ！`);
+    if (rec.firstClear && allCleared) items.push(`${ic("trophy")} 全部{ぜんぶ}の 問題{もんだい}を クリア！`);
+    else if (rec.firstClear) items.push(`${ic("ok-circle")} 初{~はじ}めて クリア！`);
+    for (const s of stickers) items.push(`<span class="sticker sticker-art">${iconHTML(s)}</span>シールを もらったよ！`);
     items.forEach((t, i) => { const d = el("div", {}, t); d.style.animationDelay = 1.3 + i * 0.3 + "s"; news.appendChild(d); });
     box.appendChild(news);
 
     const actions = el("div", { class: "actions" });
-    if (stickers.length) actions.appendChild(el("a", { class: "btn sticker-go", href: "../../board.html" }, "🖼️ シールを 貼{~は}りに 行{い}く"));
+    if (stickers.length) actions.appendChild(el("a", { class: "btn sticker-go", href: "../../board.html" }, `${ic("sticker-book")} シールを 貼{~は}りに 行{い}く`));
     if (next) actions.appendChild(el("button", { class: "btn" + (stickers.length ? " sub" : ""), onclick: () => { sound.tap(); play(levelIndex + 1); } }, "次{つぎ}の レベル ▶"));
     actions.appendChild(el("button", { class: "btn" + (next ? " sub" : ""), onclick: () => { sound.tap(); play(levelIndex); } }, "もう一度{いちど}"));
     actions.appendChild(el("button", { class: "btn sub", onclick: () => { sound.tap(); showLevels(); } }, "戻{もど}る"));
