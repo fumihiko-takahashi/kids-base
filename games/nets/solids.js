@@ -180,6 +180,17 @@ export function foldSolid(solid, { maxW = 230, maxH = 150, color = solid.color }
     el: wrap,
     fold(on) { closed = on; setT(on ? 1 : 0); scene.classList.toggle("closed", on); },
     get closed() { return closed; },
+    /** とじた かたちで いきなり だして（うごき なし）、それから ひらく */
+    openFromClosed(delay = 500) {
+      const all = [scene, ...els];
+      all.forEach((e) => (e.style.transition = "none"));
+      setT(1); closed = true; scene.classList.add("closed");
+      void wrap.offsetWidth; // いまの かたちを きめてから うごきを もどす
+      requestAnimationFrame(() => {
+        all.forEach((e) => (e.style.transition = ""));
+        setTimeout(() => { closed = false; setT(0); scene.classList.remove("closed"); }, delay);
+      });
+    },
     /** とじた まま じゆうに まわせる ように する（ひっぱると まわる） */
     free() {
       let rx = 62, rz = -30;

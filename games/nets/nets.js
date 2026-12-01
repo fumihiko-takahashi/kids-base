@@ -301,8 +301,8 @@ function toNetQ(i) {
       v.free();
       stage.append(lower, el("div", { class: "turn-hint" }, "指{~ゆび}で ひっぱると 回{まわ}せるよ"));
     },
-    // せいかいの あと：もんだいの ところで ひらいた かみから くみたてて みせる
-    onCorrect() { if (lower) { const v = foldSolid(solid, { color: QUIZ_COLOR, maxW: 200, maxH: 130 }); lower.innerHTML = ""; lower.append(v.el); later(() => v.fold(true), 700); } },
+    // せいかいの あと：もんだいの りったいが その ばで ひらいて てんかいずに なる
+    onCorrect() { if (lower) { const v = foldSolid(solid, { color: QUIZ_COLOR, maxW: 200, maxH: 130 }); lower.innerHTML = ""; lower.append(v.el); v.openFromClosed(500); } },
   };
 }
 
