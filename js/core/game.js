@@ -369,7 +369,7 @@ export function runGame(gameId, logic) {
     const stickers = newStickers(rec.starsBefore, rec.starsAfter);
     const next = cfg.levels[levelIndex + 1];
 
-    const msg = info.explore ? (cfg.levels[levelIndex].exploreDone || "全部{ぜんぶ} さわれたね！") + (info.again ? "<br><small>★は はじめての ときだけ もらえるよ</small>" : "")
+    const msg = info.explore ? (cfg.levels[levelIndex].exploreDone || "全部{ぜんぶ} さわれたね！") + (info.again ? "<br><small>★は 初{~はじ}めての ときだけ もらえるよ</small>" : "")
       : info.mistakes === 0 ? "全問{ぜんもん} 正解{せいかい}！"
       : stars === 2 ? "よく できました！" : "最後{さいご}まで できたね！";
 
@@ -385,13 +385,13 @@ export function runGame(gameId, logic) {
     if (rec.newBest) items.push(`🎉 最高{さいこう} 記録{きろく}！`);
     const allCleared = cfg.levels.every((l) => getLevel(cfg.id, l.id).cleared);
     if (rec.firstClear && allCleared) items.push(`🏆 全部{ぜんぶ}の 問題{もんだい}を クリア！`);
-    else if (rec.firstClear) items.push(`⭕ はじめて クリア！`);
+    else if (rec.firstClear) items.push(`⭕ 初{~はじ}めて クリア！`);
     for (const s of stickers) items.push(`<span class="sticker sticker-art">${s}</span>シールを もらったよ！`);
     items.forEach((t, i) => { const d = el("div", {}, t); d.style.animationDelay = 1.3 + i * 0.3 + "s"; news.appendChild(d); });
     box.appendChild(news);
 
     const actions = el("div", { class: "actions" });
-    if (stickers.length) actions.appendChild(el("a", { class: "btn sticker-go", href: "../../board.html" }, "🖼️ シールを はりに いく"));
+    if (stickers.length) actions.appendChild(el("a", { class: "btn sticker-go", href: "../../board.html" }, "🖼️ シールを 貼{~は}りに 行{い}く"));
     if (next) actions.appendChild(el("button", { class: "btn" + (stickers.length ? " sub" : ""), onclick: () => { sound.tap(); play(levelIndex + 1); } }, "次{つぎ}の レベル ▶"));
     actions.appendChild(el("button", { class: "btn" + (next ? " sub" : ""), onclick: () => { sound.tap(); play(levelIndex); } }, "もう一度{いちど}"));
     actions.appendChild(el("button", { class: "btn sub", onclick: () => { sound.tap(); showLevels(); } }, "戻{もど}る"));
@@ -401,7 +401,7 @@ export function runGame(gameId, logic) {
     sound.fanfare();
     confetti(60);
     // おしらせ（シール・はじめて クリア など）も よみあげる（もじが よめなくても わかる ように）
-    const newsSay = [rec.newBest && "さいこう きろく！", rec.firstClear && allCleared && "ぜんぶの もんだいを クリア！", rec.firstClear && !allCleared && "はじめて クリア！", stickers.length && "シールを もらったよ！"].filter(Boolean).join(" ");
+    const newsSay = [rec.newBest && "最高{さいこう} 記録{きろく}！", rec.firstClear && allCleared && "全部{ぜんぶ}の 問題{もんだい}を クリア！", rec.firstClear && !allCleared && "初{~はじ}めて クリア！", stickers.length && "シールを もらったよ！"].filter(Boolean).join(" ");
     speak(`やったね！ 星{ほし}が ${stars}個{こ}。 ${msg.replace(/<br>.*$/, "")} ${newsSay}`);
   }
 

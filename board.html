@@ -104,7 +104,7 @@
     </div>
     <div class="hint-line" id="hint-line">シールを 指{ゆび}で 動{うご}かせるよ</div>
     <dialog class="add-dlg" id="add-dlg" aria-label="ページを ふやす">
-      <h2>どの ページを ふやす？</h2>
+      <h2>どの ページを 増{~ふ}やす？</h2>
       <div class="bg-choices" id="bg-choices"></div>
       <button class="btn sub cancel" id="add-cancel">やめる</button>
     </dialog>
@@ -156,7 +156,7 @@
     function openPage(k, say = true) {
       board.cur = k; cur = board.list[k]; selected = null;
       saveBoard(board); renderBg(); render();
-      if (say) { sound.tap(); speak(`${k + 1}ページめ。${bgOf(cur.bg).name}の ページ`); }
+      if (say) { sound.tap(); speak(`${k + 1}ページ目{め}。${bgOf(cur.bg).name}の ページ`); }
     }
     function renderBg() {
       boardEl.dataset.bg = cur.bg;
@@ -192,14 +192,14 @@
         if (board.list.length >= BOARD_MAX_PAGES) return;
         board.list.push({ bg: b.id, items: [] });
         openPage(board.list.length - 1, false);
-        sound.tap(); speak(`${b.name}の ページを ふやしたよ`);
+        sound.tap(); speak(`${b.name}の ページを 増{~ふ}やしたよ`);
       });
       choices.appendChild(c);
     });
     function openAdd() {
       sound.tap();
       addDlg.showModal();
-      speak("どの ページを ふやす？");
+      speak("どの ページを 増{~ふ}やす？");
     }
     document.getElementById("add-cancel").addEventListener("click", () => { sound.tap(); addDlg.close(); });
 
@@ -208,7 +208,7 @@
       if (cur.items.length || board.list.length <= 1) return;
       board.list.splice(board.cur, 1);
       openPage(Math.min(board.cur, board.list.length - 1), false);
-      sound.tap(); speak("ページを けしたよ");
+      sound.tap(); speak("ページを 消{~け}したよ");
     }
 
     // ---- はった しーる ----
@@ -322,7 +322,7 @@
       if (!act || !selected) return;
       sound.tap();
       if (act === "turn") selected.r = (selected.r + 15) % 360;
-      if (act === "peel") { cur.items.splice(cur.items.indexOf(selected), 1); selected = null; speak("はがしたよ"); }
+      if (act === "peel") { cur.items.splice(cur.items.indexOf(selected), 1); selected = null; speak("剥{~は}がしたよ"); }
       if (act === "done") selected = null;
       saveBoard(board);
       render();

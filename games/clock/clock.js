@@ -61,7 +61,7 @@ function times(n, halves) {
 
 // 1・2：とけいを みて よむ
 const readLevel = (halves) => (n) => times(n, halves).map((t) => ({
-  speech: "この とけいは なんじ かな？",
+  speech: "この 時計{とけい}は 何時{なんじ} かな？",
   prompt: `何時{なんじ} かな？<span class="hint">${halves ? "長{なが}い 針{はり}が 真下{ました}を 向{む}いていたら「半{はん}」だよ" : "短{みじか}い 針{はり}が さしている 数字{すうじ}を 見{み}てね"}</span>`,
   choiceClass: halves ? "two" : "",
   choices: shuffle([t, ...otherTimes(t, 2, halves)]).map((x) => ({ value: x, label: `<span class="time-label">${showTime(x)}</span>` })),
@@ -73,7 +73,7 @@ const readLevel = (halves) => (n) => times(n, halves).map((t) => ({
 
 // 3：いわれた じかんの とけいを えらぶ
 const pickLevel = (n) => times(n, true).map((t) => ({
-  speech: `${sayTime(t)}の とけいは どれかな？`,
+  speech: `${sayTime(t)}の 時計{とけい}は どれかな？`,
   prompt: `<span class="big-time">${showTime(t)}</span>の 時計{とけい}は どれ？`,
   choiceClass: "clocks",
   choices: shuffle([t, ...otherTimes(t, 2, true)]).map((x) => ({ value: x, label: clockSVG(x, { size: 96 }) })),
@@ -83,11 +83,11 @@ const pickLevel = (n) => times(n, true).map((t) => ({
 
 // 4：はりを うごかして あわせる
 const setLevel = (n) => times(n, true).map((target) => ({
-  speech: `はりを うごかして ${sayTime(target)}に してね`,
+  speech: `針{~はり}を 動{~うご}かして ${sayTime(target)}に してね`,
   prompt: `<span class="big-time">${showTime(target)}</span>に しよう<span class="hint">長{なが}い 針{はり}を 指{ゆび}で 回{まわ}してね</span>`,
   choices: [],
   answer: target,
-  wrongSpeech: (x) => (minOf(x) % 30 === 0 ? `いまは ${sayTime(x)}。` : "ながい はりを よく みてね。"),
+  wrongSpeech: (x) => (minOf(x) % 30 === 0 ? `今{いま}は ${sayTime(x)}。` : "長{なが}い 針{はり}を よく 見{み}てね。"),
   correctSpeech: `${sayTime(target)}！`,
   hint() {
     // 2かい まちがえたら おてほんの とけいを みせる
@@ -113,7 +113,7 @@ const setLevel = (n) => times(n, true).map((target) => ({
     const draw = () => {
       box.innerHTML = clockSVG(Math.round(total / 5) * 5 % 720);
       const t = Math.round(total / 5) * 5 % 720;
-      now.textContent = showNow && minOf(t) % 30 === 0 ? `いまは ${showTime(t)}` : "";
+      now.textContent = showNow && minOf(t) % 30 === 0 ? `今{いま}は ${showTime(t)}` : "";
     };
     draw();
 

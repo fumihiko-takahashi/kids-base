@@ -59,9 +59,9 @@ function explore({ stage, promptText, speakBtn, feedback }, done) {
   });
 
   promptText.innerHTML = `色{いろ}の ついた 国{くに}を さわってみよう！<span class="hint">上{うえ}の ボタンで 大{おお}きく できるよ</span>`;
-  speakBtn.onclick = () => (current ? sayCountry(current) : speak("いろの ついた くにを さわってみよう"));
+  speakBtn.onclick = () => (current ? sayCountry(current) : speak("色{いろ}の 付{~つ}いた 国{くに}を 触{~さわ}ってみよう"));
   feedback.textContent = `あと ${EXPLORE_GOAL}か国{こく} さわってみよう`;
-  speak("いろの ついた くにを さわってみよう！");
+  speak("色{いろ}の 付{~つ}いた 国{くに}を 触{~さわ}ってみよう！");
 }
 
 /** たいりくの たぶ つきの ちず（「ちずを みてみよう」と「ものしり ずかん」で つかう） */
@@ -78,7 +78,7 @@ function mapWithTabs(stage, onTap) {
       tabs.querySelectorAll(".region-tab").forEach((x) => x.classList.remove("on"));
       b.classList.add("on");
       map.show(r.id ? [r.id] : null);
-      speak(r.id ? r.name : "せかいの ちず");
+      speak(r.id ? r.name : "世界{せかい}の 地図{ちず}");
     });
     tabs.appendChild(b);
   });
@@ -130,7 +130,7 @@ function nameQuestions(n) {
   return shuffle(COUNTRIES).slice(0, n).map((c) => {
     const opts = shuffle([c, ...others(c, 2)]);
     return {
-    speech: "いろが ついている くには どこかな？",
+    speech: "色{いろ}が 付{~つ}いている 国{くに}は どこかな？",
     prompt: `色{いろ}が ついている 国{くに}は どこ？`,
     choiceClass: "list",
     choices: opts.map((x) => ({ value: x.code, label: x.kana })),
@@ -153,7 +153,7 @@ function meibutsuQuestions(n) {
     const item = (x) => ({ icon: x.emoji, name: x.meibutsu });
     const wrong = pickApart(COUNTRIES.filter((x) => x !== c), 2, (a, b) => similarItem(item(a), item(b)), [c]);
     return {
-      speech: `${c.kana}で ゆうめいな ものは どれかな？`,
+      speech: `${c.kana}で 有名{ゆうめい}な ものは どれかな？`,
       prompt: `${c.flag} ${c.kana}で 有名{ゆうめい}な ものは どれ？`,
       choiceClass: "pictures",
       choices: shuffle([c, ...wrong]).map((x) => ({ value: x.code, label: `<span class="emoji-choice">${iconHTML(x.emoji)}</span><span class="choice-name">${x.meibutsu}</span>` })),
@@ -172,7 +172,7 @@ function meibutsuQuestions(n) {
 // 5. こっき くいず：くにの なまえを きいて はたを えらぶ（もじが よめなくても あそべる ように）
 function flagQuestions(n) {
   return shuffle(COUNTRIES).slice(0, n).map((c) => ({
-    speech: `${c.kana}の はたは どれかな？`,
+    speech: `${c.kana}の 旗{はた}は どれかな？`,
     prompt: `${c.kana}の 旗{はた}は どれ？`,
     choiceClass: "flags",
     choices: shuffle([c, ...shuffle(COUNTRIES.filter((x) => x !== c)).slice(0, 2)]).map((x) => ({ value: x.code, label: `<span class="flag-choice">${x.flag}</span>` })),

@@ -49,7 +49,7 @@ function parking(stage, cars, slots = 12) {
     }
     lot.appendChild(cell);
   });
-  const reset = el("button", { class: "mini-btn" }, "↺ 数{かぞ}えなおす");
+  const reset = el("button", { class: "mini-btn" }, "↺ 数{かぞ}え直{なお}す");
   reset.addEventListener("click", () => {
     counted = 0;
     marks.splice(0).forEach((c) => { delete c.dataset.n; c.querySelector(".badge")?.remove(); });
@@ -62,7 +62,7 @@ const countQuestion = (min, max) => () => {
   const n = randInt(min, max);
   const cars = Array.from({ length: n }, () => pick(COLORS).hex);
   return {
-    speech: "くるまは なんだい あるかな？",
+    speech: "車{くるま}は 何台{なんだい} あるかな？",
     prompt: `車{くるま}は 何台{なんだい}？<span class="hint">車{くるま}を さわって 数{かぞ}えてね</span>`,
     render: (stage) => parking(stage, cars),
     choices: numberChoices(n, 3, 1, max).map((v) => ({ value: v, label: v })),
@@ -79,7 +79,7 @@ function colorQuestion() {
     ...Array.from({ length: otherCount }, () => pick(others.slice(0, 2)).hex),
   ]);
   return {
-    speech: `${target.adj} くるまは なんだい あるかな？`,
+    speech: `${target.adj} 車{くるま}は 何台{なんだい} あるかな？`,
     prompt: `<span class="color-chip" style="background:${target.hex}"></span>${target.adj} 車{くるま}は 何台{なんだい}？<span class="hint">ほかの 色{いろ}は 数{かぞ}えないよ</span>`,
     render: (stage) => parking(stage, cars),
     choices: numberChoices(n, 3, 1, 9).map((v) => ({ value: v, label: v })),
@@ -92,7 +92,7 @@ function driveQuestion() {
   const n = randInt(1, 5);
   const colors = Array.from({ length: n }, () => pick(COLORS).hex);
   return {
-    speech: "くるまが なんだい とおるかな？ よく みててね",
+    speech: "車{くるま}が 何台{なんだい} 通{とお}るかな？ よく 見{み}ててね",
     prompt: `車{くるま}が 何台{なんだい} 通{とお}るかな？<span class="hint">よく 見{み}ててね</span>`,
     deferChoices: true,
     render(stage, ctx) {
@@ -112,7 +112,7 @@ function driveQuestion() {
           }, t));
           t += randInt(1100, 1700);
         });
-        timers.push(setTimeout(() => { ctx.ready(); speak("なんだい だった？"); }, t + 2400));
+        timers.push(setTimeout(() => { ctx.ready(); speak("何台{なんだい} だった？"); }, t + 2400));
       };
       again.addEventListener("click", () => { sound.tap(); run(); });
       run();
@@ -139,11 +139,11 @@ const laneQuestion = ({ lanes, speed, count }) => () => {
   const cars = Array.from({ length: n }, () => ({ color: pick(COLORS).hex, toLeft: two && Math.random() < 0.5 }));
   if (two && (cars.every((c) => c.toLeft) || cars.every((c) => !c.toLeft))) cars[0].toLeft = !cars[0].toLeft; // りょうほうから くる
   const DURATION = SPEED[speed].duration;
-  const fastWord = speed === "fast" ? "はやい " : "";
+  const fastWord = speed === "fast" ? "速{~はや}い " : "";
   return {
     speech: two
-      ? `${fastWord}くるまが りょうほうから くるよ。 ぜんぶで なんだい とおるかな？`
-      : `${fastWord}くるまが なんだい とおるかな？ よく みててね`,
+      ? `${fastWord}車{くるま}が 両方{~りょうほう}から 来{く}るよ。 全部{ぜんぶ}で 何台{なんだい} 通{とお}るかな？`
+      : `${fastWord}車{くるま}が 何台{なんだい} 通{とお}るかな？ よく 見{み}ててね`,
     prompt: two
       ? `全部{ぜんぶ}で 何台{なんだい} 通{とお}るかな？<span class="hint">左{ひだり}からも 右{みぎ}からも 来{く}るよ</span>`
       : `車{くるま}が 何台{なんだい} 通{とお}るかな？<span class="hint">${speed === "fast" ? "速{はや}いよ！ よく 見{み}ててね" : "よく 見{み}ててね"}</span>`,
@@ -168,7 +168,7 @@ const laneQuestion = ({ lanes, speed, count }) => () => {
           }, t));
           t += randInt(SPEED[speed].gap[0], SPEED[speed].gap[1]);
         });
-        timers.push(setTimeout(() => { ctx.ready(); speak("ぜんぶで なんだい だった？"); }, t + DURATION));
+        timers.push(setTimeout(() => { ctx.ready(); speak("全部{ぜんぶ}で 何台{なんだい} だった？"); }, t + DURATION));
       };
       again.addEventListener("click", () => { sound.tap(); run(); });
       run();
@@ -193,8 +193,8 @@ const flashQuestion = ({ max, ms }) => () => {
     clearTimeout(closeT); closeT = later(() => cover.classList.add("closed"), time);
   };
   return {
-    speech: "ぱっと みて！ くるまは なんだい？",
-    prompt: `パッと 見{み}て！ 車{くるま}は 何台{なんだい}？<span class="hint">すぐに かくれるよ。数{かぞ}えずに 当{あ}ててね</span>`,
+    speech: "ぱっと 見{み}て！ 車{くるま}は 何台{なんだい}？",
+    prompt: `パッと 見{み}て！ 車{くるま}は 何台{なんだい}？<span class="hint">すぐに 隠{~かく}れるよ。数{かぞ}えずに 当{あ}ててね</span>`,
     deferChoices: true,
     choices: numberChoices(n, 3, 1, max + 1).map((v) => ({ value: v, label: v })),
     answer: n,
@@ -248,12 +248,12 @@ const compareQuestion = ({ min, max }) => () => {
     return `<span class="cmp-lot" data-side="${i}" style="--cols:${cols}">${Array.from({ length: sd.n }, () => `<span class="car">${carSVG(sd.color)}</span>`).join("")}</span>`;
   };
   return {
-    speech: "くるまが おおいのは どっちかな？",
-    prompt: `車{くるま}が 多{おお}いのは どっち？<span class="hint">大{おお}きさに だまされないでね</span>`,
+    speech: "車{くるま}が 多{おお}いのは どっちかな？",
+    prompt: `車{くるま}が 多{おお}いのは どっち？<span class="hint">大{おお}きさに 騙{~だま}されないでね</span>`,
     choiceClass: "compare",
     choices: sides.map((sd, i) => ({ value: i, label: lotHTML(sd, i) })),
     answer: more,
-    revealText: { during: "くらべて みよう", ok: "正解{せいかい}！ こっちが 多{おお}いね", ng: "こっちの ほうが 多{おお}かったね", wait: 2800 },
+    revealText: { during: "比{~くら}べて みよう", ok: "正解{せいかい}！ こっちが 多{おお}いね", ng: "こっちの ほうが 多{おお}かったね", wait: 2800 },
     reveal() {
       const lots = [...document.querySelectorAll(".cmp-lot")];
       const cars = lots.map((l) => [...l.querySelectorAll(".car")]);
@@ -283,19 +283,19 @@ const matchQuestion = ({ max }) => () => {
   const spreadCars = Math.random() < 0.5; // くるまの ならびを ひろく するか
   let carEls = [], slotEls = [];
   return {
-    speech: "くるまを ぜんぶ ちゅうしゃじょうに とめられるかな？",
-    prompt: `車{くるま}を 全部{ぜんぶ} とめられる？<span class="hint">1台{だい}に 1つずつ 場所{ばしょ}が いるよ</span>`,
+    speech: "車{くるま}を 全部{ぜんぶ} 駐車場{~ちゅうしゃじょう}に 止{と}められるかな？",
+    prompt: `車{くるま}を 全部{ぜんぶ} 止{と}められる？<span class="hint">1台{だい}に 1つずつ 場所{ばしょ}が いるよ</span>`,
     choiceClass: "words",
     choices: [
       { value: "same", label: "ぴったり" },
-      { value: "cars", label: "車{くるま}が あまる" },
-      { value: "slots", label: "場所{ばしょ}が あまる" },
+      { value: "cars", label: "車{くるま}が 余{~あま}る" },
+      { value: "slots", label: "場所{ばしょ}が 余{~あま}る" },
     ],
     answer: kind,
     revealText: {
-      during: "とめて みよう",
-      ok: kind === "same" ? "正解{せいかい}！ ぴったりだね" : kind === "cars" ? "正解{せいかい}！ 車{くるま}が あまったね" : "正解{せいかい}！ 場所{ばしょ}が あまったね",
-      ng: kind === "same" ? "ぴったり だったね" : kind === "cars" ? "車{くるま}が あまったね" : "場所{ばしょ}が あまったね",
+      during: "止{と}めて みよう",
+      ok: kind === "same" ? "正解{せいかい}！ ぴったりだね" : kind === "cars" ? "正解{せいかい}！ 車{くるま}が 余{~あま}ったね" : "正解{せいかい}！ 場所{ばしょ}が 余{~あま}ったね",
+      ng: kind === "same" ? "ぴったり だったね" : kind === "cars" ? "車{くるま}が 余{~あま}ったね" : "場所{ばしょ}が 余{~あま}ったね",
       wait: 2800,
     },
     render(stage) {
@@ -303,7 +303,7 @@ const matchQuestion = ({ max }) => () => {
       for (let i = 0; i < slots; i++) { const sl = el("div", { class: "pslot" }, "P"); slotEls.push(sl); lot.appendChild(sl); }
       const queue = el("div", { class: "queue" + (spreadCars ? " wide" : " tight") });
       for (let i = 0; i < cars; i++) { const c = el("div", { class: "car" }, carSVG(color)); carEls.push(c); queue.appendChild(c); }
-      stage.append(el("div", { class: "match-label" }, "ちゅうしゃじょう"), lot, el("div", { class: "match-label" }, "まっている 車{くるま}"), queue);
+      stage.append(el("div", { class: "match-label" }, "駐車場{~ちゅうしゃじょう}"), lot, el("div", { class: "match-label" }, "待{~ま}っている 車{くるま}"), queue);
     },
     reveal() {
       return new Promise((resolve) => {
@@ -336,8 +336,8 @@ const lineQuestion = () => {
     const labeled = (k) => k !== n && (!few || k === 0 || k === 5 || k === 10);
     let ticks = [];
     return {
-      speech: "くるまが とまっている ところは いくつ かな？",
-      prompt: `車{くるま}が いるのは いくつの ところ？<span class="hint">${few ? "0と 5と 10を 目{め}じるしに してね" : "となりの 数{かず}を 見{み}てね"}</span>`,
+      speech: "車{くるま}が 止{と}まっている ところは いくつ かな？",
+      prompt: `車{くるま}が いるのは いくつの ところ？<span class="hint">${few ? "0と 5と 10を 目{め}じるしに してね" : "隣{~となり}の 数{かず}を 見{み}てね"}</span>`,
       choices: numberChoices(n, 3, 1, 9).map((v) => ({ value: v, label: v })),
       answer: n,
       correctSpeech: `${NUMBERS_JA[n]}！`,

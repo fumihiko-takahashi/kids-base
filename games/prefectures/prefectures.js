@@ -36,9 +36,9 @@ function explore({ stage, promptText, speakBtn, feedback }, done) {
   });
 
   promptText.innerHTML = `地図{ちず}を さわってみよう！<span class="hint">上{うえ}の ボタンで 地方{ちほう}を 大{おお}きく できるよ</span>`;
-  speakBtn.onclick = () => (current ? sayPref(current) : speak("ちずを さわってみよう"));
+  speakBtn.onclick = () => (current ? sayPref(current) : speak("地図{ちず}を 触{~さわ}ってみよう"));
   feedback.textContent = `あと ${EXPLORE_GOAL}個{こ} さわってみよう`;
-  speak("ちずを さわってみよう！");
+  speak("地図{ちず}を 触{~さわ}ってみよう！");
 }
 
 /** ちほうの たぶ つきの ちず（「ちずを みてみよう」と「ものしり ずかん」で つかう） */
@@ -56,7 +56,7 @@ function mapWithTabs(stage, onTap) {
       tabs.querySelectorAll(".region-tab").forEach((x) => x.classList.remove("on"));
       b.classList.add("on");
       map.show(r.id ? zoomFor(r.id).slice(0, 1) : null);
-      speak(r.id ? `${r.name} ちほう` : "にほん ぜんこく");
+      speak(r.id ? `${r.name} 地方{ちほう}` : "日本{にほん} 全国{ぜんこく}");
     });
     tabs.appendChild(b);
   });
@@ -109,7 +109,7 @@ function nameQuestions(n) {
   return shuffle(PREFECTURES).slice(0, n).map((p) => {
     const opts = shuffle([p, ...others(p, 2)]);
     return {
-    speech: "いろが ついている ところは どこかな？",
+    speech: "色{いろ}が 付{~つ}いている ところは どこかな？",
     prompt: `色{いろ}が ついている ところは どこ？`,
     choiceClass: "list",
     choices: opts.map((x) => ({ value: x.code, label: x.kana })),
@@ -133,7 +133,7 @@ function meibutsuQuestions(n) {
     const item = (x) => ({ icon: x.emoji, name: x.meibutsu });
     const wrong = pickApart(PREFECTURES.filter((x) => x !== p), 2, (a, b) => similarItem(item(a), item(b)), [p]);
     return {
-      speech: `${p.kana}で ゆうめいな ものは どれかな？`,
+      speech: `${p.kana}で 有名{ゆうめい}な ものは どれかな？`,
       prompt: `${p.kana}で 有名{ゆうめい}な ものは どれ？`,
       choiceClass: "pictures",
       choices: shuffle([p, ...wrong]).map((x) => ({ value: x.code, label: `<span class="emoji-choice">${iconHTML(x.emoji)}</span><span class="choice-name">${x.meibutsu}</span>` })),
