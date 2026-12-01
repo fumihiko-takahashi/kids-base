@@ -124,4 +124,14 @@ export const STICKER_EXTRA_ICONS = {
     <path d="M24 14 Q32 9 40 14 L47 27 Q43 31 40 27 Q37 33 32 28 Q27 33 24 27 Q21 31 17 27Z" fill="#ffffff"/>
     <path d="M40 14 L47 27 Q43 31 40 27 Q39 22 36 20Z" fill="#e3ecf7"/>
     <path d="M10 48 Q14 44 18 47 M46 48 Q50 44 54 47" stroke="#7ba1db" stroke-width="2" fill="none" stroke-linecap="round"/>`),
+  // ひこうき：そらの はいけい なし。白い 機体に 青い しっぽと まど（ななめ うえに とぶ）
+  "st-airplane": svg(`
+    <g transform="rotate(-30 32 32)">
+      <path d="M28 25 L18 3 L27 3 L41 25Z M28 39 L18 61 L27 61 L41 39Z" fill="#c9d4e2"/>
+      <path d="M4 30 Q4 25 11 25 L51 25 Q61 25 63 32 Q61 39 51 39 L11 39 Q4 39 4 34Z" fill="#f4f7fb"/>
+      <path d="M4 33 Q4 39 11 39 L51 39 Q61 39 63 32 L4 32Z" fill="#dfe6ef"/>
+      <path d="M6 25 L2 12 L9 12 L16 25Z" fill="#3c79d6"/>
+      <g fill="#3c79d6"><circle cx="45" cy="30" r="1.8"/><circle cx="39" cy="30" r="1.8"/><circle cx="33" cy="30" r="1.8"/><circle cx="27" cy="30" r="1.8"/></g>
+      <path d="M54 27 Q59 28 60.5 31 L54 31Z" fill="#3c79d6"/>
+    </g>`),
 };

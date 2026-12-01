@@ -17,7 +17,7 @@ export const STICKERS = [
   "svg:soft-cream", "svg:cookie", "svg:cupcake", "svg:lollipop", "svg:birthday-cake", "svg:pizza", "svg:tulip", "svg:st-blossom", "svg:clover", "svg:mushroom",
   "svg:star", "svg:moon", "svg:sun", "svg:snowman", "svg:wave", "svg:balloon", "svg:gift", "svg:ribbon", "svg:teddy", "svg:st-kite",
   "svg:soccer", "svg:basketball", "svg:palette", "svg:music-note", "svg:drum", "svg:trumpet", "svg:car", "svg:bus", "svg:ambulance", "svg:police-car",
-  "svg:tractor", "svg:helicopter", "svg:airplane", "svg:sailboat", "svg:bicycle", "svg:ferris-wheel", "svg:st-castle", "svg:st-mountain", "svg:gem", "svg:puzzle",
+  "svg:tractor", "svg:helicopter", "svg:st-airplane", "svg:sailboat", "svg:bicycle", "svg:ferris-wheel", "svg:st-castle", "svg:st-mountain", "svg:gem", "svg:puzzle",
 ];
 
 export function stickerCount(totalStars) {
