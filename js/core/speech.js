@@ -1,6 +1,6 @@
 // 読み上げ（Web Speech API）。非対応の端末では何もしない。
 import { getSettings } from "./storage.js";
-import { toSpeech } from "./text.js";
+import { toSpeech, toReading } from "./text.js";
 
 const synth = typeof window !== "undefined" ? window.speechSynthesis : null;
 let voices = [];
@@ -26,7 +26,7 @@ function hasLang(lang) {
 /** よみあげの おわり（ちゃんと きこえるまで つぎに すすまない ため）。いま よんでいる ものが おわると resolve */
 let current = Promise.resolve();
 /** よみあげ ないとき・おわりが わからない ときの めやすの じかん（もじの かず から） */
-export const estimateMs = (text) => 600 + String(toSpeech(text) || "").replace(/[\s、。！？!?]/g, "").length * 170;
+export const estimateMs = (text) => 600 + String(toReading(text) || "").replace(/[\s、。！？!?]/g, "").length * 170;
 
 // iPhone・iPad（どの ブラウザも なかみは Safari と おなじ）
 const IOS = typeof navigator !== "undefined" &&
@@ -41,11 +41,12 @@ function makeUtterances(parts) {
   const us = [];
   let total = 0;
   for (const p of parts) {
-    let text = toSpeech(p.text), lang = p.lang || "ja-JP";
+    let src = p.text, lang = p.lang || "ja-JP";
     if (!lang.startsWith("ja") && !hasLang(lang)) {
       if (!p.fallback) continue;
-      text = toSpeech(p.fallback); lang = "ja-JP";
+      src = p.fallback; lang = "ja-JP";
     }
+    const text = toSpeech(src);
     if (!text) continue;
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
@@ -54,7 +55,7 @@ function makeUtterances(parts) {
     if (v) u.voice = v;
     u.rate = lang.startsWith("ja") ? 1.0 : 0.8;
     u.pitch = 1.15;
-    total += estimateMs(text);
+    total += estimateMs(src); // じかんの めやすは よみの もじかず で
     us.push(u);
   }
   return { us, total };
