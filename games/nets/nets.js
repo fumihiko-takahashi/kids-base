@@ -3,6 +3,9 @@
 // 2 はこに なるのは どれ？：3つの かたちから はこに なる ものを えらぶ
 // 3 ふたは どこ？：くまさんが すわって いる そこ の ちょうど うえに くる ふた（むかいがわ）を おす
 // 4 どの はこに なる？：いろの ついた てんかいずを とじると どの はこ？（ななめうえから みた え）
+// 5 どの かたちに なる？：はこ いがいも（つつ・とんがりぼうし・ピラミッド など）。てんかいずを みて りったいを えらぶ
+// 6 この かたちの てんかいずは？：りったいを みて てんかいずを えらぶ
+// はこ いがいの りったいの けいさん・え は solids.js
 // けいさんは geometry.js。たちたいの うごきは CSS の 3D（めんを おりめで いれこに して まわす）。
 import { runGame } from "../../js/core/game.js";
 import { speak } from "../../js/core/speech.js";
@@ -10,6 +13,7 @@ import { sound } from "../../js/core/sound.js";
 import { el, pick, shuffle, later } from "../../js/core/util.js";
 import { iconHTML } from "../../js/core/icon.js";
 import * as G from "./geometry.js";
+import { SOLIDS, solidById, flatNetSVG, foldSolid, solidPic } from "./solids.js";
 
 const COLORS = ["#ff6b6b", "#4dabf7", "#ffd43b", "#69db7c", "#b197fc", "#ffa94d"];
 const PLAIN = "#f6d9a8", PLAIN_DARK = "#e6bf84";
@@ -193,50 +197,103 @@ function cubeQ(i) {
 }
 
 // ---------- 1 ひらいて みよう（こたえ なし） ----------
+// はこ・つつ・とんがりぼうし・ピラミッド など 6つの りったいから えらんで、とじたり ひらいたり する。3つ とじたら おわり
 function makeExplore({ stage, promptText, speakBtn, feedback }, done) {
-  promptText.innerHTML = `はこを 閉{~と}じたり 開{~ひら}いたり しよう<span class="hint">下{した}の 形{かたち}を 選{~えら}んでね</span>`;
-  const intro = "下{した}の 形{かたち}を 選{~えら}んで、閉{~と}じる ボタンを 押{~お}すと はこに なるよ。いろいろな 形{かたち}で 試{~ため}して みよう";
+  promptText.innerHTML = `とじたり 開{~ひら}いたり しよう<span class="hint">上{うえ}の 形{かたち}を 選{~えら}んでね</span>`;
+  const intro = "上{うえ}の 形{かたち}を 選{~えら}んで、閉{~と}じる ボタンを 押{~お}してね。広{~ひろ}げた 紙{かみ}が 形{かたち}に なるよ。いろいろな 形{かたち}で 試{~ため}して みよう";
   speak(intro);
   speakBtn.onclick = () => speak(intro);
-  // いろいろな かたちの てんかいずを 3つ（にた かたちが つづかない ように）。3つ とも はこに したら おわり
-  const picks = [];
-  for (const c of shuffle(G.NETS)) { if (picks.length >= 3) break; if (!picks.some((p) => G.shapeKey(p) === G.shapeKey(c))) picks.push(c); }
   const view = el("div", { class: "fold-area big" });
   const btn = el("button", { class: "btn", style: "min-height:56px" }, "閉{~と}じる");
   const list = el("div", { class: "pick-row" });
   stage.append(list, view, btn);
   const seen = new Set();
-  let cur = null, curKey = "";
-  const show = (c) => {
+  let cur = null, curId = "";
+  const show = (solid) => {
     view.innerHTML = "";
-    cur = foldView(c, { colors: COLORS });
-    curKey = G.shapeKey(c);
+    cur = foldSolid(solid);
+    curId = solid.id;
     view.append(cur.el);
     btn.textContent = "閉{~と}じる";
   };
-  picks.forEach((c, k) => {
-    const b = el("button", { class: "pick" }, flatNet(c, { cell: 12, colors: COLORS }).outerHTML);
-    b.addEventListener("click", () => { sound.tap(); list.querySelectorAll(".pick").forEach((x) => x.classList.toggle("on", x === b)); show(c); });
+  SOLIDS.forEach((solid, k) => {
+    const b = el("button", { class: "pick", "aria-label": solid.name }, solidPic(solid.id));
+    b.addEventListener("click", () => { sound.tap(); list.querySelectorAll(".pick").forEach((x) => x.classList.toggle("on", x === b)); show(solid); speak(solid.say); });
     list.append(b);
     if (k === 0) b.classList.add("on");
   });
-  show(picks[0]);
+  show(SOLIDS[0]);
   btn.addEventListener("click", () => {
     sound.tap();
     cur.fold(!cur.closed);
     btn.textContent = cur.closed ? "開{~ひら}く" : "閉{~と}じる";
     if (cur.closed) {
-      seen.add(curKey);
+      seen.add(curId);
+      speak(`${solidById(curId).say}が できた`);
       feedback.className = "feedback good";
-      feedback.textContent = seen.size >= 3 ? "3つの 形{かたち}で はこが できたね！" : `はこが できた！（${seen.size}/3）ほかの 形{かたち}も 試{~ため}して みよう`;
-      if (seen.size >= 3) { speak("3つの 形{かたち}で はこが できたね！"); later(done, 1800); }
+      feedback.textContent = seen.size >= 3 ? "3つの 形{かたち}が できたね！" : `できた！（${seen.size}/3）ほかの 形{かたち}も 試{~ため}して みよう`;
+      if (seen.size >= 3) { later(() => speak("3つの 形{かたち}が できたね！"), 1200); later(done, 2600); }
     }
   });
 }
 
+// ---------- 5 どの かたちに なる？・6 この かたちの てんかいずは？ ----------
+// まちがいやすい くみ（あとの もんだいで いっしょに だす）
+// クイズの いろ（ぜんぶ おなじ いろ。いろで こたえが わからない ように）
+const QUIZ_COLOR = "#74c0fc";
+const ALIKE = [["cylinder", "cone"], ["tetra", "pyramid"], ["cube", "tprism"], ["pyramid", "cone"]];
+function solidOptions(i, answer) {
+  const others = SOLIDS.map((x) => x.id).filter((id) => id !== answer);
+  let picks;
+  const twin = ALIKE.find((g) => g.includes(answer));
+  if (i >= 2 && twin) { const t = twin.find((x) => x !== answer); picks = [t, pick(others.filter((x) => x !== t))]; }
+  else picks = shuffle(others).slice(0, 2);
+  return shuffle([answer, ...picks]);
+}
+function toSolidQ(i) {
+  const solid = pick(SOLIDS);
+  let lower = null;
+  return {
+    key: `${i < 2 ? 0 : 1}:${solid.id}`,
+    speech: i === 0 ? "この 紙{かみ}を 組{~く}み立{~た}てると、どの 形{かたち}に なるかな？" : "組{~く}み立{~た}てると どの 形{かたち}に なる？",
+    prompt: `組{~く}み立{~た}てると どの 形{かたち}に なる？<span class="hint">まるや さんかくの 数{かず}を 見{み}てね</span>`,
+    choiceClass: "cubes3",
+    choices: solidOptions(i, solid.id).map((id) => ({ value: id, label: solidPic(id, QUIZ_COLOR) })),
+    answer: solid.id,
+    correctSpeech: `${solid.say}に なるね`,
+    render(stage) {
+      lower = el("div", { class: "net-big" }, flatNetSVG(solid, 220, 150, QUIZ_COLOR));
+      stage.append(lower);
+    },
+    // せいかいの あと：もんだいの ところで くみたてて みせる
+    onCorrect() { if (lower) { const v = foldSolid(solid, { color: QUIZ_COLOR, maxW: 200, maxH: 130 }); lower.innerHTML = ""; lower.append(v.el); later(() => v.fold(true), 300); } },
+  };
+}
+function toNetQ(i) {
+  const solid = pick(SOLIDS);
+  let lower = null;
+  return {
+    key: `${i < 2 ? 0 : 1}:${solid.id}`,
+    speech: i === 0 ? `この 形{かたち}を 開{~ひら}くと、どんな 紙{かみ}に なるかな？` : "開{~ひら}くと どれに なる？",
+    prompt: `開{~ひら}くと どれに なる？<span class="hint">まるや さんかくの 数{かず}を 数{かぞ}えて みよう</span>`,
+    choiceClass: "nets",
+    choices: solidOptions(i, solid.id).map((id) => ({ value: id, label: flatNetSVG(solidById(id), 84, 70, QUIZ_COLOR) })),
+    answer: solid.id,
+    correctSpeech: `${solid.say}を 開{~ひら}くと この 形{かたち}だね`,
+    render(stage) {
+      lower = el("div", { class: "solid-big" }, solidPic(solid.id, QUIZ_COLOR));
+      stage.append(lower);
+    },
+    // せいかいの あと：もんだいの ところで ひらいた かみから くみたてて みせる
+    onCorrect() { if (lower) { const v = foldSolid(solid, { color: QUIZ_COLOR, maxW: 200, maxH: 130 }); lower.innerHTML = ""; lower.append(v.el); later(() => v.fold(true), 700); } },
+  };
+}
+
 runGame("nets", {
-  "1": { explore: makeExplore, exploreDone: "いろいろな 形{かたち}で はこが できたね！" },
+  "1": { explore: makeExplore, exploreDone: "いろいろな 形{かたち}が できたね！" },
   "2": { questionCount: 5, makeQuestions: many((i) => netQ(i)) },
   "3": { questionCount: 5, makeQuestions: many((i) => lidQ(i)) },
   "4": { questionCount: 5, makeQuestions: many((i) => cubeQ(i)) },
+  "5": { questionCount: 5, makeQuestions: many((i) => toSolidQ(i)) },
+  "6": { questionCount: 5, makeQuestions: many((i) => toNetQ(i)) },
 });

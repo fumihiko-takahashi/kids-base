@@ -44,10 +44,22 @@
     .face { position: absolute; box-sizing: border-box; border: 2px solid rgba(255,255,255,.9); border-radius: 3px;
       transform-style: preserve-3d; transition: transform .9s ease; display: grid; place-items: center; backface-visibility: visible; }
     .face > .icon-svg { width: 34px; height: 34px; transform: rotateZ(28deg); }
+    /* はこ いがいの りったい（solids.js）：めんは おやの めんの なかに いれこ。おりめで まわす */
+    .pface { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; transform-style: preserve-3d; transition: transform .9s ease; }
+    .pface-svg { position: absolute; display: block; overflow: visible; }
+    .fold-scene.solid { transform: rotateX(56deg) rotateZ(-28deg) translate(var(--shift)); }
+    .fold-scene.solid.closed { transform: translateY(14px) rotateX(56deg) rotateZ(-28deg) translate(var(--shift-closed)); }
+    .net-big { display: grid; place-items: center; padding: 10px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); }
+    .solid-big { width: 100%; display: grid; place-items: center; min-height: 150px; }
+    .solid-big .solid-pic { width: 120px; height: 120px; }
+    .net-big .fold-wrap, .solid-big .fold-wrap { height: 160px; width: 260px; }
+    .solid-pic { width: 64px; height: 64px; display: block; margin: auto; }
+    .choices.nets .net-svg { max-width: 100%; height: auto; display: block; margin: auto; }
     /* ひらいて みよう：えらぶ かたち */
-    .pick-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
-    .pick { min-height: 60px; padding: 6px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); display: grid; place-items: center; }
+    .pick-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; width: 100%; }
+    .pick { min-height: 52px; padding: 4px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); display: grid; place-items: center; }
     .pick.on { box-shadow: 0 0 0 3px var(--accent), var(--shadow); }
+    .pick .solid-pic { width: 100%; height: auto; max-width: 48px; }
   </style>
 </head>
 <body class="theme-nets">
