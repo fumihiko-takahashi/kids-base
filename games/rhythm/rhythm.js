@@ -10,6 +10,8 @@
 // 9 つくって たたこう：じぶんで つくった リズムに あわせて たいこを たたく
 // おとは Web Audio で つくる（おとの ファイルは つかわない）。おとの もんだいなので こうかおんの せっていに かかわらず ならす。
 import { runGame } from "../../js/core/game.js";
+import { iconHTML } from "../../js/core/icon.js";
+const ic = (name) => iconHTML(`svg:${name}`); // オリジナルの アイコン（絵文字は 端末ごとに 絵が ちがう）
 import { speechDone, speak as speechSay } from "../../js/core/speech.js";
 import { audioContext, sound } from "../../js/core/sound.js";
 import { el, pick, shuffle, randInt, later } from "../../js/core/util.js";
@@ -149,7 +151,7 @@ function soundQuestion(play) {
     deferChoices: true,
     render(stage, ctx) {
       alive = true;
-      btn = el("button", { class: "listen", "aria-label": "もう いちど きく", "data-raw": "" }, "👂");
+      btn = el("button", { class: "listen", "aria-label": "もう いちど きく", "data-raw": "" }, ic("ear"));
       btn.addEventListener("click", run);
       stage.append(btn, el("div", { class: "listen-note" }, "おすと もう 一度{いちど} 聞{き}けるよ"));
       firstDone = ctx.ready;
@@ -308,7 +310,7 @@ function drumQ(r, { listen, first, key }) {
         // かずが そろっても すこし まつ（おおく たたいた ときも わかる ように）。とちゅうで やめたら 2びょう ちょっとで おわり
         idle = setTimeout(finish, taps.length >= r.length ? 700 : 2200);
       });
-      const replayBtn = el("button", { class: "btn sub", style: "min-height:48px" }, listen ? "👂 もう 一度{いちど} 聞{き}く" : "👂 お手本{てほん}");
+      const replayBtn = el("button", { class: "btn sub", style: "min-height:48px" }, listen ? `${ic("ear")} もう 一度{いちど} 聞{き}く` : `${ic("ear")} お手本{てほん}`);
       // よんで たたこう：しるしを よむ もんだい なので、おてほんは 1かい まちがえて から（きいて まねすれば とける ように しない）
       if (!listen) replayBtn.hidden = true;
       if (sign) stage.append(sign);
@@ -439,7 +441,7 @@ const MELODY = [
   { id: "so", label: "ソ", color: "#4dabf7", play: (a, t) => tone(a, t, 392, 0.38, { vol: 0.28 }) },
   { id: "mi", label: "ミ", color: "#69db7c", play: (a, t) => tone(a, t, 329.6, 0.38, { vol: 0.3 }) },
   { id: "do", label: "ド", color: "#ffd43b", play: (a, t) => tone(a, t, 261.6, 0.38, { vol: 0.34 }) },
-  { id: "drum", label: "🥁", color: "#ff8787", play: (a, t) => drum(a, t) },
+  { id: "drum", label: ic("drum"), color: "#ff8787", play: (a, t) => drum(a, t) },
 ];
 
 // ---------- 8 リズムを つくろう（こたえ なし） ----------

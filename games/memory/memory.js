@@ -3,6 +3,8 @@
 // - えらんで こたえる「再認」（なにが きえた？・おつかい）と、じぶんで おもいだす「再生」（どこに・じゅんばん）を わける
 // - まちがえたら もう いちど みせて（きかせて）から やりなおし
 import { runGame } from "../../js/core/game.js";
+import { iconHTML } from "../../js/core/icon.js";
+const ic = (name) => iconHTML(`svg:${name}`); // オリジナルの アイコン（絵文字は 端末ごとに 絵が ちがう）
 import { speak, speechDone } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
 import { getSettings } from "../../js/core/storage.js";
@@ -153,13 +155,13 @@ function seqQ(len, { mode = "light", reverse = false, intro = false } = {}) {
       let alive = true;
       play = async () => {
         busy = true; input = [];
-        status.textContent = audioOnly ? "🎵 聞{き}いてね…" : "👀 見{み}てね…";
+        status.innerHTML = audioOnly ? `${ic("ear")} 聞{き}いてね…` : `${ic("eyes")} 見{み}てね…`;
         await wait(700);
         // はじめての ときは、おとと いろの くみあわせを いちど きかせる
         if (intro && audioOnly) { for (let i = 0; i < 4 && alive; i++) { flash(i, 300); await wait(450); } await wait(600); }
         for (const i of seq) { if (!alive) return; flash(i, 450, !audioOnly); await wait(700); }
         if (!alive) return;
-        status.textContent = "👆 押{~お}してね";
+        status.innerHTML = `${ic("finger")} 押{~お}してね`;
         busy = false;
       };
       play();
@@ -199,7 +201,7 @@ function errandQ(k) {
         });
         shelfEl.appendChild(b); return b;
       });
-      const again = el("button", { class: "mini-btn" }, listen ? "👂 もう 一回{=いっかい} 聞{き}く" : "👀 もう 一回{=いっかい} 見{み}る");
+      const again = el("button", { class: "mini-btn" }, listen ? `${ic("ear")} もう 一回{=いっかい} 聞{き}く` : `${ic("eyes")} もう 一回{=いっかい} 見{み}る`);
       stage.append(memo, shelfEl, again);
       const timers = [];
       // いまの よみあげが ほんとうに おわって 1びょう してから たなを だす。

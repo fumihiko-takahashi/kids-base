@@ -2,6 +2,8 @@
 // え は オリジナル（js/data/story-art.js）、おはなしは js/data/stories.js。
 // ⚠️ きもちを あてる もんだいは つくらない（ほうしん）。りゆうを きく もんだいも できごとで きく。
 import { runGame } from "../../js/core/game.js";
+import { iconHTML } from "../../js/core/icon.js";
+const ic = (name) => iconHTML(`svg:${name}`); // オリジナルの アイコン（絵文字は 端末ごとに 絵が ちがう）
 import { speak, estimateMs } from "../../js/core/speech.js";
 import { getSettings } from "../../js/core/storage.js";
 import { sound } from "../../js/core/sound.js";
@@ -23,7 +25,7 @@ function player(stage, story, count, done) {
     t.addEventListener("click", () => { if (!t.classList.contains("show")) return; sound.tap(); focus(i, true); });
     strip.appendChild(t); return t;
   });
-  const again = el("button", { class: "mini-btn" }, "🔊 もう 一回{=いっかい} 聞{き}く");
+  const again = el("button", { class: "mini-btn" }, `${ic("speaker")} もう 一回{=いっかい} 聞{き}く`);
   stage.append(big, strip, again);
   const focus = (i, say) => {
     big.innerHTML = `<span class="num">${i + 1}</span>${scenes[i].art}<span class="cap">${scenes[i].say}</span>`;

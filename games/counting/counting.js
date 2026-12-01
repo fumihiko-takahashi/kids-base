@@ -1,4 +1,6 @@
 import { runGame } from "../../js/core/game.js";
+import { iconHTML } from "../../js/core/icon.js";
+const ic = (name) => iconHTML(`svg:${name}`); // オリジナルの アイコン（絵文字は 端末ごとに 絵が ちがう）
 import { speak, NUMBERS_JA } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
 import { randInt, shuffle, numberChoices, el, pick, later } from "../../js/core/util.js";
@@ -210,7 +212,7 @@ const flashQuestion = ({ max, ms }) => () => {
       const box = el("div", { class: "flash-box" });
       box.append(lot, cover);
       // もういちど みる（1かい だけ）
-      const again = el("button", { class: "mini-btn" }, "👀 もう 一回{=いっかい} 見{み}る");
+      const again = el("button", { class: "mini-btn" }, `${ic("eyes")} もう 一回{=いっかい} 見{み}る`);
       again.addEventListener("click", () => { if (peeks++ >= 1) return; sound.tap(); show(ms); if (peeks >= 1) again.disabled = true; });
       stage.append(box, again);
       // すこし まってから みせる（よみあげの あいだ）

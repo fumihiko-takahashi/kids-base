@@ -18,7 +18,7 @@ export const GAMES = [
     id: "abc",
     name: "ABC",
     sub: "えーびーしー",
-    emoji: "🔤",
+    emoji: "svg:game-abc",
     color: "#ff9f43",
     path: "games/abc/index.html",
     levels: [
@@ -32,7 +32,7 @@ export const GAMES = [
     id: "counting",
     name: "数{かぞ}えよう",
     sub: "車{くるま}は 何台{なんだい}？",
-    emoji: "🚗",
+    emoji: "svg:car",
     color: "#ff6b6b",
     path: "games/counting/index.html",
     levels: [
@@ -53,7 +53,7 @@ export const GAMES = [
     id: "cubes",
     name: "キューブ",
     sub: "いくつ 積{つ}んで あるかな？",
-    emoji: "🧊",
+    emoji: "svg:game-cubes",
     color: "#8b7cf6",
     path: "games/cubes/index.html",
     levels: [
@@ -72,7 +72,7 @@ export const GAMES = [
     id: "addition",
     name: "たし算{ざん}",
     sub: "合{あ}わせて いくつ？",
-    emoji: "➕",
+    emoji: "svg:game-plus",
     color: "#4dabf7",
     path: "games/addition/index.html",
     levels: [
@@ -92,7 +92,7 @@ export const GAMES = [
     id: "prefectures",
     name: "日本{=にほん}地図{ちず}",
     sub: "都道府県{とどうふけん}",
-    emoji: "🗾",
+    emoji: "svg:game-japan",
     color: "#3fb67f",
     path: "games/prefectures/index.html",
     levels: [
@@ -108,7 +108,7 @@ export const GAMES = [
     id: "clock",
     name: "時計{とけい}",
     sub: "今{いま} 何時{=なんじ}？",
-    emoji: "🕐",
+    emoji: "svg:game-clock",
     color: "#f59f00",
     path: "games/clock/index.html",
     levels: [
@@ -122,7 +122,7 @@ export const GAMES = [
     id: "world",
     name: "世界{せかい}地図{ちず}",
     sub: "有名{ゆうめい}な 国{くに}",
-    emoji: "🌏",
+    emoji: "svg:game-globe",
     color: "#1c9fc4",
     path: "games/world/index.html",
     levels: [
