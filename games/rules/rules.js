@@ -81,8 +81,8 @@ function carSVG() {
 }
 
 // ---------- わけよう（いろ／かたち） ----------
-const RULE_NAME = { color: "色{いろ}", shape: "形{かたち}" };
-const RULE_SAY = { color: "色{いろ}", shape: "形{かたち}" };
+const RULE_NAME = { color: "色{いろ}", shape: "形{=かたち}" };
+const RULE_SAY = { color: "色{いろ}", shape: "形{=かたち}" };
 /** ルールの しるし（いろ＝3つの いろの まる、かたち＝はいいろの 3つの かたち） */
 function ruleIcon(rule) {
   return rule === "color"
@@ -107,8 +107,8 @@ function sortTrial({ rule, announce, intro = "", sign = false }) {
     speech: intro || (announce ? `今度{~こんど}は ${RULE_SAY[rule]}で 分{わ}けよう！` : sign ? `${RULE_SAY[rule]}！` : ""),
     // ふたつの ルール：もんだいぶんでは なく、カードの うえの かんばんで ルールを しらせる
     prompt: sign
-      ? `看板{~かんばん}の ルールで 分{わ}けよう<span class="hint">色{いろ} の 看板{~かんばん} → 同{おな}じ 色{いろ}へ／形{かたち} の 看板{~かんばん} → 同{おな}じ 形{かたち}へ</span>`
-      : `${ruleIcon(rule)}<span>${RULE_NAME[rule]}で 分{わ}けよう</span>${announce ? `<span class="hint switch">ルールが 変{~か}わったよ！</span>` : `<span class="hint">同{おな}じ ${RULE_NAME[rule]}の 箱{~はこ}に 入{い}れてね</span>`}`,
+      ? `看板{~かんばん}の ルールで 分{わ}けよう<span class="hint">色{いろ} の 看板{~かんばん} → 同{おな}じ 色{いろ}へ／形{=かたち} の 看板{~かんばん} → 同{おな}じ 形{=かたち}へ</span>`
+      : `${ruleIcon(rule)}<span>${RULE_NAME[rule]}で 分{わ}けよう</span>${announce ? `<span class="hint switch">ルールが 変{~か}わったよ！</span>` : `<span class="hint">同{おな}じ ${RULE_NAME[rule]}の はこに 入{い}れてね</span>`}`,
     choiceClass: "boxes",
     choices: boxes.map((b, i) => ({ value: i, label: `<span class="box">${tokSVG(b)}</span>` })),
     answer,
@@ -162,7 +162,7 @@ function oppositeSet(n) {
 // ---------- ルールの かんばん（ふたつの ルール） ----------
 /** カードの うえに だす かんばん：いろ（いろの まる3つ）／かたち（はいいろの かたち3つ） */
 function ruleSign(rule) {
-  return `<span class="rule-sign ${rule}">${ruleIcon(rule)}<b>${rule === "color" ? "色{いろ}" : "形{かたち}"}</b></span>`;
+  return `<span class="rule-sign ${rule}">${ruleIcon(rule)}<b>${rule === "color" ? "色{いろ}" : "形{=かたち}"}</b></span>`;
 }
 
 /** ルール チェンジ：10かいの うちに 2〜3かい ルールが かわる（1つの まとまりは 2かい いじょう） */
@@ -183,8 +183,8 @@ const seq = (fn) => () => Array.from({ length: TRIALS }, (_, i) => fn(i));
 runGame("rules", {
   "1": { questionCount: TRIALS, makeQuestions: seq((i) => signalTrial({ mode: "wait", first: i === 0 })) },
   "2": { questionCount: TRIALS, makeQuestions: seq((i) => signalTrial({ mode: "gonogo", first: i === 0 })) },
-  "3": { questionCount: TRIALS, makeQuestions: seq((i) => sortTrial({ rule: "color", intro: i === 0 ? "色{いろ}が 同{おな}じ 箱{~はこ}に 入{い}れてね" : "" })) },
-  "4": { questionCount: TRIALS, makeQuestions: seq((i) => sortTrial({ rule: "shape", intro: i === 0 ? "形{かたち}が 同{おな}じ 箱{~はこ}に 入{い}れてね" : "" })) },
+  "3": { questionCount: TRIALS, makeQuestions: seq((i) => sortTrial({ rule: "color", intro: i === 0 ? "色{いろ}が 同{おな}じ はこに 入{い}れてね" : "" })) },
+  "4": { questionCount: TRIALS, makeQuestions: seq((i) => sortTrial({ rule: "shape", intro: i === 0 ? "形{=かたち}が 同{おな}じ はこに 入{い}れてね" : "" })) },
   // 10かいの うちに 2〜3かい ルールが かわる
   "5": { questionCount: 10, makeQuestions: () => changeSet(10) },
   "6": { questionCount: TRIALS, makeQuestions: () => oppositeSet(TRIALS) },
@@ -195,7 +195,7 @@ runGame("rules", {
       // かんばんが かわる かいすうを 3かい いじょうに する
       let rules;
       do { rules = Array.from({ length: TRIALS }, () => pick(["color", "shape"])); } while (rules.filter((r, i) => i && r !== rules[i - 1]).length < 3);
-      return rules.map((rule, i) => sortTrial({ rule, sign: true, intro: i === 0 ? `カードの 上{うえ}の 看板{~かんばん}を 見{み}てね。色{いろ} なら 同{おな}じ 色{いろ}、形{かたち} なら 同{おな}じ 形{かたち}の 箱{~はこ}に 入{い}れよう。${RULE_SAY[rule]}！` : "" }));
+      return rules.map((rule, i) => sortTrial({ rule, sign: true, intro: i === 0 ? `カードの 上{うえ}の 看板{~かんばん}を 見{み}てね。色{いろ} なら 同{おな}じ 色{いろ}、形{=かたち} なら 同{おな}じ 形{=かたち}の はこに 入{い}れよう。${RULE_SAY[rule]}！` : "" }));
     },
   },
 });

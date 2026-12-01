@@ -110,8 +110,8 @@ function missingQuestion() {
   let boxEl = null;
   return {
     key: `m${total}:${a}`,
-    speech: `${numJa(a)}個{こ} と、箱{~はこ}の 中{なか}。全部{~ぜんぶ}で ${numJa(total)}個{こ} だよ。箱{~はこ}の 中{なか}は いくつ かな？`,
-    prompt: `<span class="big" style="font-size:clamp(28px, 10vw, 44px);white-space:nowrap">${a} + <span class="qbox">？</span> = ${total}</span><span class="hint">全部{~ぜんぶ}で ${total}個{こ}。箱{~はこ}の 中{なか}は いくつ？</span>`,
+    speech: `${numJa(a)}個{こ} と、はこの 中{なか}。全部{~ぜんぶ}で ${numJa(total)}個{こ} だよ。はこの 中{なか}は いくつ かな？`,
+    prompt: `<span class="big" style="font-size:clamp(28px, 10vw, 44px);white-space:nowrap">${a} + <span class="qbox">？</span> = ${total}</span><span class="hint">全部{~ぜんぶ}で ${total}個{こ}。はこの 中{なか}は いくつ？</span>`,
     choices: numberChoices(b, 3, 1, 10).map((v) => ({ value: v, label: v })),
     answer: b,
     correctSpeech: `${numJa(a)} 足{た}す ${numJa(b)} は ${numJa(total)}！`,

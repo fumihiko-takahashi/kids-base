@@ -210,7 +210,7 @@ const flashQuestion = ({ max, ms }) => () => {
       const box = el("div", { class: "flash-box" });
       box.append(lot, cover);
       // もういちど みる（1かい だけ）
-      const again = el("button", { class: "mini-btn" }, "👀 もう 一回{いっかい} 見{み}る");
+      const again = el("button", { class: "mini-btn" }, "👀 もう 一回{=いっかい} 見{み}る");
       again.addEventListener("click", () => { if (peeks++ >= 1) return; sound.tap(); show(ms); if (peeks >= 1) again.disabled = true; });
       stage.append(box, again);
       // すこし まってから みせる（よみあげの あいだ）

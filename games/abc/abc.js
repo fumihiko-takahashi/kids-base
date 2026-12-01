@@ -80,7 +80,7 @@ runGame("abc", {
       const ans = seq[hole];
       const shown = seq.map((x, i) => (i === hole ? "？" : x.letter)).join(" ");
       return {
-        speech: [...seq.map((x, i) => (i === hole ? { text: "何{なに}かな" } : say(x)))],
+        speech: [...seq.map((x, i) => (i === hole ? { text: "何{=なに}かな" } : say(x)))],
         prompt: `<span class="big">${shown}</span> <span class="hint">？に 入{はい}る 文字{もじ}は どれ？</span>`,
         choices: withOthers(ans, 3, seq).map((x) => ({ value: x.letter, label: x.letter })),
         answer: ans.letter,

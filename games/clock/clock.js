@@ -61,8 +61,8 @@ function times(n, halves) {
 
 // 1・2：とけいを みて よむ
 const readLevel = (halves) => (n) => times(n, halves).map((t) => ({
-  speech: "この 時計{とけい}は 何時{なんじ} かな？",
-  prompt: `何時{なんじ} かな？<span class="hint">${halves ? "長{なが}い 針{はり}が 真下{ました}を 向{む}いていたら「半{はん}」だよ" : "短{みじか}い 針{はり}が さしている 数字{すうじ}を 見{み}てね"}</span>`,
+  speech: "この 時計{とけい}は 何時{=なんじ} かな？",
+  prompt: `何時{=なんじ} かな？<span class="hint">${halves ? "長{なが}い 針{はり}が 真下{ました}を 向{む}いていたら「半{はん}」だよ" : "短{みじか}い 針{はり}が さしている 数字{すうじ}を 見{み}てね"}</span>`,
   choiceClass: halves ? "two" : "",
   choices: shuffle([t, ...otherTimes(t, 2, halves)]).map((x) => ({ value: x, label: `<span class="time-label">${showTime(x)}</span>` })),
   answer: t,

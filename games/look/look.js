@@ -148,8 +148,8 @@ function peekQ() {
   let tiles = [];
   return {
     key: target,
-    speech: "何{なに}が 隠{~かく}れてる かな？ 分{わ}かったら 押{~お}してね",
-    prompt: "何{なに}が 隠{~かく}れてる？",
+    speech: "何{=なに}が 隠{~かく}れてる かな？ 分{わ}かったら 押{~お}してね",
+    prompt: "何{=なに}が 隠{~かく}れてる？",
     choiceClass: "pics",
     choices: opts.map((p) => ({ value: p, label: pic(p) })),
     answer: target,
@@ -234,7 +234,7 @@ const OUTLINE = {
   star: { name: "星{ほし}", d: '<path d="M20 3 L24.7 14.6 L37 15.2 L27.4 23.1 L30.6 35.2 L20 28.3 L9.4 35.2 L12.6 23.1 L3 15.2 L15.3 14.6 Z"/>', turn: true },
   heart: { name: "ハート", d: '<path d="M20 35 C6 25 2 17 7 10 C11 5 18 6 20 12 C22 6 29 5 33 10 C38 17 34 25 20 35 Z"/>', turn: true },
   diamond: { name: "菱形{~ひしがた}", d: '<path d="M20 2 L35 20 L20 38 L5 20 Z"/>', turn: false },
-  moon: { name: "三日月{みかづき}", d: '<path d="M26 4 A16 16 0 1 0 26 36 A20 20 0 0 1 26 4 Z"/>', turn: true }, // うちがわの ゆみの はんけいは げん（32）より おおきく（ちいさいと はんえんに なる）
+  moon: { name: "三日月{=みかづき}", d: '<path d="M26 4 A16 16 0 1 0 26 36 A20 20 0 0 1 26 4 Z"/>', turn: true }, // うちがわの ゆみの はんけいは げん（32）より おおきく（ちいさいと はんえんに なる）
   cross: { name: "足{た}す", d: '<path d="M15 4 H25 V15 H36 V25 H25 V36 H15 V25 H4 V15 H15 Z"/>', turn: false },
   house: { name: "家{いえ}の 形{かたち}", d: '<path d="M20 3 L36 17 V36 H4 V17 Z"/>', turn: true },
 };

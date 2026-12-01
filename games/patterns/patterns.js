@@ -33,7 +33,7 @@ function nextQ(opts) {
   const q = L.nextQuestion(opts);
   let row = null;
   return {
-    speech: `${say(q.seq, q.dim)}。 次{~つぎ}は 何{なに}かな？`,
+    speech: `${say(q.seq, q.dim)}。 次{~つぎ}は 何{=なに}かな？`,
     prompt: `次{~つぎ}は どれ？<span class="hint">繰{~く}り返{~かえ}しの きまりを 見{み}つけてね</span>`,
     choiceClass: "toks",
     choices: choiceOf(q.choices),
@@ -63,7 +63,7 @@ function growQ() {
   let row = null;
   return {
     speech: q.dim === "size" ? "だんだん 変{~か}わって いくよ。次{~つぎ}は どれかな？" : "だんだん 増{~ふ}えて いくよ。次{~つぎ}は どれかな？",
-    prompt: `次{~つぎ}は どれ？<span class="hint">${q.dim === "size" ? "大{おお}きさが どう 変{~か}わって いるかな" : "数{かず}が どう 変{~か}わって いるかな"}</span>`,
+    prompt: `次{~つぎ}は どれ？<span class="hint">${q.dim === "size" ? "大{おお}きさが どう 変{~か}わって いるかな" : "数{=かず}が どう 変{~か}わって いるかな"}</span>`,
     choiceClass: "toks",
     choices: choiceOf(q.choices),
     answer: L.tokKey(q.answer),

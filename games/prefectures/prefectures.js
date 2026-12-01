@@ -56,7 +56,7 @@ function mapWithTabs(stage, onTap) {
       tabs.querySelectorAll(".region-tab").forEach((x) => x.classList.remove("on"));
       b.classList.add("on");
       map.show(r.id ? zoomFor(r.id).slice(0, 1) : null);
-      speak(r.id ? `${r.name} 地方{ちほう}` : "日本{にほん} 全国{ぜんこく}");
+      speak(r.id ? `${r.name} 地方{ちほう}` : "日本{=にほん} 全国{ぜんこく}");
     });
     tabs.appendChild(b);
   });

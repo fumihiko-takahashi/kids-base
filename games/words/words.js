@@ -154,7 +154,7 @@ function countSoundQ(i) {
       let hits = 0;
       const dots = el("div", { class: "hit-dots" });
       drum.addEventListener("click", () => { hits = hits >= 6 ? 1 : hits + 1; sound.note(330); dots.innerHTML = "●".repeat(hits); });
-      const again = el("button", { class: "mini-btn" }, "🔊 もう 一回{いっかい} 聞{き}く");
+      const again = el("button", { class: "mini-btn" }, "🔊 もう 一回{=いっかい} 聞{き}く");
       again.addEventListener("click", () => { sound.tap(); speak(v.word); });
       tilesBox = el("div", { class: "tiles" });
       stage.append(card, again, drum, dots, tilesBox);

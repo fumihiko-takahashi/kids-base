@@ -52,7 +52,7 @@ function goneQ(n) {
       const t2 = setTimeout(() => {
         row.classList.remove("covered");
         slots[gone].innerHTML = "？"; slots[gone].classList.add("q");
-        speak("何{なに}が なくなったかな？");
+        speak("何{=なに}が なくなったかな？");
         ctx.ready();
       }, n * 900 + 700);
       return () => { clearTimeout(t1); clearTimeout(t2); };
@@ -199,7 +199,7 @@ function errandQ(k) {
         });
         shelfEl.appendChild(b); return b;
       });
-      const again = el("button", { class: "mini-btn" }, listen ? "👂 もう 一回{いっかい} 聞{き}く" : "👀 もう 一回{いっかい} 見{み}る");
+      const again = el("button", { class: "mini-btn" }, listen ? "👂 もう 一回{=いっかい} 聞{き}く" : "👀 もう 一回{=いっかい} 見{み}る");
       stage.append(memo, shelfEl, again);
       const timers = [];
       // いまの よみあげが ほんとうに おわって 1びょう してから たなを だす。

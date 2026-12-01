@@ -23,7 +23,7 @@ function player(stage, story, count, done) {
     t.addEventListener("click", () => { if (!t.classList.contains("show")) return; sound.tap(); focus(i, true); });
     strip.appendChild(t); return t;
   });
-  const again = el("button", { class: "mini-btn" }, "🔊 もう 一回{いっかい} 聞{き}く");
+  const again = el("button", { class: "mini-btn" }, "🔊 もう 一回{=いっかい} 聞{き}く");
   stage.append(big, strip, again);
   const focus = (i, say) => {
     big.innerHTML = `<span class="num">${i + 1}</span>${scenes[i].art}<span class="cap">${scenes[i].say}</span>`;

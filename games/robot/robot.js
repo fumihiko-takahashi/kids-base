@@ -204,7 +204,7 @@ function question(cfg) {
         if (n === 2) {
           mark = { index: m.index, kind: "suspect" };
           drawProgram();
-          say(m.index < lastRun.program.length ? "光{ひか}って いる カードを 見{み}なおしてみよう" : "命令{めいれい}が 足{た}りないみたい。最後{さいご}に 何{なに}を 足{た}す？",
+          say(m.index < lastRun.program.length ? "光{ひか}って いる カードを 見{み}なおしてみよう" : "命令{めいれい}が 足{た}りないみたい。最後{さいご}に 何{=なに}を 足{た}す？",
             m.index < lastRun.program.length ? "光{ひか}って いる カードを 見直{みなお}して みよう" : "命令{めいれい}が 足{た}りないみたい");
           return;
         }
@@ -262,9 +262,9 @@ function question(cfg) {
             if (r.reason === "nothing") {
               // ひろう ものが なかった：✕ と ふきだしを みせてから おわる
               cross(s.x, s.y);
-              popup(s.x, s.y, "✋ 何{なに}も ないよ", "bad");
+              popup(s.x, s.y, "✋ 何{=なに}も ないよ", "bad");
               sound.miss();
-              speak("何{なに}も ないよ");
+              speak("何{=なに}も ないよ");
               timers.push(setTimeout(() => finish(r.reason, i), 1000));
             } else {
               sound.wrong();
