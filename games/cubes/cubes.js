@@ -287,7 +287,7 @@ function buildQuestion(i) {
     key: keyOf(target),
     goal: JSON.stringify(h),
     // はじめの もんだい だけ、ボタンの つかいかたも よむ
-    speech: i === 0 ? "お手本{てほん}と 同{おな}じ 形{かたち}を 作{つく}ろう。マスを 押{~お}すと キューブが 乗{~の}るよ。間違{~まちが}えたら、減{~へ}らす を 押{~お}してから マスを 押{~お}すと 取{~と}れるよ。できたら、できた を 押{~お}してね" : "お手本{てほん}と 同{おな}じ 形{かたち}を 作{つく}ろう",
+    speech: i === 0 ? "お手本{てほん}と 同{おな}じ 形{かたち}を 作{つく}ろう。マスを 押{~お}すと キューブが 乗{~の}るよ。間違{~まちが}えたら、上{うえ}の 減{~へ}らす を 押{~お}してから マスを 押{~お}すと 取{~と}れるよ。できたら、できた を 押{~お}してね" : "お手本{てほん}と 同{おな}じ 形{かたち}を 作{つく}ろう",
     prompt: `お手本{てほん}と 同{おな}じ 形{かたち}を 作{つく}ろう<span class="hint">マスを 押{お}すと キューブが 1個{こ} 乗{~の}るよ</span>`,
     choices: [],
     answer: "ok",
@@ -328,9 +328,8 @@ function buildQuestion(i) {
           if (finished) return; // せいかい したら もう かえない
           if (removing && !mine[x][y]) {
             // へらす ままで からの マスを おした → つむ に もどす（「へらす」の まま こまらない ように）
-            removing = false; minus.classList.remove("on"); grid.classList.remove("removing");
+            setMode(false);
             speak("減{~へ}らす は 終{~お}わり。また 積{~つ}めるよ");
-            sound.tap();
             return;
           }
           if (removing) { mine[x][y]--; }
@@ -341,8 +340,20 @@ function buildQuestion(i) {
         grid.append(b);
         cells.push({ b, x, y });
       }
-      const minus = el("button", { class: "bbtn minus" }, "− 減{~へ}らす");
-      minus.addEventListener("click", () => { removing = !removing; minus.classList.toggle("on", removing); grid.classList.toggle("removing", removing); sound.tap(); });
+      // 上{うえ}に「ふやす」「へらす」の きりかえ。えらんで いる ほうに いろが つき、マスの ふちの いろも かわる
+      const mode = el("div", { class: "build-mode", role: "group" });
+      const plus = el("button", { class: "mbtn plus on" }, "＋ 増{~ふ}やす");
+      const minus = el("button", { class: "mbtn minus" }, "− 減{~へ}らす");
+      mode.append(plus, minus);
+      const setMode = (rm) => {
+        removing = rm;
+        plus.classList.toggle("on", !rm); minus.classList.toggle("on", rm);
+        plus.setAttribute("aria-pressed", String(!rm)); minus.setAttribute("aria-pressed", String(rm));
+        grid.classList.toggle("removing", rm);
+        sound.tap();
+      };
+      plus.addEventListener("click", () => { if (removing) { setMode(false); speak("増{~ふ}やす"); } });
+      minus.addEventListener("click", () => { if (!removing) { setMode(true); speak("減{~へ}らす。マスを 押{~お}すと 1個{こ} 取{~と}れるよ"); } });
       const done = el("button", { class: "bbtn done" }, "できた！");
       let lastTry = null;
       done.addEventListener("click", () => {
@@ -356,8 +367,8 @@ function buildQuestion(i) {
         if (sameShape(now, target)) { finished = true; ctx.answer("ok"); } else ctx.answer("ng");
       });
       const row = el("div", { class: "build-row" });
-      row.append(minus, done);
-      stage.append(grid, row, el("div", { class: "build-hint", hidden: "" }, `キューブは 全部{~ぜんぶ}で ${total}個{こ} だよ。お手本{てほん}を 回{まわ}して 後{うし}ろも 見{み}てね`));
+      row.append(done);
+      stage.append(mode, grid, row, el("div", { class: "build-hint", hidden: "" }, `キューブは 全部{~ぜんぶ}で ${total}個{こ} だよ。お手本{てほん}を 回{まわ}して 後{うし}ろも 見{み}てね`));
       refresh();
       return () => { model.destroy(); me.destroy(); };
     },
