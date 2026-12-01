@@ -45,7 +45,7 @@ function whichQ() {
   return {
     key: target.icon,
     speech: `${target.word} は どれかな？`,
-    prompt: `${heard(target.word)} は どれ？<span class="hint">きこえた ものを おしてね</span>`,
+    prompt: `${heard(target.word)} は どれ？<span class="hint">聞{き}こえた ものを 押{~お}してね</span>`,
     choiceClass: "pics",
     choices: choices.map(picChoice),
     answer: target.icon,
@@ -72,8 +72,8 @@ function oddGroupQ() {
   const items = shuffle([...same, odd]);
   return {
     key: same.map((v) => v.icon).sort().join() + odd.icon,
-    speech: "ひとつだけ なかまじゃ ない ものは どれかな？",
-    prompt: `なかまはずれは どれ？<span class="hint">にて いる なかまを 考{かんが}えてね</span>`,
+    speech: "1つだけ 仲間{~なかま}じゃ ない ものは どれかな？",
+    prompt: `仲間{~なかま}はずれは どれ？<span class="hint">似{~に}て いる 仲間{~なかま}を 考{かんが}えてね</span>`,
     choiceClass: "pics four",
     choices: items.map(picChoice),
     answer: odd.icon,
@@ -88,11 +88,11 @@ function adjQ() {
   if (kind === "cold" || kind === "hot") {
     const a = pick(VOCAB.filter((v) => v[kind]));
     const b = pick(VOCAB.filter((v) => v[kind === "cold" ? "hot" : "cold"]));
-    const word = kind === "cold" ? "つめたい" : "あつい";
+    const word = kind === "cold" ? "冷{~つめ}たい" : "熱{~あつ}い";
     return {
       key: kind + a.icon + b.icon,
       speech: `${word} ものは どっち？`,
-      prompt: `${heard(word)} ものは どっち？<span class="hint">さわったら どう かな？</span>`,
+      prompt: `${heard(word)} ものは どっち？<span class="hint">触{~さわ}ったら どう かな？</span>`,
       choiceClass: "pics two",
       choices: shuffle([a, b]).map(picChoice),
       answer: a.icon,
@@ -101,7 +101,7 @@ function adjQ() {
   }
   const v = pick(VOCAB.filter((x) => x.group === "fruit" || x.group === "food"));
   const sizeQ = kind === "big" || kind === "small";
-  const word = { big: "おおきい", small: "ちいさい", many: "たくさん ある", few: "すこし しかない" }[kind];
+  const word = { big: "大{おお}きい", small: "小{ちい}さい", many: "たくさん ある", few: "少{すこ}し しかない" }[kind];
   const opt = (k) => sizeQ
     ? `<span class="vpic ${k === "big" ? "big" : "small"}">${iconHTML(v.icon)}</span>`
     : `<span class="vmany">${Array.from({ length: k === "many" ? 6 : 1 }, () => `<span class="vpic tiny">${iconHTML(v.icon)}</span>`).join("")}</span>`;
@@ -125,8 +125,8 @@ function firstSoundQ(i) {
   for (const o of others) if (!ds.some((d) => first(d) === first(o)) && ds.length < 2) ds.push(o);
   return {
     key: target.icon,
-    speech: i === 0 ? `「${first(target)}」の おとで はじまる ものは どれかな？ ${first(target)}、${first(target)}、${first(target)}` : `「${first(target)}」で はじまる ものは どれ？`,
-    prompt: `${heard(first(target))} で はじまるのは どれ？<span class="hint">ことばの さいしょの おとを きいてね</span>`,
+    speech: i === 0 ? `「${first(target)}」の 音{おと}で 始{~はじ}まる ものは どれかな？ ${first(target)}、${first(target)}、${first(target)}` : `「${first(target)}」で 始{~はじ}まる ものは どれ？`,
+    prompt: `${heard(first(target))} で 始{~はじ}まるのは どれ？<span class="hint">ことばの 最初{~さいしょ}の 音{おと}を 聞{き}いてね</span>`,
     choiceClass: "pics",
     choices: shuffle([target, ...ds]).map(picChoice),
     answer: target.icon,
@@ -143,8 +143,8 @@ function countSoundQ(i) {
   let tilesBox = null;
   return {
     key: v.icon,
-    speech: `${v.word}。 てを たたいて、おとを かぞえよう。いくつ かな？`,
-    prompt: `いくつの おと？<span class="hint">てを たたいて かぞえてね（たいこを たたいても いいよ）</span>`,
+    speech: `${v.word}。 手{て}を 叩{~たた}いて、音{おと}を 数{かぞ}えよう。いくつ かな？`,
+    prompt: `いくつの 音{おと}？<span class="hint">手{て}を 叩{~たた}いて 数{かぞ}えてね（太鼓{~たいこ}を 叩{~たた}いても いいよ）</span>`,
     choices: [2, 3, 4, 5].map((n) => ({ value: n, label: n })),
     answer: ms.length,
     correctSpeech: `${ms.join("、")}。 ${ms.length}つ！`,
@@ -154,7 +154,7 @@ function countSoundQ(i) {
       let hits = 0;
       const dots = el("div", { class: "hit-dots" });
       drum.addEventListener("click", () => { hits = hits >= 6 ? 1 : hits + 1; sound.note(330); dots.innerHTML = "●".repeat(hits); });
-      const again = el("button", { class: "mini-btn" }, "🔊 もう 一回{いっかい} きく");
+      const again = el("button", { class: "mini-btn" }, "🔊 もう 一回{=いっかい} 聞{き}く");
       again.addEventListener("click", () => { sound.tap(); speak(v.word); });
       tilesBox = el("div", { class: "tiles" });
       stage.append(card, again, drum, dots, tilesBox);
@@ -164,7 +164,7 @@ function countSoundQ(i) {
 }
 
 // ---------- 6. ことばを きいて（ばしょの ぶん） ----------
-const REL = { up: "うえ", down: "した", left: "ひだり", right: "みぎ" };
+const REL = { up: "上{うえ}", down: "下{した}", left: "左{ひだり}", right: "右{みぎ}" };
 function relPic(a, b, rel) {
   // a が b の rel に ある え
   const pos = { up: [[50, 25], [50, 75]], down: [[50, 75], [50, 25]], left: [[27, 50], [73, 50]], right: [[73, 50], [27, 50]] }[rel];
@@ -184,7 +184,7 @@ function sentenceQ() {
   return {
     key: sentence,
     speech: `${sentence}が あるのは どれかな？`,
-    prompt: `${canSpeak() ? `<span class="ear">🔊</span> よく きいてね` : `「${sentence}」`}<span class="hint">うえ と した を よく きいてね</span>`,
+    prompt: `${canSpeak() ? `<span class="ear">🔊</span> よく 聞{き}いてね` : `「${sentence}」`}<span class="hint">上{うえ} と 下{した} を よく 聞{き}いてね</span>`,
     choiceClass: "pics",
     choices: opts.map((o) => ({ value: o.v, label: o.p })),
     answer: "ok",
@@ -201,15 +201,15 @@ function twoCondQ() {
     { v: "s", t: tok({ color: c2.id, shape: s.id }) },
     { v: "x", t: tok({ color: c2.id, shape: s2.id }) },
   ]);
-  const sentence = `いろが ${c.name}で、かたちが ${s.name}の もの`;
+  const sentence = `色{いろ}が ${c.name}で、形{かたち}が ${s.name}の もの`;
   return {
     key: c.id + s.id,
-    speech: `${sentence}を おしてね`,
-    prompt: `${canSpeak() ? `<span class="ear">🔊</span> おねがいを きいてね` : `「${sentence}」`}<span class="hint">いろ と かたち、どっちも あう もの</span>`,
+    speech: `${sentence}を 押{~お}してね`,
+    prompt: `${canSpeak() ? `<span class="ear">🔊</span> お願{~ねが}いを 聞{き}いてね` : `「${sentence}」`}<span class="hint">色{いろ} と 形{かたち}、どっちも 合{あ}う もの</span>`,
     choiceClass: "pics four",
     choices: items.map((o) => ({ value: o.v, label: `<span class="vpic">${tokSVG(o.t)}</span>` })),
     answer: "ok",
-    wrongSpeech: (v) => (v === "c" ? "いろは あってるね。かたちも みてね" : v === "s" ? "かたちは あってるね。いろも みてね" : "いろも かたちも みてね"),
+    wrongSpeech: (v) => (v === "c" ? "色{いろ}は 合{あ}ってるね。形{かたち}も 見{み}てね" : v === "s" ? "形{かたち}は 合{あ}ってるね。色{いろ}も 見{み}てね" : "色{いろ}も 形{かたち}も 見{み}てね"),
   };
 }
 
@@ -222,8 +222,8 @@ function kanaQ(i) {
   for (const o of shuffle(VOCAB.filter((v) => first(v).length === 1))) if (first(o) !== first(target) && !ds.some((d) => first(d) === first(o)) && ds.length < 2) ds.push(o);
   return {
     key: target.icon,
-    speech: "この もじで はじまる ものは どれかな？",
-    prompt: `<span class="kana-big" data-raw>${first(target)}</span><span>で はじまるのは どれ？</span>`,
+    speech: "この 文字{もじ}で 始{~はじ}まる ものは どれかな？",
+    prompt: `<span class="kana-big" data-raw>${first(target)}</span><span>で 始{~はじ}まるのは どれ？</span>`,
     choiceClass: "pics",
     choices: shuffle([target, ...ds]).map(picChoice),
     answer: target.icon,
@@ -244,11 +244,11 @@ function buildQ(i) {
   let pos = 0;
   return {
     key: v.icon,
-    speech: `${v.word}。 もじを ならべて ことばを つくろう`,
-    prompt: `ことばを つくろう<span class="hint">え の なまえを、もじを おして ならべてね</span>`,
+    speech: `${v.word}。 文字{もじ}を 並{~なら}べて ことばを 作{つく}ろう`,
+    prompt: `ことばを 作{つく}ろう<span class="hint">絵{え} の 名前{なまえ}を、文字{もじ}を 押{~お}して 並{~なら}べてね</span>`,
     choices: [],
     answer: "ok",
-    wrongSpeech: () => `つぎの おとは ${toSpeech(ms[pos] || "")}`,
+    wrongSpeech: () => `次{~つぎ}の 音{おと}は ${toSpeech(ms[pos] || "")}`,
     render(stage, ctx) {
       const card = el("div", { class: "word-card" }, pic(v));
       const slots = el("div", { class: "slots" }, ms.map(() => `<span class="slot"></span>`).join(""));
@@ -265,7 +265,7 @@ function buildQ(i) {
         });
         pad.appendChild(b);
       });
-      const again = el("button", { class: "mini-btn" }, "🔊 きく");
+      const again = el("button", { class: "mini-btn" }, "🔊 聞{き}く");
       again.addEventListener("click", () => { sound.tap(); speak(v.word); });
       stage.append(card, again, slots, pad);
     },

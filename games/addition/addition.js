@@ -40,7 +40,7 @@ function pictures(stage, nums, { frame = false } = {}) {
     if (i) wrap.appendChild(el("span", { class: "plus" }, "+"));
     wrap.appendChild(group(n, pick(FRUITS)));
   });
-  const reset = el("button", { class: "mini-btn" }, "↺ 数{かぞ}えなおす");
+  const reset = el("button", { class: "mini-btn" }, "↺ 数{かぞ}え直{なお}す");
   reset.addEventListener("click", () => {
     counted = 0;
     items.splice(0).forEach((it) => { delete it.dataset.n; it.querySelector(".badge")?.remove(); });
@@ -51,12 +51,12 @@ function pictures(stage, nums, { frame = false } = {}) {
 
 function question(nums, { pics = true, frame = false, max }) {
   const sum = nums.reduce((x, y) => x + y, 0);
-  const said = nums.map(numJa).join(" たす ");
+  const said = nums.map(numJa).join(" 足{た}す ");
   let stageRef = null, shown = pics;
   return {
     speech: `${said} は いくつ？`,
     // ながい しき（みっつの かず・2けた）は もじを ちいさく して 1ぎょうに おさめる
-    prompt: `<span class="big"${nums.join("").length > 2 ? ' style="font-size:46px"' : ""}>${nums.join(" + ")}</span><span class="hint">${pics ? "果物{くだもの}を さわって 数{かぞ}えても いいよ" : "わからなかったら 絵{え}が 出{で}るよ"}</span>`,
+    prompt: `<span class="big"${nums.join("").length > 2 ? ' style="font-size:46px"' : ""}>${nums.join(" + ")}</span><span class="hint">${pics ? "果物{くだもの}を さわって 数{かぞ}えても いいよ" : "分{わ}からなかったら 絵{え}が 出{で}るよ"}</span>`,
     choices: numberChoices(sum, 3, 1, max).map((v) => ({ value: v, label: v })),
     answer: sum,
     correctSpeech: `${said} は ${numJa(sum)}！`,
@@ -82,8 +82,8 @@ function frameQuestion(total) {
   let frame = null;
   return {
     key: `${total}:${a}`,
-    speech: `${numJa(a)}こ はいっているよ。あと いくつで ${numJa(total)}こ かな？`,
-    prompt: `あと いくつで <span class="num-big">${total}</span>？<span class="hint">あいている ますを 見{み}てね</span>`,
+    speech: `${numJa(a)}個{こ} 入{はい}っているよ。あと いくつで ${numJa(total)}個{こ} かな？`,
+    prompt: `あと いくつで <span class="num-big">${total}</span>？<span class="hint">空{あ}いている ますを 見{み}てね</span>`,
     choices: numberChoices(b, 3, 1, total).map((v) => ({ value: v, label: v })),
     answer: b,
     correctSpeech: `${numJa(a)} と ${numJa(b)} で ${numJa(total)}！`,
@@ -110,17 +110,17 @@ function missingQuestion() {
   let boxEl = null;
   return {
     key: `m${total}:${a}`,
-    speech: `${numJa(a)}こ と、はこの なか。ぜんぶで ${numJa(total)}こ だよ。はこの なかは いくつ かな？`,
-    prompt: `<span class="big" style="font-size:clamp(28px, 10vw, 44px);white-space:nowrap">${a} + <span class="qbox">？</span> = ${total}</span><span class="hint">ぜんぶで ${total}こ。はこの なかは いくつ？</span>`,
+    speech: `${numJa(a)}個{こ} と、はこの 中{なか}。全部{~ぜんぶ}で ${numJa(total)}個{こ} だよ。はこの 中{なか}は いくつ かな？`,
+    prompt: `<span class="big" style="font-size:clamp(28px, 10vw, 44px);white-space:nowrap">${a} + <span class="qbox">？</span> = ${total}</span><span class="hint">全部{~ぜんぶ}で ${total}個{こ}。はこの 中{なか}は いくつ？</span>`,
     choices: numberChoices(b, 3, 1, 10).map((v) => ({ value: v, label: v })),
     answer: b,
-    correctSpeech: `${numJa(a)} たす ${numJa(b)} は ${numJa(total)}！`,
+    correctSpeech: `${numJa(a)} 足{た}す ${numJa(b)} は ${numJa(total)}！`,
     render(stage) {
       const row = el("div", { class: "missing-row" });
       const seen = el("div", { class: "seen-fruits" }, Array.from({ length: a }, () => `<span class="dot has">${fruit}</span>`).join(""));
       boxEl = el("div", { class: "mystery-box" }, `<span class="lid">？</span><span class="inside">${Array.from({ length: b }, () => `<span class="dot has">${fruit}</span>`).join("")}</span>`);
       row.append(seen, el("span", { class: "plus" }, "+"), boxEl);
-      stage.append(row, el("div", { class: "total-tag" }, `ぜんぶで <b>${total}</b>こ`));
+      stage.append(row, el("div", { class: "total-tag" }, `全部{~ぜんぶ}で <b>${total}</b>個{こ}`));
     },
     onCorrect() {
       boxEl.classList.add("open");
@@ -138,12 +138,12 @@ function takeAwayQuestion() {
   let plate = null;
   const q = {
     key: `t${n}:${k}`,
-    speech: `${numJa(n)}こ あるよ。ふたを するね。`,
-    prompt: `<span class="big">${n} − ${k}</span><span class="hint">${n}こ から ${k}こ とんで いったら、のこりは いくつ？</span>`,
+    speech: `${numJa(n)}個{こ} あるよ。蓋{~ふた}を するね。`,
+    prompt: `<span class="big">${n} − ${k}</span><span class="hint">${n}個{こ} から ${k}個{こ} 飛{~と}んで いったら、残{~のこ}りは いくつ？</span>`,
     deferChoices: true,
     choices: numberChoices(left, 3, 0, 7).map((v) => ({ value: v, label: v })),
     answer: left,
-    correctSpeech: `${numJa(n)} ひく ${numJa(k)} は ${numJa(left)}！`,
+    correctSpeech: `${numJa(n)} 引{ひ}く ${numJa(k)} は ${numJa(left)}！`,
     render(stage, ctx) {
       plate = el("div", { class: "plate" });
       const row = el("div", { class: "holes take" });
@@ -164,7 +164,7 @@ function takeAwayQuestion() {
         sound.tap(); speak(numJa(i + 1));
       }, 3000 + i * 700)));
       ts.push(setTimeout(() => {
-        q.speech = `${numJa(k)}こ とんで いったよ。のこりは いくつ？`; // 🔊 で きき なおすと しつもんを よむ
+        q.speech = `${numJa(k)}個{こ} 飛{~と}んで いったよ。残{~のこ}りは いくつ？`; // 🔊 で きき なおすと しつもんを よむ
         // しつもんを よみおわってから えらべる ように する
         speak(q.speech).then(() => { if (plate.isConnected) ctx.ready(); });
       }, 3000 + k * 700 + 400));

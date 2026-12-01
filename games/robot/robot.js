@@ -6,11 +6,11 @@ import { makePuzzle, step, startState, isGoal, wallList, firstMistake, makeBuggy
 import { robotSVG } from "../../js/data/robot-art.js";
 
 const CMD = {
-  F: { icon: "⬆", label: "前{まえ}", say: "まえ" },
-  B: { icon: "⬇", label: "後{うし}ろ", say: "うしろ" },
-  R: { icon: "↻", label: "右{みぎ}を 向{む}く", say: "みぎ" },
-  L: { icon: "↺", label: "左{ひだり}を 向{む}く", say: "ひだり" },
-  P: { icon: "✋", label: "拾{ひろ}う", say: "ひろう" },
+  F: { icon: "⬆", label: "前{まえ}", say: "前{まえ}" },
+  B: { icon: "⬇", label: "後{うし}ろ", say: "後{うし}ろ" },
+  R: { icon: "↻", label: "右{みぎ}を 向{む}く", say: "右{みぎ}" },
+  L: { icon: "↺", label: "左{ひだり}を 向{む}く", say: "左{ひだり}" },
+  P: { icon: "✋", label: "拾{ひろ}う", say: "拾{~ひろ}う" },
 };
 const PALETTE_ORDER = ["L", "F", "B", "P", "R"];
 const MAX_PROGRAM = 16;
@@ -31,10 +31,10 @@ const LEVELS = {
 
 const WHY = {
   wall: "壁{かべ}に ぶつかっちゃった。",
-  short: "ゴールに とどかなかったよ。",
+  short: "ゴールに 届{~とど}かなかったよ。",
   items: "まだ 拾{ひろ}って いない ものが あるよ。",
   nothing: "そこには 拾{ひろ}う ものが ないよ。",
-  empty: "命令{めいれい}を ならべてね。",
+  empty: "命令{めいれい}を 並{~なら}べてね。",
 };
 
 function question(cfg) {
@@ -44,11 +44,11 @@ function question(cfg) {
   let onWrong = () => {};
   return {
     speech: buggy
-      ? "めいれいに まちがいが ひとつ あるよ。まず うごかして みて、なおしてね"
-      : hasItems ? "ほしを ぜんぶ ひろって、はたの ところまで ろぼっとを うごかそう" : "ろぼっとを はたの ところまで うごかそう",
+      ? "命令{めいれい}に 間違{~まちが}いが 一{ひと}つ あるよ。まず 動{うご}かして みて、直{なお}してね"
+      : hasItems ? "星{ほし}を 全部{ぜんぶ} 拾{~ひろ}って、旗{~はた}の ところまで ロボットを 動{うご}かそう" : "ロボットを 旗{~はた}の ところまで 動{うご}かそう",
     prompt: buggy
-      ? `命令{めいれい}の まちがいを なおそう<span class="hint">▶ で 動{うご}かして みてね。カードを おすと えらべるよ</span>`
-      : `${hasItems ? "⭐を 全部{ぜんぶ} 拾{ひろ}って 🏁へ" : "ロボットを 🏁へ 動{うご}かそう"}<span class="hint">命令{めいれい}を ならべて ▶ を おしてね</span>`,
+      ? `命令{めいれい}の 間違{~まちが}いを 直{なお}そう<span class="hint">▶ で 動{うご}かして みてね。カードを 押{~お}すと 選{~えら}べるよ</span>`
+      : `${hasItems ? "⭐を 全部{ぜんぶ} 拾{ひろ}って 🏁へ" : "ロボットを 🏁へ 動{うご}かそう"}<span class="hint">命令{めいれい}を 並{~なら}べて ▶ を 押{~お}してね</span>`,
     choices: [],
     answer: "goal",
     wrongSpeech: (why) => WHY[why] || "",
@@ -132,7 +132,7 @@ function question(cfg) {
         const cards = program.map((c, i) => `<button class="card ${cls(i)}" data-i="${i}">${CMD[c].icon}</button>`).join("");
         // たりない ときは、さいごに「？」の ますを みせる
         const tail = mark && mark.index >= program.length ? `<span class="card ghost ${mark.kind}">${mark.better ? CMD[mark.better].icon : "？"}</span>` : "";
-        progBox.innerHTML = program.length || tail ? cards + tail : `<span class="empty-prog">ここに 命令{めいれい}が ならぶよ</span>`;
+        progBox.innerHTML = program.length || tail ? cards + tail : `<span class="empty-prog">ここに 命令{めいれい}が 並{~なら}ぶよ</span>`;
       };
       progBox.addEventListener("click", (e) => {
         const b = e.target.closest("button.card");
@@ -197,15 +197,15 @@ function question(cfg) {
           if (lastRun.crashAt >= 0) mark = { index: lastRun.crashAt, kind: "crash" };
           drawProgram();
           say(lastRun.crashAt >= 0 ? "赤{あか}い カードの ところで うまく いかなかったよ" : "ロボットは「ここ」で 止{と}まったよ。🏁まで 行{い}けるかな？",
-            lastRun.crashAt >= 0 ? "あかい かーどの ところで うまく いかなかったよ" : "ろぼっとが とまった ところを みてね");
+            lastRun.crashAt >= 0 ? "赤{あか}い カードの ところで うまく いかなかったよ" : "ロボットが 止{と}まった ところを 見{み}てね");
           return;
         }
         const m = firstMistake(p, lastRun.program, cfg.cmds);
         if (n === 2) {
           mark = { index: m.index, kind: "suspect" };
           drawProgram();
-          say(m.index < lastRun.program.length ? "光{ひか}って いる カードを 見{み}なおしてみよう" : "命令{めいれい}が たりないみたい。最後{さいご}に 何{なに}を たす？",
-            m.index < lastRun.program.length ? "ひかって いる かーどを みなおして みよう" : "めいれいが たりないみたい");
+          say(m.index < lastRun.program.length ? "光{ひか}って いる カードを 見{み}なおしてみよう" : "命令{めいれい}が 足{た}りないみたい。最後{さいご}に 何{=なに}を 足{た}す？",
+            m.index < lastRun.program.length ? "光{ひか}って いる カードを 見直{みなお}して みよう" : "命令{めいれい}が 足{た}りないみたい");
           return;
         }
         // 3かいめ：1かしょ なおせば うまく いく なら、その ばしょと なおしかたを おしえる
@@ -213,18 +213,18 @@ function question(cfg) {
         if (fix && fix.kind === "delete") {
           mark = { index: fix.index, kind: "suspect" };
           drawProgram();
-          say(`${fix.index + 1}番目{ばんめ}の カードを えらんで ⌫ で 消{け}して みよう`, `${fix.index + 1}ばんめの かーどを けして みよう`);
+          say(`${fix.index + 1}番目{ばんめ}の カードを 選{~えら}んで ⌫ で 消{け}して みよう`, `${fix.index + 1}番目{ばんめ}の カードを 消{け}して みよう`);
           return;
         }
         if (fix) { m.index = fix.index; m.better = fix.cmd; }
         if (n === 3 && m.better) {
           mark = { index: m.index, kind: "suspect", better: m.better };
           drawProgram();
-          say(`${m.index + 1}番目{ばんめ}は ${icon(m.better)} かな？`, `${m.index + 1}ばんめは ${CMD[m.better].say} かな`);
+          say(`${m.index + 1}番目{ばんめ}は ${icon(m.better)} かな？`, `${m.index + 1}番目{ばんめ}は ${CMD[m.better].say} かな`);
           return;
         }
         showingModel = true;
-        say(`お手本{てほん}：${p.solution.map(icon).join("")}`, "おてほんを みてね");
+        say(`お手本{てほん}：${p.solution.map(icon).join("")}`, "お手本{てほん}を 見{み}てね");
       };
       if (hasItems) stage.append(counter);
       // ヒントは めいれいの すぐ したに（ちいさい がめんでも みえる ように）
@@ -262,9 +262,9 @@ function question(cfg) {
             if (r.reason === "nothing") {
               // ひろう ものが なかった：✕ と ふきだしを みせてから おわる
               cross(s.x, s.y);
-              popup(s.x, s.y, "✋ 何{なに}も ないよ", "bad");
+              popup(s.x, s.y, "✋ 何{=なに}も ないよ", "bad");
               sound.miss();
-              speak("なにも ないよ");
+              speak("何{=なに}も ないよ");
               timers.push(setTimeout(() => finish(r.reason, i), 1000));
             } else {
               sound.wrong();
@@ -280,7 +280,7 @@ function question(cfg) {
             sparkle(r.state.x, r.state.y);
             popup(r.state.x, r.state.y, "ゲット！ ⭐", "good");
             sound.pickup();
-            speak("ひろった！");
+            speak("拾{~ひろ}った！");
             const n = p.items.filter((_, k) => r.state.got & (1 << k)).length;
             drawCounter(n);
             counter.classList.remove("bump"); void counter.offsetWidth; counter.classList.add("bump");

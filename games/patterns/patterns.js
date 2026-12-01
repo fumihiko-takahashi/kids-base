@@ -33,12 +33,12 @@ function nextQ(opts) {
   const q = L.nextQuestion(opts);
   let row = null;
   return {
-    speech: `${say(q.seq, q.dim)}。 つぎは なにかな？`,
-    prompt: `つぎは どれ？<span class="hint">くりかえしの きまりを 見{み}つけてね</span>`,
+    speech: `${say(q.seq, q.dim)}。 次{~つぎ}は 何{=なに}かな？`,
+    prompt: `次{~つぎ}は どれ？<span class="hint">繰{~く}り返{~かえ}しの きまりを 見{み}つけてね</span>`,
     choiceClass: "toks",
     choices: choiceOf(q.choices),
     answer: L.tokKey(q.answer),
-    correctSpeech: `${q.unitName.length}つずつ くりかえして いるね`,
+    correctSpeech: `${q.unitName.length}つずつ 繰{~く}り返{~かえ}して いるね`,
     render(stage) { row = rowEl(q.seq, { tail: true }); stage.append(row); },
     onCorrect() { fillAndBand(row, q.answer, q.unitLen); },
   };
@@ -48,8 +48,8 @@ function missingQ(opts) {
   const q = L.missingQuestion(opts);
   let row = null;
   return {
-    speech: "ぬけている ところに はいるのは どれかな？",
-    prompt: `？に 入{はい}るのは どれ？<span class="hint">まえと うしろを 見{み}てね</span>`,
+    speech: "抜{~ぬ}けている ところに 入{はい}るのは どれかな？",
+    prompt: `？に 入{はい}るのは どれ？<span class="hint">前{まえ}と 後{うし}ろを 見{み}てね</span>`,
     choiceClass: "toks",
     choices: choiceOf(q.choices),
     answer: L.tokKey(q.answer),
@@ -62,24 +62,24 @@ function growQ() {
   const q = L.growQuestion();
   let row = null;
   return {
-    speech: q.dim === "size" ? "だんだん かわって いくよ。つぎは どれかな？" : "だんだん ふえて いくよ。つぎは どれかな？",
-    prompt: `つぎは どれ？<span class="hint">${q.dim === "size" ? "大{おお}きさが どう かわって いるかな" : "数{かず}が どう かわって いるかな"}</span>`,
+    speech: q.dim === "size" ? "だんだん 変{~か}わって いくよ。次{~つぎ}は どれかな？" : "だんだん 増{~ふ}えて いくよ。次{~つぎ}は どれかな？",
+    prompt: `次{~つぎ}は どれ？<span class="hint">${q.dim === "size" ? "大{おお}きさが どう 変{~か}わって いるかな" : "数{=かず}が どう 変{~か}わって いるかな"}</span>`,
     choiceClass: "toks",
     choices: choiceOf(q.choices),
     answer: L.tokKey(q.answer),
-    correctSpeech: q.dim === "size" ? "おおきさが じゅんばんに かわって いるね" : "ひとつずつ ふえて いるね",
+    correctSpeech: q.dim === "size" ? "大{おお}きさが 順番{~じゅんばん}に 変{~か}わって いるね" : "一{ひと}つずつ 増{~ふ}えて いるね",
     render(stage) { row = rowEl(q.seq, { tail: true }); row.classList.add("grow"); stage.append(row); },
     onCorrect() { fillAndBand(row, q.answer, 0); },
   };
 }
 
-const FEATURE = { color: (v) => L.COLORS.find((c) => c.id === v).name, shape: (v) => L.SHAPES.find((s) => s.id === v).name, size: (v) => (v === 3 ? "おおきい" : "ちいさい") };
+const FEATURE = { color: (v) => L.COLORS.find((c) => c.id === v).name, shape: (v) => L.SHAPES.find((s) => s.id === v).name, size: (v) => (v === 3 ? "大{おお}きい" : "小{ちい}さい") };
 function oddQ() {
   const q = L.oddQuestion();
   const common = FEATURE[q.key](q.same);
   return {
-    speech: "ひとつだけ なかまじゃ ない ものは どれかな？",
-    prompt: `なかまはずれは どれ？<span class="hint">色{いろ}・形{かたち}・大{おお}きさを よく 見{み}てね</span>`,
+    speech: "一{ひと}つだけ 仲間{~なかま}じゃ ない ものは どれかな？",
+    prompt: `仲間外{~なかまはず}れは どれ？<span class="hint">色{いろ}・形{かたち}・大{おお}きさを よく 見{み}てね</span>`,
     choiceClass: "toks four",
     choices: q.items.map((t, i) => ({ value: i, label: tokSVG(t) })),
     answer: q.answer,
@@ -95,8 +95,8 @@ function analogyQ() {
   const q = L.analogyQuestion();
   let slot = null;
   return {
-    speech: "うえの ように かわると、したは どう なるかな？",
-    prompt: `同{おな}じ ように かわると？<span class="hint">上{うえ}の へんかを 下{した}にも</span>`,
+    speech: "上{うえ}の ように 変{~か}わると、下{した}は どう なるかな？",
+    prompt: `同{おな}じ ように 変{~か}わると？<span class="hint">上{うえ}の 変化{~へんか}を 下{した}にも</span>`,
     choiceClass: "toks",
     choices: choiceOf(q.choices),
     answer: L.tokKey(q.answer),
@@ -114,12 +114,12 @@ function analogyQ() {
 function abstractQ() {
   const q = L.abstractQuestion();
   return {
-    speech: "いろの ならびと おなじ きまりの かたちの ならびは どれかな？",
+    speech: "色{いろ}の 並{~なら}びと 同{おな}じ きまりの 形{かたち}の 並{~なら}びは どれかな？",
     prompt: `同{おな}じ きまりは どれ？<span class="hint">色{いろ}と 形{かたち}で もの は ちがうけど、きまりは 同{おな}じ</span>`,
     choiceClass: "rows",
     choices: q.rows.map((r) => ({ value: r.unitName, label: rowEl(r.seq).outerHTML })),
     answer: q.unitName,
-    correctSpeech: "おなじ くりかえしの きまり だね",
+    correctSpeech: "同{おな}じ 繰{~く}り返{~かえ}しの きまり だね",
     render(stage) {
       const r = rowEl(q.sample);
       r.classList.add("sample");
@@ -138,8 +138,8 @@ function abstractQ() {
 const PALETTE = [L.tok({ color: "red", shape: "circle" }), L.tok({ color: "blue", shape: "triangle" }), L.tok({ color: "yellow", shape: "star" }), L.tok({ color: "green", shape: "square" })];
 const PITCH = [523, 659, 784, 988];
 function makeExplore({ stage, promptText, speakBtn, feedback }, done) {
-  promptText.innerHTML = `じぶんで きまりを つくろう！<span class="hint">下{した}の ボタンで ならべてね。くりかえしが できたら 教{おし}えるよ</span>`;
-  const intro = "すきな ものを ならべて、くりかえしの きまりを つくって みよう";
+  promptText.innerHTML = `自分{~じぶん}で きまりを 作{~つく}ろう！<span class="hint">下{した}の ボタンで 並{~なら}べてね。繰{~く}り返{~かえ}しが できたら 教{おし}えるよ</span>`;
+  const intro = "好{~す}きな ものを 並{~なら}べて、繰{~く}り返{~かえ}しの きまりを 作{~つく}って みよう";
   speak(intro);
   speakBtn.onclick = () => speak(intro);
   const seq = [];
@@ -148,7 +148,7 @@ function makeExplore({ stage, promptText, speakBtn, feedback }, done) {
   const pal = el("div", { class: "palette" });
   const tools = el("div", { class: "tools" });
   const draw = () => {
-    row.innerHTML = seq.length ? seq.map((t) => `<span class="cell">${tokSVG(t)}</span>`).join("") : `<span class="empty">ここに ならぶよ</span>`;
+    row.innerHTML = seq.length ? seq.map((t) => `<span class="cell">${tokSVG(t)}</span>`).join("") : `<span class="empty">ここに 並{~なら}ぶよ</span>`;
     const r = L.findRepeat(seq);
     if (r && seq.length >= r.p * 2) {
       [...row.children].forEach((c, i) => { c.classList.add(`band${Math.floor(i / r.p) % 2}`); if (i % r.p === 0) c.classList.add("band-start"); });
@@ -166,14 +166,14 @@ function makeExplore({ stage, promptText, speakBtn, feedback }, done) {
       if (r) {
         const key = r.name;
         feedback.className = "feedback good";
-        feedback.textContent = `「${r.name}」の きまり！ ${r.p}つずつ くりかえし`;
+        feedback.textContent = `「${r.name}」の きまり！ ${r.p}つずつ 繰{~く}り返{~かえ}し`;
         if (!made.has(key) && seq.length === r.p * 2) {
           made.add(key);
           sound.correct();
-          speak(`${r.p}つずつ くりかえす きまり が できたね！`);
+          speak(`${r.p}つずつ 繰{~く}り返{~かえ}す きまり が できたね！`);
           if (made.size >= 2) { feedback.textContent += "　2つ できたね！"; setTimeout(done, 2200); }
         }
-      } else { feedback.className = "feedback"; feedback.textContent = made.size ? `つくった きまり ${made.size}こ。ちがう きまりも つくれるかな？` : ""; }
+      } else { feedback.className = "feedback"; feedback.textContent = made.size ? `作{~つく}った きまり ${made.size}個{こ}。違{~ちが}う きまりも 作{~つく}れるかな？` : ""; }
     });
     pal.appendChild(b);
   });
@@ -192,7 +192,7 @@ function makeExplore({ stage, promptText, speakBtn, feedback }, done) {
 // 「みんな ちがう いえに すむ（1ぴきに 1けん）」が まえおき。いつも さいしょに よむ。
 // ✕ は「まちがい」の ✕ と まぎれない ように、いえの うえに のせて いえを はいいろに する。
 const WHO = { bear: "くまさん", rabbit: "うさぎさん", cat: "ねこさん" };
-const HOUSES = { red: { name: "あか", hex: "#ff6b6b", dark: "#c92a2a" }, blue: { name: "あお", hex: "#4dabf7", dark: "#1864ab" }, yellow: { name: "きいろ", hex: "#ffd43b", dark: "#e67700" } };
+const HOUSES = { red: { name: "赤{あか}", hex: "#ff6b6b", dark: "#c92a2a" }, blue: { name: "青{あお}", hex: "#4dabf7", dark: "#1864ab" }, yellow: { name: "黄色{きいろ}", hex: "#ffd43b", dark: "#e67700" } };
 const houseSVG = (c) => `<svg class="house" viewBox="0 0 60 56" aria-hidden="true"><path d="M6 26 L30 6 L54 26 Z" fill="${HOUSES[c].dark}"/><rect x="11" y="25" width="38" height="27" rx="3" fill="${HOUSES[c].hex}"/><rect x="25" y="35" width="11" height="17" rx="2" fill="#fff" opacity=".85"/></svg>`;
 const animalSVG = (k) => `<svg class="who" viewBox="6 12 48 50" aria-hidden="true">${animal(k, 30, 44)}</svg>`;
 function houseQ(i) {
@@ -220,20 +220,20 @@ function houseQ(i) {
       ask = kind === 0 ? c : b; answer = home[ask];
     }
   }
-  const clueSay = clues.map((k) => `${WHO[k.who]}の いえは ${HOUSES[k.c].name}${k.yes ? "" : " じゃない"}`).join("。");
+  const clueSay = clues.map((k) => `${WHO[k.who]}の 家{いえ}は ${HOUSES[k.c].name}${k.yes ? "" : " じゃない"}`).join("。");
   let boxEl = null;
-  const qSay = askHouse ? `${HOUSES[ask].name}の いえに すんで いるのは だれ？` : `${WHO[ask]}の いえは どれ？`;
+  const qSay = askHouse ? `${HOUSES[ask].name}の 家{いえ}に 住{~す}んで いるのは だれ？` : `${WHO[ask]}の 家{いえ}は どれ？`;
   return {
     key: `${i < 2 ? i : 2 + (i % 3)}:${kids.join()}:${cols.join()}`,
-    speech: `どうぶつは みんな ちがう いえに すんで いるよ。${clueSay}。${qSay}`,
+    speech: `動物{~どうぶつ}は みんな 違{~ちが}う 家{いえ}に 住{~す}んで いるよ。${clueSay}。${qSay}`,
     deferChoices: true, // ヒントを さいごまで きいてから えらぶ
-    prompt: `${qSay}<span class="hint">ヒントを あわせて かんがえよう</span>`,
+    prompt: `${qSay}<span class="hint">ヒントを 合{あ}わせて 考{かんが}えよう</span>`,
     choiceClass: "houses",
     choices: askHouse
       ? kids.map((k) => ({ value: k, label: animalSVG(k) }))
       : cols.map((c) => ({ value: c, label: houseSVG(c) })),
     answer,
-    correctSpeech: askHouse ? `${WHO[answer]}だね` : `${HOUSES[answer].name}の いえ だね`,
+    correctSpeech: askHouse ? `${WHO[answer]}だね` : `${HOUSES[answer].name}の 家{いえ} だね`,
     render(stage, ctx) {
       const box = el("div", { class: "clues" });
       box.append(el("div", { class: "row-homes" }, cols.map((c) => `<span class="home">${houseSVG(c)}<i class="slot"></i></span>`).join("")));
@@ -265,5 +265,5 @@ runGame("patterns", {
   "6": { questionCount: 5, makeQuestions: many(() => analogyQ()) },
   "7": { questionCount: 5, makeQuestions: many(() => abstractQ()) },
   "9": { questionCount: 5, makeQuestions: (n) => { const out = []; for (let g = 0; out.length < n && g < 300; g++) { const q = houseQ(out.length); if (!out.some((o) => o.key === q.key)) out.push(q); } return out; } },
-  "8": { explore: makeExplore, exploreDone: "きまりを 2つ つくれたね！" },
+  "8": { explore: makeExplore, exploreDone: "きまりを 2つ 作{~つく}れたね！" },
 });

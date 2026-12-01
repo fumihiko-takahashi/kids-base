@@ -9,7 +9,7 @@
 import { SHAPES, COLORS, tok, sameTok, tokKey } from "../../js/core/tokens.js";
 export { SHAPES, COLORS, tok, sameTok, tokKey };
 
-export const SIZE_NAMES = ["ちいさい", "ちょっと ちいさい", "ふつうの", "おおきい"];
+export const SIZE_NAMES = ["小{ちい}さい", "ちょっと 小{ちい}さい", "ふつうの", "大{おお}きい"];
 
 const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
 const pick = (arr) => arr[rnd(0, arr.length - 1)];
@@ -22,7 +22,7 @@ export function tokName(t, dim) {
   if (dim === "color") return c.name;
   if (dim === "shape") return s.name;
   if (dim === "size") return `${SIZE_NAMES[t.size]} ${s.name}`;
-  if (dim === "count") return `${s.name} ${t.count}こ`;
+  if (dim === "count") return `${s.name} ${t.count}個{こ}`;
   return `${c.adj} ${s.name}`;
 }
 

@@ -37,8 +37,8 @@ function goneQ(n) {
   const choices = shuffle([shown[gone], items[n], items[n + 1]]);
   let slots = [];
   return {
-    speech: "よく みて おぼえてね",
-    prompt: `よく 見{み}て おぼえてね<span class="hint">かくれたら、なくなった ものを 当{あ}ててね</span>`,
+    speech: "よく 見{み}て 覚{~おぼ}えてね",
+    prompt: `よく 見{み}て 覚{~おぼ}えてね<span class="hint">隠{~かく}れたら、なくなった ものを 当{あ}ててね</span>`,
     deferChoices: true,
     choiceClass: "toks",
     choices: choices.map((t, i) => ({ value: i, label: tokSVG(t) })),
@@ -52,7 +52,7 @@ function goneQ(n) {
       const t2 = setTimeout(() => {
         row.classList.remove("covered");
         slots[gone].innerHTML = "？"; slots[gone].classList.add("q");
-        speak("なにが なくなったかな？");
+        speak("何{=なに}が なくなったかな？");
         ctx.ready();
       }, n * 900 + 700);
       return () => { clearTimeout(t1); clearTimeout(t2); };
@@ -68,11 +68,11 @@ function whereQ(k) {
   const item = tok({ color: pick(COLORS).id, shape: "star" });
   let cells = [], picked = new Set(), showPlaces = () => {}, done = false;
   return {
-    speech: "ほしが ある ばしょを おぼえてね",
-    prompt: `★の ばしょを おぼえてね<span class="hint">かくれたら、あった ところを ${k}つ おしてね</span>`,
+    speech: "星{ほし}が ある 場所{~ばしょ}を 覚{~おぼ}えてね",
+    prompt: `★の 場所{~ばしょ}を 覚{~おぼ}えてね<span class="hint">隠{~かく}れたら、あった ところを ${k}つ 押{~お}してね</span>`,
     choices: [],
     answer: "ok",
-    wrongSpeech: () => "ちがう ところが あったよ。もう いちど みてね",
+    wrongSpeech: () => "違{~ちが}う ところが あったよ。もう 一度{いちど} 見{み}てね",
     render(stage, ctx) {
       const grid = el("div", { class: "mem-grid" });
       cells = Array.from({ length: N }, (_, i) => {
@@ -96,7 +96,7 @@ function whereQ(k) {
         picked.clear(); grid.classList.remove("input");
         cells.forEach((c, j) => { c.className = "gcell"; c.innerHTML = places.includes(j) ? tokSVG(item) : ""; });
         const bar = timerBar(ms); stage.append(bar);
-        timers.push(setTimeout(() => { cells.forEach((c) => (c.innerHTML = "")); bar.remove(); grid.classList.add("input"); speak("どこに あったかな？ おしてね"); }, ms));
+        timers.push(setTimeout(() => { cells.forEach((c) => (c.innerHTML = "")); bar.remove(); grid.classList.add("input"); speak("どこに あったかな？ 押{~お}してね"); }, ms));
       };
       timers.push(setTimeout(() => showPlaces(1200 + k * 500), 600));
       return () => timers.forEach(clearTimeout);
@@ -120,13 +120,13 @@ function seqQ(len, { mode = "light", reverse = false, intro = false } = {}) {
   // おとが でない せっていの ときは、ひかりで みせる
   const audioOnly = mode === "sound" && getSettings().sound;
   let pads = [], play = async () => {}, input = [];
-  const title = reverse ? "ぎゃくの じゅんばんで おしてね" : mode === "sound" ? "きこえた じゅんばんで おしてね" : "ひかった じゅんばんで おしてね";
+  const title = reverse ? "逆{~ぎゃく}の 順番{~じゅんばん}で 押{~お}してね" : mode === "sound" ? "聞{き}こえた 順番{~じゅんばん}で 押{~お}してね" : "光{ひか}った 順番{~じゅんばん}で 押{~お}してね";
   return {
-    speech: intro ? (audioOnly ? "おとを よく きいてね。きこえた じゅんばんに おしてね" : reverse ? "ひかった じゅんばんの、ぎゃくから おしてね" : "ひかった じゅんばんに おしてね") : "",
-    prompt: `${reverse ? "ぎゃくの じゅんばん！" : audioOnly ? "おとの じゅんばん" : "ひかった じゅんばん"}<span class="hint">${reverse ? "さいごに ひかった ものから おしてね" : audioOnly ? "よく きいてね（ひからないよ）" : "よく 見{み}てね"}・${len}つ</span>`,
+    speech: intro ? (audioOnly ? "音{おと}を よく 聞{き}いてね。聞{き}こえた 順番{~じゅんばん}に 押{~お}してね" : reverse ? "光{ひか}った 順番{~じゅんばん}の、逆{~ぎゃく}から 押{~お}してね" : "光{ひか}った 順番{~じゅんばん}に 押{~お}してね") : "",
+    prompt: `${reverse ? "逆{~ぎゃく}の 順番{~じゅんばん}！" : audioOnly ? "音{おと}の 順番{~じゅんばん}" : "光{ひか}った 順番{~じゅんばん}"}<span class="hint">${reverse ? "最後{~さいご}に 光{ひか}った ものから 押{~お}してね" : audioOnly ? "よく 聞{き}いてね（光{ひか}らないよ）" : "よく 見{み}てね"}・${len}つ</span>`,
     choices: [],
     answer: "ok",
-    wrongSpeech: () => "もう いちど",
+    wrongSpeech: () => "もう 一度{いちど}",
     render(stage, ctx) {
       const box = el("div", { class: "pads" });
       let busy = true;
@@ -153,13 +153,13 @@ function seqQ(len, { mode = "light", reverse = false, intro = false } = {}) {
       let alive = true;
       play = async () => {
         busy = true; input = [];
-        status.textContent = audioOnly ? "🎵 きいてね…" : "👀 見{み}てね…";
+        status.textContent = audioOnly ? "🎵 聞{き}いてね…" : "👀 見{み}てね…";
         await wait(700);
         // はじめての ときは、おとと いろの くみあわせを いちど きかせる
         if (intro && audioOnly) { for (let i = 0; i < 4 && alive; i++) { flash(i, 300); await wait(450); } await wait(600); }
         for (const i of seq) { if (!alive) return; flash(i, 450, !audioOnly); await wait(700); }
         if (!alive) return;
-        status.textContent = "👆 おしてね";
+        status.textContent = "👆 押{~お}してね";
         busy = false;
       };
       play();
@@ -177,8 +177,8 @@ function errandQ(k) {
   const words = want.map(tokSay).join("と、");
   let items = [], picked = new Set(), sayList = () => {}, replayList = () => {}, done = false;
   return {
-    speech: listen ? `おつかいを たのむね。${words}を かってきてね` : "",
-    prompt: `おつかい：${k}つ かってきてね<span class="hint">${listen ? "よく きいて おぼえてね" : "見{み}せる ものを おぼえてね"}</span>`,
+    speech: listen ? `お使{~つか}いを 頼{~たの}むね。${words}を 買{か}ってきてね` : "",
+    prompt: `お使{~つか}い：${k}つ 買{か}ってきてね<span class="hint">${listen ? "よく 聞{き}いて 覚{~おぼ}えてね" : "見{み}せる ものを 覚{~おぼ}えてね"}</span>`,
     choices: [],
     answer: "ok",
     wrongSpeech: () => `${words}だよ`,
@@ -199,7 +199,7 @@ function errandQ(k) {
         });
         shelfEl.appendChild(b); return b;
       });
-      const again = el("button", { class: "mini-btn" }, listen ? "👂 もう 一回{いっかい} きく" : "👀 もう 一回{いっかい} 見{み}る");
+      const again = el("button", { class: "mini-btn" }, listen ? "👂 もう 一回{=いっかい} 聞{き}く" : "👀 もう 一回{=いっかい} 見{み}る");
       stage.append(memo, shelfEl, again);
       const timers = [];
       // いまの よみあげが ほんとうに おわって 1びょう してから たなを だす。
@@ -213,7 +213,7 @@ function errandQ(k) {
       replayList = () => { if (done || !listen) return; shelfEl.classList.remove("input"); later(openAfterSpeech, 60); };
       sayList = () => {
         picked.clear(); items.forEach((it) => (it.className = "shelf-item"));
-        if (listen) { shelfEl.classList.remove("input"); speak(`${words}を かってきてね`); later(openAfterSpeech, 60); return; }
+        if (listen) { shelfEl.classList.remove("input"); speak(`${words}を 買{か}ってきてね`); later(openAfterSpeech, 60); return; }
         // よみあげが ない ときは メモを みせて かくす
         memo.innerHTML = want.map(tokSVG).join(""); memo.classList.add("show"); shelfEl.classList.remove("input");
         timers.push(setTimeout(() => { memo.classList.remove("show"); memo.innerHTML = ""; shelfEl.classList.add("input"); }, 1500 + k * 700));

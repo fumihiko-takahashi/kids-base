@@ -7,18 +7,18 @@
 // えは オリジナルの SVG。
 
 export const SHAPES = [
-  { id: "circle", name: "まる" },
-  { id: "triangle", name: "さんかく" },
-  { id: "square", name: "しかく" },
-  { id: "star", name: "ほし" },
+  { id: "circle", name: "丸{まる}" },
+  { id: "triangle", name: "三角{さんかく}" },
+  { id: "square", name: "四角{しかく}" },
+  { id: "star", name: "星{ほし}" },
   { id: "heart", name: "ハート" },
 ];
 export const COLORS = [
-  { id: "red", name: "あか", adj: "あかい", hex: "#ef4444" },
-  { id: "blue", name: "あお", adj: "あおい", hex: "#3b82f6" },
-  { id: "yellow", name: "きいろ", adj: "きいろい", hex: "#facc15" },
-  { id: "green", name: "みどり", adj: "みどりの", hex: "#22c55e" },
-  { id: "purple", name: "むらさき", adj: "むらさきの", hex: "#a855f7" },
+  { id: "red", name: "赤{あか}", adj: "赤{あか}い", hex: "#ef4444" },
+  { id: "blue", name: "青{あお}", adj: "青{あお}い", hex: "#3b82f6" },
+  { id: "yellow", name: "黄色{きいろ}", adj: "黄色{きいろ}い", hex: "#facc15" },
+  { id: "green", name: "緑{~みどり}", adj: "緑{~みどり}の", hex: "#22c55e" },
+  { id: "purple", name: "紫{~むらさき}", adj: "紫{~むらさき}の", hex: "#a855f7" },
 ];
 export const tok = (o = {}) => ({ shape: "circle", color: "red", size: 2, count: 1, ...o });
 export const sameTok = (a, b) => a.shape === b.shape && a.color === b.color && a.size === b.size && a.count === b.count;

@@ -168,7 +168,7 @@ function rotationQuestion({ min, max }) {
     const angle = ((randInt(20, 35) + 90 * randInt(0, 3)) * Math.PI) / 180;
     let minis = [];
     return {
-      speech: "おてほんと おなじ かたちは どれかな？ まわして かんがえてね",
+      speech: "お手本{てほん}と 同{おな}じ 形{かたち}は どれかな？ 回{まわ}して 考{かんが}えてね",
       prompt: `お手本{てほん}と 同{おな}じ 形{かたち}は どれ？<span class="hint">頭{あたま}の 中{なか}で 回{まわ}して みてね</span>`,
       choiceClass: "shapes",
       choices: opts.map((o, i) => ({ value: o.v, label: `<span class="mini-slot" data-i="${i}"></span>` })),
@@ -240,7 +240,7 @@ function topViewQuestion({ min, max }) {
     const angle = (randInt(15, 30) * Math.PI) / 180;
     let scene = null;
     return {
-      speech: "まうえから みると、どんな かたちに みえるかな？",
+      speech: "真上{まうえ}から 見{み}ると、どんな 形{かたち}に 見{み}えるかな？",
       prompt: `真上{まうえ}から 見{み}ると どれ？<span class="hint">鳥{とり}に なって 上{うえ}から 見{み}た つもりで</span>`,
       choiceClass: "shapes",
       choices: opts.map((o) => ({ value: o.v, label: topSVG(o.fp, color) })),
@@ -248,7 +248,7 @@ function topViewQuestion({ min, max }) {
       revealText: { during: "上{うえ}から 見{み}て みるよ", ok: "正解{せいかい}！ 上{うえ}から 見{み}ると この 形{かたち}", ng: "上{うえ}から 見{み}ると この 形{かたち}だよ", wait: 3400 },
       render(stage) {
         scene = createScene(stage, withColor(shape, color), { startAngle: angle, interactive: false, canTilt: true });
-        stage.querySelector(".cube-wrap").append(el("span", { class: "label-tag" }, "ななめから 見{み}た ところ"));
+        stage.querySelector(".cube-wrap").append(el("span", { class: "label-tag" }, "斜{~なな}めから 見{み}た ところ"));
         return () => scene.destroy();
       },
       reveal() {
@@ -287,12 +287,12 @@ function buildQuestion(i) {
     key: keyOf(target),
     goal: JSON.stringify(h),
     // はじめの もんだい だけ、ボタンの つかいかたも よむ
-    speech: i === 0 ? "おてほんと おなじ かたちを つくろう。マスを おすと キューブが のるよ。まちがえたら、へらす を おしてから マスを おすと とれるよ。できたら、できた を おしてね" : "おてほんと おなじ かたちを つくろう",
-    prompt: `お手本{てほん}と 同{おな}じ 形{かたち}を つくろう<span class="hint">マスを 押{お}すと キューブが 1こ のるよ</span>`,
+    speech: i === 0 ? "お手本{てほん}と 同{おな}じ 形{かたち}を 作{つく}ろう。マスを 押{~お}すと キューブが 乗{~の}るよ。間違{~まちが}えたら、減{~へ}らす を 押{~お}してから マスを 押{~お}すと 取{~と}れるよ。できたら、できた を 押{~お}してね" : "お手本{てほん}と 同{おな}じ 形{かたち}を 作{つく}ろう",
+    prompt: `お手本{てほん}と 同{おな}じ 形{かたち}を 作{つく}ろう<span class="hint">マスを 押{お}すと キューブが 1個{こ} 乗{~の}るよ</span>`,
     choices: [],
     answer: "ok",
-    correctSpeech: "おなじ かたちが できたね",
-    wrongSpeech: () => "ちがう ところが あるよ。よく くらべて みてね",
+    correctSpeech: "同{おな}じ 形{かたち}が できたね",
+    wrongSpeech: () => "違{~ちが}う ところが あるよ。よく 比{~くら}べて みてね",
     onWrong(n) {
       if (n < 2) return;
       const t = document.querySelector(".build-hint");
@@ -308,7 +308,7 @@ function buildQuestion(i) {
       me = createScene(right, [], { startAngle: angle, interactive: false, bounds });
       model = createScene(left, withColor(target, color), { startAngle: angle, bounds, onAngle: (a) => me && me.setAngle(a) });
       left.querySelector(".cube-wrap").append(el("span", { class: "label-tag" }, "お手本{てほん}"));
-      right.querySelector(".cube-wrap").append(el("span", { class: "label-tag" }, "つくった 形{かたち}"));
+      right.querySelector(".cube-wrap").append(el("span", { class: "label-tag" }, "作{つく}った 形{かたち}"));
 
       const grid = el("div", { class: "build-grid", style: `grid-template-columns:repeat(${size}, 1fr);width:min(100%, ${size === 2 ? 160 : 216}px)`, "data-goal": JSON.stringify(h) }); // data-goal は てすと よう
       let removing = false, finished = false;
@@ -329,7 +329,7 @@ function buildQuestion(i) {
           if (removing && !mine[x][y]) {
             // へらす ままで からの マスを おした → つむ に もどす（「へらす」の まま こまらない ように）
             removing = false; minus.classList.remove("on"); grid.classList.remove("removing");
-            speak("へらす は おわり。また つめるよ");
+            speak("減{~へ}らす は 終{~お}わり。また 積{~つ}めるよ");
             sound.tap();
             return;
           }
@@ -341,7 +341,7 @@ function buildQuestion(i) {
         grid.append(b);
         cells.push({ b, x, y });
       }
-      const minus = el("button", { class: "bbtn minus" }, "− へらす");
+      const minus = el("button", { class: "bbtn minus" }, "− 減{~へ}らす");
       minus.addEventListener("click", () => { removing = !removing; minus.classList.toggle("on", removing); grid.classList.toggle("removing", removing); sound.tap(); });
       const done = el("button", { class: "bbtn done" }, "できた！");
       let lastTry = null;
@@ -349,15 +349,15 @@ function buildQuestion(i) {
         if (finished) return;
         const now = heightsToList(mine);
         // まだ なにも つんで いない・まえと おなじ かたちの ときは まちがいに かぞえない
-        if (!now.length) { speak("まず マスを おして キューブを つもう"); return; }
+        if (!now.length) { speak("まず マスを 押{~お}して キューブを 積{~つ}もう"); return; }
         const k = keyOf(now);
-        if (k === lastTry) { speak("さっきと おなじ かたち だよ。どこか かえて みよう"); return; }
+        if (k === lastTry) { speak("さっきと 同{おな}じ 形{かたち} だよ。どこか 変{~か}えて みよう"); return; }
         lastTry = k;
         if (sameShape(now, target)) { finished = true; ctx.answer("ok"); } else ctx.answer("ng");
       });
       const row = el("div", { class: "build-row" });
       row.append(minus, done);
-      stage.append(grid, row, el("div", { class: "build-hint", hidden: "" }, `キューブは ぜんぶで ${total}こ だよ。お手本{てほん}を 回{まわ}して 後{うし}ろも 見{み}てね`));
+      stage.append(grid, row, el("div", { class: "build-hint", hidden: "" }, `キューブは 全部{~ぜんぶ}で ${total}個{こ} だよ。お手本{てほん}を 回{まわ}して 後{うし}ろも 見{み}てね`));
       refresh();
       return () => { model.destroy(); me.destroy(); };
     },
@@ -386,13 +386,13 @@ function mirrorQuestion(i) {
   let fig = null;
   return {
     key: cellsKey(left),
-    speech: i === 0 ? "おりがみを まんなかの せんで ぱたんと おるよ。ぴったり かさなる のは どれかな？" : "せんで ぱたんと おると ぴったり かさなる のは どれ？",
-    prompt: `ぱたんと おると ぴったり かさなる のは どれ？<span class="hint">点線{てんせん}で おって みよう</span>`,
+    speech: i === 0 ? "折{~お}り紙{がみ}を 真{~ま}ん中{なか}の 線{せん}で ぱたんと 折{~お}るよ。ぴったり 重{~かさ}なる のは どれかな？" : "線{せん}で ぱたんと 折{~お}ると ぴったり 重{~かさ}なる のは どれ？",
+    prompt: `ぱたんと 折{~お}ると ぴったり 重{~かさ}なる のは どれ？<span class="hint">点線{てんせん}で 折{~お}って みよう</span>`,
     choiceClass: "list mirrors",
     // せんたくしは ひだりはんぶん ＋ こうほ の ぜんたいの かたち（はんぶんだけを あたまの なかで うらがえさなくて よい）
     choices: opts.map((c) => ({ value: cellsKey(c), label: `<span class="whole">${halfHTML(left)}<b class="line"></b>${halfHTML(c)}</span>` })),
     answer: cellsKey(right),
-    correctSpeech: "ぱたんと おると ぴったり だね",
+    correctSpeech: "ぱたんと 折{~お}ると ぴったり だね",
     render(stage) {
       fig = el("div", { class: "mirror", style: `--mc:${MIRROR_COLOR}` }, `${halfHTML(left)}<b class="line"></b>${halfHTML(left.map((r) => r.map(() => false)), "q")}`);
       stage.append(fig);
@@ -404,9 +404,9 @@ function mirrorQuestion(i) {
 runGame("cubes", {
   "1": { questionCount: 5, makeQuestions: make(() => stack({ w: 2, d: 2, maxH: 2, min: 2, max: 4 }, 1), TURN) },
   "2": { questionCount: 5, makeQuestions: make(() => stack({ w: 3, d: 2, maxH: 2, min: 4, max: 6 }, 2), "後{うし}ろや 下{した}にも あるかな？") },
-  "3": { questionCount: 5, makeQuestions: make(hiddenShape, "見{み}えない ところにも かくれているよ") },
+  "3": { questionCount: 5, makeQuestions: make(hiddenShape, "見{み}えない ところにも 隠{~かく}れているよ") },
   "4": { questionCount: 5, makeQuestions: make(() => stack({ w: 3, d: 3, maxH: 3, min: 7, max: 10 }, 3), TURN) },
-  "5": { questionCount: 5, makeQuestions: make(bigMountain, "かくれた キューブが いっぱい！ 回{まわ}して 見{み}てね") },
+  "5": { questionCount: 5, makeQuestions: make(bigMountain, "隠{~かく}れた キューブが いっぱい！ 回{まわ}して 見{み}てね") },
   "6": { questionCount: 5, makeQuestions: (n) => Array.from({ length: n }, (_, i) => rotationQuestion(i < 2 ? { min: 4, max: 4 } : { min: 4, max: 5 })) },
   "7": { questionCount: 5, makeQuestions: (n) => Array.from({ length: n }, (_, i) => topViewQuestion(i < 2 ? { min: 4, max: 5 } : { min: 5, max: 7 })) },
   "9": { questionCount: 5, makeQuestions: (n) => { const out = []; for (let g = 0; out.length < n && g < 200; g++) { const q = mirrorQuestion(out.length); if (!out.some((o) => o.key === q.key)) out.push(q); } return out; } },

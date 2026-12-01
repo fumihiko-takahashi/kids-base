@@ -4,6 +4,11 @@
 //   れい：「東京{とうきょう}タワーは 日本{にほん}で 一番{いちばん} 高{たか}い」
 //   ・漢字の かたまりの すぐ うしろに {よみ} を つける（送りがなは そとに：「高{たか}い」）
 //   ・ことばの くぎりの スペースは ひらがな の ときだけ のこる（漢字 の ときは つめる）
+//   ・むずかしい 漢字は「鳴{~な}る」：がめんでは いつも よみ（ひらがな）、よみあげ だけ 漢字を つかう
+//   ・よみあげで まちがえて よまれる ことば は「一日{=いちにち}」：がめんは 漢字、よみあげ は よみ
+//
+// 【よみあげ】ふつうは 漢字の まま よみあげに わたす（漢字で ことばの くぎりと アクセントが きまる。
+//   ひらがな だけ だと「なる（成る）」と「鳴る」が おなじ アクセントに なって しまう）。スペースも つめる。
 //
 // 【へんかん】
 //   hira     … 漢字→よみ、カタカナ→ひらがな（いままでと おなじ）
@@ -23,7 +28,8 @@ export const TEXT_MODES = [
 ];
 
 const KANJI = "\\u3400-\\u9FFF\\uF900-\\uFAFF々〆ヵヶ";
-const RUBY = new RegExp(`([${KANJI}]+)\\{([^{}]+)\\}`, "g");
+// $1 漢字、$2 しるし（~ がめんは よみ・= よみあげは よみ）、$3 よみ
+const RUBY = new RegExp(`([${KANJI}]+)\\{([~=]?)([^{}]+)\\}`, "g");
 const JP = "\\u3001-\\u30FF\\u3400-\\u9FFF\\uF900-\\uFAFF\\uFF01-\\uFF60";
 // ⚠️ ふるい Safari（iOS 16.3 まで）は「(?<=…)」が つかえず、ページ ぜんぶが うごかなく なる。まえの もじは () で とって "$1" で のこす
 const GAP = new RegExp(`([${JP}}])[ \\u3000]+(?=[${JP}])`, "g");
@@ -40,8 +46,8 @@ const kanjiMode = (m) => m === "furigana" || m === "kanji";
 export function toPlain(str, m = textMode()) {
   if (str == null) return str;
   let s = String(str);
-  if (kanjiMode(m)) return s.replace(GAP, "$1").replace(RUBY, "$1");
-  s = s.replace(RUBY, "$2");
+  if (kanjiMode(m)) return s.replace(GAP, "$1").replace(RUBY, (_, k, f, r) => (f === "~" ? r : k));
+  s = s.replace(RUBY, "$3");
   return m === "hira" ? kataToHira(s) : s;
 }
 
@@ -51,14 +57,16 @@ export function toHTML(str, m = textMode()) {
   const s = String(str).replace(GAP, "$1");
   let out = "", last = 0;
   for (const mt of s.matchAll(RUBY)) {
-    out += esc(s.slice(last, mt.index)) + `<ruby>${esc(mt[1])}<rt>${esc(mt[2])}</rt></ruby>`;
+    out += esc(s.slice(last, mt.index)) + (mt[2] === "~" ? esc(mt[3]) : `<ruby>${esc(mt[1])}<rt>${esc(mt[3])}</rt></ruby>`);
     last = mt.index + mt[0].length;
   }
   return out + esc(s.slice(last));
 }
 
-/** よみあげ よう（いつも よみがな） */
-export const toSpeech = (str) => (str == null ? str : String(str).replace(RUBY, "$2"));
+/** よみあげ よう：漢字は 漢字の まま（{=よみ} だけ よみ）。ことばの あいだの スペースは つめる */
+export const toSpeech = (str) => (str == null ? str : String(str).replace(GAP, "$1").replace(RUBY, (_, k, f, r) => (f === "=" ? r : k)));
+/** いつも よみがな（もじの かずを かぞえる とき・おとを 1つずつ あつかう とき） */
+export const toReading = (str) => (str == null ? str : String(str).replace(RUBY, "$3"));
 
 // ---------- がめんの もじを じどうで へんかん ----------
 function needs(s, m) {

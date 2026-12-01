@@ -26,8 +26,8 @@ function explore({ stage, promptText, speakBtn, feedback }, done) {
   };
   const sayCard = (a) => speak([say(a), { text: a.word, lang: "en-US", fallback: "" }, { text: a.imi }]);
   showCard(null);
-  speakBtn.onclick = () => (current ? sayCard(current) : speak("もじを さわってみよう"));
-  speak("もじを さわってみよう！");
+  speakBtn.onclick = () => (current ? sayCard(current) : speak("文字{もじ}を 触{~さわ}ってみよう"));
+  speak("文字{もじ}を 触{~さわ}ってみよう！");
 
   const grid = el("div", { class: "abc-grid" });
   ALPHABET.forEach((a) => {
@@ -66,7 +66,7 @@ runGame("abc", {
   "3": {
     questionCount: 5,
     makeQuestions: (n) => deck(n).map((a) => ({
-      speech: [say(a), { text: "の ちいさい もじは どれかな？" }],
+      speech: [say(a), { text: "の 小{ちい}さい 文字{もじ}は どれかな？" }],
       prompt: `<span class="big">${a.letter}</span> <span class="hint">小{ちい}さい 文字{もじ}は どれかな？</span>`,
       choices: withOthers(a).map((x) => ({ value: x.letter, label: x.letter.toLowerCase() })),
       answer: a.letter,
@@ -80,7 +80,7 @@ runGame("abc", {
       const ans = seq[hole];
       const shown = seq.map((x, i) => (i === hole ? "？" : x.letter)).join(" ");
       return {
-        speech: [...seq.map((x, i) => (i === hole ? { text: "なにかな" } : say(x)))],
+        speech: [...seq.map((x, i) => (i === hole ? { text: "何{=なに}かな" } : say(x)))],
         prompt: `<span class="big">${shown}</span> <span class="hint">？に 入{はい}る 文字{もじ}は どれ？</span>`,
         choices: withOthers(ans, 3, seq).map((x) => ({ value: x.letter, label: x.letter })),
         answer: ans.letter,
