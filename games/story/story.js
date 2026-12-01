@@ -23,7 +23,7 @@ function player(stage, story, count, done) {
     t.addEventListener("click", () => { if (!t.classList.contains("show")) return; sound.tap(); focus(i, true); });
     strip.appendChild(t); return t;
   });
-  const again = el("button", { class: "mini-btn" }, "🔊 もう 一回{いっかい} きく");
+  const again = el("button", { class: "mini-btn" }, "🔊 もう 一回{いっかい} 聞{き}く");
   stage.append(big, strip, again);
   const focus = (i, say) => {
     big.innerHTML = `<span class="num">${i + 1}</span>${scenes[i].art}<span class="cap">${scenes[i].say}</span>`;
@@ -57,7 +57,7 @@ const noteNow = (text) => { const fb = document.querySelector(".feedback"); if (
 function whatQ(story) {
   const q = {
     speech: "",
-    prompt: `おはなしを きいてね<span class="hint">さいごに しつもんが あるよ</span>`,
+    prompt: `お話{はなし}を 聞{き}いてね<span class="hint">最後{~さいご}に 質問{~しつもん}が あるよ</span>`,
     deferChoices: true,
     choiceClass: "picks",
     choices: shuffle(story.what.choices).map(itemChoice),
@@ -81,11 +81,11 @@ function orderQ(story) {
   const order = shuffle([0, 1, 2]);
   let picked = [];
   return {
-    speech: "おはなしの じゅんばんに、えを おしてね。おすと その えの おはなしを よむよ",
-    prompt: `じゅんばんに ならべよう<span class="hint">さいしょの え から じゅんに おしてね</span>`,
+    speech: "お話{はなし}の 順番{~じゅんばん}に、絵{え}を 押{~お}してね。押{~お}すと その 絵{え}の お話{はなし}を 読{よ}むよ",
+    prompt: `順番{~じゅんばん}に 並{~なら}べよう<span class="hint">最初{~さいしょ}の 絵{え} から 順{~じゅん}に 押{~お}してね</span>`,
     choices: [],
     answer: "ok",
-    wrongSpeech: () => "ちがう じゅんばん みたい。もう いちど",
+    wrongSpeech: () => "違{~ちが}う 順番{~じゅんばん} みたい。もう 一度{いちど}",
     correctSpeech: story.scenes.map((s) => s.say).join(" "),
     render(stage, ctx) {
       const grid = el("div", { class: "order-grid" });
@@ -115,7 +115,7 @@ function whyQ(story) {
   const w = story.why;
   const q = {
     speech: "",
-    prompt: `おはなしを きいてね`,
+    prompt: `お話{はなし}を 聞{き}いてね`,
     deferChoices: true,
     choiceClass: "picks",
     choices: shuffle(w.choices).map(itemChoice),
@@ -134,13 +134,13 @@ function nextQ(story) {
   const opts = shuffle([{ v: "ok", art: story.scenes[2].art }, { v: "back", art: story.scenes[0].art }, { v: "odd", art: story.nextWrong }]);
   const q = {
     speech: "",
-    prompt: `おはなしを きいてね`,
+    prompt: `お話{はなし}を 聞{き}いてね`,
     deferChoices: true,
     choiceClass: "scenes",
     choices: opts.map((o) => ({ value: o.v, label: `<span class="mini-scene">${o.art}</span>` })),
     answer: "ok",
     correctSpeech: story.scenes[2].say,
-    render(stage, ctx) { return player(stage, story, 2, () => ask(q, ctx, "つぎは どうなる？", "つぎは どう なるかな？")); },
+    render(stage, ctx) { return player(stage, story, 2, () => ask(q, ctx, "次{~つぎ}は どうなる？", "次{~つぎ}は どう なるかな？")); },
   };
   return q;
 }
@@ -150,13 +150,13 @@ function beliefQ(st) {
   const b = st.belief;
   const q = {
     speech: "",
-    prompt: `おはなしを きいてね`,
+    prompt: `お話{はなし}を 聞{き}いてね`,
     deferChoices: true,
     choiceClass: "picks two",
     choices: shuffle(b.choices).map((k) => ({ value: k, label: `<span class="pick">${st.contItems[k]}</span>` })),
     answer: b.answer,
     correctSpeech: b.note,
-    wrongSpeech: () => b.wrong || "そこに あるのは しって いるけど…さがす ひとは みて いたかな？",
+    wrongSpeech: () => b.wrong || "そこに あるのは 知{し}って いるけど…探{~さが}す 人{ひと}は 見{み}て いたかな？",
     onCorrect() { noteNow(b.note); },
     render(stage, ctx) { return player(stage, st, st.count || 3, () => ask(q, ctx, b.q)); },
   };
@@ -165,8 +165,8 @@ function beliefQ(st) {
 
 // ---------- 7. おはなしを つくろう（じゆう） ----------
 function makeExplore({ stage, promptText, speakBtn, feedback }, done) {
-  promptText.innerHTML = `おはなしを つくろう！<span class="hint">えを 3まい えらんで ならべたら、▶で よむよ</span>`;
-  const intro = "すきな えを 3まい えらんで、じぶんの おはなしを つくろう";
+  promptText.innerHTML = `お話{はなし}を 作{つく}ろう！<span class="hint">絵{え}を 3枚{~まい} 選{~えら}んで 並{~なら}べたら、▶で 読{よ}むよ</span>`;
+  const intro = "好{~す}きな 絵{え}を 3枚{~まい} 選{~えら}んで、自分{じぶん}の お話{はなし}を 作{つく}ろう";
   speak(intro); speakBtn.onclick = () => speak(intro);
   const pool = shuffle(STORIES.flatMap((s) => s.scenes)).slice(0, 6);
   const chosen = [];
@@ -185,15 +185,15 @@ function makeExplore({ stage, promptText, speakBtn, feedback }, done) {
     b.dataset.say = sc.say;
     palette.appendChild(b);
   });
-  const read = el("button", { class: "ctl run" }, "▶ よむ");
-  const clear = el("button", { class: "ctl" }, "やりなおす");
+  const read = el("button", { class: "ctl run" }, "▶ 読{よ}む");
+  const clear = el("button", { class: "ctl" }, "やり直{なお}す");
   read.addEventListener("click", () => {
-    if (chosen.length < 3) { speak("えを 3まい えらんでね"); return; }
+    if (chosen.length < 3) { speak("絵{え}を 3枚{~まい} 選{~えら}んでね"); return; }
     sound.tap();
-    const text = ["むかし むかし。", ...chosen.map((c) => c.say), "おしまい。"].join(" ");
+    const text = ["昔{~むかし} 昔{~むかし}。", ...chosen.map((c) => c.say), "おしまい。"].join(" ");
     made++;
     feedback.className = "feedback good";
-    feedback.textContent = made >= 2 ? "おはなしを 2つ つくれたね！" : "すてきな おはなし！ もう 1つ つくって みよう";
+    feedback.textContent = made >= 2 ? "お話{はなし}を 2つ 作{つく}れたね！" : "すてきな お話{はなし}！ もう 1つ 作{つく}って みよう";
     read.disabled = true;
     // よみおわってから つぎへ（よみあげ オフ なら ぶんを よむ じかん）
     Promise.all([speak(text), new Promise((r) => setTimeout(r, getSettings().speech ? 800 : estimateMs(text)))]).then(() => {
@@ -219,5 +219,5 @@ runGame("story", {
   "4": { questionCount: 5, makeQuestions: () => nextable().map(nextQ) },
   // うつした・なかみが ちがう・たべちゃった・みた ひとは しってる の 4つの かたちを 1つずつ
   "6": { questionCount: 4, makeQuestions: () => beliefSet().map(beliefQ) },
-  "7": { explore: makeExplore, exploreDone: "おはなしを 2つ つくれたね！" },
+  "7": { explore: makeExplore, exploreDone: "お話{はなし}を 2つ 作{つく}れたね！" },
 });

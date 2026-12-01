@@ -42,134 +42,134 @@ export const STORIES = [
     id: "seed", order: true, next: true,
     nextWrong: scene("sky", sun(18, 15) + plant(72, 66, 0) + kid(44, 42, { shirt: "#ff922b" }) + snowman(98, 66)), // めが きえて ゆきだるま？
     scenes: [
-      { art: scene("sky", sun(18, 15) + plant(72, 66, 0) + kid(44, 42, { arm: "hold", shirt: "#ff922b" }) + can(60, 46)), say: "たねを うえて、みずを あげたよ。" },
-      { art: scene("sky", sun(18, 15) + plant(72, 66, 1) + kid(44, 42, { mood: "surprised", shirt: "#ff922b" })), say: "まいにち みずを あげたら、めが でたよ。" },
-      { art: scene("sky", sun(18, 15) + plant(72, 66, 2) + kid(44, 42, { mood: "happy", shirt: "#ff922b" })), say: "きれいな おはなが さいたよ！" },
+      { art: scene("sky", sun(18, 15) + plant(72, 66, 0) + kid(44, 42, { arm: "hold", shirt: "#ff922b" }) + can(60, 46)), say: "種{~たね}を 植{~う}えて、水{みず}を あげたよ。" },
+      { art: scene("sky", sun(18, 15) + plant(72, 66, 1) + kid(44, 42, { mood: "surprised", shirt: "#ff922b" })), say: "毎日{まいにち} 水{みず}を あげたら、芽{~め}が 出{で}たよ。" },
+      { art: scene("sky", sun(18, 15) + plant(72, 66, 2) + kid(44, 42, { mood: "happy", shirt: "#ff922b" })), say: "きれいな お花{はな}が 咲{~さ}いたよ！" },
     ],
-    what: { q: "なにが さいた？", choices: ["flower", "ball", "icecream"], answer: "flower" },
-    why: { at: 2, q: "どうして おはなが さいたの？", choices: ["can", "ball", "cat"], answer: "can", note: "まいにち みずを あげたからだね" },
+    what: { q: "何{なに}が 咲{~さ}いた？", choices: ["flower", "ball", "icecream"], answer: "flower" },
+    why: { at: 2, q: "どうして お花{はな}が 咲{~さ}いたの？", choices: ["can", "ball", "cat"], answer: "can", note: "毎日{まいにち} 水{みず}を あげたからだね" },
     // きもち：かおは ふつうに して、できごと だけで かんがえる。ok は どれも せいかい（きもちは ひとつ とは かぎらない）
   },
   {
     id: "snowman", order: true, next: true,
     nextWrong: scene("snow", sun(104, 14) + cake(78, 64, 4) + kid(40, 40, { mood: "happy", shirt: "#e64980" })), // ゆきだるまが ケーキに？（ありえない）
     scenes: [
-      { art: scene("snow", snowflakes() + kid(44, 40, { mood: "happy", shirt: "#e64980" })), say: "ゆきが たくさん つもったよ。" },
-      { art: scene("snow", sun(104, 14) + snowman(78, 66) + kid(40, 40, { mood: "happy", shirt: "#e64980", arm: "up" })), say: "ゆきだるまを つくったよ。おひさまが でて きた。" },
-      { art: scene("melt", sun(104, 14) + snowman(76, 70, true) + kid(40, 42, { mood: "sad", shirt: "#e64980" })), say: "あたたかく なって、ゆきだるまが とけちゃった。" },
+      { art: scene("snow", snowflakes() + kid(44, 40, { mood: "happy", shirt: "#e64980" })), say: "雪{ゆき}が たくさん 積{~つ}もったよ。" },
+      { art: scene("snow", sun(104, 14) + snowman(78, 66) + kid(40, 40, { mood: "happy", shirt: "#e64980", arm: "up" })), say: "雪{ゆき}だるまを 作{つく}ったよ。お日{ひ}さまが 出{で}て きた。" },
+      { art: scene("melt", sun(104, 14) + snowman(76, 70, true) + kid(40, 42, { mood: "sad", shirt: "#e64980" })), say: "暖{~あたた}かく なって、雪{ゆき}だるまが 溶{~と}けちゃった。" },
     ],
-    what: { q: "なにを つくった？", choices: ["snowman", "cake", "present"], answer: "snowman" },
-    why: { at: 2, q: "どうして ゆきだるまが とけたの？", choices: ["sun", "cat", "cake"], answer: "sun", note: "おひさまで あたたかく なったからだね" },
+    what: { q: "何{なに}を 作{つく}った？", choices: ["snowman", "cake", "present"], answer: "snowman" },
+    why: { at: 2, q: "どうして 雪{ゆき}だるまが 溶{~と}けたの？", choices: ["sun", "cat", "cake"], answer: "sun", note: "お日{ひ}さまで 暖{~あたた}かく なったからだね" },
   },
   {
     id: "icecream", order: true, next: true,
     nextWrong: scene("sky", sun(100, 14) + kid(50, 42, { mood: "happy", arm: "hold" }) + `<g transform="translate(66 40) scale(2.2) translate(-66 -40)">${icecream(66, 40)}</g>`),
     scenes: [
-      { art: scene("sky", sun(100, 14) + kid(50, 42, { mood: "happy", arm: "hold" }) + icecream(66, 40)), say: "アイスを かって もらったよ。" },
-      { art: scene("sky", sun(100, 14) + kid(46, 42, { mood: "surprised", arm: "up" }) + `<g transform="rotate(35 70 42)">${icecream(70, 42)}</g>`), say: "あっ！ つまずいて、アイスが とんで いった。" },
-      { art: scene("sky", kid(50, 42, { mood: "sad" }) + icecream(68, 66, true)), say: "アイスが じめんに おちちゃった。" },
+      { art: scene("sky", sun(100, 14) + kid(50, 42, { mood: "happy", arm: "hold" }) + icecream(66, 40)), say: "アイスを 買{か}って もらったよ。" },
+      { art: scene("sky", sun(100, 14) + kid(46, 42, { mood: "surprised", arm: "up" }) + `<g transform="rotate(35 70 42)">${icecream(70, 42)}</g>`), say: "あっ！ つまずいて、アイスが 飛{~と}んで いった。" },
+      { art: scene("sky", kid(50, 42, { mood: "sad" }) + icecream(68, 66, true)), say: "アイスが 地面{~じめん}に 落{~お}ちちゃった。" },
     ],
-    what: { q: "なにを おとした？", choices: ["icecream", "ball", "fish"], answer: "icecream" },
-    why: { at: 2, q: "どうして アイスが なくなったの？", choices: ["dropped", "sun", "present"], answer: "dropped", note: "アイスを おとしちゃったからだね" },
+    what: { q: "何{なに}を 落{~お}とした？", choices: ["icecream", "ball", "fish"], answer: "icecream" },
+    why: { at: 2, q: "どうして アイスが なくなったの？", choices: ["dropped", "sun", "present"], answer: "dropped", note: "アイスを 落{~お}としちゃったからだね" },
   },
   {
     id: "cake", order: true, next: true,
     nextWrong: scene("room", table(74, 60) + cake(74, 56, 4) + cake(74, 42, 4) + kid(36, 42, { mood: "happy", shirt: "#40c057" })),
     scenes: [
-      { art: scene("room", table(74, 60) + cake(74, 56, 4) + kid(36, 42, { mood: "happy", shirt: "#40c057" })), say: "おおきな ケーキが あるよ。いただきます！" },
-      { art: scene("room", table(74, 60) + cake(74, 56, 2) + kid(36, 42, { mood: "happy", shirt: "#40c057", arm: "hold" }) + fork(52, 46)), say: "もぐもぐ。はんぶん たべたよ。" },
-      { art: scene("room", table(74, 60) + cake(74, 56, 0) + kid(36, 42, { mood: "happy", shirt: "#40c057" })), say: "ぜんぶ たべて、おなかが いっぱい。ごちそうさま。" },
+      { art: scene("room", table(74, 60) + cake(74, 56, 4) + kid(36, 42, { mood: "happy", shirt: "#40c057" })), say: "大{おお}きな ケーキが あるよ。いただきます！" },
+      { art: scene("room", table(74, 60) + cake(74, 56, 2) + kid(36, 42, { mood: "happy", shirt: "#40c057", arm: "hold" }) + fork(52, 46)), say: "もぐもぐ。半分{はんぶん} 食{た}べたよ。" },
+      { art: scene("room", table(74, 60) + cake(74, 56, 0) + kid(36, 42, { mood: "happy", shirt: "#40c057" })), say: "全部{~ぜんぶ} 食{た}べて、おなかが いっぱい。ごちそうさま。" },
     ],
-    what: { q: "なにを たべた？", choices: ["cake", "fish", "ball"], answer: "cake" },
-    why: { at: 2, q: "どうして おなかが いっぱい なの？", choices: ["cake", "umbrella", "ball"], answer: "cake", note: "おおきな ケーキを ぜんぶ たべたからだね" },
+    what: { q: "何{なに}を 食{た}べた？", choices: ["cake", "fish", "ball"], answer: "cake" },
+    why: { at: 2, q: "どうして おなかが いっぱい なの？", choices: ["cake", "umbrella", "ball"], answer: "cake", note: "大{おお}きな ケーキを 全部{~ぜんぶ} 食{た}べたからだね" },
   },
   {
     id: "present", order: true, next: true,
     nextWrong: scene("room", kid(38, 42, { shirt: "#f06595" }) + animal("bear", 88, 46) + present(64, 62) + present(64, 44)),
     scenes: [
       { art: scene("room", kid(38, 42, { shirt: "#f06595" }) + animal("bear", 88, 46, { mood: "happy" }) + present(64, 62)), say: "くまさんが プレゼントを くれたよ。" },
-      { art: scene("room", kid(38, 42, { mood: "surprised", shirt: "#f06595" }) + animal("bear", 90, 46, { mood: "happy" }) + present(64, 64, true) + ball(64, 48, "#fab005", 7)), say: "あけて みると…ボールが はいって いた！" },
-      { art: scene("sky", present(18, 70, true) + kid(42, 42, { mood: "happy", shirt: "#f06595", arm: "up" }) + animal("bear", 92, 46, { mood: "happy" }) + ball(66, 26, "#fab005", 7)), say: "くまさんと いっしょに、もらった ボールで あそんだよ。" },
+      { art: scene("room", kid(38, 42, { mood: "surprised", shirt: "#f06595" }) + animal("bear", 90, 46, { mood: "happy" }) + present(64, 64, true) + ball(64, 48, "#fab005", 7)), say: "開{~あ}けて みると…ボールが 入{はい}って いた！" },
+      { art: scene("sky", present(18, 70, true) + kid(42, 42, { mood: "happy", shirt: "#f06595", arm: "up" }) + animal("bear", 92, 46, { mood: "happy" }) + ball(66, 26, "#fab005", 7)), say: "くまさんと 一緒{~いっしょ}に、もらった ボールで 遊{~あそ}んだよ。" },
     ],
-    what: { q: "なにが はいって いた？", choices: ["ball", "icecream", "fish"], answer: "ball" },
-    why: { at: 2, q: "どうして ボールで あそべたの？", choices: ["present", "sun", "cat"], answer: "present", note: "くまさんが プレゼントを くれたからだね" },
+    what: { q: "何{なに}が 入{はい}って いた？", choices: ["ball", "icecream", "fish"], answer: "ball" },
+    why: { at: 2, q: "どうして ボールで 遊{~あそ}べたの？", choices: ["present", "sun", "cat"], answer: "present", note: "くまさんが プレゼントを くれたからだね" },
   },
   {
     id: "drawing", order: true, next: true,
     nextWrong: scene("room", table(76, 60) + paper(76, 46, 0, true) + kid(36, 42, { shirt: "#7950f2", arm: "hold" })), // かいていた えが べつの えに？
     scenes: [
-      { art: scene("room", table(76, 60) + paper(76, 46, 0) + crayons(92, 56) + kid(36, 42, { shirt: "#7950f2" })), say: "まっしろな かみと クレヨンを よういしたよ。" },
-      { art: scene("room", table(76, 60) + paper(76, 46, 1) + crayons(92, 56) + kid(36, 42, { shirt: "#7950f2", arm: "hold" })), say: "まず、おひさまを かいたよ。" },
-      { art: scene("room", table(76, 60) + paper(76, 46, 2) + crayons(92, 56) + kid(36, 42, { mood: "happy", shirt: "#7950f2" })), say: "おうちも かいて、えが できあがり！" },
+      { art: scene("room", table(76, 60) + paper(76, 46, 0) + crayons(92, 56) + kid(36, 42, { shirt: "#7950f2" })), say: "真{~ま}っ白{しろ}な 紙{かみ}と クレヨンを 用意{~ようい}したよ。" },
+      { art: scene("room", table(76, 60) + paper(76, 46, 1) + crayons(92, 56) + kid(36, 42, { shirt: "#7950f2", arm: "hold" })), say: "まず、お日{ひ}さまを 描{~か}いたよ。" },
+      { art: scene("room", table(76, 60) + paper(76, 46, 2) + crayons(92, 56) + kid(36, 42, { mood: "happy", shirt: "#7950f2" })), say: "おうちも 描{~か}いて、絵{え}が できあがり！" },
     ],
-    what: { q: "なにで かいた？", choices: ["crayons", "fork", "umbrella"], answer: "crayons" },
-    why: { at: 2, q: "どうして えが できたの？", choices: ["crayons", "fish", "cat"], answer: "crayons", note: "クレヨンで かいたからだね" },
+    what: { q: "何{なに}で 描{~か}いた？", choices: ["crayons", "fork", "umbrella"], answer: "crayons" },
+    why: { at: 2, q: "どうして 絵{え}が できたの？", choices: ["crayons", "fish", "cat"], answer: "crayons", note: "クレヨンで 描{~か}いたからだね" },
   },
   {
     id: "balloon", order: true, next: true,
     nextWrong: scene("sky", sun(100, 14) + kid(50, 42, { mood: "happy", arm: "up", shirt: "#f76707" }) + balloon(58, 14, { r: 6, string: 16 }) + balloon(70, 12, { r: 6, color: "#4dabf7", string: 18 }) + balloon(82, 16, { r: 6, color: "#ffd43b", string: 16 })),
     scenes: [
-      { art: scene("sky", sun(100, 14) + kid(50, 42, { mood: "happy", arm: "up", shirt: "#f76707" }) + balloon(64, 16, { string: 18 })), say: "あかい ふうせんを もらったよ。" },
-      { art: scene("sky", sun(100, 14) + kid(50, 42, { mood: "surprised", arm: "up", shirt: "#f76707" }) + balloon(84, 7, { r: 6, string: 12 })), say: "あっ！ ひもから てを はなしちゃった。" },
-      { art: scene("sky", sun(100, 14) + kid(50, 42, { mood: "sad", shirt: "#f76707" }) + balloon(96, 30, { r: 3, string: 6 })), say: "ふうせんは、とおくへ とんで いっちゃった。" },
+      { art: scene("sky", sun(100, 14) + kid(50, 42, { mood: "happy", arm: "up", shirt: "#f76707" }) + balloon(64, 16, { string: 18 })), say: "赤{あか}い 風船{~ふうせん}を もらったよ。" },
+      { art: scene("sky", sun(100, 14) + kid(50, 42, { mood: "surprised", arm: "up", shirt: "#f76707" }) + balloon(84, 7, { r: 6, string: 12 })), say: "あっ！ 紐{~ひも}から 手{て}を 離{~はな}しちゃった。" },
+      { art: scene("sky", sun(100, 14) + kid(50, 42, { mood: "sad", shirt: "#f76707" }) + balloon(96, 30, { r: 3, string: 6 })), say: "風船{~ふうせん}は、遠{とお}くへ 飛{~と}んで いっちゃった。" },
     ],
-    what: { q: "なにを もらった？", choices: ["balloon", "ball", "cake"], answer: "balloon" },
-    why: { at: 2, q: "どうして ふうせんが なくなったの？", choices: ["away", "present", "sun"], answer: "away", note: "ふうせんが とんで いっちゃったからだね" },
+    what: { q: "何{なに}を もらった？", choices: ["balloon", "ball", "cake"], answer: "balloon" },
+    why: { at: 2, q: "どうして 風船{~ふうせん}が なくなったの？", choices: ["away", "present", "sun"], answer: "away", note: "風船{~ふうせん}が 飛{~と}んで いっちゃったからだね" },
   },
   {
     id: "egg", order: true, next: true,
     nextWrong: scene("sky", nest(76, 66) + ball(76, 58, "#4dabf7", 7) + kid(38, 42, { shirt: "#12b886" })), // たまごが ボールに？
     scenes: [
-      { art: scene("sky", nest(76, 66) + egg(76, 56) + kid(38, 42, { shirt: "#12b886" })), say: "とりの すに、たまごが あったよ。" },
-      { art: scene("sky", nest(76, 66) + egg(76, 56, 1) + kid(38, 42, { mood: "surprised", shirt: "#12b886" })), say: "たまごに、ぴしっと ひびが はいったよ。" },
-      { art: scene("sky", nest(76, 66) + egg(76, 58, 2) + kid(38, 42, { mood: "happy", shirt: "#12b886" })), say: "ひよこが うまれたよ！" },
+      { art: scene("sky", nest(76, 66) + egg(76, 56) + kid(38, 42, { shirt: "#12b886" })), say: "鳥{とり}の 巣{~す}に、卵{~たまご}が あったよ。" },
+      { art: scene("sky", nest(76, 66) + egg(76, 56, 1) + kid(38, 42, { mood: "surprised", shirt: "#12b886" })), say: "卵{~たまご}に、ぴしっと ひびが 入{はい}ったよ。" },
+      { art: scene("sky", nest(76, 66) + egg(76, 58, 2) + kid(38, 42, { mood: "happy", shirt: "#12b886" })), say: "ひよこが 生{う}まれたよ！" },
     ],
-    what: { q: "なにが うまれた？", choices: ["chick", "fish", "cat"], answer: "chick" },
-    why: { at: 2, q: "ひよこは どこから でて きたの？", choices: ["egg", "box", "present"], answer: "egg", note: "たまごの なかから うまれたんだね" },
+    what: { q: "何{なに}が 生{う}まれた？", choices: ["chick", "fish", "cat"], answer: "chick" },
+    why: { at: 2, q: "ひよこは どこから 出{で}て きたの？", choices: ["egg", "box", "present"], answer: "egg", note: "卵{~たまご}の 中{なか}から 生{う}まれたんだね" },
   },
   {
     id: "apple", order: true, next: true,
     nextWrong: scene("sky", sun(18, 15) + appleTree(70, 66, 1) + balloon(60, 30, { r: 4, string: 6 }) + balloon(80, 34, { r: 4, color: "#4dabf7", string: 6 }) + kid(30, 42, { shirt: "#e64980" })), // きに ふうせんが なる？
     scenes: [
-      { art: scene("sky", sun(18, 15) + appleTree(70, 66, 0) + kid(30, 42, { shirt: "#e64980" })), say: "りんごの きに、しろい はなが さいたよ。" },
-      { art: scene("sky", sun(18, 15) + appleTree(70, 66, 1) + kid(30, 42, { mood: "surprised", shirt: "#e64980" })), say: "はなの あとに、ちいさな みどりの みが できたよ。" },
-      { art: scene("sky", sun(18, 15) + appleTree(70, 66, 2, 1) + basket(42, 62) + apple(42, 55) + kid(24, 42, { mood: "happy", shirt: "#e64980" })), say: "あかい りんごに なったよ。とって かごに いれたよ。" },
+      { art: scene("sky", sun(18, 15) + appleTree(70, 66, 0) + kid(30, 42, { shirt: "#e64980" })), say: "りんごの 木{き}に、白{しろ}い 花{はな}が 咲{~さ}いたよ。" },
+      { art: scene("sky", sun(18, 15) + appleTree(70, 66, 1) + kid(30, 42, { mood: "surprised", shirt: "#e64980" })), say: "花{はな}の 後{あと}に、小{ちい}さな 緑{~みどり}の 実{~み}が できたよ。" },
+      { art: scene("sky", sun(18, 15) + appleTree(70, 66, 2, 1) + basket(42, 62) + apple(42, 55) + kid(24, 42, { mood: "happy", shirt: "#e64980" })), say: "赤{あか}い りんごに なったよ。取{~と}って かごに 入{い}れたよ。" },
     ],
-    what: { q: "なにが できた？", choices: ["apple", "cake", "fish"], answer: "apple" },
-    why: { at: 2, q: "りんごに なる まえは なにが さいて いた？", choices: ["flowers", "snowman", "balloon"], answer: "flowers", note: "はなが さいて、その あとに りんごが できたね" },
+    what: { q: "何{なに}が できた？", choices: ["apple", "cake", "fish"], answer: "apple" },
+    why: { at: 2, q: "りんごに なる 前{まえ}は 何{なに}が 咲{~さ}いて いた？", choices: ["flowers", "snowman", "balloon"], answer: "flowers", note: "花{はな}が 咲{~さ}いて、その 後{あと}に りんごが できたね" },
   },
   {
     id: "sand", order: true, next: true,
     nextWrong: scene("beach", sandCastle(70, 72) + cake(70, 52, 4) + kid(36, 46, { shirt: "#1098ad" })), // おしろが ケーキに？
     scenes: [
-      { art: scene("beach", sandCastle(72, 74, 0) + bucket(94, 74) + kid(36, 46, { arm: "hold", shirt: "#1098ad" })), say: "すなはまで、すなを あつめたよ。" },
-      { art: scene("beach", sandCastle(72, 74) + wave(104, 60) + kid(36, 46, { mood: "happy", shirt: "#1098ad" })), say: "すなの おしろが できた！ なみが ちかづいて きたよ。" },
-      { art: scene("beach", sandCastle(72, 74, 3) + `<path d="M74 72 l8 -2 l-1 -4 Z" fill="#ff6b6b"/>` + wave(110, 62) + kid(36, 46, { mood: "surprised", shirt: "#1098ad" })), say: "なみが きて、おしろが ながされちゃった。" },
+      { art: scene("beach", sandCastle(72, 74, 0) + bucket(94, 74) + kid(36, 46, { arm: "hold", shirt: "#1098ad" })), say: "砂浜{~すなはま}で、砂{~すな}を 集{~あつ}めたよ。" },
+      { art: scene("beach", sandCastle(72, 74) + wave(104, 60) + kid(36, 46, { mood: "happy", shirt: "#1098ad" })), say: "砂{~すな}の お城{~しろ}が できた！ 波{~なみ}が 近{ちか}づいて きたよ。" },
+      { art: scene("beach", sandCastle(72, 74, 3) + `<path d="M74 72 l8 -2 l-1 -4 Z" fill="#ff6b6b"/>` + wave(110, 62) + kid(36, 46, { mood: "surprised", shirt: "#1098ad" })), say: "波{~なみ}が 来{き}て、お城{~しろ}が 流{~なが}されちゃった。" },
     ],
-    what: { q: "なにを つくった？", choices: ["castle", "cake", "ball"], answer: "castle" },
-    why: { at: 2, q: "どうして おしろが なくなったの？", choices: ["wave", "sun", "cat"], answer: "wave", note: "なみが きて、すなを ながしたからだね" },
+    what: { q: "何{なに}を 作{つく}った？", choices: ["castle", "cake", "ball"], answer: "castle" },
+    why: { at: 2, q: "どうして お城{~しろ}が なくなったの？", choices: ["wave", "sun", "cat"], answer: "wave", note: "波{~なみ}が 来{き}て、砂{~すな}を 流{~なが}したからだね" },
   },
   {
     // ⚠️ おおきく した あと、われずに とめる ことも あるので、つづきの よそくには つかわない
     id: "pop", order: true, next: false,
     scenes: [
-      { art: scene("room", kid(40, 42, { shirt: "#fab005", arm: "hold" }) + balloon(58, 46, { r: 3, string: 4 })), say: "ふうせんを ふくらませるよ。" },
-      { art: scene("room", kid(40, 42, { shirt: "#fab005", arm: "hold" }) + balloon(64, 38, { r: 10, string: 4 })), say: "ぷーっ。どんどん おおきく なったよ。" },
-      { art: scene("room", kid(40, 42, { mood: "surprised", shirt: "#fab005" }) + pop(66, 38)), say: "ふくらませすぎて、パン！と われちゃった。" },
+      { art: scene("room", kid(40, 42, { shirt: "#fab005", arm: "hold" }) + balloon(58, 46, { r: 3, string: 4 })), say: "風船{~ふうせん}を 膨{~ふく}らませるよ。" },
+      { art: scene("room", kid(40, 42, { shirt: "#fab005", arm: "hold" }) + balloon(64, 38, { r: 10, string: 4 })), say: "ぷーっ。どんどん 大{おお}きく なったよ。" },
+      { art: scene("room", kid(40, 42, { mood: "surprised", shirt: "#fab005" }) + pop(66, 38)), say: "膨{~ふく}らませすぎて、パン！と 割{~わ}れちゃった。" },
     ],
-    what: { q: "なにが われた？", choices: ["balloon", "egg", "ball"], answer: "balloon" },
-    why: { at: 2, q: "どうして われたの？", choices: ["bigBalloon", "fish", "cake"], answer: "bigBalloon", note: "ふくらませすぎたからだね" },
+    what: { q: "何{なに}が 割{~わ}れた？", choices: ["balloon", "egg", "ball"], answer: "balloon" },
+    why: { at: 2, q: "どうして 割{~わ}れたの？", choices: ["bigBalloon", "fish", "cake"], answer: "bigBalloon", note: "膨{~ふく}らませすぎたからだね" },
   },
   {
     // ⚠️ くずれた → また つむ → ねこが くる とも よめるので、じゅんばんの もんだいには つかわない
     id: "tower", order: false, next: false, // ねこが とおりすぎて たおれない ことも あるので よそくにも つかわない
     scenes: [
-      { art: scene("room", tower(74, 66) + kid(40, 42, { mood: "happy", shirt: "#20c997" })), say: "つみきを たかく つんだよ。" },
-      { art: scene("room", tower(74, 66) + kid(40, 42, { shirt: "#20c997" }) + animal("cat", 104, 46)), say: "そこへ ねこが いきおいよく はしって きた。" },
-      { art: scene("room", tower(78, 70, true) + kid(40, 42, { mood: "surprised", shirt: "#20c997" }) + animal("cat", 106, 46)), say: "ねこが ぶつかって、つみきが くずれちゃった！" },
+      { art: scene("room", tower(74, 66) + kid(40, 42, { mood: "happy", shirt: "#20c997" })), say: "積{~つ}み木{き}を 高{たか}く 積{~つ}んだよ。" },
+      { art: scene("room", tower(74, 66) + kid(40, 42, { shirt: "#20c997" }) + animal("cat", 104, 46)), say: "そこへ 猫{~ねこ}が 勢{~いきお}いよく 走{はし}って きた。" },
+      { art: scene("room", tower(78, 70, true) + kid(40, 42, { mood: "surprised", shirt: "#20c997" }) + animal("cat", 106, 46)), say: "猫{~ねこ}が ぶつかって、積{~つ}み木{き}が 崩{~くず}れちゃった！" },
     ],
-    what: { q: "なにが はしって きた？", choices: ["cat", "ball", "present"], answer: "cat" },
-    why: { at: 2, q: "どうして くずれたの？", choices: ["cat", "sun", "present"], answer: "cat", note: "ねこが ぶつかったからだね" },
+    what: { q: "何{なに}が 走{はし}って きた？", choices: ["cat", "ball", "present"], answer: "cat" },
+    why: { at: 2, q: "どうして 崩{~くず}れたの？", choices: ["cat", "sun", "present"], answer: "cat", note: "猫{~ねこ}が ぶつかったからだね" },
   },
 ];
 
@@ -178,9 +178,9 @@ export const STORIES = [
  * A は うごかした ところを みて いないので、いれもの1 を さがす。
  */
 const WHO = { bear: "くまさん", rabbit: "うさぎさん", cat: "ねこさん" };
-const THING = { ball: { name: "ボール", draw: (x, y) => ball(x, y, "#fa5252", 6) }, cookie: { name: "クッキー", draw: cookie }, fish: { name: "おさかな", draw: fish } };
+const THING = { ball: { name: "ボール", draw: (x, y) => ball(x, y, "#fa5252", 6) }, cookie: { name: "クッキー", draw: cookie }, fish: { name: "お魚{さかな}", draw: fish } };
 // in：ものを いれた ときの たかさ（いれものの ふちから すこし みえる ところ）
-const CONT = { basket: { name: "かご", draw: basket, in: 51 }, box: { name: "はこ", draw: box, in: 50 }, jar: { name: "つぼ", draw: jar, in: 43 } };
+const CONT = { basket: { name: "かご", draw: basket, in: 51 }, box: { name: "箱{~はこ}", draw: box, in: 50 }, jar: { name: "壺{~つぼ}", draw: jar, in: 43 } };
 /** うごかした みち（てんせん ＋ さきに やじるし） */
 function moveArrow(x1, x2) {
   const mx = (x1 + x2) / 2, ex = x2 + (x2 > x1 ? -4 : 4), ey = 33; // ものの すこし てまえで とまる
@@ -195,11 +195,11 @@ export function beliefStory(a, b, thing, c1, c2, swap = Math.random() < 0.5) {
   return {
     id: `belief-${a}-${b}-${thing}-${c1}-${c2}`,
     scenes: [
-      { art: scene("room", animal(a, 30, 46) + T.draw(x1, C1.in) + C1.draw(x1, 58) + C2.draw(x2, 58)), say: `${WHO[a]}が ${T.name}を ${C1.name}に いれて、おそとへ でかけたよ。` },
-      { art: scene("room", animal(b, 30, 46) + T.draw(x2, C2.in) + C1.draw(x1, 58) + C2.draw(x2, 58) + moveArrow(x1, x2)), say: `${WHO[a]}が いない あいだに、${WHO[b]}が ${T.name}を ${C2.name}に うつしたよ。` },
-      { art: scene("room", animal(a, 30, 46) + C1.draw(x1, 58) + C2.draw(x2, 58) + `<text x="40" y="22" font-size="14" font-weight="bold" fill="#9c36b5">？</text>`), say: `${WHO[a]}が かえって きたよ。${T.name}で あそぼう。` },
+      { art: scene("room", animal(a, 30, 46) + T.draw(x1, C1.in) + C1.draw(x1, 58) + C2.draw(x2, 58)), say: `${WHO[a]}が ${T.name}を ${C1.name}に 入{い}れて、お外{そと}へ 出{で}かけたよ。` },
+      { art: scene("room", animal(b, 30, 46) + T.draw(x2, C2.in) + C1.draw(x1, 58) + C2.draw(x2, 58) + moveArrow(x1, x2)), say: `${WHO[a]}が いない 間{あいだ}に、${WHO[b]}が ${T.name}を ${C2.name}に 移{~うつ}したよ。` },
+      { art: scene("room", animal(a, 30, 46) + C1.draw(x1, 58) + C2.draw(x2, 58) + `<text x="40" y="22" font-size="14" font-weight="bold" fill="#9c36b5">？</text>`), say: `${WHO[a]}が 帰{かえ}って きたよ。${T.name}で 遊{~あそ}ぼう。` },
     ],
-    belief: { q: `${WHO[a]}は どこを さがすかな？`, choices: [c1, c2], answer: c1, note: `${WHO[a]}は、${T.name}を うごかした ところを みて いないね。だから ${C1.name}を さがすよ` },
+    belief: { q: `${WHO[a]}は どこを 探{~さが}すかな？`, choices: [c1, c2], answer: c1, note: `${WHO[a]}は、${T.name}を 動{~うご}かした ところを 見{み}て いないね。だから ${C1.name}を 探{~さが}すよ` },
     contItems: { [c1]: item(C1.draw(20, 18)), [c2]: item(C2.draw(20, 18)) },
   };
 }
@@ -227,13 +227,13 @@ export function contentsStory(a, b, thing) {
   return {
     id: `contents-${a}-${b}-${thing}`,
     scenes: [
-      { art: scene("room", animal(a, 30, 46) + cookieBox(80, 56)), say: `${WHO[a]}が クッキーの えが ついた はこを みつけたよ。` },
-      { art: scene("room", animal(a, 30, 46) + cookieBox(80, 56, true, T.draw)), say: `あけて みたら、なかは ${T.name} だった！ ${WHO[a]}は ふたを しめたよ。` },
-      { art: scene("room", animal(b, 30, 46) + cookieBox(80, 56) + Q_MARK()), say: `${WHO[b]}が きたよ。${WHO[b]}は はこの なかを みて いないよ。` },
+      { art: scene("room", animal(a, 30, 46) + cookieBox(80, 56)), say: `${WHO[a]}が クッキーの 絵{え}が 付{~つ}いた 箱{~はこ}を 見{み}つけたよ。` },
+      { art: scene("room", animal(a, 30, 46) + cookieBox(80, 56, true, T.draw)), say: `開{~あ}けて みたら、中{なか}は ${T.name} だった！ ${WHO[a]}は 蓋{~ふた}を 閉{~し}めたよ。` },
+      { art: scene("room", animal(b, 30, 46) + cookieBox(80, 56) + Q_MARK()), say: `${WHO[b]}が 来{き}たよ。${WHO[b]}は 箱{~はこ}の 中{なか}を 見{み}て いないよ。` },
     ],
-    belief: { q: `${WHO[b]}は、はこの なかに なにが あると おもうかな？`, choices: ["cookie", thing], answer: "cookie",
-      note: `${WHO[b]}は なかを みて いないね。はこの えを みて、クッキーが はいって いると おもうよ`,
-      wrong: `なかに あるのは ${T.name} だけど…${WHO[b]}は なかを みたかな？` },
+    belief: { q: `${WHO[b]}は、箱{~はこ}の 中{なか}に 何{なに}が あると 思{おも}うかな？`, choices: ["cookie", thing], answer: "cookie",
+      note: `${WHO[b]}は 中{なか}を 見{み}て いないね。箱{~はこ}の 絵{え}を 見{み}て、クッキーが 入{はい}って いると 思{おも}うよ`,
+      wrong: `中{なか}に あるのは ${T.name} だけど…${WHO[b]}は 中{なか}を 見{み}たかな？` },
     contItems: { cookie: item(cookie(20, 20)), [thing]: item(T.draw(20, 20)) },
   };
 }
@@ -243,13 +243,13 @@ export function eatenStory(a, b) {
   return {
     id: `eaten-${a}-${b}`,
     scenes: [
-      { art: scene("room", animal(a, 30, 46) + table(80, 58) + plate(80, 56, true)), say: `${WHO[a]}が おさらに クッキーを おいて、てを あらいに いったよ。` },
-      { art: scene("room", animal(b, 36, 46) + table(82, 58) + plate(82, 56)), say: `${WHO[a]}が いない あいだに、${WHO[b]}が クッキーを たべちゃった。` },
-      { art: scene("room", animal(a, 22, 46) + table(86, 58) + plate(86, 56) + Q_MARK(34)), say: `${WHO[a]}が もどって くるよ。まだ おさらは みて いないよ。` },
+      { art: scene("room", animal(a, 30, 46) + table(80, 58) + plate(80, 56, true)), say: `${WHO[a]}が お皿{~さら}に クッキーを 置{~お}いて、手{て}を 洗{~あら}いに 行{い}ったよ。` },
+      { art: scene("room", animal(b, 36, 46) + table(82, 58) + plate(82, 56)), say: `${WHO[a]}が いない 間{あいだ}に、${WHO[b]}が クッキーを 食{た}べちゃった。` },
+      { art: scene("room", animal(a, 22, 46) + table(86, 58) + plate(86, 56) + Q_MARK(34)), say: `${WHO[a]}が 戻{~もど}って くるよ。まだ お皿{~さら}は 見{み}て いないよ。` },
     ],
-    belief: { q: `${WHO[a]}は、おさらに なにが あると おもって いるかな？`, choices: ["cookie", "empty"], answer: "cookie",
-      note: `${WHO[a]}は たべた ところを みて いないね。だから クッキーが あると おもって いるよ`,
-      wrong: `いまは からっぽ だけど…${WHO[a]}は たべた ところを みたかな？` },
+    belief: { q: `${WHO[a]}は、お皿{~さら}に 何{なに}が あると 思{おも}って いるかな？`, choices: ["cookie", "empty"], answer: "cookie",
+      note: `${WHO[a]}は 食{た}べた ところを 見{み}て いないね。だから クッキーが あると 思{おも}って いるよ`,
+      wrong: `今{いま}は からっぽ だけど…${WHO[a]}は 食{た}べた ところを 見{み}たかな？` },
     contItems: { cookie: item(plate(20, 26, true)), empty: item(plate(20, 26)) },
   };
 }
@@ -260,13 +260,13 @@ export function seeingStory(a, b, thing) {
   return {
     id: `seeing-${a}-${b}-${thing}`,
     scenes: [
-      { art: scene("room", animal(a, 44, 46) + T.draw(84, 50) + box(84, 58, true)), say: `${WHO[a]}は はこの なかを のぞいたよ。${T.name}が はいって いた。` },
-      { art: scene("room", animal(a, 26, 46) + animal(b, 50, 46) + box(86, 58)), say: `${WHO[b]}が きたよ。${WHO[b]}は はこの なかを みて いないよ。` },
+      { art: scene("room", animal(a, 44, 46) + T.draw(84, 50) + box(84, 58, true)), say: `${WHO[a]}は 箱{~はこ}の 中{なか}を 覗{~のぞ}いたよ。${T.name}が 入{はい}って いた。` },
+      { art: scene("room", animal(a, 26, 46) + animal(b, 50, 46) + box(86, 58)), say: `${WHO[b]}が 来{き}たよ。${WHO[b]}は 箱{~はこ}の 中{なか}を 見{み}て いないよ。` },
     ],
     count: 2,
-    belief: { q: `はこの なかに なにが あるか、しって いるのは どっち？`, choices: [a, b], answer: a,
-      note: `${WHO[a]}は なかを みたから しって いるね。${WHO[b]}は みて いないから、まだ しらないね`,
-      wrong: `${WHO[b]}は なかを みたかな？` },
+    belief: { q: `箱{~はこ}の 中{なか}に 何{なに}が あるか、知{し}って いるのは どっち？`, choices: [a, b], answer: a,
+      note: `${WHO[a]}は 中{なか}を 見{み}たから 知{し}って いるね。${WHO[b]}は 見{み}て いないから、まだ 知{し}らないね`,
+      wrong: `${WHO[b]}は 中{なか}を 見{み}たかな？` },
     contItems: { [a]: animalItem(a), [b]: animalItem(b) },
   };
 }
