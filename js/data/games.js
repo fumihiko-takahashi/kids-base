@@ -283,6 +283,21 @@ GAMES.push({
   ],
 });
 
+GAMES.push({
+  id: "nets",
+  name: "展開図{~てんかいず}",
+  sub: "はこを 開{~ひら}く・折{~お}る",
+  emoji: "svg:game-nets",
+  color: "#0ca678",
+  path: "games/nets/index.html",
+  levels: [
+    { id: "1", name: "開{~ひら}いて みよう", desc: "はこを 閉{~と}じたり 開{~ひら}いたり", skills: S(["spatial.visualization"], ["creativity_inquiry.curiosity", "spatial.relations"]) },
+    { id: "2", name: "はこに なるのは どれ？", desc: "折{~お}ると はこに なる 形{かたち}", skills: S(["spatial.visualization"], ["spatial.mental_rotation", "executive.working_memory"]) },
+    { id: "3", name: "ふたは どこ？", desc: "底{~そこ}の ちょうど 上{うえ}に 来{く}る ところ", skills: S(["spatial.visualization", "spatial.relations"], ["executive.working_memory"]) },
+    { id: "4", name: "どの はこに なる？", desc: "色{いろ}を 覚{~おぼ}えて 折{~お}って みよう", skills: S(["spatial.visualization", "spatial.perspective"], ["reasoning.deduction", "executive.working_memory"]) },
+  ],
+});
+
 export const COMING_SOON = [];
 
 export function getGame(id) {
