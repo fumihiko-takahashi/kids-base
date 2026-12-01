@@ -80,12 +80,12 @@ function findQ(i) {
   const turn = () => (i >= 3 ? pick(["", "turn1", "turn2"]) : "");
   return {
     key: `${target}:${size}`,
-    speech: "これは どこに かくれてる？",
-    prompt: "これは どこに かくれてる？",
+    speech: "これは どこに 隠{~かく}れてる？",
+    prompt: "これは どこに 隠{~かく}れてる？",
     choiceClass: `find ${size > 12 || size === 12 ? "c4" : "c3"}`,
     choices: cells.map((c, k) => ({ value: c === target ? "hit" : `x${k}`, label: pic(c, turn()) })),
     answer: "hit",
-    render(stage) { stage.append(el("div", { class: "target" }, `${pic(target)}<span>これを さがそう</span>`)); },
+    render(stage) { stage.append(el("div", { class: "target" }, `${pic(target)}<span>これを 探{~さが}そう</span>`)); },
   };
 }
 
@@ -101,8 +101,8 @@ function spotQ(i) {
   else right[at].count = 2;
   return {
     key: left.map(tokKey).join(",") + at,
-    speech: i < 2 ? "上{うえ}と 下{した}で 1つだけ ちがう ところが あるよ。下{した}の どこが ちがう？" : "どこが ちがう？",
-    prompt: "1つだけ ちがう ところは どこ？",
+    speech: i < 2 ? "上{うえ}と 下{した}で 1つだけ 違{~ちが}う ところが あるよ。下{した}の どこが 違{~ちが}う？" : "どこが 違{~ちが}う？",
+    prompt: "1つだけ 違{~ちが}う ところは どこ？",
     choiceClass: "spot",
     deferChoices: i < 2, // はじめの 2もんは、せつめいを きいてから
     choices: right.map((t, k) => ({ value: k, label: tokSVG(t) })),
@@ -110,7 +110,7 @@ function spotQ(i) {
     render(stage, ctx) {
       if (i < 2) readyAfterSpeech(ctx);
       const box = el("div", { class: "sample", style: "grid-template-columns:repeat(3, 56px)" }, left.map((t) => `<span>${tokSVG(t)}</span>`).join(""));
-      stage.append(el("div", { class: "spot-label" }, "上{うえ}の 絵{え}"), box, el("div", { class: "spot-label" }, "下{した}の 絵{え}の ちがう ところを さわってね ▼"));
+      stage.append(el("div", { class: "spot-label" }, "上{うえ}の 絵{え}"), box, el("div", { class: "spot-label" }, "下{した}の 絵{え}の 違{~ちが}う ところを 触{~さわ}ってね ▼"));
     },
     onCorrect() {
       const b = document.querySelectorAll(".choices.spot .choice")[at];
@@ -131,8 +131,8 @@ function shadowQ(i) {
   const opts = shuffle([target, ...others]);
   return {
     key: target,
-    speech: reverse ? "この かげは どれ かな？" : "これの かげは どれ？",
-    prompt: reverse ? "この かげは どれ かな？" : "これの かげは どれ？",
+    speech: reverse ? "この 影{~かげ}は どれ かな？" : "これの 影{~かげ}は どれ？",
+    prompt: reverse ? "この 影{~かげ}は どれ かな？" : "これの 影{~かげ}は どれ？",
     choiceClass: "pics",
     choices: opts.map((p) => ({ value: p, label: pic(p, reverse ? "" : "sil") })),
     answer: target,
@@ -148,8 +148,8 @@ function peekQ() {
   let tiles = [];
   return {
     key: target,
-    speech: "なにが かくれてる かな？ わかったら おしてね",
-    prompt: "なにが かくれてる？",
+    speech: "何{なに}が 隠{~かく}れてる かな？ 分{わ}かったら 押{~お}してね",
+    prompt: "何{なに}が 隠{~かく}れてる？",
     choiceClass: "pics",
     choices: opts.map((p) => ({ value: p, label: pic(p) })),
     answer: target,
@@ -207,8 +207,8 @@ function traceQ(i) {
   let svg = null;
   return {
     key: `${i < 2 ? 0 : 1}:${tops[start]}`,
-    speech: i === 0 ? "ひかって いる えから せんを めで たどってね。どこに つくかな？" : "ひかって いる えの せんは どこに つく？",
-    prompt: `せんを たどると どこに つく？`,
+    speech: i === 0 ? "光{ひか}って いる 絵{え}から 線{せん}を 目{め}で たどってね。どこに 着{~つ}くかな？" : "光{ひか}って いる 絵{え}の 線{せん}は どこに 着{~つ}く？",
+    prompt: `線{せん}を たどると どこに 着{~つ}く？`,
     choiceClass: `toks ends c${n}`, // せんの さきに ならぶ ボタン（せんの おわりと おなじ ならび）
     choices: bottoms.map((t, k) => ({ value: k, label: tokSVG(t) })),
     answer,
@@ -228,15 +228,15 @@ function traceQ(i) {
 // ふちだけの かたちを 3〜4こ かさねる。この なかに ある かたちを 1つ えらぶ（ない かたち 2つと まぜる）。
 // かさなった ほうは すこし まわす（むきが かわっても おなじ かたち）。
 const OUTLINE = {
-  circle: { name: "まる", d: '<circle cx="20" cy="20" r="16"/>', turn: false },
-  triangle: { name: "さんかく", d: '<path d="M20 4 L36.5 34 L3.5 34 Z"/>', turn: true },
-  square: { name: "しかく", d: '<rect x="5" y="5" width="30" height="30"/>', turn: true },
-  star: { name: "ほし", d: '<path d="M20 3 L24.7 14.6 L37 15.2 L27.4 23.1 L30.6 35.2 L20 28.3 L9.4 35.2 L12.6 23.1 L3 15.2 L15.3 14.6 Z"/>', turn: true },
+  circle: { name: "丸{まる}", d: '<circle cx="20" cy="20" r="16"/>', turn: false },
+  triangle: { name: "三角{さんかく}", d: '<path d="M20 4 L36.5 34 L3.5 34 Z"/>', turn: true },
+  square: { name: "四角{しかく}", d: '<rect x="5" y="5" width="30" height="30"/>', turn: true },
+  star: { name: "星{ほし}", d: '<path d="M20 3 L24.7 14.6 L37 15.2 L27.4 23.1 L30.6 35.2 L20 28.3 L9.4 35.2 L12.6 23.1 L3 15.2 L15.3 14.6 Z"/>', turn: true },
   heart: { name: "ハート", d: '<path d="M20 35 C6 25 2 17 7 10 C11 5 18 6 20 12 C22 6 29 5 33 10 C38 17 34 25 20 35 Z"/>', turn: true },
-  diamond: { name: "ひしがた", d: '<path d="M20 2 L35 20 L20 38 L5 20 Z"/>', turn: false },
-  moon: { name: "みかづき", d: '<path d="M26 4 A16 16 0 1 0 26 36 A20 20 0 0 1 26 4 Z"/>', turn: true }, // うちがわの ゆみの はんけいは げん（32）より おおきく（ちいさいと はんえんに なる）
-  cross: { name: "たす", d: '<path d="M15 4 H25 V15 H36 V25 H25 V36 H15 V25 H4 V15 H15 Z"/>', turn: false },
-  house: { name: "いえの かたち", d: '<path d="M20 3 L36 17 V36 H4 V17 Z"/>', turn: true },
+  diamond: { name: "菱形{~ひしがた}", d: '<path d="M20 2 L35 20 L20 38 L5 20 Z"/>', turn: false },
+  moon: { name: "三日月{みかづき}", d: '<path d="M26 4 A16 16 0 1 0 26 36 A20 20 0 0 1 26 4 Z"/>', turn: true }, // うちがわの ゆみの はんけいは げん（32）より おおきく（ちいさいと はんえんに なる）
+  cross: { name: "足{た}す", d: '<path d="M15 4 H25 V15 H36 V25 H25 V36 H15 V25 H4 V15 H15 Z"/>', turn: false },
+  house: { name: "家{いえ}の 形{かたち}", d: '<path d="M20 3 L36 17 V36 H4 V17 Z"/>', turn: true },
 };
 const OUTLINE_ALIKE = [["circle", "moon"], ["square", "diamond"], ["square", "house"]];
 const outlineSVG = (id) => `<svg class="tok" viewBox="0 0 40 40" aria-hidden="true"><g class="ol">${OUTLINE[id].d}</g></svg>`;
@@ -254,8 +254,8 @@ function overlapQ(i) {
   let fig = null;
   return {
     key: `${i < 2 ? 0 : 1}:${answer}:${inside.sort().join()}`,
-    speech: i === 0 ? "かたちが かさなって いるよ。この なかに ある かたちは どれ？" : "この なかに ある かたちは どれ？",
-    prompt: "この 中{なか}に ある かたちは どれ？",
+    speech: i === 0 ? "形{かたち}が 重{~かさ}なって いるよ。この 中{なか}に ある 形{かたち}は どれ？" : "この 中{なか}に ある 形{かたち}は どれ？",
+    prompt: "この 中{なか}に ある 形{かたち}は どれ？",
     choiceClass: "toks",
     choices: shuffle([answer, ...outside]).map((id) => ({ value: id, label: outlineSVG(id) })),
     answer,
