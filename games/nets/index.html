@@ -64,6 +64,8 @@
     .pick-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; width: 100%; }
     .pick { min-height: 52px; padding: 4px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); display: grid; place-items: center; }
     .pick.on { box-shadow: 0 0 0 3px var(--accent), var(--shadow); }
+    .pick { position: relative; }
+    .pick.done::after { content: "✓"; position: absolute; right: 2px; top: 0; font-size: 16px; font-weight: 800; color: #2f9e44; }
     .pick .solid-pic { width: 100%; height: auto; max-width: 48px; }
   </style>
 </head>

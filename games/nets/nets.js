@@ -172,10 +172,15 @@ function cubeQ(i) {
   const colors = shuffle(COLORS);
   const views = G.cornerViews(net);
   const v = pick(views);
-  // まちがい：1まいを むかいがわの いろに かえる（むかいあう 2まいは いっしょに みえない）
-  const swap = (view, k) => view.map((f, j) => (j === k ? G.oppositeOf(net, f) : f));
-  const ks = shuffle([0, 1, 2]).slice(0, 2);
-  const opts = [v, swap(v, ks[0]), swap(v, ks[1])];
+  // まちがい：となりに ならない 2まい（むかいあわせの 2まい）が ならんで みえる はこ。
+  // 3まいの うち 1まいを、のこりの 1まいの むかいがわの いろに かえる（ほんとうは むかいあわせ なので、いっしょには みえない）。
+  // ※ 1まいを じぶんの むかいがわに かえるだけ だと、ほんとうに ある かど（かがみうつし）に なって しまうので しない
+  const bad = (k, j) => v.map((f, idx) => (idx === k ? G.oppositeOf(net, v[j]) : f));
+  const pairs = shuffle([[0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1]]);
+  const ckey0 = (vw) => vw.join("/");
+  const wrongs = [];
+  for (const [k, j] of pairs) { const w = bad(k, j); if (wrongs.length < 2 && !wrongs.some((x) => ckey0(x) === ckey0(w))) wrongs.push(w); }
+  const opts = [v, ...wrongs];
   const ckey = (vw) => vw.map((f) => colors[f]).join("/");
   let lower = null;
   return {
@@ -197,10 +202,10 @@ function cubeQ(i) {
 }
 
 // ---------- 1 ひらいて みよう（こたえ なし） ----------
-// はこ・つつ・とんがりぼうし・ピラミッド など 6つの りったいから えらんで、とじたり ひらいたり する。3つ とじたら おわり
+// はこ・つつ・とんがりぼうし・ピラミッド など 6つの りったいから えらんで、とじたり ひらいたり する。6つ ぜんぶ とじたら おわり
 function makeExplore({ stage, promptText, speakBtn, feedback }, done) {
   promptText.innerHTML = `とじたり 開{~ひら}いたり しよう<span class="hint">上{うえ}の 形{かたち}を 選{~えら}んでね</span>`;
-  const intro = "上{うえ}の 形{かたち}を 選{~えら}んで、閉{~と}じる ボタンを 押{~お}してね。広{~ひろ}げた 紙{かみ}が 形{かたち}に なるよ。いろいろな 形{かたち}で 試{~ため}して みよう";
+  const intro = "上{うえ}の 形{かたち}を 選{~えら}んで、閉{~と}じる ボタンを 押{~お}してね。広{~ひろ}げた 紙{かみ}が 形{かたち}に なるよ。6つ ぜんぶ 作{つく}って みよう";
   speak(intro);
   speakBtn.onclick = () => speak(intro);
   const view = el("div", { class: "fold-area big" });
@@ -217,7 +222,7 @@ function makeExplore({ stage, promptText, speakBtn, feedback }, done) {
     btn.textContent = "閉{~と}じる";
   };
   SOLIDS.forEach((solid, k) => {
-    const b = el("button", { class: "pick", "aria-label": solid.name }, solidPic(solid.id));
+    const b = el("button", { class: "pick", "aria-label": solid.name, "data-id": solid.id }, solidPic(solid.id));
     b.addEventListener("click", () => { sound.tap(); list.querySelectorAll(".pick").forEach((x) => x.classList.toggle("on", x === b)); show(solid); speak(solid.say); });
     list.append(b);
     if (k === 0) b.classList.add("on");
@@ -231,8 +236,11 @@ function makeExplore({ stage, promptText, speakBtn, feedback }, done) {
       seen.add(curId);
       speak(`${solidById(curId).say}が できた`);
       feedback.className = "feedback good";
-      feedback.textContent = seen.size >= 3 ? "3つの 形{かたち}が できたね！" : `できた！（${seen.size}/3）ほかの 形{かたち}も 試{~ため}して みよう`;
-      if (seen.size >= 3) { later(() => speak("3つの 形{かたち}が できたね！"), 1200); later(done, 2600); }
+      // ぜんぶの かたちを さわって もらう（できた かたちには しるし）
+      list.querySelector(`[data-id="${curId}"]`)?.classList.add("done");
+      const n = SOLIDS.length;
+      feedback.textContent = seen.size >= n ? "ぜんぶの 形{かたち}が できたね！" : `できた！（${seen.size}/${n}）ほかの 形{かたち}も 作{つく}って みよう`;
+      if (seen.size >= n) { later(() => speak("ぜんぶの 形{かたち}が できたね！"), 1200); later(done, 2600); }
     }
   });
 }
@@ -294,7 +302,7 @@ function toNetQ(i) {
 }
 
 runGame("nets", {
-  "1": { explore: makeExplore, exploreDone: "いろいろな 形{かたち}が できたね！" },
+  "1": { explore: makeExplore, exploreDone: "ぜんぶの 形{かたち}が できたね！" },
   "2": { questionCount: 5, makeQuestions: many((i) => netQ(i)) },
   "3": { questionCount: 5, makeQuestions: many((i) => lidQ(i)) },
   "4": { questionCount: 5, makeQuestions: many((i) => cubeQ(i)) },
