@@ -104,7 +104,12 @@ export function unfold(solid) {
   const faces = out.map((o, i) => ({ ...o, poly: f[i].map((k) => pos2[i].get(k)) }));
   const all = faces.flatMap((x) => x.poly);
   const box = { x0: Math.min(...all.map((p) => p[0])), y0: Math.min(...all.map((p) => p[1])), x1: Math.max(...all.map((p) => p[0])), y1: Math.max(...all.map((p) => p[1])) };
-  const res = { faces, box };
+  // くみたてた りったいの まんなか（もとの めんの うえの ざひょう x・y と、めんからの たかさ z）。じゆうに まわす ときの ちゅうしん
+  const dC = sub(C, rp[0]);
+  const center = [dot(dC, e1), dot(dC, e2), dot(dC, mul(normals[r], -1))];
+  // くみたてた ときの めんの そとむき（おなじ ざひょう）。かげを つける ため
+  const outward = normals.map((n) => [dot(n, e1), dot(n, e2), dot(n, mul(normals[r], -1))]);
+  const res = { faces, box, center, outward };
   net2cache.set(solid.id, res);
   return res;
 }
@@ -131,8 +136,12 @@ export function flatNetSVG(solid, maxW = 120, maxH = 90, color = solid.color) {
 }
 
 /** たちたいで おりたたむ。fold(true) で とじる */
+/**
+ * たちたいで おりたたむ。fold(true) で とじる。
+ * free(true)：とじた かたちを ゆびで ひっぱって じゆうに まわせる（そこの かたちも みられる）
+ */
 export function foldSolid(solid, { maxW = 230, maxH = 150, color = solid.color } = {}) {
-  const { faces, box } = unfold(solid);
+  const { faces, box, center, outward } = unfold(solid);
   const w = box.x1 - box.x0, h = box.y1 - box.y0, k = Math.min(maxW / w, maxH / h);
   const P = ([x, y]) => [x * k, y * k];
   const wrap = document.createElement("div"); wrap.className = "fold-wrap";
@@ -156,6 +165,7 @@ export function foldSolid(solid, { maxW = 230, maxH = 150, color = solid.color }
   const rc = faces[root].poly.map(P).reduce((s, p) => [s[0] + p[0], s[1] + p[1]], [0, 0]).map((x) => x / faces[root].poly.length);
   scene.style.setProperty("--shift", `${(-cx).toFixed(1)}px, ${(-cy).toFixed(1)}px`);
   scene.style.setProperty("--shift-closed", `${(-rc[0]).toFixed(1)}px, ${(-rc[1]).toFixed(1)}px`);
+  scene.style.setProperty("--center", `${(-center[0] * k).toFixed(1)}px, ${(-center[1] * k).toFixed(1)}px, ${(-center[2] * k).toFixed(1)}px`);
   const setT = (t) => {
     faces.forEach((fc, i) => {
       if (fc.parent < 0) return;
@@ -170,6 +180,40 @@ export function foldSolid(solid, { maxW = 230, maxH = 150, color = solid.color }
     el: wrap,
     fold(on) { closed = on; setT(on ? 1 : 0); scene.classList.toggle("closed", on); },
     get closed() { return closed; },
+    /** とじた まま じゆうに まわせる ように する（ひっぱると まわる） */
+    free() {
+      let rx = 62, rz = -30;
+      // めんの むきで あかるさを かえる（ひかりは ひだりうえ まえ から）。まわす たびに けいさん しなおす
+      const polys = els.map((e) => e.querySelector("polygon"));
+      const L = (() => { const l = [-0.35, -0.55, 1], n = Math.hypot(...l); return l.map((x) => x / n); })();
+      const light = () => {
+        const a = (rz * Math.PI) / 180, b = (rx * Math.PI) / 180;
+        outward.forEach((n, i) => {
+          // rotateZ(rz) の あと rotateX(rx)（CSS の かき かたの じゅん）
+          const x1 = n[0] * Math.cos(a) - n[1] * Math.sin(a), y1 = n[0] * Math.sin(a) + n[1] * Math.cos(a), z1 = n[2];
+          const y2 = y1 * Math.cos(b) - z1 * Math.sin(b), z2 = y1 * Math.sin(b) + z1 * Math.cos(b);
+          const d = x1 * L[0] + y2 * L[1] + z2 * L[2];
+          const c = shade(color, 0.62 + 0.5 * Math.max(0, d));
+          polys[i].setAttribute("fill", c);
+          if (polys[i].getAttribute("stroke") !== "#fff") polys[i].setAttribute("stroke", c);
+        });
+      };
+      const apply = () => { scene.style.setProperty("--rx", `${rx}deg`); scene.style.setProperty("--rz", `${rz}deg`); light(); };
+      wrap.classList.add("free"); scene.classList.add("free");
+      setT(1); closed = true; scene.classList.add("closed");
+      apply();
+      let last = null;
+      wrap.addEventListener("pointerdown", (e) => { last = [e.clientX, e.clientY]; try { wrap.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); });
+      wrap.addEventListener("pointermove", (e) => {
+        if (!last) return;
+        const dx = e.clientX - last[0], dy = e.clientY - last[1];
+        last = [e.clientX, e.clientY];
+        rz -= dx * 0.7; rx -= dy * 0.7; // よこに ひっぱると よこに、たてに ひっぱると たてに まわる
+        apply();
+      });
+      const up = () => { last = null; };
+      wrap.addEventListener("pointerup", up); wrap.addEventListener("pointercancel", up);
+    },
   };
 }
 
@@ -181,8 +225,8 @@ export function solidPic(id, color) {
     cube: `<path d="M32 8 L54 19 L32 30 L10 19 Z" fill="${l}" ${W}/><path d="M10 19 L32 30 L32 56 L10 45 Z" fill="${c}" ${W}/><path d="M32 30 L54 19 L54 45 L32 56 Z" fill="${d}" ${W}/>`,
     cylinder: `<path d="M14 16 L14 48 A18 7 0 0 0 50 48 L50 16 Z" fill="${c}"/><path d="M32 23 L50 16 L50 48 A18 7 0 0 1 32 55 Z" fill="${d}" opacity=".45"/><ellipse cx="32" cy="16" rx="18" ry="7" fill="${l}" ${W}/>`,
     cone: `<path d="M32 6 L13 47 A19 7 0 0 0 51 47 Z" fill="${c}"/><path d="M32 6 L51 47 A19 7 0 0 1 32 54 Z" fill="${d}" opacity=".5"/><path d="M13 47 A19 7 0 0 0 51 47" fill="none" ${W}/>`,
-    tetra: `<path d="M32 8 L10 48 L38 56 Z" fill="${c}" ${W}/><path d="M32 8 L38 56 L55 42 Z" fill="${d}" ${W}/>`,
-    pyramid: `<path d="M32 8 L8 44 L30 54 Z" fill="${c}" ${W}/><path d="M32 8 L30 54 L56 44 Z" fill="${d}" ${W}/>`,
+    tetra: `<path d="M32 8 L10 48 L38 56 Z" fill="${c}" ${W}/><path d="M32 8 L38 56 L55 42 Z" fill="${d}" ${W}/><path d="M10 48 L55 42" fill="none" stroke="${d}" stroke-width="1.6" stroke-dasharray="3 3"/>`,
+    pyramid: `<path d="M32 8 L8 44 L30 54 Z" fill="${c}" ${W}/><path d="M32 8 L30 54 L56 44 Z" fill="${d}" ${W}/><path d="M8 44 L34 35 L56 44 M34 35 L32 8" fill="none" stroke="${d}" stroke-width="1.6" stroke-dasharray="3 3"/>`,
     tprism: `<path d="M30 46 L18 16 L40 6 L52 36 Z" fill="${d}" ${W}/><path d="M6 46 L18 16 L30 46 Z" fill="${l}" ${W}/><path d="M6 46 L30 46 L52 36" fill="none" ${W}/>`,
   };
   return `<svg class="solid-pic" viewBox="0 0 64 64" aria-hidden="true">${art[id]}</svg>`;

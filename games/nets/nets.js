@@ -274,15 +274,19 @@ function toNetQ(i) {
   let lower = null;
   return {
     key: `${i < 2 ? 0 : 1}:${solid.id}`,
-    speech: i === 0 ? `この 形{かたち}を 開{~ひら}くと、どんな 紙{かみ}に なるかな？` : "開{~ひら}くと どれに なる？",
-    prompt: `開{~ひら}くと どれに なる？<span class="hint">まるや さんかくの 数{かず}を 数{かぞ}えて みよう</span>`,
+    speech: i === 0 ? `この 形{かたち}を 開{~ひら}くと、どんな 紙{かみ}に なるかな？ 指{~ゆび}で 回{まわ}して、下{した}の 形{かたち}も 見{み}て みてね` : "開{~ひら}くと どれに なる？",
+    prompt: `開{~ひら}くと どれに なる？<span class="hint">回{まわ}して 下{した}の 形{かたち}も 見{み}てね</span>`,
     choiceClass: "nets",
     choices: solidOptions(i, solid.id).map((id) => ({ value: id, label: flatNetSVG(solidById(id), 84, 70, QUIZ_COLOR) })),
     answer: solid.id,
     correctSpeech: `${solid.say}を 開{~ひら}くと この 形{かたち}だね`,
     render(stage) {
-      lower = el("div", { class: "solid-big" }, solidPic(solid.id, QUIZ_COLOR));
-      stage.append(lower);
+      // りったいは ゆびで じゆうに まわせる（そこが さんかくか しかくか なども みられる ように）
+      lower = el("div", { class: "solid-big turnable" });
+      const v = foldSolid(solid, { color: QUIZ_COLOR, maxW: 330, maxH: 250 }); // とじた かたちを おおきく みせる（ひらいた ずは つかわない）
+      lower.append(v.el);
+      v.free();
+      stage.append(lower, el("div", { class: "turn-hint" }, "指{~ゆび}で ひっぱると 回{まわ}せるよ"));
     },
     // せいかいの あと：もんだいの ところで ひらいた かみから くみたてて みせる
     onCorrect() { if (lower) { const v = foldSolid(solid, { color: QUIZ_COLOR, maxW: 200, maxH: 130 }); lower.innerHTML = ""; lower.append(v.el); later(() => v.fold(true), 700); } },

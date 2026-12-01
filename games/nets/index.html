@@ -49,6 +49,11 @@
     .pface-svg { position: absolute; display: block; overflow: visible; }
     .fold-scene.solid { transform: rotateX(56deg) rotateZ(-28deg) translate(var(--shift)); }
     .fold-scene.solid.closed { transform: translateY(14px) rotateX(56deg) rotateZ(-28deg) translate(var(--shift-closed)); }
+    /* じゆうに まわせる りったい（開くと どれ？） */
+    .fold-wrap.free { touch-action: none; cursor: grab; }
+    .fold-scene.solid.closed.free { transform: rotateX(var(--rx)) rotateZ(var(--rz)) translate3d(var(--center)); transition: none; }
+    .solid-big.turnable .fold-wrap { height: 200px; width: 280px; }
+    .turn-hint { font-size: 15px; font-weight: 800; color: var(--ink-soft); }
     .net-big { display: grid; place-items: center; padding: 10px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); }
     .solid-big { width: 100%; display: grid; place-items: center; min-height: 150px; }
     .solid-big .solid-pic { width: 120px; height: 120px; }
