@@ -36,6 +36,7 @@ const RETRY = ["ちがうよ。 もう一度{いちど}", "もう一度{いち�
  *   correctSpeech?, wrongSpeech?(value), hint?()  // せいかい/まちがい の よみあげ を たす、2かい まちがえたときの ひんと
  *   readChoices?: [よみ]  // もじの せんたくしを じゅんに ひからせて よみあげる（choices と おなじ じゅん）
  *   onCorrect?()  // せいかいした すぐ あとに よばれる（こたえの りゆうを え で みせる）
+ *   holdMs?       // せいかいの あと つぎへ すすむ までの さいていの じかん（うごきを さいごまで みせる とき）
  *   quiet?, quietText?, quietDelay? // みじかい れんしゅうを たくさん：せいかいは「〇」と おとだけで すぐ つぎへ（ほめる こえ・かみふぶき なし）
  *   onWrong?(n)   // まちがえる たびに よばれる（n＝その もんだいで なんかいめ）。あれば hint の かわりに つかう（だんかいてきな ひんと）
  * }
@@ -326,7 +327,7 @@ export function runGame(gameId, logic) {
             setTimeout(() => noteBox.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50);
           } else {
             // よみあげが おわるまで まってから つぎへ（さいていでも すこし まつ）
-            afterSpeech(q.onCorrect ? 2200 : 1400).then(advance);
+            afterSpeech(q.holdMs || (q.onCorrect ? 2200 : 1400)).then(advance); // holdMs：こたえあわせの うごきを みせる じかん
           }
           return true;
         }

@@ -35,7 +35,8 @@
 }
 .speak-btn {
   flex: none; width: 64px; height: 64px; border-radius: 50%;
-  background: var(--accent); color: #fff; font-size: 30px; box-shadow: var(--shadow);
+  /* グレーの スピーカーが よく みえる ように しろい まる。ふちは ゲームの いろ */
+  background: #fff; color: #495057; font-size: 30px; box-shadow: 0 0 0 3px var(--accent), var(--shadow);
 }
 .speak-btn:active { transform: scale(0.92); }
 .speak-btn.pulse { animation: pulse 1.4s ease-in-out infinite; }

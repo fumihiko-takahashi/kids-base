@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0ca678">
+  <title>展開図{~てんかいず} | キッズベース</title>
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="キッズベース">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/game.css">
+  <style>
+    .play { gap: 10px; }
+    .stage { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    /* ひらたい てんかいず */
+    .flat { position: relative; margin: auto; }
+    .flat .sq { position: absolute; box-sizing: border-box; border: 2px solid #fff; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.12); display: grid; place-items: center; padding: 0; }
+    .flat .sq .icon-svg { width: 80%; height: 80%; }
+    .flat button.sq { cursor: pointer; }
+    .flat button.sq:active { filter: brightness(.95); }
+    .flat .sq.wrong { background: #dee2e6 !important; opacity: .6; }
+    .flat .sq.right { background: #ff8787 !important; }
+    .choices.nets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .choices.nets .choice { min-height: 96px; padding: 8px 4px; }
+    .choices.cubes3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .choices.cubes3 .choice { min-height: 96px; padding: 6px; }
+    .cube-pic { width: 72px; height: 72px; display: block; margin: auto; }
+    /* たちたいの てんかいず（おりたたむ） */
+    .fold-area { width: 100%; display: grid; place-items: center; }
+    .fold-wrap { position: relative; width: 100%; max-width: 320px; height: 190px; perspective: 800px; }
+    .fold-area.big .fold-wrap { height: 200px; }
+    .fold-scene { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d;
+      transform: rotateX(56deg) rotateZ(-28deg) translate(var(--shift)); transition: transform .9s ease; }
+    /* とじた ときは はこ（そこの ます）を まんなかに。すこし したげて うかんで みえない ように */
+    .fold-scene.closed { transform: translateY(18px) rotateX(56deg) rotateZ(-28deg) translate(0, 0); }
+    .face { position: absolute; box-sizing: border-box; border: 2px solid rgba(255,255,255,.9); border-radius: 3px;
+      transform-style: preserve-3d; transition: transform .9s ease; display: grid; place-items: center; backface-visibility: visible; }
+    .face > .icon-svg { width: 34px; height: 34px; transform: rotateZ(28deg); }
+    /* はこ いがいの りったい（solids.js）：めんは おやの めんの なかに いれこ。おりめで まわす */
+    .pface { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; transform-style: preserve-3d; transition: transform .9s ease; }
+    .pface-svg { position: absolute; display: block; overflow: visible; }
+    .fold-scene.solid { transform: rotateX(56deg) rotateZ(-28deg) translate(var(--shift)); }
+    .fold-scene.solid.closed { transform: translateY(14px) rotateX(56deg) rotateZ(-28deg) translate(var(--shift-closed)); }
+    /* じゆうに まわせる りったい（開くと どれ？） */
+    .fold-wrap.free { touch-action: none; cursor: grab; }
+    .fold-scene.solid.closed.free { transform: rotateX(var(--rx)) rotateZ(var(--rz)) translate3d(var(--center)); transition: none; }
+    .solid-big.turnable .fold-wrap { height: 200px; width: 280px; }
+    .turn-hint { font-size: 15px; font-weight: 800; color: var(--ink-soft); }
+    .net-big { display: grid; place-items: center; padding: 10px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); }
+    .solid-big { width: 100%; display: grid; place-items: center; min-height: 150px; }
+    .solid-big .solid-pic { width: 120px; height: 120px; }
+    .net-big .fold-wrap, .solid-big .fold-wrap { height: 160px; width: 260px; }
+    .solid-pic { width: 64px; height: 64px; display: block; margin: auto; }
+    .choices.nets .net-svg { max-width: 100%; height: auto; display: block; margin: auto; }
+    /* ひらいて みよう：えらぶ かたち */
+    .pick-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; width: 100%; }
+    .pick { min-height: 52px; padding: 4px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); display: grid; place-items: center; }
+    .pick.on { box-shadow: 0 0 0 3px var(--accent), var(--shadow); }
+    .pick { position: relative; }
+    .pick.done::after { content: "✓"; position: absolute; right: 2px; top: 0; font-size: 16px; font-weight: 800; color: #2f9e44; }
+    .pick .solid-pic { width: 100%; height: auto; max-width: 48px; }
+  </style>
+</head>
+<body class="theme-nets">
+  <header class="bar">
+    <a id="back" class="btn-icon" href="../../index.html" aria-label="もどる">←</a>
+    <h1>展開図{~てんかいず}</h1>
+    <div class="star-count"><span class="s">★</span><span id="star-count">0</span></div>
+  </header>
+  <main id="app"></main>
+  <script type="module" src="nets.js"></script>
+</body>
+</html>
