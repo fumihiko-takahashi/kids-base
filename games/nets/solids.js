@@ -176,6 +176,7 @@ export function foldSolid(solid, { maxW = 230, maxH = 150, color = solid.color }
   };
   setT(0);
   let closed = false;
+  let freeOn = false, wired = false, drag = null, orig = null; // じゆうに まわす とき の もの
   return {
     el: wrap,
     fold(on) { closed = on; setT(on ? 1 : 0); scene.classList.toggle("closed", on); },
@@ -192,10 +193,15 @@ export function foldSolid(solid, { maxW = 230, maxH = 150, color = solid.color }
       });
     },
     /** とじた まま じゆうに まわせる ように する（ひっぱると まわる） */
-    free() {
-      let rx = 62, rz = -30;
+    /**
+     * とじた まま じゆうに まわせる ように する（ひっぱると まわる）。
+     * rx・rz：はじめの むき。unfree() で もとに もどす（ひらく まえに よぶ）
+     */
+    free({ rx: rx0 = 62, rz: rz0 = -30 } = {}) {
+      let rx = rx0, rz = rz0;
       // めんの むきで あかるさを かえる（ひかりは ひだりうえ まえ から）。まわす たびに けいさん しなおす
       const polys = els.map((e) => e.querySelector("polygon"));
+      orig ||= polys.map((q) => [q.getAttribute("fill"), q.getAttribute("stroke")]);
       const L = (() => { const l = [-0.35, -0.55, 1], n = Math.hypot(...l); return l.map((x) => x / n); })();
       const light = () => {
         const a = (rz * Math.PI) / 180, b = (rx * Math.PI) / 180;
@@ -206,24 +212,35 @@ export function foldSolid(solid, { maxW = 230, maxH = 150, color = solid.color }
           const d = x1 * L[0] + y2 * L[1] + z2 * L[2];
           const c = shade(color, 0.62 + 0.5 * Math.max(0, d));
           polys[i].setAttribute("fill", c);
-          if (polys[i].getAttribute("stroke") !== "#fff") polys[i].setAttribute("stroke", c);
+          if (orig[i][1] !== "#fff") polys[i].setAttribute("stroke", c);
         });
       };
       const apply = () => { scene.style.setProperty("--rx", `${rx}deg`); scene.style.setProperty("--rz", `${rz}deg`); light(); };
       wrap.classList.add("free"); scene.classList.add("free");
       setT(1); closed = true; scene.classList.add("closed");
       apply();
+      freeOn = true;
+      if (wired) { drag = (dx, dy) => { rz -= dx * 0.7; rx -= dy * 0.7; apply(); }; return; }
+      wired = true;
+      drag = (dx, dy) => { rz -= dx * 0.7; rx -= dy * 0.7; apply(); }; // よこに ひっぱると よこに、たてに ひっぱると たてに まわる
       let last = null;
-      wrap.addEventListener("pointerdown", (e) => { last = [e.clientX, e.clientY]; try { wrap.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); });
+      wrap.addEventListener("pointerdown", (e) => { if (!freeOn) return; last = [e.clientX, e.clientY]; try { wrap.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); });
       wrap.addEventListener("pointermove", (e) => {
-        if (!last) return;
+        if (!last || !freeOn) return;
         const dx = e.clientX - last[0], dy = e.clientY - last[1];
         last = [e.clientX, e.clientY];
-        rz -= dx * 0.7; rx -= dy * 0.7; // よこに ひっぱると よこに、たてに ひっぱると たてに まわる
-        apply();
+        drag(dx, dy);
       });
       const up = () => { last = null; };
       wrap.addEventListener("pointerup", up); wrap.addEventListener("pointercancel", up);
+    },
+    /** まわせる のを やめて、いつもの むき・いろに もどす */
+    unfree() {
+      if (!freeOn) return;
+      freeOn = false;
+      wrap.classList.remove("free"); scene.classList.remove("free");
+      const polys = els.map((e) => e.querySelector("polygon"));
+      if (orig) polys.forEach((q, i) => { q.setAttribute("fill", orig[i][0]); q.setAttribute("stroke", orig[i][1]); });
     },
   };
 }

@@ -37,11 +37,11 @@ const apple = (cx, cy) => `
 export const UI_ICONS = {
   // スピーカー：スピーカーと おとの なみ（もういちど きく）
   speaker: svg(`
-    <path d="M7 23 H17 L31 11 Q34 9 34 13 V51 Q34 55 31 53 L17 41 H7 Q4 41 4 38 V26 Q4 23 7 23 Z" fill="#4c6ef5"/>
-    <path d="M17 23 L31 11 Q34 9 34 13 V51 Q34 55 31 53 L17 41 Z" fill="#364fc7"/>
-    <path d="M41 24 Q45 32 41 40" stroke="#4c6ef5" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <path d="M48 17 Q56 32 48 47" stroke="#4c6ef5" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <path d="M55 10 Q66 32 55 54" stroke="#4c6ef5" stroke-width="5" fill="none" stroke-linecap="round"/>`),
+    <path d="M7 23 H17 L31 11 Q34 9 34 13 V51 Q34 55 31 53 L17 41 H7 Q4 41 4 38 V26 Q4 23 7 23 Z" fill="#868e96"/>
+    <path d="M17 23 L31 11 Q34 9 34 13 V51 Q34 55 31 53 L17 41 Z" fill="#5c636a"/>
+    <path d="M41 24 Q45 32 41 40" stroke="#868e96" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M48 17 Q56 32 48 47" stroke="#868e96" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M55 10 Q66 32 55 54" stroke="#868e96" stroke-width="5" fill="none" stroke-linecap="round"/>`),
   // みみ：みぎの みみと きこえる おと（きいてね）
   ear: svg(`
     <path d="M22 26 Q21 5 40 5 Q58 6 57 25 Q56 35 48 41 Q43 45 43 51 Q42 61 32 61 Q23 61 22 53 Q22 46 26 42 Q22 36 22 26 Z" fill="${SKIN}"/>

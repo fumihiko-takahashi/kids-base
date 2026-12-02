@@ -213,8 +213,10 @@ function makeExplore({ stage, promptText, speakBtn, feedback }, done) {
   const list = el("div", { class: "pick-row" });
   stage.append(list, view, btn);
   const seen = new Set();
-  let cur = null, curId = "";
+  let cur = null, curId = "", hint = null, freeTimer = 0;
   const show = (solid) => {
+    clearTimeout(freeTimer);
+    if (hint) hint.hidden = true;
     view.innerHTML = "";
     cur = foldSolid(solid);
     curId = solid.id;
@@ -228,11 +230,19 @@ function makeExplore({ stage, promptText, speakBtn, feedback }, done) {
     if (k === 0) b.classList.add("on");
   });
   show(SOLIDS[0]);
+  // とじたら 指{ゆび}で じゆうに まわせる（いろいろな むきから みられる）
+  hint = el("div", { class: "turn-hint", hidden: "" }, "指{~ゆび}で ひっぱると 回{まわ}せるよ");
+  view.after(hint);
   btn.addEventListener("click", () => {
     sound.tap();
+    clearTimeout(freeTimer);
+    if (cur.closed) { cur.unfree(); hint.hidden = true; }
     cur.fold(!cur.closed);
     btn.textContent = cur.closed ? "開{~ひら}く" : "閉{~と}じる";
     if (cur.closed) {
+      const mine = cur;
+      // くみたての うごきが おわってから まわせる ように する
+      freeTimer = setTimeout(() => { if (cur === mine && mine.closed) { mine.free({ rx: 56, rz: -28 }); hint.hidden = false; } }, 1000);
       seen.add(curId);
       speak(`${solidById(curId).say}が できた`);
       feedback.className = "feedback good";
