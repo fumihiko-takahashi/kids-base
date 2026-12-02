@@ -71,6 +71,14 @@ function foldView(cells, { colors = null, marks = {} } = {}) {
     el: wrap,
     fold(on) { closed = on; setAngle(on ? 90 : 0); scene.classList.toggle("closed", on); },
     get closed() { return closed; },
+    /** とじた はこを まわして、めんの むき n0・n1・n2 を みぎまえ・ひだりまえ・うえ に むける（えと おなじ みえかたに する） */
+    turn(n0, n1, n2) {
+      const b = 1 / Math.sqrt(3), a = Math.sqrt(2 / 3), d = 1 / Math.sqrt(6), c = Math.SQRT1_2;
+      const R = [c, d, b], L = [-c, d, b], U = [0, -a, b]; // がめんでの むき（CSS：みぎ・した・てまえ）
+      const A = [0, 1, 2].map((i) => [0, 1, 2].map((j) => R[i] * n0[j] + L[i] * n1[j] + U[i] * n2[j]));
+      const m = [A[0][0], A[1][0], A[2][0], 0, A[0][1], A[1][1], A[2][1], 0, A[0][2], A[1][2], A[2][2], 0, 0, 0, 0, 1];
+      scene.style.transform = `matrix3d(${m.map((x) => x.toFixed(5)).join(",")}) translate3d(0, 0, ${-S / 2}px)`;
+    },
   };
 }
 
@@ -120,6 +128,7 @@ function netQ(i) {
     choices: opts.map((c) => ({ value: G.shapeKey(c), label: flatNet(c, { cell: 18 }).outerHTML })),
     answer: G.shapeKey(good),
     correctSpeech: "折{~お}ると ぴったり はこに なるね",
+    holdMs: 3800, // くみたてる うごきを みせる
     wrongSpeech: () => "それは 折{~お}ると 重{~かさ}なったり、穴{~あな}が 空{あ}いたり するよ",
     render(stage) { lower = el("div", { class: "fold-area" }); stage.append(lower); },
     onCorrect() { if (lower) showFold(lower, good, { colors: COLORS }); },
@@ -145,6 +154,7 @@ function lidQ(i) {
     choices: [],
     answer: String(lid),
     correctSpeech: "閉{~と}じると くまさんの 上{うえ}に ふたが 来{く}るね",
+    holdMs: 3800, // くみたてる うごきを みせる
     wrongSpeech: () => "そこは ふたの 隣{~となり}に なるよ",
     render(stage, ctx) {
       flat = flatNet(net, { cell: 46, marks: { 0: BEAR }, tappable: true });
@@ -197,7 +207,14 @@ function cubeQ(i) {
       lower = el("div", { class: "fold-area" });
       stage.append(lower);
     },
-    onCorrect() { if (lower) showFold(lower, net, { colors }); },
+    // こたえあわせ：くみたてて から、はこを まわして えと おなじ みえかた（みぎまえ・ひだりまえ・うえ）に する
+    onCorrect() {
+      if (!lower) return;
+      const view = showFold(lower, net, { colors });
+      const { faces } = G.fold(net, 0);
+      later(() => view.turn(faces[v[0]].n, faces[v[1]].n, faces[v[2]].n), 1500);
+    },
+    holdMs: 5200, // くみたてて まわす うごきを さいごまで みせる
   };
 }
 
@@ -284,6 +301,7 @@ function toSolidQ(i) {
     choices: solidOptions(i, solid.id, [["pyramid", "tetra"]]).map((id) => ({ value: id, label: solidPic(id, QUIZ_COLOR) })),
     answer: solid.id,
     correctSpeech: `${solid.say}に なるね`,
+    holdMs: 3800, // くみたてる うごきを みせる
     render(stage) {
       lower = el("div", { class: "net-big" }, flatNetSVG(solid, 220, 150, QUIZ_COLOR));
       stage.append(lower);
@@ -303,6 +321,7 @@ function toNetQ(i) {
     choices: solidOptions(i, solid.id).map((id) => ({ value: id, label: flatNetSVG(solidById(id), 84, 70, QUIZ_COLOR) })),
     answer: solid.id,
     correctSpeech: `${solid.say}を 開{~ひら}くと この 形{かたち}だね`,
+    holdMs: 3800, // くみたてる うごきを みせる
     render(stage) {
       // りったいは ゆびで じゆうに まわせる（そこが さんかくか しかくか なども みられる ように）
       lower = el("div", { class: "solid-big turnable" });

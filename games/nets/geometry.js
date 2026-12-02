@@ -105,10 +105,10 @@ export function cornerViews(cells) {
   const out = [];
   for (const a of axes) for (const b of axes) {
     if (a.some((v, k) => v !== 0 && b[k] !== 0)) continue; // おなじ じく
-    // ななめうえ（+x +y +z の ほう）から みると、+x の めんは ひだりまえ、+y の めんは みぎまえ に みえる
-    // （x × y ＝ z の むき。ぎゃくに すると かがみうつしの はこに なる）
+    // [みぎまえ, ひだりまえ, うえ] ＝ [a, b, a × b]。この ゲームの おりたたみ（CSS の 3D）は かみを みている ひとの ほうへ
+    // おりあげる ので、この くみあわせが じっさいに できる はこ と おなじ（かみは りょうめん おなじ いろ）。nets.js の こたえあわせで たしかめる
     const c = cross(a, b);
-    out.push([byN.get(key(b)), byN.get(key(a)), byN.get(key(c))]); // [みぎまえ, ひだりまえ, うえ]
+    out.push([byN.get(key(a)), byN.get(key(b)), byN.get(key(c))]); // [みぎまえ, ひだりまえ, うえ]
   }
   return out; // 24とおり
 }
