@@ -367,9 +367,9 @@ GAMES.push({
   levels: [
     { id: "1", name: "やさしい なぞなぞ", desc: "何{=なに}に 似{~に}てる？ 同{おな}じ 音{おと}の ことば？", skills: S(["language.semantics", "executive.flexibility"], ["language.listening_comprehension", "reasoning.analogy"]) },
     { id: "2", name: "ふつうの なぞなぞ", desc: "ことばの 中{なか}に かくれているよ", skills: S(["language.phonological_awareness", "executive.flexibility"], ["language.phoneme_segmentation", "language.listening_comprehension"]) },
-    { id: "3", name: "むずかしい なぞなぞ", desc: "うしろから 言{=い}ったり、区切{~くぎ}ったり、よく 聞{き}いたり", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["executive.working_memory", "language.phonological_awareness", "language.listening_comprehension"]) },
+    { id: "3", name: "むずかしい なぞなぞ", desc: "うしろから 言{=い}ったり、区切{~くぎ}ったり、しっぽを 取{と}ったり", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["executive.working_memory", "language.phonological_awareness"]) },
     // 4〜6は 未就学児むけ では ない（小学生〜大人。文字の 選択肢も 読み上げる）
-    { id: "4", name: "とても むずかしい なぞなぞ", desc: "小学生{しょうがくせい}から。音{おと}を 動{うご}かす・思{おも}いこみに 気{き}づく", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["executive.inhibition", "language.semantics", "language.listening_comprehension"]) },
+    { id: "4", name: "とても むずかしい なぞなぞ", desc: "小学生{しょうがくせい}から。音{おと}を 動{うご}かす・二{ふた}つの 意味{~いみ}", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["language.phonological_awareness", "language.semantics", "language.listening_comprehension"]) },
     { id: "5", name: "ちょう むずかしい なぞなぞ", desc: "漢字{かんじ}の 形{かたち}や、ことばの 意味{~いみ}を 切{き}りかえる", skills: S(["executive.flexibility", "language.semantics"], ["language.letter_recognition", "executive.inhibition", "executive.working_memory"]) },
     { id: "6", name: "おとなの なぞなぞ", desc: "大人{おとな}むけ。おうちの 人{ひと}と いっしょに", skills: S(["executive.flexibility", "executive.inhibition"], ["language.semantics", "language.letter_recognition", "reasoning.deduction"]) },
   ],

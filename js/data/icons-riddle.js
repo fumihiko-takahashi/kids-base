@@ -39,24 +39,13 @@ export const RIDDLE_ICONS = {
     <ellipse cx="17" cy="55" rx="10" ry="4.5" fill="#90caf9"/>
     <ellipse cx="17" cy="53.5" rx="8" ry="2.6" fill="#bbdefb"/>`),
 
-  // かどを 1つ 切りおとした 三角：切った かど（点線）と、新しく できた かど 2つ（赤い 点）
-  "cut-triangle": svg(`
-    <path d="M32 6 L41 22 L23 22 Z" fill="none" stroke="#adb5bd" stroke-width="2" stroke-dasharray="3 3"/>
-    <path d="M23 22 L41 22 L60 56 L4 56 Z" fill="#74c0fc" stroke="#1971c2" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M14 22 L50 22" stroke="#868e96" stroke-width="1.5" stroke-dasharray="2 3"/>
-    <circle cx="23" cy="22" r="4" fill="#f03e3e"/><circle cx="41" cy="22" r="4" fill="#f03e3e"/>
-    <circle cx="60" cy="56" r="3.5" fill="#1971c2"/><circle cx="4" cy="56" r="3.5" fill="#1971c2"/>`),
+  // ふくろ：口を ひもで しばった ぬのの ふくろ（きんちゃく）
+  bag: svg(`
+    <path d="M22 20 Q12 30 12 42 Q12 58 32 58 Q52 58 52 42 Q52 30 42 20 Z" fill="#e8a65d"/>
+    <path d="M42 20 Q52 30 52 42 Q52 58 32 58 Q46 52 46 40 Q46 30 38 20 Z" fill="#c8873f"/>
+    <path d="M22 20 Q20 12 26 8 Q32 12 32 16 Q32 12 38 8 Q44 12 42 20" fill="#e8a65d"/>
+    <path d="M20 21 Q32 26 44 21" stroke="#b03a2e" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <path d="M40 22 Q44 30 41 34 M41 22 Q38 30 44 33" stroke="#b03a2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M20 40 Q24 36 28 38" stroke="#f5d0a0" stroke-width="3" fill="none" stroke-linecap="round"/>`),
 
-  // ちょきんばこ：ピンクの ブタの 形、せなかに お金を 入れる すきま と 金の コイン
-  "piggy-bank": svg(`
-    <ellipse cx="32" cy="38" rx="23" ry="17" fill="#f8a5c2"/>
-    <path d="M55 38 Q55 55 32 55 Q46 50 50 34 Z" fill="#ef86ab"/>
-    <rect x="16" y="50" width="7" height="9" rx="2" fill="#ef86ab"/><rect x="40" y="50" width="7" height="9" rx="2" fill="#ef86ab"/>
-    <path d="M16 26 L13 15 L24 22 Z" fill="#ef86ab"/>
-    <ellipse cx="9" cy="40" rx="5.5" ry="6.5" fill="#f48fb1"/>
-    <circle cx="7.5" cy="38.5" r="1.3" fill="#c2185b"/><circle cx="7.5" cy="42" r="1.3" fill="#c2185b"/>
-    <circle cx="19" cy="33" r="2.2" fill="#333"/>
-    <path d="M56 36 Q62 34 59 30 Q57 28 60 26" fill="none" stroke="#ef86ab" stroke-width="2.4" stroke-linecap="round"/>
-    <rect x="28" y="20" width="14" height="3.6" rx="1.8" fill="#8e3b5c"/>
-    <circle cx="35" cy="12" r="7" fill="#fcc419"/><circle cx="35" cy="12" r="4.4" fill="none" stroke="#e67700" stroke-width="1.6"/>`),
 };

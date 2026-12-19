@@ -54,7 +54,7 @@ function noteHTML(r) {
       <div class="rpart">${answerArt(r.answer)}</div>`;
   } else if (s.glyph) {
     // 漢字の 形：表記の 設定で ひらがなに 変えない（data-raw）
-    art = `<div class="rglyph${s.glyph.length > 3 ? " many" : ""}" data-raw>${s.glyph.map((g) => (/^[＋−]$/.test(g) ? `<span class="rop">${g}</span>` : `<span class="rkanji">${g}</span>`)).join("")}<span class="rop">＝</span><span class="rkanji on">${s.result}</span></div>`;
+    art = `<div class="rglyph${s.glyph.length > 3 ? " many" : ""}" data-raw>${s.glyph.map((g) => (/^[＋−↷]$/.test(g) ? `<span class="rop">${g}</span>` : `<span class="rkanji">${g}</span>`)).join("")}<span class="rop">＝</span><span class="rkanji on">${s.result}</span></div>`;
   } else if (s.icon) {
     art = `<div class="rpart">${pic(s.icon, "big")}</div>`;
   } else {

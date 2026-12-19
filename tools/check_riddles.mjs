@@ -93,8 +93,10 @@ for (const [lv, list] of Object.entries(RIDDLE_LEVELS)) {
     }
     if (s.icon && !hasIcon(s.icon)) ng(r, `絵が ない：${s.icon}`);
     if (s.glyph) {
-      const parts = s.glyph.filter((g) => !/^[＋−]$/.test(g));
-      if (parts.length < 2 || !s.result || [...s.result].length !== 1) ng(r, "漢字の 形：部品 2つ 以上と、できる 字 1つ");
+      // 部品を 組む（木＋一）か、1つの 字を 回す（十 ↷）
+      const parts = s.glyph.filter((g) => !/^[＋−↷]$/.test(g));
+      const turn = s.glyph.includes("↷");
+      if (parts.length < (turn ? 1 : 2) || !s.result || [...s.result].length !== 1) ng(r, "漢字の 形：部品 2つ 以上（回す ときは 1つ）と、できる 字 1つ");
       if (r.type !== "G") ng(r, "glyph は type G の 問題だけ");
     }
   }
