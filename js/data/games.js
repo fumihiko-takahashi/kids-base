@@ -318,6 +318,10 @@ GAMES.push({
     { id: "6", name: "一番{いちばん}は どれ？", desc: "大{おお}きい・重{~おも}い・速{~はや}いを 比{~くら}べよう", skills: S(["reasoning.seriation", "numerical.comparison"], ["memory.long_term", "language.syntax"]) },
     { id: "9", name: "世界{せかい}の クイズ", desc: "あいさつ・地球{~ちきゅう}・世界{せかい}の 一番{いちばん}", skills: S(["memory.associative", "memory.long_term"], ["reasoning.causal", "language.listening_comprehension", "creativity_inquiry.curiosity"]) },
     { id: "7", name: "ふしぎ クイズ", desc: "どうなる？ どうして？", skills: S(["reasoning.causal", "creativity_inquiry.hypothesis"], ["memory.long_term", "language.listening_comprehension"]) },
+    { id: "10", name: "車{くるま}の クイズ", desc: "はたらく 車{くるま}・車{くるま}の しくみ", skills: S(["memory.long_term", "language.semantics"], ["reasoning.causal", "language.listening_comprehension", "creativity_inquiry.curiosity"]) },
+    { id: "11", name: "虫{むし}の クイズ", desc: "体{からだ}の つくり・育{~そだ}ち方{かた}・くらし", skills: S(["reasoning.classification", "memory.long_term"], ["reasoning.causal", "language.listening_comprehension", "creativity_inquiry.curiosity"]) },
+    { id: "12", name: "宇宙{~うちゅう}の クイズ", desc: "星{ほし}・月{=つき}・惑星{~わくせい}", skills: S(["reasoning.causal", "memory.long_term"], ["language.listening_comprehension", "creativity_inquiry.curiosity"]) },
+    { id: "13", name: "恐竜{~きょうりゅう}の クイズ", desc: "すがた・食{た}べ物{~もの}・大昔{おおむかし}の こと", skills: S(["memory.long_term", "reasoning.classification"], ["reasoning.causal", "language.listening_comprehension", "creativity_inquiry.curiosity"]) },
   ],
 });
 

@@ -3,7 +3,7 @@
 // - 正解の あと、ひとこと（なぜ そうなのか）を 読み上げて 出す
 import { runGame } from "../../js/core/game.js";
 import { drawN, mixChoices, nameOf, showSay } from "../../js/core/quizkit.js";
-import { QUIZ_EASY, QUIZ_USE, QUIZ_LIVING, QUIZ_SEASON, QUIZ_ORIGIN, QUIZ_MOST, QUIZ_WHY, QUIZ_JAPAN, QUIZ_WORLD } from "../../js/data/quiz.js";
+import { QUIZ_EASY, QUIZ_USE, QUIZ_LIVING, QUIZ_SEASON, QUIZ_ORIGIN, QUIZ_MOST, QUIZ_WHY, QUIZ_JAPAN, QUIZ_WORLD, QUIZ_CARS, QUIZ_BUGS, QUIZ_SPACE, QUIZ_DINO } from "../../js/data/quiz.js";
 
 function toQuestion(d) {
   const { answer, all, cls, hasText } = mixChoices(d.a, d.x);
@@ -32,4 +32,8 @@ runGame("quiz", {
   "7": level("7", QUIZ_WHY),
   "8": level("8", QUIZ_JAPAN),
   "9": level("9", QUIZ_WORLD),
+  "10": level("10", QUIZ_CARS),
+  "11": level("11", QUIZ_BUGS),
+  "12": level("12", QUIZ_SPACE),
+  "13": level("13", QUIZ_DINO),
 });

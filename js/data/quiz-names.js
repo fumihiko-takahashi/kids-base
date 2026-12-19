@@ -44,4 +44,10 @@ export const NAMES = {
   pagoda: "五重塔{=ごじゅうのとう}", "big-ben": "ビッグ・ベン", natto: "納豆{~なっとう}", pretzel: "プレッツェル",
   nori: "のり",
   "flag-jpn": "日本{=にほん}の 旗{~はた}", "flag-kor": "韓国{かんこく}の 旗{~はた}", "flag-chn": "中国{ちゅうごく}の 旗{~はた}",
+  // 車・虫・宇宙・恐竜
+  excavator: "ショベルカー", "crane-truck": "クレーン車{しゃ}", "mixer-truck": "ミキサー車{しゃ}", "dump-truck": "ダンプカー",
+  beetle: "カブトムシ", stag: "クワガタ", cicada: "セミ", grasshopper: "バッタ", mantis: "カマキリ", dragonfly: "トンボ",
+  ant: "アリ", spider: "クモ", earth: "地球{~ちきゅう}", mars: "火星{かせい}", saturn: "土星{どせい}", jupiter: "木星{もくせい}",
+  trex: "ティラノサウルス", triceratops: "トリケラトプス", stegosaurus: "ステゴサウルス", pteranodon: "プテラノドン",
+  sauropod: "首{~くび}の 長{なが}い 恐竜{~きょうりゅう}",
 };
