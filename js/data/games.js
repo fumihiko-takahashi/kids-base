@@ -316,7 +316,7 @@ GAMES.push({
     { id: "5", name: "どこから 来{き}たの？", desc: "牛乳{~ぎゅうにゅう}は どの 動物{~どうぶつ}から？", skills: S(["reasoning.causal", "memory.long_term"], ["language.listening_comprehension", "creativity_inquiry.curiosity"]) },
     { id: "8", name: "日本{=にほん}の クイズ", desc: "日本{=にほん}の 自然{しぜん}・くらし・文化{ぶんか}", skills: S(["memory.long_term", "memory.associative"], ["language.listening_comprehension", "creativity_inquiry.curiosity"]) },
     { id: "6", name: "一番{いちばん}は どれ？", desc: "大{おお}きい・重{~おも}い・速{~はや}いを 比{~くら}べよう", skills: S(["reasoning.seriation", "numerical.comparison"], ["memory.long_term", "language.syntax"]) },
-    { id: "9", name: "世界{せかい}の クイズ", desc: "あいさつ・地球{~ちきゅう}・世界{せかい}の 一番{いちばん}", skills: S(["memory.associative", "memory.long_term"], ["language.listening_comprehension", "creativity_inquiry.curiosity"]) },
+    { id: "9", name: "世界{せかい}の クイズ", desc: "あいさつ・地球{~ちきゅう}・世界{せかい}の 一番{いちばん}", skills: S(["memory.associative", "memory.long_term"], ["reasoning.causal", "language.listening_comprehension", "creativity_inquiry.curiosity"]) },
     { id: "7", name: "ふしぎ クイズ", desc: "どうなる？ どうして？", skills: S(["reasoning.causal", "creativity_inquiry.hypothesis"], ["memory.long_term", "language.listening_comprehension"]) },
   ],
 });

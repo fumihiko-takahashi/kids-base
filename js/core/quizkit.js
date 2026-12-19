@@ -23,7 +23,7 @@ export function drawN(key, pool, n) {
 export const nameOf = (icon) => NAMES[icon] || "";
 
 /** 画面に 出る 文字の 数（ひらがな表記の ときの おおよその 長さ） */
-const capLen = (t) => t.replace(/([^{}\s]+)\{[~=]?([^{}]+)\}/g, "$2").replace(/\s/g, "").length;
+const capLen = (t) => t.replace(/[㐀-鿿々〆ヵヶ]+\{[~=]?([^{}]+)\}/g, "$1").replace(/\s/g, "").length;
 
 /**
  * 選択肢の 書き方 → 

@@ -8,7 +8,7 @@ import * as QZ from "../js/data/quiz.js";
 
 let bad = 0;
 const ng = (...a) => { console.log("NG", ...a); bad++; };
-const plain = (s) => String(s).replace(/([^{}\s]+)\{[~=]?([^{}]+)\}/g, "$2").replace(/\s/g, "");
+const plain = (s) => String(s).replace(/[㐀-鿿々〆ヵヶ]+\{[~=]?([^{}]+)\}/g, "$1").replace(/\s/g, "");
 const keyOf = (c) => (typeof c === "string" ? c : c.t);
 function checkChoices(where, a, x) {
   const all = [a, ...x];
