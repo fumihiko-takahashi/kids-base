@@ -18,6 +18,9 @@ export const STICKERS = [
   "svg:star", "svg:moon", "svg:sun", "svg:snowman", "svg:wave", "svg:balloon", "svg:gift", "svg:ribbon", "svg:teddy", "svg:st-kite",
   "svg:soccer", "svg:basketball", "svg:palette", "svg:music-note", "svg:drum", "svg:trumpet", "svg:car", "svg:bus", "svg:ambulance", "svg:police-car",
   "svg:tractor", "svg:helicopter", "svg:st-airplane", "svg:sailboat", "svg:bicycle", "svg:ferris-wheel", "svg:st-castle", "svg:st-mountain", "svg:gem", "svg:puzzle",
+  // 101〜120まい め（ずかん クイズの 絵）
+  "svg:excavator", "svg:crane-truck", "svg:mixer-truck", "svg:dump-truck", "svg:beetle", "svg:stag", "svg:cicada", "svg:grasshopper", "svg:mantis", "svg:dragonfly",
+  "svg:ant", "svg:spider", "svg:earth", "svg:mars", "svg:saturn", "svg:jupiter", "svg:trex", "svg:triceratops", "svg:stegosaurus", "svg:pteranodon",
 ];
 
 export function stickerCount(totalStars) {

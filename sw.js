@@ -3,7 +3,7 @@
 // - つながって いるときは いつも あたらしい ファイルを とりにいき、だめなら ほぞんした ものを つかう
 // ⚠️ ASSETS と VERSION は tools/build_sw.py が つくる。ファイルを ふやしたら うごかす。
 // BUILD:START
-const VERSION = "ad698ae690";
+const VERSION = "3dddc4c0e3";
 const ASSETS = [
   "./",
   "board.html",
@@ -41,6 +41,8 @@ const ASSETS = [
   "games/prefectures/index.html",
   "games/prefectures/map.js",
   "games/prefectures/prefectures.js",
+  "games/quiz/index.html",
+  "games/quiz/quiz.js",
   "games/rhythm/index.html",
   "games/rhythm/rhythm.js",
   "games/riddles/index.html",
@@ -66,6 +68,7 @@ const ASSETS = [
   "js/core/game.js",
   "js/core/icon.js",
   "js/core/pwa.js",
+  "js/core/quizkit.js",
   "js/core/settings.js",
   "js/core/sound.js",
   "js/core/speech.js",
@@ -84,6 +87,7 @@ const ASSETS = [
   "js/data/icon-parts.js",
   "js/data/icons-animals.js",
   "js/data/icons-animals2.js",
+  "js/data/icons-daily.js",
   "js/data/icons-flags.js",
   "js/data/icons-food.js",
   "js/data/icons-japan.js",
@@ -92,11 +96,14 @@ const ASSETS = [
   "js/data/icons-things.js",
   "js/data/icons-ui.js",
   "js/data/icons-world.js",
+  "js/data/icons-zukan.js",
   "js/data/icons.js",
   "js/data/japan-map.js",
   "js/data/maze-art.js",
   "js/data/prefecture-facts.js",
   "js/data/prefectures.js",
+  "js/data/quiz-names.js",
+  "js/data/quiz.js",
   "js/data/riddles.js",
   "js/data/robot-art.js",
   "js/data/skills.js",
