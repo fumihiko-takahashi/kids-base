@@ -11,11 +11,15 @@ import { RIDDLE_LEVELS } from "../../js/data/riddles.js";
 
 const ic = (name) => iconHTML(`svg:${name}`);
 
-/** 選択肢・説明の 絵（"#7" は 数） */
+/** 選択肢・説明の 絵（"#7"・"#1と5" は 数） */
 const pic = (icon, cls = "") => (icon.startsWith("#")
-  ? `<span class="rnum ${cls}">${icon.slice(1)}</span>`
+  ? `<span class="rnum ${cls}${icon.length > 3 ? " wide" : ""}">${icon.slice(1)}</span>`
   : `<span class="rpic ${cls}">${ic(icon)}</span>`);
-const choiceLabel = (c) => (c.icon.startsWith("#") ? pic(c.icon) : `${pic(c.icon)}<span class="rlabel">${c.label}</span>`);
+const isNum = (c) => c.icon.startsWith("#");
+const choiceLabel = (c) => (isNum(c) ? pic(c.icon) : `${pic(c.icon)}<span class="rlabel">${c.label}</span>`);
+// 数の 読み上げ（数字の まま だと 7＝しち・4＝し などと 読みが ゆれるので、漢字と 読みで 渡す）
+const NUM_SPEECH = { 1: "一{=いち}", 2: "二{=に}", 3: "三{=さん}", 4: "四{=よん}", 5: "五{=ご}", 6: "六{=ろく}", 7: "七{=なな}", 8: "八{=はち}", 9: "九{=きゅう}" };
+const numSpeech = (c) => c.icon.slice(1).replace(/\d/g, (d) => NUM_SPEECH[d]);
 
 /** 拍の タイル。marks の 中の 音を 光らせる */
 function tilesHTML(tiles, marks = []) {
@@ -52,11 +56,14 @@ function riddleQ(r) {
     return text;
   };
   const choices = shuffle([r.answer, ...r.others]);
+  const numbers = choices.every(isNum);
   return {
     speech: r.q,
     prompt: `<span class="rq">${r.q}</span>`,
     choiceClass: "pics",
     choices: choices.map((c) => ({ value: c.icon, label: choiceLabel(c) })),
+    // 数だけの 選択肢は 1つずつ 光らせて 読む（文字が 読めなくても 選べる ように）
+    readChoices: numbers ? choices.map(numSpeech) : undefined,
     answer: r.answer.icon,
     deferChoices: true,
     // まちがえたら 次の ヒントを 1つ（読み上げも）
@@ -64,10 +71,13 @@ function riddleQ(r) {
     onWrong: () => reveal(),
     correctSpeech: r.explain,
     correctNote: noteHTML(r),
+    // 正解の あとは ヒントを 押せない（解説の 読み上げが 切れる）
+    onCorrect: () => { if (hintBtn) hintBtn.disabled = true; },
     render(stage, ctx) {
       stage.appendChild(el("div", { class: "rbubble" }, ic("game-riddle")));
       hintBox = el("ul", { class: "rhints" });
-      hintBtn = el("button", { class: "mini-btn" }, "ヒント");
+      // 問題を 読み終わる まで ヒントは 押せない（読み上げが 途中で 切れて、選択肢も 早く 出て しまう）
+      hintBtn = el("button", { class: "mini-btn", disabled: "" }, "ヒント");
       hintBtn.addEventListener("click", () => {
         sound.tap();
         const t = reveal();
@@ -75,12 +85,24 @@ function riddleQ(r) {
       });
       stage.append(hintBtn, hintBox);
       // 問題を 読み終わってから 選択肢を 出す（よく 聞いて 考えてから 選ぶ）
-      later(() => speechDone().then(() => later(ctx.ready, 200)), 50);
+      const ready = () => { ctx.ready(); if (shown < r.hints.length) hintBtn.disabled = false; };
+      later(() => speechDone().then(() => later(ready, 200)), 50);
     },
   };
 }
 
-/** れべるの 問題から n問（答えが 重ならない。毎回 ちがう 組み合わせ） */
-const fromPool = (pool) => (n) => shuffle(pool).slice(0, n).map(riddleQ);
+/** 同じ 回に 出すと こまる 2問：片方の 答えが もう片方の まちがいの 選択肢（前の 答えに 引っぱられる） */
+const clash = (a, b) => a.others.some((o) => o.icon === b.answer.icon) || b.others.some((o) => o.icon === a.answer.icon);
+const FRAME_MAX = 2; // 同じ 言い回しの 型は 2問まで（RIDDLES.md 第5節8：仕組み・言い回しを 続けない）
+
+/** れべるの 問題から n問。毎回 ちがう 組み合わせ。ぶつかる 問題・同じ 型の 続きを さける（足りなければ ゆるめる） */
+function pickRiddles(pool, n) {
+  const out = [];
+  const ok = (r, strict) => !out.includes(r) && (!strict || (!out.some((o) => clash(o, r)) && (!r.frame || out.filter((o) => o.frame === r.frame).length < FRAME_MAX)));
+  const order = shuffle(pool);
+  for (const strict of [true, false]) for (const r of order) if (out.length < n && ok(r, strict)) out.push(r);
+  return shuffle(out);
+}
+const fromPool = (pool) => (n) => pickRiddles(pool, n).map(riddleQ);
 
 runGame("riddles", Object.fromEntries(Object.entries(RIDDLE_LEVELS).map(([id, pool]) => [id, { questionCount: 5, makeQuestions: fromPool(pool) }])));

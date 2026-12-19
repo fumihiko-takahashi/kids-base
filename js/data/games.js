@@ -339,9 +339,9 @@ GAMES.push({
   path: "games/riddles/index.html",
   // 問題は 前もって 作った もの（js/data/riddles.js）。作り方の 基準は docs/RIDDLES.md
   levels: [
-    { id: "1", name: "やさしい なぞなぞ", desc: "何{=なに}に 見立{~みた}てて いるかな？", skills: S(["language.semantics", "executive.flexibility"], ["language.listening_comprehension", "reasoning.analogy"]) },
+    { id: "1", name: "やさしい なぞなぞ", desc: "何{=なに}に 似{~に}てる？ 同{おな}じ 音{おと}の ことば？", skills: S(["language.semantics", "executive.flexibility"], ["language.listening_comprehension", "reasoning.analogy"]) },
     { id: "2", name: "ふつうの なぞなぞ", desc: "ことばの 中{なか}に かくれているよ", skills: S(["language.phonological_awareness", "executive.flexibility"], ["language.phoneme_segmentation", "language.listening_comprehension"]) },
-    { id: "3", name: "むずかしい なぞなぞ", desc: "逆{~さか}さに 言{=い}ったり、数{=かず}を 見{み}つけたり", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["executive.working_memory", "language.phonological_awareness", "language.semantics"]) },
+    { id: "3", name: "むずかしい なぞなぞ", desc: "うしろから 言{=い}ったり、区切{~くぎ}ったり", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["executive.working_memory", "language.phonological_awareness"]) },
   ],
 });
 
