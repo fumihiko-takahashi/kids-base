@@ -1,0 +1,46 @@
+/* クイズ・なぞなぞ 共通（games/quiz・games/riddle） */
+.play { gap: 10px; }
+.stage { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.stage:empty { display: none; }
+
+/* 絵の 選択肢 */
+.choices.pics .choice { min-height: 104px; padding: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.choices.pics.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.choices.pics.four .choice { min-height: 92px; }
+.qpic { display: grid; place-items: center; width: 76px; height: 76px; }
+.qpic.small { width: 56px; height: 56px; }
+.qpic .icon-svg { display: block; width: 100%; height: 100%; font-size: inherit; }
+.qpic .icon-svg svg, .qpic svg { width: 100%; height: 100%; display: block; }
+.qcap { font-size: 20px; font-weight: 800; line-height: 1.1; }
+.choices.pics.four .qpic { width: 66px; height: 66px; }
+
+/* 文字の 選択肢（1つずつ 読み上げる） */
+.choices.list .choice { font-size: 22px; min-height: 60px; padding: 8px 12px; line-height: 1.3; }
+.qtext { display: block; }
+
+/* 正解の あとの ひとこと */
+.feedback .say { display: block; font-size: 17px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+
+/* なぞなぞの ヒント */
+.hints { display: flex; flex-direction: column; gap: 8px; width: min(100%, 480px); }
+.hint-card { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); font-size: 21px; font-weight: 800; line-height: 1.35; animation: pop .35s both; }
+.hint-card .no { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 18px; }
+.hints.one .hint-card { font-size: 22px; padding: 14px 16px; border: 3px dashed var(--accent); }
+
+/* 言葉の まほう：音の タイル */
+.magic { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 10px; }
+.magic .kt { position: relative; display: grid; place-items: center; width: 54px; height: 58px; border-radius: 14px; background: #fff4e6; border: 3px solid var(--accent); font-size: 32px; font-weight: 800; }
+.magic .kt.del { opacity: .45; }
+.magic .kt.del::after { content: ""; position: absolute; inset: 6px; background:
+  linear-gradient(45deg, transparent 45%, #e03131 45%, #e03131 55%, transparent 55%),
+  linear-gradient(-45deg, transparent 45%, #e03131 45%, #e03131 55%, transparent 55%); }
+.magic .op { font-size: 30px; font-weight: 800; color: var(--accent); }
+.magic .op.flip { margin-left: 6px; }
+
+@media (max-height: 640px) {
+  .choices.pics .choice { min-height: 84px; }
+  .qpic { width: 60px; height: 60px; }
+  .choices.pics.four .qpic { width: 52px; height: 52px; }
+  .hint-card { font-size: 18px; padding: 8px 12px; }
+  .magic .kt { width: 46px; height: 50px; font-size: 28px; }
+}
