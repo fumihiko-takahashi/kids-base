@@ -82,8 +82,8 @@ export const ZUKAN_ICONS = {
 
   // セミ：すきとおった はね
   cicada: svg(`${shadow(32, 61, 18)}
-    ${leg("M26 32 L18 30 M26 38 L18 40 M28 44 L22 48")}
-    ${leg("M38 32 L46 30 M38 38 L46 40 M36 44 L42 48")}
+    ${leg("M26 26 L18 24 M26 29 L17 32 M27 32 L20 38")}
+    ${leg("M38 26 L46 24 M38 29 L47 32 M37 32 L44 38")}
     <path d="M27 22 Q8 34 18 58 Q28 52 31 30Z" fill="#d0ebff" opacity=".85"/>
     <path d="M37 22 Q56 34 46 58 Q36 52 33 30Z" fill="#d0ebff" opacity=".85"/>
     <path d="M27 24 Q15 36 20 54 M37 24 Q49 36 44 54" stroke="#74a9cf" stroke-width="1" fill="none"/>
@@ -103,9 +103,9 @@ export const ZUKAN_ICONS = {
     <path d="M9 30 Q4 16 2 12 M12 29 Q12 16 16 8" stroke="#4c9a2a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
     ${eye(10, 34, 2)}`),
 
-  // カマキリ：かまの 前足、三角の 頭
+  // カマキリ：かまの 前足 2本＋歩く 足 4本（どれも 胸から）、三角の 頭
   mantis: svg(`${shadow(34, 61, 20)}
-    ${leg("M34 40 L26 50 L24 58 M38 42 L40 52 L44 59 M36 41 L32 52 L30 59").replace(/#3b2a1a/g, "#5c940d")}
+    ${leg("M31 26 L22 34 L20 44 M32 28 L26 40 L26 52 M34 26 L42 34 L46 44 M34 28 L38 40 L40 52").replace(/#3b2a1a/g, "#5c940d")}
     <path d="M30 26 Q34 44 46 58 Q50 56 48 52 Q40 40 36 26Z" fill="#82c91e"/>
     <path d="M28 14 L30 30 L36 30 L34 14Z" fill="#94d82d"/>
     <path d="M30 20 L20 26 L22 12 M22 12 L18 16" stroke="#5c940d" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
@@ -211,7 +211,7 @@ export const ZUKAN_ICONS = {
   // ステゴサウルス：せなかの 板と しっぽの とげ
   stegosaurus: svg(`${shadow(32, 60, 26)}
     <path d="M48 40 Q58 40 62 34" stroke="#5c9e8e" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <path d="M58 34 L63 28 M61 36 L64 32" stroke="#e9ecef" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M57 35 L61 27 M60 36 L64 30" stroke="#e67700" stroke-width="3" stroke-linecap="round"/>
     <g fill="#f08c00"><path d="M18 30 L20 18 L26 28Z"/><path d="M24 26 L28 10 L34 24Z"/><path d="M32 24 L38 8 L42 24Z"/><path d="M40 26 L46 14 L48 30Z"/></g>
     <ellipse cx="34" cy="38" rx="19" ry="11" fill="#6cb5a4"/>
     <rect x="18" y="44" width="7" height="14" rx="3" fill="#5c9e8e"/><rect x="40" y="44" width="7" height="14" rx="3" fill="#5c9e8e"/>
