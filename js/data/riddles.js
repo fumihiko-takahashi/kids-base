@@ -1,11 +1,13 @@
-// なぞなぞの もんだい（前もって 作って おいた もの から 出す）。
+// なぞなぞの もんだい（前もって 作って おいた もの）。
+// なぞなぞは 一度 解くと 二度目は おもしろくない ので、ランダムには 出さない。
+// 難しさ（RIDDLE_TIERS）ごとに 作った 問題を、5問ずつの 決まった 組（RIDDLE_SETS。「やさしい なぞなぞ ①」など）に 分けて、決まった 順に 出す。
 // 作り方・点検の 基準は docs/RIDDLES.md（狭義の なぞなぞの 定義書。足す・直す 前に 全文 読む）。判定の 記録は docs/RIDDLES_REVIEW.md。
 // ⚠️ 特徴当て・計算や 数え上げの ひっかけ・ひねりが 飾りの 問題は、どの れべるにも 入れない。
 //
 // 1問の 形：
 //   id       … 記録には 使わない（同じ れべるで 重ならない ための しるし）
 //   type     … 解き方（B 見立て / C 同じ音・二つの意味 / D 区切り直し / E 名前の中 / F1 逆さ読み / H 思いこみを 外す）
-//   frame?   … 言い回しの 型。同じ 型は 1回に 2問まで しか 出さない（同じ 言い方が 続くと 2問目からは 作業に なる）
+//   frame?   … 言い回しの 型。同じ 型は 1つの 組に 2問まで（同じ 言い方が 続くと 2問目からは 作業に なる）
 //   q        … 問題文（画面と 読み上げ。記法「漢字{よみ}」）
 //   answer   … { icon, label, reading }（icon が "#7"・"#10"・"#1と5" の ときは 数の 選択肢。読み上げで 1つずつ 読む）
 //   others   … まちがいの 選択肢 2つ（最初の 受け取り方なら 選びたく なる もの。特徴だけで 答えが 決まらない ように）
@@ -23,7 +25,7 @@
 
 const R = (o) => o;
 
-export const RIDDLE_LEVELS = {
+export const RIDDLE_TIERS = {
   // ---------- やさしい：見立て・同じ音の 二つの 意味 ----------
   "1": [
     R({ // 最初の受け取り方：本物の橋 ／ 読み替え：空にかかる虹の形を橋に見立てる
@@ -195,6 +197,15 @@ export const RIDDLE_LEVELS = {
       hints: ["「ありがとう」って、ゆっくり 言{=い}ってみて", "はじめの 2つの 音{おと}だよ", "みんなで 列{~れつ}に なって 歩{=ある}くよ"],
       explain: "あ・り・が・と・う。ありがとうの はじめに、アリが いるよ。",
       show: { tiles: ["あ", "り", "が", "と", "う"], marks: [[0, 2]] },
+    }),
+    R({ // 最初の受け取り方：ドーナツの向こう側（うしろ）に何かが置いてある ／ 読み替え：名前「ド・ー・ナ・ツ」のうしろ（語尾）に「なつ」
+      id: "donut", type: "E",
+      q: "おやつの ドーナツ。まんなかには あなが あいているね。では、ドーナツの うしろに かくれているのは、はる・なつ・ふゆの どれ？",
+      answer: { icon: "sunflower", label: "なつ", reading: "なつ" },
+      others: [{ icon: "sakura", label: "はる", reading: "はる" }, { icon: "snowman", label: "ふゆ", reading: "ふゆ" }],
+      hints: ["「ドーナツ」って、ゆっくり 言{=い}ってみて", "うしろの 2つの 音{おと}だよ", "プールや 花火{はなび}を する ころだよ"],
+      explain: "ド・ー・ナ・ツ。ドーナツの うしろに、なつが いるね。",
+      show: { tiles: ["ド", "ー", "ナ", "ツ"], marks: [[2, 2]] },
     }),
   ],
 
@@ -570,4 +581,22 @@ export const RIDDLE_LEVELS = {
       show: { pair: [{ word: "くま" }, { word: "熊{~くま}" }] },
     }),
   ],
+};
+
+// 遊ぶ 組（games.js の なぞなぞの レベル id と 同じ）。5問ずつ、易しい 順。1つの 組の 中で：
+// 答え・仕組み・言い回しが 続かない／同じ frame は 2問まで／片方の 答えが もう片方の まちがいの 選択肢に なる 2問は 入れない
+// （node tools/check_riddles.mjs が 確かめる）。どの 問題も、どれか 1つの 組に だけ 入れる。
+export const RIDDLE_SETS = {
+  "1-1": { tier: "1", ids: ["rainbow", "hana", "clock", "tako", "sun"] },
+  "1-2": { tier: "1", ids: ["snowman", "moon", "hashi", "yoyo", "pencil"] },
+  "2-1": { tier: "2", ids: ["panda", "ushiro", "hachi", "christmas", "suika"] },
+  "2-2": { tier: "2", ids: ["truck", "donut", "shikaku", "arigatou", "banana"] },
+  "3-1": { tier: "3", ids: ["kai", "ichou", "ichigo", "suna", "gorilla"] },
+  "3-2": { tier: "3", ids: ["saka", "fukuro", "niwatori", "tomato", "kaiju"] },
+  "4-1": { tier: "4", ids: ["kabuto", "oyasumi", "kami", "kamoshika", "keito"] },
+  "4-2": { tier: "4", ids: ["onigiri", "kaeru", "kushi", "suzu", "kiku"] },
+  "5-1": { tier: "5", ids: ["hon", "kakeru", "kugi", "kotae", "shinbunshi"] },
+  "5-2": { tier: "5", ids: ["hayashi", "rousoku", "hiku", "kakezan", "jibun"] },
+  "6-1": { tier: "6", ids: ["kaminari", "toru", "namae", "oya", "to"] },
+  "6-2": { tier: "6", ids: ["izumi", "kuma", "hakimono", "otoko", "isha"] },
 };

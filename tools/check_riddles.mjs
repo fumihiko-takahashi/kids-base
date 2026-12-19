@@ -8,10 +8,12 @@
 // - 選択肢は 3つとも 同じ 種類（絵・数・文字）か。文字の 選択肢は label と reading が あるか
 // - 漢字の 形（glyph）：部品と できる 字が あるか（字の 組み立てが 正しいかは 人が 見る）
 // - 同じ 音（pair）：2つ 以上 あり、どの label の 読みも 答えの 読みと 同じか
-// - 言い回しの 型（frame）を 2問までに しても、5問 選べるか
+// - 組（RIDDLE_SETS）：どの 問題も ちょうど 1つの 組に 入るか、組は 5問か、games.js の レベルと そろっているか、
+//     1つの 組の 中で 同じ frame が 2問まで か、片方の 答えが もう片方の まちがいの 選択肢に なる 2問が ないか、同じ 型（type）が 3問 続かないか（続いたら 注意を 出す。ふつうの 組は 名前の 中（E）が 中心なので、位置を 変えて ならべる）
 // - 記法の かっこが そろっているか
 // 文字列の 一致は 調べられるが、別解が ないこと・子どもが 納得するかは 試遊で 確かめる（RIDDLES.md 第9節）。
-import { RIDDLE_LEVELS } from "../js/data/riddles.js";
+import { RIDDLE_TIERS, RIDDLE_SETS } from "../js/data/riddles.js";
+import { GAMES } from "../js/data/games.js";
 import { hasIcon } from "../js/core/icon.js";
 
 const hira = (s) => String(s).replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
@@ -30,13 +32,8 @@ const ng = (r, msg) => { console.log(`NG ${r.id}: ${msg}`); bad++; };
 const iconOk = (c) => (isNum(c) ? /^#[1-9]\d?(と[1-9]\d?)*$/.test(c.icon) : isText(c) ? !!c.label && !!c.reading : hasIcon(c.icon));
 const texts = (r) => [r.q, r.explain, ...r.hints, r.answer.label, ...r.others.map((o) => o.label), ...((r.show && r.show.pair) || []).map((p) => p.word || p.label)];
 
-for (const [lv, list] of Object.entries(RIDDLE_LEVELS)) {
+for (const [lv, list] of Object.entries(RIDDLE_TIERS)) {
   const seen = new Set();
-  // 型を 2問までに した とき 選べる 数
-  const frames = {};
-  for (const r of list) if (r.frame) frames[r.frame] = (frames[r.frame] || 0) + 1;
-  const room = list.filter((r) => !r.frame).length + Object.values(frames).reduce((a, n) => a + Math.min(n, FRAME_MAX), 0);
-  if (room < PER_GAME) console.log(`NG level ${lv}: 型を ${FRAME_MAX}問までに すると ${room}問 しか 選べない`), bad++;
   for (const r of list) {
     if (seen.has(r.answer.reading)) ng(r, `れべる ${lv} で 答え「${r.answer.reading}」が 重なる`);
     seen.add(r.answer.reading);
@@ -100,10 +97,31 @@ for (const [lv, list] of Object.entries(RIDDLE_LEVELS)) {
       if (r.type !== "G") ng(r, "glyph は type G の 問題だけ");
     }
   }
-  // 同じ 回に 出さない 組（片方の 答えが もう片方の まちがいの 選択肢）。ゲームは これを さけて 選ぶ
-  const pairs = [];
-  for (const a of list) for (const b of list) if (a !== b && !isNum(b.answer) && a.others.some((o) => key(o) === key(b.answer))) pairs.push(`${a.id}→${b.id}`);
-  if (pairs.length) console.log(`れべる ${lv}：いっしょに 出さない 組 ${pairs.join("、")}`);
 }
-console.log(bad ? `NG: ${bad}` : `OK（${Object.entries(RIDDLE_LEVELS).map(([k, v]) => `れべる${k}: ${v.length}問`).join("、")}）`);
+
+// ---------- 組（決まった 5問） ----------
+const leads = (a, b) => !isNum(b.answer) && a.others.some((o) => key(o) === key(b.answer));
+const used = new Map();
+for (const [sid, set] of Object.entries(RIDDLE_SETS)) {
+  const pool = RIDDLE_TIERS[set.tier];
+  if (!pool) { console.log(`NG 組 ${sid}：難しさ ${set.tier} が ない`); bad++; continue; }
+  if (set.ids.length !== PER_GAME) console.log(`NG 組 ${sid}：${set.ids.length}問（${PER_GAME}問に する）`), bad++;
+  const rs = set.ids.map((id) => pool.find((r) => r.id === id));
+  set.ids.forEach((id, i) => {
+    if (!rs[i]) console.log(`NG 組 ${sid}：難しさ ${set.tier} に ${id} が ない`), bad++;
+    if (used.has(`${set.tier}/${id}`)) console.log(`NG 組 ${sid}：${id} は 組 ${used.get(`${set.tier}/${id}`)} にも ある`), bad++;
+    used.set(`${set.tier}/${id}`, sid);
+  });
+  const ok = rs.filter(Boolean);
+  const frames = {};
+  for (const r of ok) if (r.frame) frames[r.frame] = (frames[r.frame] || 0) + 1;
+  for (const [f, n] of Object.entries(frames)) if (n > FRAME_MAX) console.log(`NG 組 ${sid}：言い回しの 型 ${f} が ${n}問`), bad++;
+  for (const a of ok) for (const b of ok) if (a !== b && leads(a, b)) console.log(`NG 組 ${sid}：${a.id} の まちがいの 選択肢が ${b.id} の 答え`), bad++;
+  for (let i = 2; i < ok.length; i++) if (ok[i].type === ok[i - 1].type && ok[i].type === ok[i - 2].type) console.log(`注意 組 ${sid}：型 ${ok[i].type} が 3問 続く（${ok[i - 2].id}・${ok[i - 1].id}・${ok[i].id}）。ほかの 型が あれば 間に 入れる`);
+}
+for (const [t, list] of Object.entries(RIDDLE_TIERS)) for (const r of list) if (!used.has(`${t}/${r.id}`)) console.log(`NG ${r.id}：どの 組にも 入って いない`), bad++;
+const game = GAMES.find((g) => g.id === "riddles");
+const lvIds = game.levels.map((l) => l.id), setIds = Object.keys(RIDDLE_SETS);
+if (lvIds.join() !== setIds.join()) console.log(`NG games.js の レベル（${lvIds.join("・")}）と 組（${setIds.join("・")}）が そろって いない`), bad++;
+console.log(bad ? `NG: ${bad}` : `OK（${Object.entries(RIDDLE_TIERS).map(([k, v]) => `難しさ${k}: ${v.length}問`).join("、")}／組 ${setIds.length}つ × ${PER_GAME}問）`);
 process.exit(bad ? 1 : 0);

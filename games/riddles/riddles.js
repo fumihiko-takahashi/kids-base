@@ -7,7 +7,7 @@ import { speak, speechDone } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
 import { el, shuffle, later } from "../../js/core/util.js";
 import { iconHTML } from "../../js/core/icon.js";
-import { RIDDLE_LEVELS } from "../../js/data/riddles.js";
+import { RIDDLE_TIERS, RIDDLE_SETS } from "../../js/data/riddles.js";
 
 const ic = (name) => iconHTML(`svg:${name}`);
 // 《字|よみ》：漢字の 形 そのものを 見せる（漢字の なぞなぞ）。画面は 表記の 設定で 変えず その 字、読み上げは よみ
@@ -110,19 +110,6 @@ function riddleQ(r) {
   };
 }
 
-/** 同じ 回に 出すと こまる 2問：片方の 答え（絵）が もう片方の まちがいの 選択肢（前の 答えに 引っぱられる）。数は 問題ごとに 意味が ちがうので 見ない */
-const leads = (a, b) => !isNum(b.answer) && a.others.some((o) => key(o) === key(b.answer));
-const clash = (a, b) => leads(a, b) || leads(b, a);
-const FRAME_MAX = 2; // 同じ 言い回しの 型は 2問まで（RIDDLES.md 第5節8：仕組み・言い回しを 続けない）
-
-/** れべるの 問題から n問。毎回 ちがう 組み合わせ。ぶつかる 問題・同じ 型の 続きを さける（足りなければ ゆるめる） */
-function pickRiddles(pool, n) {
-  const out = [];
-  const ok = (r, strict) => !out.includes(r) && (!strict || (!out.some((o) => clash(o, r)) && (!r.frame || out.filter((o) => o.frame === r.frame).length < FRAME_MAX)));
-  const order = shuffle(pool);
-  for (const strict of [true, false]) for (const r of order) if (out.length < n && ok(r, strict)) out.push(r);
-  return shuffle(out);
-}
-const fromPool = (pool) => (n) => pickRiddles(pool, n).map(riddleQ);
-
-runGame("riddles", Object.fromEntries(Object.entries(RIDDLE_LEVELS).map(([id, pool]) => [id, { questionCount: 5, makeQuestions: fromPool(pool) }])));
+/** 組ごとに 決まった 5問を 決まった 順に（なぞなぞは 一度 解くと 二度目は おもしろくない ので、ランダムに 選び直さない） */
+const byId = (tier, id) => RIDDLE_TIERS[tier].find((r) => r.id === id);
+runGame("riddles", Object.fromEntries(Object.entries(RIDDLE_SETS).map(([id, set]) => [id, { questionCount: set.ids.length, makeQuestions: () => set.ids.map((rid) => riddleQ(byId(set.tier, rid))) }])));

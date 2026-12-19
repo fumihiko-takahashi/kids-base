@@ -363,15 +363,22 @@ GAMES.push({
   emoji: "svg:game-riddle",
   color: "#7048e8",
   path: "games/riddles/index.html",
-  // 問題は 前もって 作った もの（js/data/riddles.js）。作り方の 基準は docs/RIDDLES.md
+  // 問題は 前もって 作った もの（js/data/riddles.js）。作り方の 基準は docs/RIDDLES.md。
+  // なぞなぞは 一度 解くと 二度目は おもしろくない ので、5問ずつ 決まった 組（①②）。id は js/data/riddles.js の RIDDLE_SETS と 同じ
   levels: [
-    { id: "1", name: "やさしい なぞなぞ", desc: "何{=なに}に 似{~に}てる？ 同{おな}じ 音{おと}の ことば？", skills: S(["language.semantics", "executive.flexibility"], ["language.listening_comprehension", "reasoning.analogy"]) },
-    { id: "2", name: "ふつうの なぞなぞ", desc: "ことばの 中{なか}に かくれているよ", skills: S(["language.phonological_awareness", "executive.flexibility"], ["language.phoneme_segmentation", "language.listening_comprehension"]) },
-    { id: "3", name: "むずかしい なぞなぞ", desc: "うしろから 言{=い}ったり、区切{~くぎ}ったり、しっぽを 取{と}ったり", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["executive.working_memory", "language.phonological_awareness"]) },
+    { id: "1-1", name: "やさしい なぞなぞ ①", desc: "何{=なに}に 似{~に}てる？ 同{おな}じ 音{おと}の ことば？", skills: S(["language.semantics", "executive.flexibility"], ["language.listening_comprehension", "reasoning.analogy"]) },
+    { id: "1-2", name: "やさしい なぞなぞ ②", desc: "何{=なに}に 似{~に}てる？ 同{おな}じ 音{おと}の ことば？", skills: S(["language.semantics", "executive.flexibility"], ["language.listening_comprehension", "reasoning.analogy"]) },
+    { id: "2-1", name: "ふつうの なぞなぞ ①", desc: "ことばの 中{なか}に かくれているよ", skills: S(["language.phonological_awareness", "executive.flexibility"], ["language.phoneme_segmentation", "language.listening_comprehension"]) },
+    { id: "2-2", name: "ふつうの なぞなぞ ②", desc: "ことばの 中{なか}に かくれているよ", skills: S(["language.phonological_awareness", "executive.flexibility"], ["language.phoneme_segmentation", "language.listening_comprehension"]) },
+    { id: "3-1", name: "むずかしい なぞなぞ ①", desc: "うしろから 言{=い}ったり、区切{~くぎ}ったり、しっぽを 取{と}ったり", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["executive.working_memory", "language.phonological_awareness"]) },
+    { id: "3-2", name: "むずかしい なぞなぞ ②", desc: "うしろから 言{=い}ったり、区切{~くぎ}ったり、しっぽを 取{と}ったり", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["executive.working_memory", "language.phonological_awareness"]) },
     // 4〜6は 未就学児むけ では ない（小学生〜大人。文字の 選択肢も 読み上げる）
-    { id: "4", name: "とても むずかしい なぞなぞ", desc: "小学生{しょうがくせい}から。音{おと}を 動{うご}かす・二{ふた}つの 意味{~いみ}", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["language.phonological_awareness", "language.semantics", "language.listening_comprehension"]) },
-    { id: "5", name: "ちょう むずかしい なぞなぞ", desc: "漢字{かんじ}の 形{かたち}や、ことばの 意味{~いみ}を 切{き}りかえる", skills: S(["executive.flexibility", "language.semantics"], ["language.letter_recognition", "executive.inhibition", "executive.working_memory"]) },
-    { id: "6", name: "おとなの なぞなぞ", desc: "大人{おとな}むけ。おうちの 人{ひと}と いっしょに", skills: S(["executive.flexibility", "executive.inhibition"], ["language.semantics", "language.letter_recognition", "reasoning.deduction"]) },
+    { id: "4-1", name: "とても むずかしい なぞなぞ ①", desc: "小学生{しょうがくせい}から。音{おと}を 動{うご}かす・二{ふた}つの 意味{~いみ}", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["language.phonological_awareness", "language.semantics", "language.listening_comprehension"]) },
+    { id: "4-2", name: "とても むずかしい なぞなぞ ②", desc: "小学生{しょうがくせい}から。音{おと}を 動{うご}かす・二{ふた}つの 意味{~いみ}", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["language.phonological_awareness", "language.semantics", "language.listening_comprehension"]) },
+    { id: "5-1", name: "ちょう むずかしい なぞなぞ ①", desc: "漢字{かんじ}の 形{かたち}や、ことばの 意味{~いみ}を 切{き}りかえる", skills: S(["executive.flexibility", "language.semantics"], ["language.letter_recognition", "executive.inhibition", "executive.working_memory"]) },
+    { id: "5-2", name: "ちょう むずかしい なぞなぞ ②", desc: "漢字{かんじ}の 形{かたち}や、ことばの 意味{~いみ}を 切{き}りかえる", skills: S(["executive.flexibility", "language.semantics"], ["language.letter_recognition", "executive.inhibition", "executive.working_memory"]) },
+    { id: "6-1", name: "おとなの なぞなぞ ①", desc: "大人{おとな}むけ。おうちの 人{ひと}と いっしょに", skills: S(["executive.flexibility", "executive.inhibition"], ["language.semantics", "language.letter_recognition", "reasoning.deduction"]) },
+    { id: "6-2", name: "おとなの なぞなぞ ②", desc: "大人{おとな}むけ。おうちの 人{ひと}と いっしょに", skills: S(["executive.flexibility", "executive.inhibition"], ["language.semantics", "language.letter_recognition", "reasoning.deduction"]) },
   ],
 });
 
