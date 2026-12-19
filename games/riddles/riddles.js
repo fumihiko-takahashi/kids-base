@@ -18,8 +18,8 @@ const pic = (icon, cls = "") => (icon.startsWith("#")
 const isNum = (c) => c.icon.startsWith("#");
 const choiceLabel = (c) => (isNum(c) ? pic(c.icon) : `${pic(c.icon)}<span class="rlabel">${c.label}</span>`);
 // 数の 読み上げ（数字の まま だと 7＝しち・4＝し などと 読みが ゆれるので、漢字と 読みで 渡す）
-const NUM_SPEECH = { 1: "一{=いち}", 2: "二{=に}", 3: "三{=さん}", 4: "四{=よん}", 5: "五{=ご}", 6: "六{=ろく}", 7: "七{=なな}", 8: "八{=はち}", 9: "九{=きゅう}" };
-const numSpeech = (c) => c.icon.slice(1).replace(/\d/g, (d) => NUM_SPEECH[d]);
+const NUM_SPEECH = { 1: "一{=いち}", 2: "二{=に}", 3: "三{=さん}", 4: "四{=よん}", 5: "五{=ご}", 6: "六{=ろく}", 7: "七{=なな}", 8: "八{=はち}", 9: "九{=きゅう}", 10: "十{=じゅう}" };
+const numSpeech = (c) => c.icon.slice(1).replace(/\d+/g, (d) => NUM_SPEECH[d]);
 
 /** 拍の タイル。marks の 中の 音を 光らせる */
 function tilesHTML(tiles, marks = []) {
@@ -91,8 +91,9 @@ function riddleQ(r) {
   };
 }
 
-/** 同じ 回に 出すと こまる 2問：片方の 答えが もう片方の まちがいの 選択肢（前の 答えに 引っぱられる） */
-const clash = (a, b) => a.others.some((o) => o.icon === b.answer.icon) || b.others.some((o) => o.icon === a.answer.icon);
+/** 同じ 回に 出すと こまる 2問：片方の 答え（絵）が もう片方の まちがいの 選択肢（前の 答えに 引っぱられる）。数は 問題ごとに 意味が ちがうので 見ない */
+const leads = (a, b) => !isNum(b.answer) && a.others.some((o) => o.icon === b.answer.icon);
+const clash = (a, b) => leads(a, b) || leads(b, a);
 const FRAME_MAX = 2; // 同じ 言い回しの 型は 2問まで（RIDDLES.md 第5節8：仕組み・言い回しを 続けない）
 
 /** れべるの 問題から n問。毎回 ちがう 組み合わせ。ぶつかる 問題・同じ 型の 続きを さける（足りなければ ゆるめる） */

@@ -60,4 +60,17 @@ export const RIDDLE_ICONS = {
       <rect x="10" y="25" width="3" height="14" fill="#b0bec5"/>
       <path d="M44 25 L58 32 L44 39 Z" fill="#f5d6a8"/>
       <path d="M53 29.4 L58 32 L53 34.6 Z" fill="#333"/></g>`),
+
+  // ちょきんばこ：ピンクの ブタの 形、せなかに お金を 入れる すきま と 金の コイン
+  "piggy-bank": svg(`
+    <ellipse cx="32" cy="38" rx="23" ry="17" fill="#f8a5c2"/>
+    <path d="M55 38 Q55 55 32 55 Q46 50 50 34 Z" fill="#ef86ab"/>
+    <rect x="16" y="50" width="7" height="9" rx="2" fill="#ef86ab"/><rect x="40" y="50" width="7" height="9" rx="2" fill="#ef86ab"/>
+    <path d="M16 26 L13 15 L24 22 Z" fill="#ef86ab"/>
+    <ellipse cx="9" cy="40" rx="5.5" ry="6.5" fill="#f48fb1"/>
+    <circle cx="7.5" cy="38.5" r="1.3" fill="#c2185b"/><circle cx="7.5" cy="42" r="1.3" fill="#c2185b"/>
+    <circle cx="19" cy="33" r="2.2" fill="#333"/>
+    <path d="M56 36 Q62 34 59 30 Q57 28 60 26" fill="none" stroke="#ef86ab" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="28" y="20" width="14" height="3.6" rx="1.8" fill="#8e3b5c"/>
+    <circle cx="35" cy="12" r="7" fill="#fcc419"/><circle cx="35" cy="12" r="4.4" fill="none" stroke="#e67700" stroke-width="1.6"/>`),
 };

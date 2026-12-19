@@ -1,7 +1,7 @@
 // なぞなぞ（js/data/riddles.js）を 機械的に 点検する。つかいかた：node tools/check_riddles.mjs
 // - 絵（アイコン）が あるか（show の 絵も）、選択肢が 重ならないか、れべるの 中で 答えが 重ならないか
 // - 名前の 中（tiles + marks）：光らせる 音を つなぐと 答え（key）の 読みに なるか。
-//     数の 答え（"#7"・"#1と5"）は、光らせる 音が それぞれ その 数の 読みか（7＝なな/しち など）
+//     数の 答え（"#7"・"#10"・"#1と5"）は、光らせる 音が それぞれ その 数の 読みか（7＝なな/しち など）
 //     まちがいの 選択肢が 同じ 言葉の 中に かくれて いないか（別解。数の 選択肢も 読みで 調べる）
 // - 逆さ読み（from → to）：from を 逆に すると to に なり、to が 答えの 読みか。まちがいの 選択肢が 同じ 操作で できないか
 // - 同じ 音（pair）：2つ 以上 あり、どの label の 読みも 答えの 読みと 同じか
@@ -14,14 +14,14 @@ import { hasIcon } from "../js/core/icon.js";
 const hira = (s) => String(s).replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
 /** 記法を 読みに（漢字{よみ}・{~よみ}・{=よみ} → よみ）して ひらがなに */
 const reading = (s) => hira(String(s).replace(/[^\s{}]+?\{[~=]?([^{}]+)\}/g, "$1").replace(/\s/g, ""));
-const NUM = { 1: ["いち"], 2: ["に"], 3: ["さん"], 4: ["よん", "し"], 5: ["ご"], 6: ["ろく"], 7: ["なな", "しち"], 8: ["はち"], 9: ["きゅう", "く"] };
-const digits = (icon) => icon.slice(1).match(/\d/g).map(Number);
+const NUM = { 1: ["いち"], 2: ["に"], 3: ["さん"], 4: ["よん", "し"], 5: ["ご"], 6: ["ろく"], 7: ["なな", "しち"], 8: ["はち"], 9: ["きゅう", "く"], 10: ["じゅう", "とお"] };
+const digits = (icon) => icon.slice(1).match(/\d+/g).map(Number);
 const isNum = (c) => c.icon.startsWith("#");
 const FRAME_MAX = 2, PER_GAME = 5;
 
 let bad = 0;
 const ng = (r, msg) => { console.log(`NG ${r.id}: ${msg}`); bad++; };
-const iconOk = (c) => (isNum(c) ? /^#\d(と\d)*$/.test(c.icon) : hasIcon(c.icon));
+const iconOk = (c) => (isNum(c) ? /^#(10|\d)(と(10|\d))*$/.test(c.icon) : hasIcon(c.icon));
 const texts = (r) => [r.q, r.explain, ...r.hints, r.answer.label, ...r.others.map((o) => o.label), ...((r.show && r.show.pair) || []).map((p) => p.label)];
 
 for (const [lv, list] of Object.entries(RIDDLE_LEVELS)) {
@@ -77,7 +77,7 @@ for (const [lv, list] of Object.entries(RIDDLE_LEVELS)) {
   }
   // 同じ 回に 出さない 組（片方の 答えが もう片方の まちがいの 選択肢）。ゲームは これを さけて 選ぶ
   const pairs = [];
-  for (const a of list) for (const b of list) if (a !== b && a.others.some((o) => o.icon === b.answer.icon)) pairs.push(`${a.id}→${b.id}`);
+  for (const a of list) for (const b of list) if (a !== b && !isNum(b.answer) && a.others.some((o) => o.icon === b.answer.icon)) pairs.push(`${a.id}→${b.id}`);
   if (pairs.length) console.log(`れべる ${lv}：いっしょに 出さない 組 ${pairs.join("、")}`);
 }
 console.log(bad ? `NG: ${bad}` : `OK（${Object.entries(RIDDLE_LEVELS).map(([k, v]) => `れべる${k}: ${v.length}問`).join("、")}）`);
