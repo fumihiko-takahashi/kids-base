@@ -232,4 +232,12 @@ export const UI_ICONS = {
     <path d="M38.5 38 H57.5 M39.4 44 H56.6" stroke="#ffa94d" stroke-width="3"/>
     <path d="M37 32 Q36 15 48 15 Q60 15 59 32 Z" fill="#8ce99a" stroke="#2f9e44" stroke-width="2"/>
     <path d="M26 55 L38 55 M32 49 V61" stroke="#e64980" stroke-width="3.5" stroke-linecap="round" transform="rotate(45 32 55)"/>`),
+  // なぞなぞ（ふきだしの なかの ？ と ひらめきの きらきら）
+  "game-riddle": svg(`
+    <path d="M8 10 H50 Q56 10 56 16 V40 Q56 46 50 46 H26 L14 56 L17 46 H8 Q2 46 2 40 V16 Q2 10 8 10Z" fill="#ffe8cc"/>
+    <path d="M56 26 V40 Q56 46 50 46 H26 L14 56 L17 46 Q46 44 56 26Z" fill="#ffd8a8"/>
+    <path d="M21 23 Q21 15 29 15 Q37 15 37 22 Q37 27 31 29 Q29 30 29 34" fill="none" stroke="#d9480f" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="29" cy="40" r="3.2" fill="#d9480f"/>
+    <path d="M54 2 L56 7 L61 9 L56 11 L54 16 L52 11 L47 9 L52 7Z" fill="#fab005"/>
+    <path d="M60 18 L61 20.5 L63.5 21.5 L61 22.5 L60 25 L59 22.5 L56.5 21.5 L59 20.5Z" fill="#fab005"/>`),
 };

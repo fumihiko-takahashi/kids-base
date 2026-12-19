@@ -38,6 +38,8 @@ def kata2hira(s):
 def literals(path):
     """(行番号, 文字列) を かえす。コメントの 行は とばす"""
     text = path.read_text(encoding="utf-8")
+    # 「// 字形」で 終わる 行は 漢字の 形 そのものを 見せる（なぞなぞの 漢字の 問題。表記の 設定で 変えない）ので とばす
+    text = "\n".join("" if l.rstrip().endswith("// 字形") else l for l in text.split("\n"))
     # コメントを けす（行の 数は のこす）
     text = re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.S)
     text = "\n".join(("" if SKIP_LINE.match(l) else re.sub(r"(^|[^:\"'`])//.*$", r"\1", l)) for l in text.split("\n"))
@@ -47,7 +49,8 @@ def literals(path):
             continue
         line = text.count("\n", 0, m.start()) + 1
         for chunk in re.split(r"\$\{[^}]*\}", body) if m.group(1) == "`" else [body]:
-            yield line, chunk
+            # 《字|よみ》は 漢字の 形 そのものを 見せる 記法（なぞなぞ）。画面は その 字、読み上げは よみ
+            yield line, re.sub(r"《([^|》]+)\|([^》]+)》", r"\2", chunk)
 
 
 def speech_blocks(s):

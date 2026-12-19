@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#7048e8">
+  <title>なぞなぞ | キッズベース</title>
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="キッズベース">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/game.css">
+  <style>
+    .play { gap: 10px; }
+    .prompt .rq { font-size: 21px; line-height: 1.6; }
+    .stage { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .rbubble { width: 72px; height: 72px; animation: pop .35s; }
+    .rbubble .icon-svg, .rbubble svg { display: block; width: 100%; height: 100%; font-size: inherit; }
+    .mini-btn { padding: 8px 20px; border-radius: 999px; background: var(--surface); border: 2px solid var(--line); font-size: 17px; font-weight: 800; }
+    .mini-btn:disabled { opacity: .4; }
+    .rhints { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 460px; }
+    .rhint { padding: 8px 14px; border-radius: 14px; background: #fff9db; border: 2px dashed #fab005; font-size: 17px; font-weight: 800; line-height: 1.5; animation: pop .3s; }
+    /* えらぶ ぼたん：え ＋ なまえ */
+    .choices.pics .choice { min-height: 104px; padding: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+    .rpic { display: grid; place-items: center; width: 60px; height: 60px; }
+    .rpic.big { width: 96px; height: 96px; }
+    .rpic .icon-svg, .rpic svg { display: block; width: 100%; height: 100%; font-size: inherit; }
+    .rnum { display: grid; place-items: center; min-width: 60px; height: 60px; font-size: 48px; font-weight: 800; color: var(--accent); }
+    .rnum.wide { font-size: 30px; white-space: nowrap; }
+    .rlabel { font-size: 16px; font-weight: 800; line-height: 1.2; }
+    /* もじだけの せんたくし（れべる4から）：たてに ならべる */
+    .choices.words .choice { min-height: 64px; }
+    .rtext { font-size: 22px; font-weight: 800; line-height: 1.4; }
+    .rword { font-size: 40px; font-weight: 800; color: var(--accent); line-height: 1.3; }
+    /* かんじの かたち（せっていで ひらがなに しない） */
+    .rglyph { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+    .rkanji { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 12px; font-size: 46px; font-weight: 800; background: #f1f3f5; border: 3px solid #dee2e6; }
+    .rkanji.on { background: #fff3bf; border-color: #fab005; animation: pop .4s; }
+    .rk { font-weight: 900; color: var(--accent); }
+    .rglyph.many { gap: 3px; }
+    .rglyph.many .rkanji { width: 50px; height: 50px; font-size: 36px; }
+    .rword.long { font-size: 26px; }
+    .rtiles.many .rtile { min-width: 34px; font-size: 22px; }
+    .rop { font-size: 28px; font-weight: 800; color: var(--accent); }
+    /* こたえの あとの せつめい */
+    .rpair, .rpart, .rflip { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .rflip { flex-direction: column; gap: 4px; }
+    .ritem { display: flex; flex-direction: column; align-items: center; }
+    .req { font-size: 30px; font-weight: 800; color: var(--accent); }
+    .rarrow { display: grid; place-items: center; width: 30px; height: 30px; font-size: 22px; color: var(--accent); }
+    .rarrow .icon-svg, .rarrow svg { width: 100%; height: 100%; display: block; }
+    .rtiles { display: flex; gap: 4px; }
+    .rtile { min-width: 42px; height: 46px; padding: 0 2px; display: grid; place-items: center; border-radius: 10px; font-size: 26px; font-weight: 800; background: #f1f3f5; border: 3px solid #dee2e6; }
+    .rtile.on { background: #fff3bf; border-color: #fab005; animation: pop .4s; }
+    .rtile.on1 { background: #d3f9d8; border-color: #40c057; }
+    .rexplain { margin: 6px 0 0; font-size: 18px; font-weight: 800; line-height: 1.6; }
+  </style>
+</head>
+<body class="theme-riddles">
+  <header class="bar">
+    <a id="back" class="btn-icon" href="../../index.html" aria-label="もどる">←</a>
+    <h1>なぞなぞ</h1>
+    <div class="star-count"><span class="s">★</span><span id="star-count">0</span></div>
+  </header>
+  <main id="app"></main>
+  <script type="module" src="riddles.js"></script>
+</body>
+</html>
