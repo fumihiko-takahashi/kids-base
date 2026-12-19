@@ -301,6 +301,32 @@ GAMES.push({
 });
 
 GAMES.push({
+  id: "quiz",
+  name: "クイズ",
+  sub: "知{し}ってるかな？",
+  emoji: "svg:game-quiz",
+  color: "#e03131",
+  path: "games/quiz/index.html",
+  // 問題は js/data/quiz.js（レベルごとに 25〜35問。遊ぶ たびに ランダムに 5問）。だいたい やさしい 順（3歳{さい}〜 → 年長{ねんちょう}）
+  levels: [
+    { id: "1", name: "どれかな？ クイズ", desc: "鳴{な}き声{ごえ}・色{いろ}・どこに いる？", skills: S(["language.receptive_vocabulary", "memory.long_term"], ["language.listening_comprehension", "reasoning.classification"]) },
+    { id: "2", name: "何{=なに}に 使{~つか}う？", desc: "もの・体{=からだ}・乗{~の}り物{~もの}の 役目{~やくめ}", skills: S(["language.semantics", "memory.long_term"], ["language.listening_comprehension"]) },
+    { id: "3", name: "生{い}き物{~もの} クイズ", desc: "すむ ところ・食{た}べ物{~もの}・体{=からだ}の つくり", skills: S(["memory.long_term", "reasoning.classification"], ["language.listening_comprehension", "creativity_inquiry.curiosity"]) },
+    { id: "4", name: "季節{~きせつ}と 天気{~てんき}", desc: "春{はる}・夏{なつ}・秋{=あき}・冬{ふゆ}と 行事{~ぎょうじ}", skills: S(["memory.long_term", "language.semantics"], ["reasoning.causal", "language.listening_comprehension"]) },
+    { id: "5", name: "どこから 来{き}たの？", desc: "牛乳{~ぎゅうにゅう}は どの 動物{~どうぶつ}から？", skills: S(["reasoning.causal", "memory.long_term"], ["language.listening_comprehension", "creativity_inquiry.curiosity"]) },
+    { id: "8", name: "日本{=にほん}の クイズ", desc: "日本{=にほん}の 自然{しぜん}・くらし・文化{ぶんか}", skills: S(["memory.long_term", "memory.associative"], ["language.listening_comprehension", "creativity_inquiry.curiosity"]) },
+    { id: "6", name: "一番{いちばん}は どれ？", desc: "大{おお}きい・重{~おも}い・速{~はや}いを 比{~くら}べよう", skills: S(["reasoning.seriation", "numerical.comparison"], ["memory.long_term", "language.syntax"]) },
+    { id: "9", name: "世界{せかい}の クイズ", desc: "あいさつ・地球{~ちきゅう}・世界{せかい}の 一番{いちばん}", skills: S(["memory.associative", "memory.long_term"], ["reasoning.causal", "language.listening_comprehension", "creativity_inquiry.curiosity"]) },
+    { id: "7", name: "ふしぎ クイズ", desc: "どうなる？ どうして？", skills: S(["reasoning.causal", "creativity_inquiry.hypothesis"], ["memory.long_term", "language.listening_comprehension"]) },
+    { id: "10", name: "車{くるま}の クイズ", desc: "はたらく 車{くるま}・車{くるま}の しくみ", skills: S(["memory.long_term", "language.semantics"], ["reasoning.causal", "language.listening_comprehension", "creativity_inquiry.curiosity"]) },
+    { id: "11", name: "虫{むし}の クイズ", desc: "体{からだ}の つくり・育{~そだ}ち方{かた}・くらし", skills: S(["reasoning.classification", "memory.long_term"], ["reasoning.causal", "language.listening_comprehension", "creativity_inquiry.curiosity"]) },
+    { id: "12", name: "宇宙{~うちゅう}の クイズ", desc: "星{ほし}・月{=つき}・惑星{~わくせい}", skills: S(["memory.long_term", "memory.associative"], ["reasoning.causal", "language.listening_comprehension", "creativity_inquiry.curiosity"]) },
+    { id: "13", name: "恐竜{~きょうりゅう}の クイズ", desc: "すがた・食{た}べ物{~もの}・大昔{おおむかし}の こと", skills: S(["memory.long_term", "reasoning.classification"], ["reasoning.causal", "language.listening_comprehension", "creativity_inquiry.curiosity"]) },
+    { id: "14", name: "車{くるま}はかせ クイズ", desc: "メーカー・エンジン・レース（とても むずかしい）", skills: S(["memory.long_term", "memory.associative"], ["reasoning.causal", "language.listening_comprehension", "creativity_inquiry.curiosity"]) },
+  ],
+});
+
+GAMES.push({
   id: "maze",
   name: "迷路{~めいろ}",
   sub: "決{~き}まりを 守{~まも}って 進{~すす}もう",
