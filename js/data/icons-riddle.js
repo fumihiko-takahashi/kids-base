@@ -39,6 +39,14 @@ export const RIDDLE_ICONS = {
     <ellipse cx="17" cy="55" rx="10" ry="4.5" fill="#90caf9"/>
     <ellipse cx="17" cy="53.5" rx="8" ry="2.6" fill="#bbdefb"/>`),
 
+  // かどを 1つ 切りおとした 三角：切った かど（点線）と、新しく できた かど 2つ（赤い 点）
+  "cut-triangle": svg(`
+    <path d="M32 6 L41 22 L23 22 Z" fill="none" stroke="#adb5bd" stroke-width="2" stroke-dasharray="3 3"/>
+    <path d="M23 22 L41 22 L60 56 L4 56 Z" fill="#74c0fc" stroke="#1971c2" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M14 22 L50 22" stroke="#868e96" stroke-width="1.5" stroke-dasharray="2 3"/>
+    <circle cx="23" cy="22" r="4" fill="#f03e3e"/><circle cx="41" cy="22" r="4" fill="#f03e3e"/>
+    <circle cx="60" cy="56" r="3.5" fill="#1971c2"/><circle cx="4" cy="56" r="3.5" fill="#1971c2"/>`),
+
   // ちょきんばこ：ピンクの ブタの 形、せなかに お金を 入れる すきま と 金の コイン
   "piggy-bank": svg(`
     <ellipse cx="32" cy="38" rx="23" ry="17" fill="#f8a5c2"/>
