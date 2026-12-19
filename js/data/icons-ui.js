@@ -216,4 +216,12 @@ export const UI_ICONS = {
     <path d="M22 22 L40 22 L46 6 L28 6 Z" fill="#000" opacity=".08"/>
     <g fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><rect x="22" y="22" width="18" height="18" rx="2"/><rect x="4" y="22" width="18" height="18" rx="2"/><rect x="40" y="22" width="18" height="18" rx="2"/><rect x="22" y="40" width="18" height="18" rx="2"/><path d="M22 22 L40 22 L46 6 L28 6 Z"/></g>
     <rect x="58" y="22" width="0" height="0"/>`),
+  // めいろ（みどりの いけがき の めいろと、ゴールへ つづく みち）
+  "game-maze": svg(`
+    <rect x="4" y="4" width="56" height="56" rx="8" fill="#d3f9d8"/>
+    <path d="M12 16 V52 H32 M22 12 V40 H42 M32 12 H52 V30 M52 40 V52 H42" fill="none" stroke="#2f9e44" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M17 8 V46 H27 V34 H37 V46 H47 V35" fill="none" stroke="#ff922b" stroke-width="3" stroke-dasharray="1 5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="17" cy="9" r="4.5" fill="#ffd43b" stroke="#fab005" stroke-width="2"/>
+    <path d="M47 35 V22" stroke="#495057" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M47 22 H57 V30 H47 Z" fill="#ff6b6b"/>`),
 };

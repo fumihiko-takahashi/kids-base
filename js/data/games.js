@@ -300,6 +300,22 @@ GAMES.push({
   ],
 });
 
+GAMES.push({
+  id: "maze",
+  name: "迷路{~めいろ}",
+  sub: "決{~き}まりを 守{~まも}って 進{~すす}もう",
+  emoji: "svg:game-maze",
+  color: "#2f9e44",
+  path: "games/maze/index.html",
+  levels: [
+    { id: "1", name: "迷路{~めいろ}", desc: "壁{かべ}を よけて 旗{~はた}まで 行{い}こう", skills: S(["spatial.route"], ["executive.planning", "perception.visual_tracking"]) },
+    { id: "2", name: "数{=かず}の 順番{じゅんばん}", desc: "1、2、3の 順{~じゅん}に 進{~すす}もう", skills: S(["numerical.ordinality", "spatial.route"], ["executive.inhibition", "perception.visual_search"]) },
+    { id: "3", name: "色{いろ}の 順番{じゅんばん}", desc: "丸{まる}・三角{さんかく}の 順{~じゅん}に 進{~すす}もう", skills: S(["reasoning.conditional", "reasoning.pattern"], ["executive.working_memory", "executive.planning"]) },
+    { id: "4", name: "矢印{~やじるし}の 道{みち}", desc: "矢印{~やじるし}の 方{ほう}にしか 進{~すす}めないよ", skills: S(["spatial.orientation", "reasoning.conditional"], ["executive.planning", "spatial.route"]) },
+    { id: "5", name: "鍵{~かぎ}と ドア", desc: "鍵{~かぎ}を 取{~と}って ドアを 開{~あ}けよう", skills: S(["executive.planning", "executive.problem_solving"], ["executive.working_memory", "spatial.route"]) },
+  ],
+});
+
 export const COMING_SOON = [];
 
 export function getGame(id) {
