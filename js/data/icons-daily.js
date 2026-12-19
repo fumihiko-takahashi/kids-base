@@ -1,4 +1,4 @@
-// くらしの もの の アイコン（クイズ・なぞなぞ で つかう）。
+// くらしの もの の アイコン（クイズで つかう）。
 // 画風は ほかと おなじ「ふちどり なしの 平らな 色＋少しの 影、viewBox 0 0 64 64、id・グラデーション なし」。
 const svg = (body) => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 
@@ -109,15 +109,4 @@ export const DAILY_ICONS = {
     <path d="M60 22 L60 42 Q60 48 54 48 L30 48 L18 59 L20 48 L14 48 Q44 44 60 22Z" fill="#c92a2a"/>
     <path d="M24 22 Q24 14 32 14 Q40 14 40 21 Q40 26 35 28 Q32 29.5 32 33 L32 35" stroke="#fff" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="32" cy="42" r="3.4" fill="#fff"/>`),
-
-  // ゲームの アイコン：なぞなぞ（ひらめきの でんきゅう）
-  "game-riddle": svg(`
-    <path d="M32 2 L32 7 M10 12 L14 16 M54 12 L50 16 M4 32 L9 32 M60 32 L55 32" stroke="#fcc419" stroke-width="3.4" stroke-linecap="round"/>
-    <path d="M32 11 Q48 11 48 27 Q48 35 41 41 Q39 43 39 47 L25 47 Q25 43 23 41 Q16 35 16 27 Q16 11 32 11Z" fill="#ffd43b"/>
-    <path d="M40 13 Q48 18 48 27 Q48 35 41 41 Q39 43 39 47 L33 47 Q34 42 37 39 Q44 32 40 13Z" fill="#fab005"/>
-    <ellipse cx="25" cy="23" rx="3.6" ry="6" fill="#fff" opacity=".7" transform="rotate(25 25 23)"/>
-    <path d="M28 47 L28 37 Q28 33 32 33 Q36 33 36 37 L36 47" stroke="#e67700" stroke-width="2" fill="none"/>
-    <rect x="24" y="47" width="16" height="5" rx="2" fill="#868e96"/>
-    <rect x="25" y="52" width="14" height="5" rx="2" fill="#adb5bd"/>
-    <path d="M28 57 L36 57 Q36 62 32 62 Q28 62 28 57Z" fill="#5b6573"/>`),
 };

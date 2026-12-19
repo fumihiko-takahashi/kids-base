@@ -307,35 +307,20 @@ GAMES.push({
   emoji: "svg:game-quiz",
   color: "#e03131",
   path: "games/quiz/index.html",
-  // 問題は js/data/quiz.js（レベルごとに 25〜35問。遊ぶ たびに ランダムに 5問）。やさしい 順（3歳{さい}〜 → 年長{ねんちょう}）
+  // 問題は js/data/quiz.js（レベルごとに 25〜35問。遊ぶ たびに ランダムに 5問）。だいたい やさしい 順（3歳{さい}〜 → 年長{ねんちょう}）
   levels: [
     { id: "1", name: "どれかな？ クイズ", desc: "鳴{な}き声{ごえ}・色{いろ}・どこに いる？", skills: S(["language.receptive_vocabulary", "memory.long_term"], ["language.listening_comprehension", "reasoning.classification"]) },
     { id: "2", name: "何{=なに}に 使{~つか}う？", desc: "もの・体{=からだ}・乗{~の}り物{~もの}の 役目{~やくめ}", skills: S(["language.semantics", "memory.long_term"], ["language.listening_comprehension"]) },
     { id: "3", name: "生{い}き物{~もの} クイズ", desc: "すむ ところ・食{た}べ物{~もの}・体{=からだ}の つくり", skills: S(["memory.long_term", "reasoning.classification"], ["language.listening_comprehension", "creativity_inquiry.curiosity"]) },
     { id: "4", name: "季節{~きせつ}と 天気{~てんき}", desc: "春{はる}・夏{なつ}・秋{=あき}・冬{ふゆ}と 行事{~ぎょうじ}", skills: S(["memory.long_term", "language.semantics"], ["reasoning.causal", "language.listening_comprehension"]) },
     { id: "5", name: "どこから 来{き}たの？", desc: "牛乳{~ぎゅうにゅう}は どの 動物{~どうぶつ}から？", skills: S(["reasoning.causal", "memory.long_term"], ["language.listening_comprehension", "creativity_inquiry.curiosity"]) },
+    { id: "8", name: "日本{=にほん}の クイズ", desc: "日本{=にほん}の 自然{しぜん}・くらし・文化{ぶんか}", skills: S(["memory.long_term", "memory.associative"], ["language.listening_comprehension", "creativity_inquiry.curiosity"]) },
     { id: "6", name: "一番{いちばん}は どれ？", desc: "大{おお}きい・重{~おも}い・速{~はや}いを 比{~くら}べよう", skills: S(["reasoning.seriation", "numerical.comparison"], ["memory.long_term", "language.syntax"]) },
+    { id: "9", name: "世界{せかい}の クイズ", desc: "あいさつ・地球{~ちきゅう}・世界{せかい}の 一番{いちばん}", skills: S(["memory.associative", "memory.long_term"], ["language.listening_comprehension", "creativity_inquiry.curiosity"]) },
     { id: "7", name: "ふしぎ クイズ", desc: "どうなる？ どうして？", skills: S(["reasoning.causal", "creativity_inquiry.hypothesis"], ["memory.long_term", "language.listening_comprehension"]) },
   ],
 });
 
-GAMES.push({
-  id: "riddle",
-  name: "なぞなぞ",
-  sub: "ヒントで 考{かんが}えよう",
-  emoji: "svg:game-riddle",
-  color: "#f08c00",
-  path: "games/riddle/index.html",
-  // 問題は js/data/riddles.js（レベルごとに 25〜35問。遊ぶ たびに ランダムに 5問）。やさしい 順（3歳{さい}〜 → 年長{ねんちょう}）
-  levels: [
-    { id: "1", name: "だれでしょう？", desc: "ヒント 2つで 当{あ}てよう", skills: S(["language.listening_comprehension", "language.receptive_vocabulary"], ["reasoning.induction"]) },
-    { id: "2", name: "ヒントを 合{あ}わせて", desc: "2つの ヒントに 合{あ}うのは どれ？", skills: S(["reasoning.deduction", "language.listening_comprehension"], ["executive.working_memory", "reasoning.classification"]) },
-    { id: "3", name: "3つの ヒント", desc: "4つの 中{なか}から 選{~えら}ぼう", skills: S(["reasoning.deduction", "executive.working_memory"], ["language.listening_comprehension", "executive.inhibition"]) },
-    { id: "4", name: "音{おと}の なぞなぞ", desc: "「ら」で 始{~はじ}まる 動物{~どうぶつ}は？", skills: S(["language.phonological_awareness", "reasoning.deduction"], ["language.receptive_vocabulary", "executive.working_memory"]) },
-    { id: "5", name: "言葉{~ことば}の まほう", desc: "音{おと}を つなげる・とる・反対{~はんたい}から 読{よ}む", skills: S(["language.phoneme_segmentation", "executive.working_memory"], ["language.phonological_awareness"]) },
-    { id: "6", name: "とんち なぞなぞ", desc: "パンは パンでも 食{た}べられない パンは？", skills: S(["executive.flexibility", "language.phonological_awareness"], ["language.semantics", "creativity_inquiry.divergent"]) },
-  ],
-});
 
 export const COMING_SOON = [];
 

@@ -1,4 +1,4 @@
-// たくさんの 問題から 選んで 出す ゲーム（クイズ・なぞなぞ）の 共通の 部品。
+// たくさんの 問題から 選んで 出す ゲーム（クイズ）の 共通の 部品。
 import { shuffle } from "./util.js";
 import { iconHTML } from "./icon.js";
 import { NAMES } from "../data/quiz-names.js";
@@ -22,6 +22,9 @@ export function drawN(key, pool, n) {
 /** 絵の 名前（記法） */
 export const nameOf = (icon) => NAMES[icon] || "";
 
+/** 画面に 出る 文字の 数（ひらがな表記の ときの おおよその 長さ） */
+const capLen = (t) => t.replace(/([^{}\s]+)\{[~=]?([^{}]+)\}/g, "$2").replace(/\s/g, "").length;
+
 /**
  * 選択肢の 書き方 → 
  *   "dog"：絵／：文字／：絵と 文字
@@ -31,7 +34,7 @@ export function makeChoice(spec) {
     return { value: spec, label: `<span class="qpic">${iconHTML(`svg:${spec}`)}</span>`, read: nameOf(spec), pic: true };
   }
   if (spec.icon) {
-    return { value: spec.t, label: `<span class="qpic small">${iconHTML(`svg:${spec.icon}`)}</span><span class="qcap">${spec.t}</span>`, read: spec.t, pic: true };
+    return { value: spec.t, label: `<span class="qpic small">${iconHTML(`svg:${spec.icon}`)}</span><span class="qcap${capLen(spec.t) >= 5 ? " long" : ""}">${spec.t}</span>`, read: spec.t, pic: true, cap: true };
   }
   return { value: spec.t, label: `<span class="qtext">${spec.t}</span>`, read: spec.t, pic: false };
 }
@@ -42,7 +45,8 @@ export function mixChoices(a, x) {
   const all = shuffle([answer, ...x.map(makeChoice)]);
   const pics = all.every((c) => c.pic);
   const cls = !pics ? "list" : all.length === 4 ? "pics four" : "pics";
-  return { answer, all, cls, hasText: !pics };
+  // 文字が ある（絵と 文字も）ときは 1つずつ 読み上げる（文字が 読めなくても 選べる）
+  return { answer, all, cls, hasText: all.some((c) => !c.pic || c.cap) };
 }
 
 /** 正解の あと：ひとことを 画面の 下に 出す */

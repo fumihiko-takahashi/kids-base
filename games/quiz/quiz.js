@@ -1,9 +1,9 @@
 // クイズ（ものしり）：たくさんの 問題から 5問 ランダムに 出す。問題は js/data/quiz.js。
-// - 問題は 読み上げる。答えは 絵（文字の 答えは 1つずつ 光らせて 読み上げる）
+// - 問題は 読み上げる。答えは 絵（文字の ある 答えは 1つずつ 光らせて 読み上げる）
 // - 正解の あと、ひとこと（なぜ そうなのか）を 読み上げて 出す
 import { runGame } from "../../js/core/game.js";
 import { drawN, mixChoices, nameOf, showSay } from "../../js/core/quizkit.js";
-import { QUIZ_EASY, QUIZ_USE, QUIZ_LIVING, QUIZ_SEASON, QUIZ_ORIGIN, QUIZ_MOST, QUIZ_WHY } from "../../js/data/quiz.js";
+import { QUIZ_EASY, QUIZ_USE, QUIZ_LIVING, QUIZ_SEASON, QUIZ_ORIGIN, QUIZ_MOST, QUIZ_WHY, QUIZ_JAPAN, QUIZ_WORLD } from "../../js/data/quiz.js";
 
 function toQuestion(d) {
   const { answer, all, cls, hasText } = mixChoices(d.a, d.x);
@@ -30,4 +30,6 @@ runGame("quiz", {
   "5": level("5", QUIZ_ORIGIN),
   "6": level("6", QUIZ_MOST),
   "7": level("7", QUIZ_WHY),
+  "8": level("8", QUIZ_JAPAN),
+  "9": level("9", QUIZ_WORLD),
 });
