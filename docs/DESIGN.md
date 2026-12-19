@@ -410,6 +410,13 @@
 - 色は色だけでなく形でも区別する（赤＝丸、青＝三角、黄＝星）。鍵とドアにも同じ形の印。
 - 数・色・矢印・鍵のマスでは、ひよこをマスのすみに小さく置く（マスの印が見えるように）。
 
+### 5.20 なぞなぞ（前もって作った問題から出す）
+`games/riddles/riddles.js`（画面）と `js/data/riddles.js`（問題。難易度ごとの3つの山）。作問の基準は `docs/RIDDLES.md`。
+- 1問のデータ：問題文 `q`・答え `answer`（絵・名前・読み）・まちがい `others`（2つ）・ヒント `hints`（少しずつ）・一言解説 `explain`・正解のあとの絵 `show`（`pair` 同じ音の二つ／`tiles`+`marks` 名前の中の音を光らせる／`from`→`to` 逆さ読み）。`R({` の右のコメントに「最初の受け取り方 ／ 読み替え」を書く（点検用）。答えが数のときは絵の代わりに `"#7"`。
+- 問題を読み上げ終わってから選択肢を出す（`deferChoices` と `speechDone()`）。ヒントボタンはまちがいに数えない。まちがえると `wrongSpeech` で次のヒントを読み、`onWrong` で画面にも出す。正解のあとは `correctNote`（絵と一言、「次へ」で進む）。
+- 問題を足したら `node tools/check_riddles.mjs` と `python3 tools/check_text.py`。ガイドの例題（雨と飴・れいぞうこ・カメラとわかめ・フライパン・いるか・にわ など）は使い回さない。
+- 答えの絵（イカ・トマト・ナス・アリ・おはし・えんぴつ）は `js/data/icons-riddle.js`。
+
 ### 5.19 🍦 組み合わせ（かんたんな場合の数）
 `games/combos/combos.js`（画面）と `games/combos/logic.js`（全部の組み合わせ・並び方、まだないもの、ヒントの部品、表の行。node で試せる）。絵は `js/data/combo-art.js`（アイス・服・機関車。動物は既存の `svg:rabbit` など）。
 - 2つの部品の組み合わせ（アイス・服）：部品を1つずつ押すと上の見本にできていき、2つそろうと自動で たなに入る。並び方：乗る順に動物を押し、座席がうまると たなに入る（乗った動物を押すと降りる）。
@@ -507,6 +514,7 @@ kids-base/
 │   ├── robot/      (index.html, robot.js, puzzle.js。絵は js/data/robot-art.js)
 │   ├── maze/       (index.html, maze.js, puzzle.js。絵は js/data/maze-art.js)
 │   ├── combos/     (index.html, combos.js, logic.js。絵は js/data/combo-art.js)
+│   ├── riddles/    (index.html, riddles.js。問題は js/data/riddles.js)
 │   ├── look/       (index.html, look.js)
 │   └── rhythm/     (index.html, rhythm.js)
 ├── tools/

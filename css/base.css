@@ -33,6 +33,7 @@ body.theme-rhythm { --accent: #f76707; }
 body.theme-nets { --accent: #0ca678; }
 body.theme-maze { --accent: #2f9e44; }
 body.theme-combos { --accent: #e64980; }
+body.theme-riddles { --accent: #7048e8; }
 body.theme-records { --accent: #f5a623; }
 
 * { box-sizing: border-box; }
