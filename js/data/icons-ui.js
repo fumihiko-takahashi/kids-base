@@ -224,4 +224,12 @@ export const UI_ICONS = {
     <circle cx="17" cy="9" r="4.5" fill="#ffd43b" stroke="#fab005" stroke-width="2"/>
     <path d="M47 35 V22" stroke="#495057" stroke-width="2.5" stroke-linecap="round"/>
     <path d="M47 22 H57 V30 H47 Z" fill="#ff6b6b"/>`),
+  // 組み合わせ（2つの アイスと、くみあわせを しめす ×）
+  "game-combos": svg(`
+    <path d="M8 30 L16 50 L24 30 Z" fill="#e8a65d" stroke="#b5733a" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M5 31 Q4 14 16 14 Q28 14 27 31 Z" fill="#ff8fab" stroke="#e64980" stroke-width="2"/>
+    <path d="M37 32 H59 L56 52 H40 Z" fill="#fff" stroke="#adb5bd" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M38.5 38 H57.5 M39.4 44 H56.6" stroke="#ffa94d" stroke-width="3"/>
+    <path d="M37 32 Q36 15 48 15 Q60 15 59 32 Z" fill="#8ce99a" stroke="#2f9e44" stroke-width="2"/>
+    <path d="M26 55 L38 55 M32 49 V61" stroke="#e64980" stroke-width="3.5" stroke-linecap="round" transform="rotate(45 32 55)"/>`),
 };
