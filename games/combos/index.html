@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e64980">
+  <title>組{く}み合{あ}わせ | キッズベース</title>
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="キッズベース">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/game.css">
+  <style>
+    .play { gap: 10px; }
+    .stage { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+
+    /* いま つくって いる もの */
+    .preview { width: 104px; height: 104px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); display: grid; place-items: center; }
+    .preview svg { width: 88px; height: 88px; display: block; }
+    .preview.pop { animation: pop .35s; }
+
+    /* ぶひんの ぼたん */
+    .parts { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 6px; }
+    .part-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .part {
+      width: 68px; height: 68px; padding: 2px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow);
+      border: 3px solid var(--line); display: grid; place-items: center;
+    }
+    .part svg, .part .icon-svg { width: 54px; height: 54px; display: block; }
+    .part.on { border-color: var(--accent); background: #fff0f6; transform: translateY(-2px); }
+    .part.used { opacity: .35; }
+    .part:disabled { opacity: .4; }
+    .part.glow { border-color: var(--good); animation: pulse 1s ease-in-out infinite; }
+
+    /* でんしゃ */
+    .train { display: flex; align-items: flex-end; gap: 4px; }
+    .train .engine { width: 68px; height: 68px; }
+    .train .engine svg { width: 100%; height: 100%; display: block; }
+    .seat {
+      position: relative; width: 66px; height: 62px; border-radius: 12px 12px 6px 6px; background: #ffe3ec; border: 3px solid #e64980;
+      display: grid; place-items: center; padding: 0;
+    }
+    .seat::before, .seat::after { content: ""; position: absolute; bottom: -9px; width: 14px; height: 14px; border-radius: 50%; background: #343a40; }
+    .seat::before { left: 8px; } .seat::after { right: 8px; }
+    .seat .icon-svg { width: 48px; height: 48px; }
+    .seat .no { position: absolute; top: 2px; left: 6px; font-size: 12px; font-weight: 800; color: #e64980; }
+
+    /* つくった もの（たな） */
+    .shelf {
+      width: 100%; max-width: 360px; min-height: 72px; padding: 8px; border-radius: 16px; background: #fff8fb; border: 2px solid #fcc2d7;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+    }
+    .slot { width: 58px; height: 58px; border-radius: 12px; border: 2px dashed #f783ac; display: grid; place-items: center; background: #fff; }
+    .slot svg { width: 50px; height: 50px; display: block; }
+    .slot.order { width: auto; min-width: 92px; height: 44px; padding: 0 4px; display: flex; align-items: center; justify-content: center; gap: 2px; }
+    .slot.order .icon-svg { width: 28px; height: 28px; flex: none; }
+    .slot.order .icon-svg svg { width: 100%; height: 100%; }
+    .slot.full { border-style: solid; border-color: #f06595; animation: pop .35s; }
+    .slot.ghost { opacity: .45; border-color: var(--good); border-width: 3px; }
+    .slot.dup { animation: shake .5s; border-color: var(--bad); background: #ffe3e3; }
+    .shelf-empty { color: var(--ink-soft); font-size: 14px; font-weight: 800; align-self: center; }
+
+    /* こたえあわせ：ひょうに ならべなおす */
+    .table { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+    .table .trow { display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .table .head { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; background: #fff; border: 2px solid #f783ac; }
+    .table .head svg, .table .head .icon-svg { width: 38px; height: 38px; display: block; }
+    .table .count { font-size: 15px; font-weight: 800; color: #c2255c; min-width: 3.5em; }
+    .table .total { text-align: center; font-size: 18px; font-weight: 800; }
+
+    /* よそう・できた */
+    .predict { width: 100%; max-width: 360px; padding: 10px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); text-align: center; }
+    .predict .q { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+    .predict .nums { display: flex; justify-content: center; gap: 10px; }
+    .predict .nums button { width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--accent); background: #fff; font-size: 28px; font-weight: 800; }
+    .badge { font-size: 15px; font-weight: 800; background: var(--surface); border-radius: 999px; padding: 4px 14px; box-shadow: var(--shadow); }
+    .done-btn { min-height: 58px; min-width: 220px; border-radius: 999px; background: var(--good); border: none; color: #fff; font-size: 19px; font-weight: 800; }
+    .done-btn:disabled { opacity: .45; }
+    @media (max-height: 620px) {
+      .preview { width: 80px; height: 80px; border-radius: 16px; }
+      .preview svg { width: 68px; height: 68px; }
+      .part { width: 60px; height: 60px; }
+      .part svg, .part .icon-svg { width: 48px; height: 48px; }
+    }
+    .combo-hint { font-size: 15px; font-weight: 800; color: var(--ink-soft); text-align: center; min-height: 1.4em; }
+  </style>
+</head>
+<body class="theme-combos">
+  <header class="bar">
+    <a id="back" class="btn-icon" href="../../index.html" aria-label="もどる">←</a>
+    <h1>組{く}み合{あ}わせ</h1>
+    <div class="star-count"><span class="s">★</span><span id="star-count">0</span></div>
+  </header>
+  <main id="app"></main>
+  <script type="module" src="combos.js"></script>
+</body>
+</html>
