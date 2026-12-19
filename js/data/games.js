@@ -342,6 +342,20 @@ GAMES.push({
   ],
 });
 
+GAMES.push({
+  id: "combos",
+  name: "組{く}み合{あ}わせ",
+  sub: "全部{~ぜんぶ}で 何通{なんとお}り？",
+  emoji: "svg:game-combos",
+  color: "#e64980",
+  path: "games/combos/index.html",
+  levels: [
+    { id: "1", name: "全部{~ぜんぶ} 作{つく}ろう", desc: "違{~ちが}う アイスを 全部{~ぜんぶ}", skills: S(["executive.planning", "executive.self_monitoring"], ["numerical.counting", "reasoning.classification"]) },
+    { id: "2", name: "並{~なら}び方{かた}", desc: "電車{でんしゃ}に 乗{~の}る 順番{じゅんばん}は 何通{なんとお}り？", skills: S(["executive.planning", "reasoning.seriation"], ["executive.self_monitoring", "executive.working_memory"]) },
+    { id: "3", name: "いくつ できるかな？", desc: "予想{~よそう}してから 作{つく}って 確{~たし}かめよう", skills: S(["reasoning.deduction", "numerical.counting"], ["creativity_inquiry.hypothesis", "creativity_inquiry.testing", "spatial.relations"]) },
+  ],
+});
+
 export const COMING_SOON = [];
 
 export function getGame(id) {
