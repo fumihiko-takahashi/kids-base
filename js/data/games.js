@@ -368,8 +368,8 @@ GAMES.push({
   levels: [
     { id: "1-1", name: "やさしい なぞなぞ ①", desc: "何{=なに}に 似{~に}てる？ 同{おな}じ 音{おと}の ことば？", skills: S(["language.semantics", "executive.flexibility"], ["language.listening_comprehension", "reasoning.analogy"]) },
     { id: "1-2", name: "やさしい なぞなぞ ②", desc: "何{=なに}に 似{~に}てる？ 同{おな}じ 音{おと}の ことば？", skills: S(["language.semantics", "executive.flexibility"], ["language.listening_comprehension", "reasoning.analogy"]) },
-    { id: "2-1", name: "ふつうの なぞなぞ ①", desc: "ことばの 中{なか}に かくれているよ", skills: S(["language.phonological_awareness", "executive.flexibility"], ["language.phoneme_segmentation", "language.listening_comprehension"]) },
-    { id: "2-2", name: "ふつうの なぞなぞ ②", desc: "ことばの 中{なか}に かくれているよ", skills: S(["language.phonological_awareness", "executive.flexibility"], ["language.phoneme_segmentation", "language.listening_comprehension"]) },
+    { id: "2-1", name: "ふつうの なぞなぞ ①", desc: "ことばの 中{なか}に かくれているよ。同{おな}じ 音{おと}の ことばも", skills: S(["language.phonological_awareness", "executive.flexibility"], ["language.phoneme_segmentation", "language.listening_comprehension"]) },
+    { id: "2-2", name: "ふつうの なぞなぞ ②", desc: "ことばの 中{なか}に かくれているよ。同{おな}じ 音{おと}の ことばも", skills: S(["language.phonological_awareness", "executive.flexibility"], ["language.phoneme_segmentation", "language.listening_comprehension"]) },
     { id: "3-1", name: "むずかしい なぞなぞ ①", desc: "うしろから 言{=い}ったり、区切{~くぎ}ったり、しっぽを 取{と}ったり", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["executive.working_memory", "language.phonological_awareness"]) },
     { id: "3-2", name: "むずかしい なぞなぞ ②", desc: "うしろから 言{=い}ったり、区切{~くぎ}ったり、しっぽを 取{と}ったり", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["executive.working_memory", "language.phonological_awareness"]) },
     // 4〜6は 未就学児むけ では ない（小学生〜大人。文字の 選択肢も 読み上げる）

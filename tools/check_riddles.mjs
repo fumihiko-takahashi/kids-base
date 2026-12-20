@@ -10,6 +10,7 @@
 // - 同じ 音（pair）：2つ 以上 あり、どの label の 読みも 答えの 読みと 同じか
 // - 組（RIDDLE_SETS）：どの 問題も ちょうど 1つの 組に 入るか、組は 5問か、games.js の レベルと そろっているか、
 //     1つの 組の 中で 同じ frame が 2問まで か、片方の 答えが もう片方の まちがいの 選択肢に なる 2問が ないか、同じ 型（type）が 3問 続かないか（続いたら 注意を 出す。ふつうの 組は 名前の 中（E）が 中心なので、位置を 変えて ならべる）
+// - 難しさの 中で id が 重ならないか、type が B〜H か
 // - 記法の かっこが そろっているか
 // 文字列の 一致は 調べられるが、別解が ないこと・子どもが 納得するかは 試遊で 確かめる（RIDDLES.md 第9節）。
 import { RIDDLE_TIERS, RIDDLE_SETS } from "../js/data/riddles.js";
@@ -19,7 +20,15 @@ import { hasIcon } from "../js/core/icon.js";
 const hira = (s) => String(s).replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
 /** 記法を 読みに（漢字{よみ}・{~よみ}・{=よみ} → よみ）して ひらがなに */
 const reading = (s) => hira(String(s).replace(/[^\s{}]+?\{[~=]?([^{}]+)\}/g, "$1").replace(/\s/g, ""));
-const NUM = { 1: ["いち"], 2: ["に"], 3: ["さん"], 4: ["よん", "し"], 5: ["ご"], 6: ["ろく"], 7: ["なな", "しち"], 8: ["はち"], 9: ["きゅう", "く"], 10: ["じゅう", "とお"] };
+const ONES = { 1: ["いち"], 2: ["に", "ふた"], 3: ["さん"], 4: ["よん", "し"], 5: ["ご"], 6: ["ろく"], 7: ["なな", "しち"], 8: ["はち"], 9: ["きゅう", "く"], 10: ["じゅう", "とお"] };
+/** 数の 読み（1〜99）。11 いじょうは 十の 位と 一の 位を つなぐ（さんじゅうご など） */
+const numReadings = (n) => {
+  if (n <= 10) return ONES[n];
+  const t = Math.floor(n / 10), o = n % 10;
+  const tens = t === 1 ? ["じゅう"] : ONES[t].filter((y) => y !== "ふた" && y !== "し" && y !== "く").map((y) => y + "じゅう");
+  return o ? tens.flatMap((a) => ONES[o].filter((y) => y !== "ふた").map((y) => a + y)) : tens;
+};
+const NUM = new Proxy({}, { get: (_, k) => numReadings(Number(k)) });
 const digits = (icon) => icon.slice(1).match(/\d+/g).map(Number);
 const isNum = (c) => !!c.icon && c.icon.startsWith("#");
 const isText = (c) => !c.icon;
@@ -32,8 +41,15 @@ const ng = (r, msg) => { console.log(`NG ${r.id}: ${msg}`); bad++; };
 const iconOk = (c) => (isNum(c) ? /^#[1-9]\d?(と[1-9]\d?)*$/.test(c.icon) : isText(c) ? !!c.label && !!c.reading : hasIcon(c.icon));
 const texts = (r) => [r.q, r.explain, ...r.hints, r.answer.label, ...r.others.map((o) => o.label), ...((r.show && r.show.pair) || []).map((p) => p.word || p.label)];
 
+const TYPES = new Set(["B", "C", "D", "E", "F", "F1", "G", "H"]); // RIDDLES.md 第4節（A 特徴照合は 入れない）
 for (const [lv, list] of Object.entries(RIDDLE_TIERS)) {
   const seen = new Set();
+  const ids = new Set();
+  for (const r of list) {
+    if (ids.has(r.id)) ng(r, `難しさ ${lv} で id が 重なる（組から 2つ目が 見えない）`);
+    ids.add(r.id);
+    if (!TYPES.has(r.type)) ng(r, `type「${r.type}」は B〜H（A 特徴当ては 入れない）`);
+  }
   for (const r of list) {
     if (seen.has(r.answer.reading)) ng(r, `れべる ${lv} で 答え「${r.answer.reading}」が 重なる`);
     seen.add(r.answer.reading);
