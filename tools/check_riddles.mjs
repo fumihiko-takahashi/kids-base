@@ -10,7 +10,7 @@
 // - 同じ 音（pair）：2つ 以上 あり、どの label の 読みも 答えの 読みと 同じか
 // - 組（RIDDLE_SETS）：どの 問題も ちょうど 1つの 組に 入るか、組は 5問か、games.js の レベルと そろっているか、
 //     1つの 組の 中で 同じ frame が 2問まで か、片方の 答えが もう片方の まちがいの 選択肢に なる 2問が ないか、同じ 型（type）が 3問 続かないか（続いたら 注意を 出す。ふつうの 組は 名前の 中（E）が 中心なので、位置を 変えて ならべる）
-// - 難しさの 中で id が 重ならないか、type が B〜H か
+// - 難しさの 中で id が 重ならないか、type が B〜H か、同じ音（C）の 選択肢が ひらがなの 音だけか
 // - 記法の かっこが そろっているか
 // 文字列の 一致は 調べられるが、別解が ないこと・子どもが 納得するかは 試遊で 確かめる（RIDDLES.md 第9節）。
 import { RIDDLE_TIERS, RIDDLE_SETS } from "../js/data/riddles.js";
@@ -49,6 +49,8 @@ for (const [lv, list] of Object.entries(RIDDLE_TIERS)) {
     if (ids.has(r.id)) ng(r, `難しさ ${lv} で id が 重なる（組から 2つ目が 見えない）`);
     ids.add(r.id);
     if (!TYPES.has(r.type)) ng(r, `type「${r.type}」は B〜H（A 特徴当ては 入れない）`);
+    // 同じ音・二つの 意味（C）は、選択肢を 絵・漢字・カタカナに しない（片方の 意味に 決めて しまうと なぞなぞに ならない）。ひらがなの 音だけ
+    if (r.type === "C") for (const c of [r.answer, ...r.others]) if (c.icon || !/^[ぁ-ゖー]+$/.test(c.label)) ng(r, `同じ 音の 問題の 選択肢は ひらがなの 音だけ（絵・漢字・カタカナに しない）：${c.icon || c.label}`);
   }
   for (const r of list) {
     if (seen.has(r.answer.reading)) ng(r, `れべる ${lv} で 答え「${r.answer.reading}」が 重なる`);

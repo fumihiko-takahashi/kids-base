@@ -10,6 +10,8 @@
 //   frame?   … 言い回しの 型。同じ 型は 1つの 組に 2問まで（同じ 言い方が 続くと 2問目からは 作業に なる）
 //   q        … 問題文（画面と 読み上げ。記法「漢字{よみ}」）
 //   answer   … { icon, label, reading }（icon が "#7"・"#10"・"#1と5" の ときは 数の 選択肢。読み上げで 1つずつ 読む）
+//              ⚠️ 同じ音の 二つの 意味（type C）は 絵・漢字・カタカナに しない（片方の 意味に 決まって しまう）。
+//                 icon を 書かず、3つとも ひらがなの 音だけ（読み上げる）。二つの 意味は 正解の あとの show.pair で 見せる
 //   others   … まちがいの 選択肢 2つ（最初の 受け取り方なら 選びたく なる もの。特徴だけで 答えが 決まらない ように）
 //   hints    … 少しずつ 核心に 近づく ヒント（ヒントボタン・まちがえる たびに 1つずつ）。
 //              選択肢が あると 対象を しぼる ヒントで 答えが 決まって しまうので、名前の 中・逆さ読みは
@@ -80,8 +82,8 @@ export const RIDDLE_TIERS = {
     R({ // 最初の受け取り方：一つのものが空も海も行き来する ／ 読み替え：「たこ」を凧（空）と蛸（海）の二つの意味で読む
       id: "tako", type: "C",
       q: "お正月{しょうがつ}には お空{そら}で 遊{あそ}んで いるのに、海{うみ}の 中{なか}にも すんで いる ものは なあに？",
-      answer: { icon: "octopus", label: "タコ", reading: "たこ" },
-      others: [{ icon: "airplane", label: "飛行機{ひこうき}", reading: "ひこうき" }, { icon: "fish", label: "魚{さかな}", reading: "さかな" }],
+      answer: { label: "たこ", reading: "たこ" },
+      others: [{ label: "ひこうき", reading: "ひこうき" }, { label: "さかな", reading: "さかな" }],
       hints: ["お正月{しょうがつ}に、糸{いと}を つけて 空{そら}に あげる ものは なんて いう？", "海{うみ}の 中{なか}にも、同{おな}じ 名前{なまえ}の 生{い}き物{~もの}が いるよ"],
       explain: "空{そら}に あげる 凧{~たこ}と、海{うみ}の 蛸{~たこ}。どっちも「たこ」だね。",
       show: { pair: [{ icon: "kite", label: "凧{~たこ}" }, { icon: "octopus", label: "蛸{~たこ}" }] },
@@ -89,8 +91,8 @@ export const RIDDLE_TIERS = {
     R({ // 最初の受け取り方：顔にも庭にもある一つのもの ／ 読み替え：「はな」を鼻と花の二つの意味で読む
       id: "hana", type: "C",
       q: "顔{かお}の まん中{なか}では くんくん においを かいで、お庭{にわ}では いい においを させて いるよ。なあに？",
-      answer: { icon: "tulip", label: "花{はな}", reading: "はな" },
-      others: [{ icon: "glasses", label: "めがね", reading: "めがね" }, { icon: "butterfly", label: "ちょうちょ", reading: "ちょうちょ" }],
+      answer: { label: "はな", reading: "はな" },
+      others: [{ label: "めがね", reading: "めがね" }, { label: "ちょうちょ", reading: "ちょうちょ" }],
       hints: ["においを かぐ ところは、顔{かお}の どこ？", "お庭{にわ}にも、同{おな}じ 名前{なまえ}の ものが 咲{~さ}いて いるよ"],
       explain: "においを かぐのは 鼻{~はな}。お庭{にわ}に 咲{~さ}くのは 花{はな}。どっちも「はな」だね。",
       show: { pair: [{ icon: "nose", label: "鼻{~はな}" }, { icon: "tulip", label: "花{はな}" }] },
@@ -98,8 +100,8 @@ export const RIDDLE_TIERS = {
     R({ // 最初の受け取り方：川の上にも食卓にもある一つのもの ／ 読み替え：「はし」を橋と箸の二つの意味で読む
       id: "hashi", type: "C",
       q: "川{かわ}を 渡{~わた}る ときにも、ごはんを 食{た}べる ときにも 使{つか}う ものは なあに？",
-      answer: { icon: "chopsticks", label: "はし", reading: "はし" },
-      others: [{ icon: "sailboat", label: "船{ふね}", reading: "ふね" }, { icon: "rice-ball", label: "おにぎり", reading: "おにぎり" }],
+      answer: { label: "はし", reading: "はし" },
+      others: [{ label: "ふね", reading: "ふね" }, { label: "おにぎり", reading: "おにぎり" }],
       hints: ["川{かわ}の 上{うえ}を 歩{=ある}いて 渡{~わた}れるよ", "ごはんを 2本{=ほん}で つまむ ものと、同{おな}じ 名前{なまえ}だよ"],
       explain: "川{かわ}に かかる 橋{~はし}と、ごはんで 使{つか}う 箸{~はし}。どっちも「はし」だね。",
       show: { pair: [{ icon: "akashi-bridge", label: "橋{~はし}" }, { icon: "chopsticks", label: "箸{~はし}" }] },
@@ -156,8 +158,8 @@ export const RIDDLE_TIERS = {
       id: "hachi", type: "C",
       // 「ぶんぶん」は 入れない（選択肢の 中で ハチだけ に なって、読み替え なしで 解けて しまう）
       q: "一{=いち}、二{=に}、三{=さん}、四{=よん}、五{=ご}、六{=ろく}、七{=なな}…。七{=なな}の 次{つぎ}に 飛{と}んで くる 虫{むし}は なあに？",
-      answer: { icon: "bee", label: "ハチ", reading: "はち" },
-      others: [{ icon: "butterfly", label: "ちょうちょ", reading: "ちょうちょ" }, { icon: "ladybug", label: "テントウムシ", reading: "てんとうむし" }],
+      answer: { label: "はち", reading: "はち" },
+      others: [{ label: "ちょうちょ", reading: "ちょうちょ" }, { label: "てんとうむし", reading: "てんとうむし" }],
       hints: ["七{=なな}の 次{つぎ}の 数{=かず}を 言{=い}ってみて", "ぶんぶん 飛{と}んで、花{はな}の みつを 集{~あつ}めるよ"],
       explain: "七{=なな}の 次{つぎ}は 八{=はち}。ぶんぶん 飛{と}ぶ 蜂{~はち}も「はち」だね。",
       show: { pair: [{ text: "8", label: "はち" }, { icon: "bee", label: "蜂{~はち}" }] },
@@ -192,8 +194,8 @@ export const RIDDLE_TIERS = {
     R({ // 最初の受け取り方：テーブルの上にちゃんとある果物なのに「ない」 ／ 読み替え：「ない」＝「なし（無し）」と、果物の「梨」を同じ音で結ぶ
       id: "nashi", type: "C",
       q: "テーブルの 上{うえ}に ちゃんと あるのに、名前{なまえ}を 呼{~よ}ぶと「ない」って 言{=い}われちゃう くだものは なあに？",
-      answer: { icon: "pear", label: "なし", reading: "なし" },
-      others: [{ icon: "apple", label: "りんご", reading: "りんご" }, { icon: "grapes", label: "ぶどう", reading: "ぶどう" }],
+      answer: { label: "なし", reading: "なし" },
+      others: [{ label: "りんご", reading: "りんご" }, { label: "ぶどう", reading: "ぶどう" }],
       hints: ["「ない」は、ほかの 言{=い}い方{かた}も あるよ。「おやつ ○○」", "くだものの 名前{なまえ}を、1つずつ 言{=い}ってみて"],
       explain: "「おやつ なし」の「なし」は、ないって いう こと。くだものの 梨{~なし}と 同{おな}じ 音{おと}だね。",
       show: { pair: [{ icon: "pear", label: "梨{~なし}" }, { text: "✕", label: "無{~な}し" }] },
@@ -351,7 +353,7 @@ export const RIDDLE_TIERS = {
       id: "kami", type: "C",
       q: "切{き}ると 頭{あたま}が すっきりして、折{~お}ると つるに なる もの なあに？",
       answer: { label: "かみ", reading: "かみ" },
-      others: [{ label: "はさみ", reading: "はさみ" }, { label: "ハンカチ", reading: "はんかち" }],
+      others: [{ label: "はさみ", reading: "はさみ" }, { label: "はんかち", reading: "はんかち" }],
       hints: ["切{き}るのは、頭{あたま}に はえて いる ものだよ", "折{~お}るのは、四角{しかく}い 色{いろ}の ついた ものだよ", "どっちも 同{おな}じ 名前{なまえ}だよ"],
       explain: "切{き}ると すっきり するのは 髪{~かみ}。折{~お}ると つるに なるのは 紙{かみ}。どっちも「かみ」だね。",
       show: { pair: [{ word: "髪{~かみ}" }, { word: "紙{かみ}" }] },
@@ -367,8 +369,8 @@ export const RIDDLE_TIERS = {
     R({ // 最初の受け取り方：子どもたちが魔法で生き物に変身する ／ 読み替え：「みんな かえる（帰る）」を「みんな カエル」と読む
       id: "kaeru", type: "C",
       q: "夕方{ゆうがた}の チャイムが 鳴{な}ると、公園{こうえん}で 遊{~あそ}んで いた 子{こ}どもたちは、みんな 池{いけ}の 生{い}き物{~もの}に なっちゃうよ。何{=なに}に なる？",
-      answer: { label: "カエル", reading: "かえる" },
-      others: [{ label: "メダカ", reading: "めだか" }, { label: "カメ", reading: "かめ" }],
+      answer: { label: "かえる", reading: "かえる" },
+      others: [{ label: "めだか", reading: "めだか" }, { label: "かめ", reading: "かめ" }],
       hints: ["本当{ほんとう}に 変身{~へんしん}する わけじゃ ないよ", "チャイムが 鳴{な}ったら、みんな おうちへ どうする？", "池{いけ}で ゲロゲロ 鳴{~な}く 生{い}き物{~もの}だよ"],
       explain: "チャイムが 鳴{な}ると、みんな おうちへ 帰{かえ}る。「みんな かえる」は、池{いけ}の カエルと 同{おな}じ 音{おと}だね。",
       show: { pair: [{ word: "帰{かえ}る" }, { icon: "frog", label: "かえる" }] },
@@ -395,7 +397,7 @@ export const RIDDLE_TIERS = {
       id: "kiku", type: "C",
       q: "秋{あき}に 咲{~さ}く 花{はな}の 名前{なまえ}。でも、耳{みみ}を すまして する ことでも あるよ。なあに？",
       answer: { label: "きく", reading: "きく" },
-      others: [{ label: "コスモス", reading: "こすもす" }, { label: "かぐ", reading: "かぐ" }],
+      others: [{ label: "こすもす", reading: "こすもす" }, { label: "かぐ", reading: "かぐ" }],
       hints: ["耳{みみ}で する ことは 何{=なん}だろう？", "花{はな}の 名前{なまえ}と、耳{みみ}で する ことが、同{おな}じ 音{おと}だよ"],
       explain: "秋{あき}に 咲{~さ}く 菊{~きく}と、耳{みみ}で 聞{き}く。どっちも「きく」だね。",
       show: { pair: [{ word: "菊{~きく}" }, { word: "聞{き}く" }] },
@@ -574,8 +576,8 @@ export const RIDDLE_TIERS = {
     R({ // 最初の受け取り方：夜ふかしすると出てくる夜の動物 ／ 読み替え：「くま」を熊と目の下のくまの二つの意味で読む
       id: "kuma", type: "C",
       q: "夜{よ}ふかしを すると、目{め}の 下{した}に 出{で}てくる 森{もり}の 動物{~どうぶつ}は？",
-      answer: { label: "クマ", reading: "くま" },
-      others: [{ label: "フクロウ", reading: "ふくろう" }, { label: "タヌキ", reading: "たぬき" }],
+      answer: { label: "くま", reading: "くま" },
+      others: [{ label: "ふくろう", reading: "ふくろう" }, { label: "たぬき", reading: "たぬき" }],
       hints: ["夜{よる}に 起{お}きている 動物{~どうぶつ}の ことじゃ ないかも", "ねぶそくの 朝{あさ}、鏡{~かがみ}で 目{め}の 下{した}を 見{み}ると…"],
       explain: "ねぶそくで 目{め}の 下{した}に できる「くま」と、森{もり}の 熊{~くま}。どっちも「くま」だね。",
       show: { pair: [{ word: "くま" }, { word: "熊{~くま}" }] },
