@@ -364,14 +364,17 @@ GAMES.push({
   color: "#7048e8",
   path: "games/riddles/index.html",
   // 問題は 前もって 作った もの（js/data/riddles.js）。作り方の 基準は docs/RIDDLES.md。
-  // なぞなぞは 一度 解くと 二度目は おもしろくない ので、5問ずつ 決まった 組（①②）。id は js/data/riddles.js の RIDDLE_SETS と 同じ
+  // なぞなぞは 一度 解くと 二度目は おもしろくない ので、5問ずつ 決まった 組（①②③）。id は js/data/riddles.js の RIDDLE_SETS と 同じ
   levels: [
     { id: "1-1", name: "やさしい なぞなぞ ①", desc: "何{=なに}に 似{~に}てる？ 同{おな}じ 音{おと}の ことば？", skills: S(["language.semantics", "executive.flexibility"], ["language.listening_comprehension", "reasoning.analogy"]) },
     { id: "1-2", name: "やさしい なぞなぞ ②", desc: "何{=なに}に 似{~に}てる？ 同{おな}じ 音{おと}の ことば？", skills: S(["language.semantics", "executive.flexibility"], ["language.listening_comprehension", "reasoning.analogy"]) },
+    { id: "1-3", name: "やさしい なぞなぞ ③", desc: "何{=なに}に 似{~に}てる？ 同{おな}じ 音{おと}の ことば？", skills: S(["language.semantics", "executive.flexibility"], ["language.listening_comprehension", "reasoning.analogy"]) },
     { id: "2-1", name: "ふつうの なぞなぞ ①", desc: "ことばの 中{なか}に かくれているよ。同{おな}じ 音{おと}の ことばも", skills: S(["language.phonological_awareness", "executive.flexibility"], ["language.phoneme_segmentation", "language.listening_comprehension"]) },
     { id: "2-2", name: "ふつうの なぞなぞ ②", desc: "ことばの 中{なか}に かくれているよ。同{おな}じ 音{おと}の ことばも", skills: S(["language.phonological_awareness", "executive.flexibility"], ["language.phoneme_segmentation", "language.listening_comprehension"]) },
+    { id: "2-3", name: "ふつうの なぞなぞ ③", desc: "ことばの 中{なか}に かくれているよ。同{おな}じ 音{おと}の ことばも", skills: S(["language.phonological_awareness", "executive.flexibility"], ["language.phoneme_segmentation", "language.listening_comprehension"]) },
     { id: "3-1", name: "むずかしい なぞなぞ ①", desc: "うしろから 言{=い}ったり、区切{~くぎ}ったり、しっぽを 取{と}ったり", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["executive.working_memory", "language.phonological_awareness"]) },
     { id: "3-2", name: "むずかしい なぞなぞ ②", desc: "うしろから 言{=い}ったり、区切{~くぎ}ったり、しっぽを 取{と}ったり", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["executive.working_memory", "language.phonological_awareness"]) },
+    { id: "3-3", name: "むずかしい なぞなぞ ③", desc: "うしろから 言{=い}ったり、区切{~くぎ}ったり、しっぽを 取{と}ったり", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["executive.working_memory", "language.phonological_awareness"]) },
     // 4〜6は 未就学児むけ では ない（小学生〜大人。文字の 選択肢も 読み上げる）
     { id: "4-1", name: "とても むずかしい なぞなぞ ①", desc: "小学生{しょうがくせい}から。音{おと}を 動{うご}かす・二{ふた}つの 意味{~いみ}", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["language.phonological_awareness", "language.semantics", "language.listening_comprehension"]) },
     { id: "4-2", name: "とても むずかしい なぞなぞ ②", desc: "小学生{しょうがくせい}から。音{おと}を 動{うご}かす・二{ふた}つの 意味{~いみ}", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["language.phonological_awareness", "language.semantics", "language.listening_comprehension"]) },
