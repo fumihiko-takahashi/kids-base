@@ -3,7 +3,7 @@
 // - ヒントは 少しずつ：「ヒント」ボタン（まちがいに 数えない）と、まちがえた とき に 1つずつ。
 // - 正解の あとは「どの ことばの 見方が 変わったか」を 絵と 一言で 見せる（名前の 中の 音を 光らせる・逆さに 並べる・同じ 音の 二つの もの）。
 import { runGame } from "../../js/core/game.js";
-import { speak, speechDone } from "../../js/core/speech.js";
+import { speak, speechSettled } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
 import { el, shuffle, later } from "../../js/core/util.js";
 import { iconHTML } from "../../js/core/icon.js";
@@ -65,6 +65,7 @@ function noteHTML(r) {
 
 function riddleQ(r) {
   let shown = 0; // 見せた ヒントの 数
+  let solved = false;
   let hintBox = null, hintBtn = null;
   const reveal = () => {
     if (!hintBox || shown >= r.hints.length) return "";
@@ -86,26 +87,31 @@ function riddleQ(r) {
     answer: key(r.answer),
     deferChoices: true,
     // まちがえたら 次の ヒントを 1つ（読み上げも）
-    wrongSpeech: () => (shown < r.hints.length ? `ヒント。${say(r.hints[shown])}` : ""),
+    // 文の おわりに 句点（ないと「…言ってみてちがうよ」と つながって 聞こえる）
+    wrongSpeech: () => (shown < r.hints.length ? `ヒント。${say(r.hints[shown])}。` : ""),
     onWrong: () => reveal(),
     correctSpeech: say(r.explain),
     correctNote: noteHTML(r),
     // 正解の あとは ヒントを 押せない（解説の 読み上げが 切れる）
-    onCorrect: () => { if (hintBtn) hintBtn.disabled = true; },
+    onCorrect: () => { solved = true; if (hintBtn) hintBtn.disabled = true; },
     render(stage, ctx) {
       stage.appendChild(el("div", { class: "rbubble" }, ic("game-riddle")));
       hintBox = el("ul", { class: "rhints" });
-      // 問題を 読み終わる まで ヒントは 押せない（読み上げが 途中で 切れて、選択肢も 早く 出て しまう）
+      // 問題（と、読み上げる 選択肢）を 読み終わる まで ヒントは 押せない（読み上げが 途中で 切れて、選択肢も 早く 出て しまう）
       hintBtn = el("button", { class: "mini-btn", disabled: "" }, "ヒント");
       hintBtn.addEventListener("click", () => {
         sound.tap();
         const t = reveal();
-        if (t) speak(t);
+        if (t) { ctx.stopReading(); speak(t); } // 選択肢の 読み上げを 止めてから（止めないと 次の 選択肢が ヒントを 切る）
       });
       stage.append(hintBtn, hintBox);
       // 問題を 読み終わってから 選択肢を 出す（よく 聞いて 考えてから 選ぶ）
-      const ready = () => { ctx.ready(); if (shown < r.hints.length) hintBtn.disabled = false; };
-      later(() => speechDone().then(() => later(ready, 200)), 50);
+      // speechSettled：🔊で 読み直したら、その 読み上げも 待つ（とちゅうで 選択肢を 出さない）
+      const ready = () => {
+        ctx.ready();
+        ctx.afterReading().then(() => { if (!solved && shown < r.hints.length) hintBtn.disabled = false; });
+      };
+      later(() => speechSettled().then(() => later(ready, 200)), 50);
     },
   };
 }

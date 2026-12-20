@@ -35,11 +35,23 @@ def kata2hira(s):
     return "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in s)
 
 
+GLYPH_LINE = re.compile(r'^\s*show: \{ glyph: \[[^\]]*\], result: "[^"]*" \}, // 字形\s*$')
+BAD_GLYPH = []  # 「// 字形」を show の glyph いがいの 行に 付けた ところ
+
+
 def literals(path):
     """(行番号, 文字列) を かえす。コメントの 行は とばす"""
     text = path.read_text(encoding="utf-8")
     # 「// 字形」で 終わる 行は 漢字の 形 そのものを 見せる（なぞなぞの 漢字の 問題。表記の 設定で 変えない）ので とばす
-    text = "\n".join("" if l.rstrip().endswith("// 字形") else l for l in text.split("\n"))
+    #   とばすのは「show: { glyph: [...], result: "..." }, // 字形」だけ（ほかの 行に 付けても とばさず、まちがいと して 知らせる）
+    lines = text.split("\n")
+    for i, l in enumerate(lines):
+        if l.rstrip().endswith("// 字形"):
+            if GLYPH_LINE.match(l):
+                lines[i] = ""
+            else:
+                BAD_GLYPH.append((path, i + 1))
+    text = "\n".join(lines)
     # コメントを けす（行の 数は のこす）
     text = re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.S)
     text = "\n".join(("" if SKIP_LINE.match(l) else re.sub(r"(^|[^:\"'`])//.*$", r"\1", l)) for l in text.split("\n"))
@@ -146,6 +158,9 @@ def main():
                 t = t.replace(n, RUBY.fullmatch(n).group(3) if "{~" in n else n.replace("{", "{=", 1))
             f.write_text(t, encoding="utf-8")
             print(f"fixed {f.relative_to(ROOT)}: {len(notes)}")
+    counts["syntax"] += len(BAD_GLYPH)
+    for f, line in BAD_GLYPH:
+        print(f"{f.relative_to(ROOT)}:{line}: syntax: 「// 字形」は show の glyph だけの 行に 付ける")
     print("合計", counts)
     return 1 if counts["bare"] or counts["syntax"] else 0
 

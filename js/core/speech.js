@@ -99,6 +99,13 @@ export function speak(parts) {
 /** いま よんでいる ものが おわるまで まつ */
 export const speechDone = () => current;
 
+/** よみあげが すっかり おわるまで まつ（まって いる あいだに 🔊 などで よみなおしたら、それも まつ）。
+ *  とめられた よみあげも resolve するので、speechDone() だけだと よみなおしの とちゅうで すすんで しまう */
+export async function speechSettled() {
+  let p;
+  do { p = current; await p; } while (p !== current);
+}
+
 export function stopSpeaking() { try { synth && synth.cancel(); } catch {} }
 
 export const NUMBERS_JA = ["ぜろ", "いち", "に", "さん", "よん", "ご", "ろく", "なな", "はち", "きゅう", "じゅう"];

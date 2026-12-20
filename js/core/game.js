@@ -1,6 +1,6 @@
 // 全ゲーム共通の流れ： れべるえらび → もんだい ×N → けっか（ほし・きろく）
 import { getLevel, recordResult, addPlayTime, formatTime, load } from "./storage.js";
-import { speak, stopSpeaking, speechDone } from "./speech.js";
+import { speak, stopSpeaking, speechDone, speechSettled } from "./speech.js";
 import { sound } from "./sound.js";
 import { el, starsHTML, confetti, pick, cancelLater } from "./util.js";
 import { newStickers } from "./stickers.js";
@@ -231,18 +231,25 @@ export function runGame(gameId, logic) {
       choices.innerHTML = "";
       choices.className = "choices" + (q.choiceClass ? " " + q.choiceClass : "") + (q.deferChoices ? " hidden" : "");
       // readChoices：もじの せんたくしを ひとつずつ ひからせて よみあげる（もじが よめなくても えらべる ように）
-      const readAll = async () => {
-        if (!q.readChoices) return;
-        const mine = session;
-        await speechDone();
-        for (let i = 0; i < buttons.length; i++) {
-          if (mine !== session || locked) return;
-          buttons[i].classList.add("reading");
-          await Promise.all([speak(q.readChoices[i]), new Promise((r) => setTimeout(r, 700))]);
-          buttons[i].classList.remove("reading");
-        }
+      // readGen：よみあげの ばんごう。まちがえた・ひんとを よんだ・🔊で よみなおした ときに すすめて、ふるい よみあげを とめる
+      //   （とめないと、つぎの せんたくしの よみあげが ひんとや もんだいぶんを とちゅうで きって しまう）
+      let readGen = 0, reading = Promise.resolve();
+      const stopReading = () => { readGen++; for (const b of buttons) b.classList.remove("reading"); };
+      const readAll = () => {
+        if (!q.readChoices) return reading;
+        const gen = ++readGen, mine = session;
+        reading = (async () => {
+          await speechSettled();
+          for (let i = 0; i < buttons.length; i++) {
+            if (mine !== session || locked || gen !== readGen) return;
+            buttons[i].classList.add("reading");
+            await Promise.all([speak(q.readChoices[i]), new Promise((r) => setTimeout(r, 700))]);
+            buttons[i].classList.remove("reading");
+          }
+        })();
+        return reading;
       };
-      speakBtn.onclick = () => { speak(q.speech); readAll(); if (q.replay) q.replay(); }; // replay：おとの もんだいの おとを もう いちど
+      speakBtn.onclick = () => { stopReading(); speak(q.speech); readAll(); if (q.replay) q.replay(); }; // replay：おとの もんだいの おとを もう いちど
 
       const buttons = q.choices.map((c) => {
         const b = el("button", { class: "choice" }, c.label);
@@ -332,6 +339,7 @@ export function runGame(gameId, logic) {
           return true;
         }
         mistakes++; wrongHere++;
+        stopReading(); // まちがえの ことば・ひんとを せんたくしの よみあげで きらない
         if (b) { b.classList.add("wrong"); b.disabled = true; }
         sound.wrong();
         const word = q.quiet ? "" : pick(RETRY); // みじかい れんしゅうでは「もう一度」は いわない
@@ -348,7 +356,8 @@ export function runGame(gameId, logic) {
 
       if (!q.choices.length) choices.className = "choices hidden-empty";
       if (q.render) {
-        const ctx = { ready: () => choices.classList.remove("hidden"), answer: (v) => judge(v, null) };
+        // stopReading：せんたくしの よみあげを とめる（ほかの ことを よむ まえ）。afterReading：せんたくしを よみおわったら resolve
+        const ctx = { ready: () => choices.classList.remove("hidden"), answer: (v) => judge(v, null), stopReading, afterReading: () => reading };
         cleanup = q.render(stage, ctx) || null;
       }
       if (q.speech) speak(q.speech); // （みじかい れんしゅうでは まいかい よまない ことも ある）
