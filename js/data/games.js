@@ -378,10 +378,13 @@ GAMES.push({
     // 4〜6は 未就学児むけ では ない（小学生〜大人。文字の 選択肢も 読み上げる）
     { id: "4-1", name: "とても むずかしい なぞなぞ ①", desc: "小学生{しょうがくせい}から。音{おと}を 動{うご}かす・二{ふた}つの 意味{~いみ}", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["language.phonological_awareness", "language.semantics", "language.listening_comprehension"]) },
     { id: "4-2", name: "とても むずかしい なぞなぞ ②", desc: "小学生{しょうがくせい}から。音{おと}を 動{うご}かす・二{ふた}つの 意味{~いみ}", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["language.phonological_awareness", "language.semantics", "language.listening_comprehension"]) },
+    { id: "4-3", name: "とても むずかしい なぞなぞ ③", desc: "小学生{しょうがくせい}から。音{おと}を 動{うご}かす・二{ふた}つの 意味{~いみ}", skills: S(["language.phoneme_segmentation", "executive.flexibility"], ["language.phonological_awareness", "language.semantics", "language.listening_comprehension"]) },
     { id: "5-1", name: "ちょう むずかしい なぞなぞ ①", desc: "漢字{かんじ}の 形{かたち}や、ことばの 意味{~いみ}を 切{き}りかえる", skills: S(["executive.flexibility", "language.semantics"], ["language.letter_recognition", "executive.inhibition", "executive.working_memory"]) },
     { id: "5-2", name: "ちょう むずかしい なぞなぞ ②", desc: "漢字{かんじ}の 形{かたち}や、ことばの 意味{~いみ}を 切{き}りかえる", skills: S(["executive.flexibility", "language.semantics"], ["language.letter_recognition", "executive.inhibition", "executive.working_memory"]) },
+    { id: "5-3", name: "ちょう むずかしい なぞなぞ ③", desc: "漢字{かんじ}の 形{かたち}や、ことばの 意味{~いみ}を 切{き}りかえる", skills: S(["executive.flexibility", "language.semantics"], ["language.letter_recognition", "executive.inhibition", "executive.working_memory"]) },
     { id: "6-1", name: "おとなの なぞなぞ ①", desc: "大人{おとな}むけ。おうちの 人{ひと}と いっしょに", skills: S(["executive.flexibility", "executive.inhibition"], ["language.semantics", "language.letter_recognition", "reasoning.deduction"]) },
     { id: "6-2", name: "おとなの なぞなぞ ②", desc: "大人{おとな}むけ。おうちの 人{ひと}と いっしょに", skills: S(["executive.flexibility", "executive.inhibition"], ["language.semantics", "language.letter_recognition", "reasoning.deduction"]) },
+    { id: "6-3", name: "おとなの なぞなぞ ③", desc: "大人{おとな}むけ。おうちの 人{ひと}と いっしょに", skills: S(["executive.flexibility", "executive.inhibition"], ["language.semantics", "language.letter_recognition", "reasoning.deduction"]) },
   ],
 });
 
