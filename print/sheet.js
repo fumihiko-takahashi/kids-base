@@ -19,7 +19,7 @@ const FOREIGN = "#e3dfd7";    // まわりの国
 const INK = "#5b4a3a";
 const LAKE = sheet.blank ? "#e3f2fb" : "#a5d8f3";
 
-const COLOR = Object.fromEntries(set.groups.map((r) => [r.id, r.color]));
+const COLOR = Object.fromEntries(set.groups.map((r) => [r.id, r.color]));   // 地方や 大陸の 色
 /** 色を まぜる（k: a の わりあい） */
 const mix = (a, b, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * k + parseInt(b.slice(i, i + 2), 16) * (1 - k)).toString(16).padStart(2, "0")).join("")}`;
 /** 色を こく する（ふち。白い 紙の 上でも 見えるように） */
@@ -84,7 +84,7 @@ const partsOfName = (s) => [...s.matchAll(/([^{}]*?)([\u3400-\u9fff々]+)\{[=~]?
 
 function draw(page) {
   const places = placesOf(sheet), color = {}, codeSet = new Set(places.map((p) => p.code));
-  for (const p of places) color[p.code] = sheet.cards || sheet.shades ? p.shade : COLOR[p.group];
+  for (const p of places) color[p.code] = p.shade;
   const colorOf = (c) => color[c] && (sheet.blank ? "#ffffff" : color[c]);
   const [W, H] = FRAME[sheet.orient];
   const tint = (e, c) => { e.style.setProperty("--c", c); e.style.setProperty("--d", deep(c)); return e; };

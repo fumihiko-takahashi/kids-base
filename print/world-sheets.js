@@ -49,7 +49,7 @@ const sea = (id, lon, lat) => ({ at: lonlat(lon, lat), sea: true, text: SEAS[id]
 const SUB = "同{おな}じ 番号{ばんごう}の 四角{しかく}を 探{~さが}してね";
 
 const WORLD_SHEET = {
-  id: "world", set: WORLD, orient: "landscape", title: printTitle("world"), sub: SUB, shades: true, whole: true,
+  id: "world", set: WORLD, orient: "landscape", title: printTitle("world"), sub: SUB, whole: true,
   scale: 0.0755, at: [[0, 0], [0, 113.1]],
   card: { w: 37, h: 15.5 }, mark: { r: 1.45, name: 1.75 },
   panels: [
@@ -73,7 +73,7 @@ const ROWS = { 3: { h: 63.4, pitch: 64.3 }, 4: { h: 47, pitch: 48.3 }, 5: { h: 3
 const continent = ({ left, right, boxes, ...s }) => {
   const rows = left.length, { h, pitch } = ROWS[rows], at = (x) => (c, i) => [c, [x, 1.5 + i * pitch]];
   return {
-    set: WORLD, orient: "landscape", sub: SUB, detail: true, rows, shades: true, card: { w: 85, h }, mark: { r: 2.7, name: 3.1 },
+    set: WORLD, orient: "landscape", sub: SUB, detail: true, rows, card: { w: 85, h }, mark: { r: 2.7, name: 3.1 },
     cards: Object.fromEntries([...left.map(at(1.5)), ...right.map(at(196.5))]), boxes: { title: [90, 1.5, 103, 17], ...boxes }, ...s,
   };
 };
