@@ -30,7 +30,7 @@ const PICS = ["penguin", "bicycle", "car", "tulip", "pineapple", "crab", "glasse
   "corn", "croissant", "lion", "bear", "grapes", "strawberry", "apple", "boomerang", "tokyo-tower", "kabuto",
   "matryoshka", "cheese", "lobster", "maple-syrup", "akita-dog", "pretzel", "taco"];
 // かげが にている もの（おなじ もんだいの せんたくしに しない。むずかしい もんだいで だけ わざと まぜる）
-const LOOKALIKE = [["bear", "akita-dog", "lion"], ["apple", "strawberry", "matryoshka", "grapes"], ["crab", "lobster"], ["matryoshka", "corn"], ["lion", "apple"], ["gelato", "corn", "pineapple"], ["cheese", "taco", "croissant"]];
+const LOOKALIKE = [["bear", "akita-dog", "lion"], ["apple", "strawberry", "grapes"], ["crab", "lobster"], ["croissant", "boomerang"], ["corn", "tulip", "pineapple"], ["cheese", "taco"], ["penguin", "matryoshka"], ["gelato", "strawberry", "grapes"], ["lion", "apple"]];
 const alike = (a, b) => a === b || LOOKALIKE.some((g) => g.includes(a) && g.includes(b));
 const twinOf = (a) => (LOOKALIKE.find((g) => g.includes(a)) || []).filter((x) => x !== a);
 const pic = (name, cls = "") => `<span class="lpic ${cls}">${iconHTML(`svg:${name}`)}</span>`;

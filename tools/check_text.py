@@ -121,7 +121,7 @@ def check_reading(tagger, s):
 
 def main():
     fix = "--fix-eq" in sys.argv
-    files = sorted(p for p in list(ROOT.glob("games/**/*.js")) + list(ROOT.glob("js/**/*.js")) + [ROOT / "print/sheets.js"]
+    files = sorted(p for p in list(ROOT.glob("games/**/*.js")) + list(ROOT.glob("js/**/*.js")) + [ROOT / "print/sheets.js", ROOT / "print/world-sheets.js"]
                    if str(p.relative_to(ROOT)) not in SKIP_FILES)
     try:
         import fugashi
@@ -137,6 +137,8 @@ def main():
         for line, s in literals(f):
             if "console." in src[line - 1]:
                 continue  # 開発者むけの メッセージ
+            if "credit: " in src[line - 1] and s in re.findall(r'credit: "([^"]*)"', src[line - 1]):
+                continue  # 地図の 紙の はしに 書く 注記（おうちの 方むけ。漢字の まま）
             rest = RUBY.sub("", s)
             # かなの ない 漢字だけの 文字列は キー（県の なまえの id など）として つかって いる
             if HAS_KANJI.search(rest) and re.search("[\u3040-\u30FF]", rest):

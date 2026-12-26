@@ -3,20 +3,24 @@
 // - つながって いるときは いつも あたらしい ファイルを とりにいき、だめなら ほぞんした ものを つかう
 // ⚠️ ASSETS と VERSION は tools/build_sw.py が つくる。ファイルを ふやしたら うごかす。
 // BUILD:START
-const VERSION = "af42870d85";
+const VERSION = "c761038c33";
 const ASSETS = [
   "./",
   "board.html",
   "css/base.css",
   "css/game.css",
   "css/map.css",
+  "downloads/thumbs/americas.jpg",
+  "downloads/thumbs/asia-oceania.jpg",
   "downloads/thumbs/chubu.jpg",
   "downloads/thumbs/chugoku-shikoku.jpg",
+  "downloads/thumbs/europe-africa.jpg",
   "downloads/thumbs/hokkaido-tohoku.jpg",
   "downloads/thumbs/japan.jpg",
   "downloads/thumbs/kanto.jpg",
   "downloads/thumbs/kinki.jpg",
   "downloads/thumbs/kyushu.jpg",
+  "downloads/thumbs/world.jpg",
   "games/abc/abc.js",
   "games/abc/index.html",
   "games/addition/addition.js",
@@ -92,7 +96,6 @@ const ASSETS = [
   "js/data/draw.js",
   "js/data/facts-categories.js",
   "js/data/games.js",
-  "js/data/icon-parts.js",
   "js/data/icons-animals.js",
   "js/data/icons-animals2.js",
   "js/data/icons-daily.js",
@@ -123,6 +126,10 @@ const ASSETS = [
   "js/data/stories.js",
   "js/data/story-art.js",
   "js/data/vocab.js",
+  "js/data/world/animal.js",
+  "js/data/world/culture.js",
+  "js/data/world/food.js",
+  "js/data/world/place.js",
   "js/data/world-map.js",
   "manifest.webmanifest",
   "parents.html",

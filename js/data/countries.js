@@ -1,6 +1,8 @@
 // せかいちず で つかう くに（ゆうめいな くにだけ）。code は Natural Earth の ADM0_A3。
 // もじは「漢字{よみ}」と カタカナで かく（js/core/text.js が せっていの ひょうきに する）。
 // ⚠️ くにを ふやしたら tools/build_world_map.py の GAME_COUNTRIES にも たして、ちずを つくりなおす。
+//    印刷用の 世界地図は tools/build_print_world.py の GAME と、print/world-sheets.js（色 SHADES・四角の 場所 panels・大陸の 地図の left / right）にも たす。
+//    地図の 番号は この ならび順なので、とちゅうに たすと 番号が ずれる（印刷ずみの 紙と あわなく なる）。
 // emoji（ゆうめいな もの）は ぜんぶ ちがうものにする。setsumei は 1ぶん。
 export const CONTINENTS = [
   { id: "asia", name: "アジア", color: "#ffb38a" },
@@ -17,7 +19,7 @@ export const COUNTRIES = [
   C("JPN", "日本{=にほん}", "asia", "svg:flag-jpn", "svg:fuji", "富士山{=ふじさん}", "日本{=にほん}で 一番{いちばん} 高{たか}い 山{やま}だよ。"),
   C("KOR", "韓国{かんこく}", "asia", "svg:flag-kor", "svg:kimchi", "キムチ", "白菜{はくさい}を 唐辛子{~とうがらし}で 漬{~つ}けた、からい 漬物{~つけもの}だよ。"),
   C("CHN", "中国{ちゅうごく}", "asia", "svg:flag-chn", "svg:panda", "パンダ", "白{しろ}と 黒{くろ}の パンダの ふるさとだよ。"),
-  C("IND", "インド", "asia", "svg:flag-ind", "svg:curry", "カレー", "いろいろな スパイスを 使{つか}った カレーが 有名{ゆうめい}だよ。"),
+  C("IND", "インド", "asia", "svg:flag-ind", "svg:india-curry", "カレー", "いろいろな スパイスを 使{つか}った カレーが 有名{ゆうめい}だよ。"),
   C("THA", "タイ", "asia", "svg:flag-tha", "svg:elephant", "ゾウ", "ゾウは タイの 大切{たいせつ}な 動物{どうぶつ}だよ。"),
   C("IDN", "インドネシア", "asia", "svg:flag-idn", "svg:komodo", "コモドオオトカゲ", "世界{せかい}で 一番{いちばん} 大{おお}きな トカゲが 住{~す}んでいるよ。"),
   C("GBR", "イギリス", "europe", "svg:flag-gbr", "svg:big-ben", "ビッグ・ベン", "ロンドンに ある、大{おお}きな 時計台{とけいだい}だよ。"),
@@ -27,7 +29,7 @@ export const COUNTRIES = [
   C("ESP", "スペイン", "europe", "svg:flag-esp", "svg:paella", "パエリア", "大{おお}きな 鍋{~なべ}で えびや 貝{かい}と ご飯{~はん}を 炊{~た}く 料理{りょうり}だよ。"),
   C("NLD", "オランダ", "europe", "svg:flag-nld", "svg:tulip", "チューリップ", "春{はる}に なると、チューリップの 畑{はたけ}が 一面{いちめん}に 咲{~さ}くよ。"),
   C("RUS", "ロシア", "europe", "svg:flag-rus", "svg:matryoshka", "マトリョーシカ", "人形{にんぎょう}の 中{なか}に、小{ちい}さな 人形{にんぎょう}が 何個{なんこ}も 入{はい}っているよ。"),
-  C("EGY", "エジプト", "africa", "svg:flag-egy", "svg:camel", "ラクダ", "砂漠{~さばく}には 大{おお}きな ピラミッドが あって、ラクダに 乗{の}って 見{み}に 行{い}けるよ。"),
+  C("EGY", "エジプト", "africa", "svg:flag-egy", "svg:camel", "ラクダ", "砂漠{~さばく}を 歩{ある}くのが 得意{とくい}で、人{ひと}や 荷物{にもつ}を 運{はこ}ぶ 動物{どうぶつ}だよ。"),
   C("KEN", "ケニア", "africa", "svg:flag-ken", "svg:giraffe", "キリン", "広{ひろ}い 草原{そうげん}で、キリンや ライオンが 暮{~く}らしているよ。"),
   C("ZAF", "南{みなみ}アフリカ", "africa", "svg:flag-zaf", "svg:penguin", "ペンギン", "海辺{~うみべ}に ペンギンが 住{~す}んでいる 浜{はま}が あるよ。"),
   C("USA", "アメリカ", "namerica", "svg:flag-usa", "svg:liberty", "自由{じゆう}の 女神{めがみ}", "ニューヨークに ある、大{おお}きな 女神{めがみ}さまの 像{ぞう}だよ。"),
