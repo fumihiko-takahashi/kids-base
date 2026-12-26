@@ -29,23 +29,25 @@ export const FRAME = { landscape: [283, 195], portrait: [196, 281] };
  *   gap: 四角どうしの すきま / rowStep: 四角の 段を なん mm きざみに そろえるか
  *   dots: 県に 打つ 点を ずらす [右へ, 下へ]（mm。その 県の 中に おさまる こと）
  *   insets: 別の わくで 見せる 島 { box: boxes の 名前, part, fit: 見せる はんい（地図の 座標）, title, labels }
- *   islands: 小さい 島の 名前 { box: boxes の 名前, text, ring: 点を 打つ 島（MARKS の 名前） }
+ *   islands: 小さい 島の 名前 { at: 左上（地図の 座標）, size: [幅, 高さ], text, ring: 点を 打つ 島（MARKS の 名前。名前は 点の 下に 書く） }
  */
 export const SHEETS = [
   {
     id: "japan", orient: "landscape",
     title: "日本{=にほん}地図{ちず}",
     sub: "都道府県{とどうふけん}と 有名{ゆうめい}な もの",
-    scale: 0.19, from: [320, 58], origin: [52, 5],
-    card: { w: 28, h: 11 }, gap: 1.2, rowStep: 4.07,
-    dots: { "04": [0.4, 2], "06": [-0.4, -2], "36": [1.4, -0.4], "37": [-0.3, 0] }, // となりの 県の 点線が、点の すぐ そばを 通らない ように
+    scale: 0.17, from: [320, 58], origin: [60, 7],
+    card: { w: 28, h: 12 }, gap: 1, rowStep: 2.167,
+    // となりの 県の 点線が、点の すぐ そばを 通らない ように、点を 少し ずらす
+    dots: {
+      "04": [0.4, 2], "06": [-0.4, -3.2], "07": [0, -1.92], "08": [0, -1], "10": [1, 0], "11": [0, 0.5], "15": [0.5, 0],
+      "19": [-1, 0], "36": [1.4, -0.4], "37": [-0.3, 0], "44": [0.3, 0], "45": [-1, 0.3],
+    },
     boxes: {
-      title: [3, 1.5, 66, 20],
-      nansei: [3, 23, 50, 35],
-      ogasawara: [263, 151, 17, 41],
-      legend: [245, 60, 35, 47],
-      takeshima: [80.8, 97.6, 12.8, 3.6],
-      hoppo: [221, 25, 19, 3.6],
+      title: [3, 1.5, 54, 17],
+      nansei: [3, 19.5, 42, 30],
+      ogasawara: [266, 158, 14, 34],
+      legend: [247, 60, 33, 44],
     },
     insets: [
       {
@@ -54,7 +56,10 @@ export const SHEETS = [
       },
       { box: "ogasawara", part: "ogasawara", fit: [905, 1115, 990, 1345], title: "小笠原{おがさわら}" },
     ],
-    islands: [{ box: "takeshima", ring: "takeshima", text: "竹島{たけしま}" }, { box: "hoppo", text: "北方{ほっぽう}領土{りょうど}" }],
+    islands: [
+      { at: [455.1, 550.1], size: [8, 4.8], ring: "takeshima", text: "竹島{たけしま}" },
+      { at: [1209.5, 163.3], size: [19, 3.6], text: "北方{ほっぽう}領土{りょうど}" },
+    ],
   },
 ];
 
@@ -64,6 +69,11 @@ export const prefsOf = (sheet) => PREFECTURES.filter((p) => !sheet.regions || sh
 export function viewOf({ scale, from, origin, orient }) {
   const [w, h] = FRAME[orient];
   return [from[0] - origin[0] / scale, from[1] - origin[1] / scale, w / scale, h / scale];
+}
+/** 四角も 点線も 通さない 場所（題名・わく・小さい 島の 名前） [x, y, w, h]（mm） */
+export function blocksOf(sheet) {
+  const [vx, vy] = viewOf(sheet);
+  return [...Object.values(sheet.boxes), ...(sheet.islands || []).map((l) => [(l.at[0] - vx) * sheet.scale, (l.at[1] - vy) * sheet.scale, ...l.size])];
 }
 /** 別の わくの 地図の はんい（見出しの 分 INSET_HEAD を 上に あける） */
 export const INSET_HEAD = 5.5;

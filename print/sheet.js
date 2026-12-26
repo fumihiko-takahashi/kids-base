@@ -6,6 +6,7 @@
 import { toHTML } from "../js/core/text.js";
 import { iconHTML } from "../js/core/icon.js";
 import { REGIONS } from "../js/data/prefectures.js";
+import { PREFECTURE_FACTS } from "../js/data/prefecture-facts.js";
 import { PARTS, NEIGHBORS, MARKS } from "./map-data.js";
 import { sheetById, SHEETS, PRINT_TEXTS, FRAME, INSET_HEAD, prefsOf, viewOf, insetViewOf, anchorOf } from "./sheets.js";
 import { LAYOUT } from "./layout.js";
@@ -24,12 +25,14 @@ const COLOR = Object.fromEntries(REGIONS.map((r) => [r.id, r.color]));
 /** 色を こく する（点線・四角の ふち。白い 紙の 上でも 見えるように） */
 const deep = (hex, k = 0.62) => `rgb(${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k)).join(",")})`;
 
+/** ことばの とちゅうで 行が かわらない ように、空白で くぎった ことばごとに まとめる */
+const words = (s) => s.split(" ").map((w) => `<i>${T(w)}</i>`).join(mode === "hira" ? " " : "<wbr>");
 const svgOf = (name, attrs) => iconHTML(name).replace(/^<span class="icon-svg">|<\/span>$/g, "").replace("<svg ", `<svg ${attrs} `);
 function el(tag, cls, html = "", rect) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
   e.innerHTML = html;
-  if (rect) ["left", "top", "width", "height"].forEach((k, i) => { e.style[k] = `${rect[i]}mm`; });
+  if (rect) ["left", "top", "width", "height"].forEach((k, i) => { if (rect[i] !== undefined) e.style[k] = `${rect[i]}mm`; });
   return e;
 }
 
@@ -72,13 +75,9 @@ function draw(page) {
 
   // 小さい 島の 名前
   for (const l of sheet.islands || []) {
-    const [x, y] = sheet.boxes[l.box];
-    if (l.ring) {
-      const m = MARKS[l.ring].box, v = viewOf(sheet);
-      const cx = ((m[0] + m[2]) / 2 - v[0]) * sheet.scale, cy = ((m[1] + m[3]) / 2 - v[1]) * sheet.scale;
-      box.insertAdjacentHTML("beforeend", `<svg class="lines" viewBox="0 0 ${W} ${H}"><circle cx="${cx}" cy="${cy}" r=".45" fill="${INK}"/></svg>`);
-    }
-    box.appendChild(el("span", "island", T(l.text), [x + (l.ring ? 2.6 : 0), y + 0.4])); // 点の 右に 名前
+    const v = viewOf(sheet), at = ([x, y]) => [(x - v[0]) * sheet.scale, (y - v[1]) * sheet.scale], [x, y] = at(l.at);
+    if (l.ring) { const m = MARKS[l.ring].box, [cx, cy] = at([(m[0] + m[2]) / 2, (m[1] + m[3]) / 2]); box.insertAdjacentHTML("beforeend", `<svg class="lines" viewBox="0 0 ${W} ${H}"><circle cx="${cx}" cy="${cy}" r=".45" fill="${INK}"/></svg>`); }
+    box.appendChild(el("span", l.ring ? "island under" : "island", T(l.text), l.ring ? [x, y + (mode === "hira" ? 1.7 : 2.3), l.size[0]] : [x, y + 0.4]));
   }
 
   // 題名・地方の 色
@@ -99,20 +98,38 @@ function draw(page) {
   }
   box.insertAdjacentHTML("beforeend", `<svg class="lines" viewBox="0 0 ${W} ${H}">${lines}${dots}</svg>`);
 
-  // 四角
+  // 四角：上に 県の 名前、下に 有名な もの 5つ（名物・たてもの・ぶんか・しぜん・たべもの）を 横に ならべる
   for (const p of prefs) {
-    const e = el("section", "card one", `<div class="pic">${svgOf(p.emoji, 'class="ic"')}</div><div class="t"><b class="fit">${T(p.kana)}</b><span class="fit">${T(p.meibutsu)}</span></div>`, [...cards[p.code].at, sheet.card.w, sheet.card.h]);
+    const items = [{ emoji: p.emoji, name: p.meibutsu }, ...PREFECTURE_FACTS[p.code]];
+    const e = el("section", "card five", `<b>${T(p.kana)}</b><ul>${items.map((it) => `<li>${svgOf(it.emoji, 'class="ic"')}<span>${words(it.name)}</span></li>`).join("")}</ul>`, [...cards[p.code].at, sheet.card.w, sheet.card.h]);
     e.style.setProperty("--c", color[p.code]);
     e.style.setProperty("--d", deep(color[p.code]));
     box.appendChild(e);
   }
 }
 
-/** 四角に 入りきらない 文字（.fit）は、入るまで 少しずつ 小さく する（いちばん 小さくて 7わり） */
-function shrinkToFit(root) {
-  for (const e of root.querySelectorAll(".fit")) {
-    const base = parseFloat(getComputedStyle(e).fontSize), t = e.parentElement;
-    for (let k = 1; k >= 0.7 && (e.scrollWidth > e.clientWidth + 0.5 || t.scrollHeight > t.clientHeight + 0.5); k -= 0.04) e.style.fontSize = `${base * k}px`;
+/**
+ * 四角の 中の 5つの 幅と 文字の 大きさを きめる
+ *   幅は、いちばん 長い ことばに 合わせて 分けあう。入りきらない ときは、長い ことばの ものから 文字を 小さく する（いちばん 小さくて LEAST）
+ */
+const LEAST = 0.72;
+function fitCard(card) {
+  const ul = card.querySelector("ul"), lis = [...ul.children], room = ul.clientWidth - parseFloat(getComputedStyle(ul).paddingLeft) * 2 - parseFloat(getComputedStyle(ul).columnGap) * 4;
+  const icon = lis[0].querySelector(".ic").getBoundingClientRect().width;
+  const it = lis.map((li) => { const span = li.querySelector("span"); return { li, span, base: parseFloat(getComputedStyle(span).fontSize), w: Math.max(...[...span.querySelectorAll("i")].map((i) => i.getBoundingClientRect().width)), k: 1 }; });
+  const GAP = 1.6; // となりの 名前との すきま（px。0.4mm）
+  const need = (x) => Math.max(icon, x.w * x.k + GAP), sum = () => it.reduce((t, x) => t + need(x), 0);
+  while (sum() > room) { const x = it.filter((y) => y.k > LEAST).sort((p, q) => need(q) - need(p))[0]; if (!x) break; x.k -= 0.02; }
+  const extra = Math.max(0, room - sum()) / it.length;
+  for (const x of it) { x.li.style.flex = `0 0 ${need(x) + extra}px`; x.span.style.fontSize = `${x.base * x.k}px`; x.span.style.maxWidth = `${need(x) + extra - GAP + 0.3}px`; }
+  // 下に はみ出す ものは、文字を 小さく する
+  const bottom = card.getBoundingClientRect().top + card.clientTop + card.clientHeight;
+  for (const x of it) while (x.k > LEAST && x.span.getBoundingClientRect().bottom > bottom) { x.k -= 0.02; x.span.style.fontSize = `${x.base * x.k}px`; }
+  // 行の かわる ところを 固定する（PDF に する とき、わずかな 幅の ちがいで かわって しまう ため）
+  for (const x of it) {
+    const ws = [...x.span.querySelectorAll("i")], y = ws.map((i) => i.getBoundingClientRect().bottom);
+    ws.forEach((w, n) => { if (n && y[n] > y[n - 1] + 3) w.before(document.createElement("br")); });
+    x.span.style.whiteSpace = "nowrap"; x.span.style.maxWidth = "none";
   }
 }
 
@@ -124,7 +141,7 @@ async function main() {
   draw(page);
   // 文字を 入れてから、字の かたち（フォント）が よみこまれるのを まつ
   await document.fonts.ready;
-  shrinkToFit(page);
+  page.querySelectorAll(".card").forEach(fitCard);
   document.body.dataset.ready = "1";
 }
 main();

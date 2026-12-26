@@ -3,7 +3,7 @@
 //
 //   node tools/build_print_layout.mjs            … ぜんぶの 紙
 //   node tools/build_print_layout.mjs japan      … 1枚だけ
-//   --try <n>  ためす 回数（はじめの 並びを かえて n 回 計算し、いちばん よい ものを えらぶ。ふつうは 4。1回 2〜3分）
+//   --try <n>  ためす 回数（はじめの 並びを かえて n 回 計算し、いちばん よい ものを えらぶ。ふつうは 4。1回 30秒くらい）
 //   --seed <n> / --iter <n>  はじめの 並びの ばんごう・1回の 計算の 回数
 //   --from <file>  その 並び（layout.js の 形）から はじめて しあげる（決まりを やぶった ところが 少し のこった とき）
 //   --out <file> / --svg <file>  書き出す ところを かえる・見て 確かめる ための 図も 書く
@@ -18,7 +18,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const { SHEETS, prefsOf, viewOf, anchorOf, FRAME } = await import(path.join(ROOT, "print/sheets.js"));
+const { blocksOf, SHEETS, prefsOf, viewOf, anchorOf, FRAME } = await import(path.join(ROOT, "print/sheets.js"));
 const { PARTS } = await import(path.join(ROOT, "print/map-data.js"));
 let OUT = path.join(ROOT, "print/layout.js");
 
@@ -76,6 +76,7 @@ function raster(sheet, codes) {
   return { W, H, v };
 }
 
+const CLEAR = 0.45; // 点線と、ほかの 四角の あいだに あける はば（mm）
 const cross = (a, b, c, d) => {
   const o = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
   return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
@@ -100,7 +101,7 @@ function solve(sheet, seed, warm) {
   const land = new Int32Array((W + 1) * (H + 1));
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) land[(y + 1) * (W + 1) + x + 1] = (v[y * W + x] ? 1 : 0) + land[y * (W + 1) + x + 1] + land[(y + 1) * (W + 1) + x] - land[y * (W + 1) + x];
   const landIn = (r) => { const a = Math.max(0, Math.floor(r[0] * RES)), b = Math.max(0, Math.floor(r[1] * RES)), c = Math.min(W, Math.ceil(r[2] * RES)), d = Math.min(H, Math.ceil(r[3] * RES)); return land[d * (W + 1) + c] - land[b * (W + 1) + c] - land[d * (W + 1) + a] + land[b * (W + 1) + a]; };
-  const blocks = Object.values(sheet.boxes).map(([x, y, bw, bh]) => [x, y, x + bw, y + bh]);
+  const blocks = blocksOf(sheet).map(([x, y, bw, bh]) => [x, y, x + bw, y + bh]);
   const inBox = (a, b) => a[0] >= b[0] && a[0] <= b[2] && a[1] >= b[1] && a[1] <= b[3];
   const hit = (a, b, g) => a[0] < b[2] + g && b[0] < a[2] + g && a[1] < b[3] + g && b[1] < a[3] + g;
   // 置ける 場所（たての 位置は 段を そろえる）
@@ -141,8 +142,8 @@ function solve(sheet, seed, warm) {
     let c = 0;
     if (hit(ri, rj, G - 0.01)) c += BAD * 1.5 + (BAD / 50) * Math.min(ri[2] - rj[0], rj[2] - ri[0], ri[3] - rj[1], rj[3] - ri[1]);
     if (cross(anchors[i], bi, anchors[j], bj)) c += BAD;
-    if (clipLen(anchors[i], bi, [rj[0] - 0.6, rj[1] - 0.6, rj[2] + 0.6, rj[3] + 0.6]) > 0.1) c += BAD;
-    if (clipLen(anchors[j], bj, [ri[0] - 0.6, ri[1] - 0.6, ri[2] + 0.6, ri[3] + 0.6]) > 0.1) c += BAD;
+    if (clipLen(anchors[i], bi, [rj[0] - CLEAR, rj[1] - CLEAR, rj[2] + CLEAR, rj[3] + CLEAR]) > 0.1) c += BAD;
+    if (clipLen(anchors[j], bj, [ri[0] - CLEAR, ri[1] - CLEAR, ri[2] + CLEAR, ri[3] + CLEAR]) > 0.1) c += BAD;
     return c;
   };
   const near = anchors.map((a) => slots.map((r, k) => [Math.hypot((r[0] + r[2]) / 2 - a[0], (r[1] + r[3]) / 2 - a[1]), k]).sort((p, q) => p[0] - q[0]).map((p) => p[1]));
@@ -175,9 +176,9 @@ function solve(sheet, seed, warm) {
   const eC = new Float64Array(E), eX = new Float64Array(E), eY = new Float64Array(E), e0 = new Float64Array(E), e1 = new Float64Array(E), e2 = new Float64Array(E), e3 = new Float64Array(E);
   for (let i = 0, e = 0; i < N; i++) for (let k = 0; k < K; k++) for (const x of pre[i][k]) { eC[e] = x.c; eX[e] = x.b[0]; eY[e] = x.b[1]; [e0[e], e1[e], e2[e], e3[e]] = x.bb; e++; }
   const A0 = Float64Array.from(anchors, (a) => a[0]), A1 = Float64Array.from(anchors, (a) => a[1]), S0 = Float64Array.from(slots, (r) => r[0]), S1 = Float64Array.from(slots, (r) => r[1]);
-  /** 線分が 四角（場所 k ＋ まわり 0.6mm）を 通るか */
+  /** 線分が 四角（場所 k ＋ まわり CLEAR mm）を 通るか */
   const passes = (ax, ay, bx, by, k) => {
-    let t0 = 0, t1 = 1; const dx = bx - ax, dy = by - ay, x0 = S0[k] - 0.6, x1 = S0[k] + w + 0.6, y0 = S1[k] - 0.6, y1 = S1[k] + h + 0.6;
+    let t0 = 0, t1 = 1; const dx = bx - ax, dy = by - ay, x0 = S0[k] - CLEAR, x1 = S0[k] + w + CLEAR, y0 = S1[k] - CLEAR, y1 = S1[k] + h + CLEAR;
     if (dx) { const p = (x0 - ax) / dx, q = (x1 - ax) / dx; t0 = Math.max(t0, Math.min(p, q)); t1 = Math.min(t1, Math.max(p, q)); } else if (ax < x0 || ax > x1) return false;
     if (dy) { const p = (y0 - ay) / dy, q = (y1 - ay) / dy; t0 = Math.max(t0, Math.min(p, q)); t1 = Math.min(t1, Math.max(p, q)); } else if (ay < y0 || ay > y1) return false;
     return t1 > t0 && (t1 - t0) * Math.hypot(dx, dy) > 0.1;
@@ -269,6 +270,7 @@ function solve(sheet, seed, warm) {
   // 点検
   const bad = [];
   let total = 0, len = 0, max = 0;
+  codes.forEach((c, i) => { const [x, y] = anchors[i], q = PARTS[c].main && v[Math.floor(y * RES) * W + Math.floor(x * RES)]; if (q !== undefined && q !== i + 1) bad.push(`${c} の 点が 県の 外に ある`); });
   for (let i = 0; i < N; i++) {
     total += st[i].c; const L = Math.hypot(st[i].b[0] - anchors[i][0], st[i].b[1] - anchors[i][1]); len += L; max = Math.max(max, L);
     for (const bl of blocks) if (!inBox(anchors[i], bl) && clipLen(anchors[i], st[i].b, bl) > 0.1) bad.push(`${codes[i]} の 線が わくを 通る`);
@@ -281,7 +283,7 @@ function solve(sheet, seed, warm) {
 function draw(sheet, res) {
   const [W, H] = FRAME[sheet.orient], codes = prefsOf(sheet).map((p) => p.code), v = viewOf(sheet), { w, h } = sheet.card;
   let b = `<rect width="${W}" height="${H}" fill="#e2f2fb"/><g transform="scale(${W / v[2]}) translate(${-v[0]} ${-v[1]})">${codes.map((c) => ["main", "izu"].map((q) => PARTS[c][q] ? `<path d="${PARTS[c][q].d}" fill="#fc9" stroke="#555" stroke-width="1"/>` : "").join("")).join("")}</g>`;
-  for (const [x, y, bw, bh] of Object.values(sheet.boxes)) b += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" fill="#ddd"/>`;
+  for (const [x, y, bw, bh] of blocksOf(sheet)) b += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" fill="#ddd"/>`;
   for (const c of codes) { const { at, to } = res.cards[c], a = anchorOf(sheet, c); b += `<rect x="${at[0]}" y="${at[1]}" width="${w}" height="${h}" fill="#fff" stroke="#333" stroke-width=".3"/><text x="${at[0] + 2}" y="${at[1] + 5}" font-size="4">${c}</text><line x1="${a[0]}" y1="${a[1]}" x2="${to[0]}" y2="${to[1]}" stroke="#c00" stroke-width=".4"/><circle cx="${a[0]}" cy="${a[1]}" r="1" fill="#c00"/>`; }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W * 4}" height="${H * 4}">${b}</svg>`;
 }

@@ -68,12 +68,17 @@ try {
           for (const e of box.querySelectorAll("h1, p, span, b")) if (out(inkRect(e), R(box))) bad.push(`はみ出し: ${e.textContent.trim()}（${box.className}）`);
           for (const e of box.querySelectorAll("svg.ic")) if (out(R(e), R(box))) bad.push(`はみ出し: 絵（${box.textContent.trim()}）`);
         }
+        for (const u of document.querySelectorAll(".card ul")) { const w = [...u.querySelectorAll("span")].map((e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }); w.forEach((q, i) => { if (i && q.left < w[i - 1].right + 0.25 * MM) bad.push(`文字が となりと くっつく: ${u.textContent.trim()}`); }); }
+        // ふりがなは 行の 外に はみ出して 書かれるので、べつに しらべる
+        for (const rt of document.querySelectorAll(".card rt")) { const top = R(rt).top + parseFloat(getComputedStyle(rt).fontSize) * 0.2, c = R(rt.closest(".card")); /* 0.2：字の 上の 余白 */ if (top < c.top + 0.35 * MM) bad.push(`ふりがなが 切れる: ${rt.closest(".card").querySelector("b").textContent}`); }
         const tops = [...document.querySelectorAll(".card, .title, .inset, .legend, .mapbox > .island")];
         for (let i = 0; i < tops.length; i++) for (let j = i + 1; j < tops.length; j++) {
           const a = R(tops[i]), b = R(tops[j]);
           if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) bad.push(`重なり: ${tops[i].textContent.trim()} ／ ${tops[j].textContent.trim()}`);
         }
-        for (const e of document.querySelectorAll(".card b, .card span")) { const s = parseFloat(getComputedStyle(e).fontSize) / MM; if (s < 1.95) bad.push(`文字が 小さい（${s.toFixed(2)}mm）: ${e.textContent.trim()}`); }
+        // 四角の 文字：紙は A1・A2 に 大きくして 刷る つもり（A1 で 2.8倍）。A1 で 県の 名前 5mm・ものの 名前 2mm より 小さく しない
+        for (const [q, least] of [[".card b", 1.8], [".card span", 0.72]]) for (const e of document.querySelectorAll(q)) { const s = parseFloat(getComputedStyle(e).fontSize) / MM; if (s < least) bad.push(`文字が 小さい（${s.toFixed(2)}mm）: ${e.textContent.trim()}`); }
+        for (const e of document.querySelectorAll(".card")) if (e.querySelectorAll("li .ic").length !== 5) bad.push(`絵が 5つ ない: ${e.textContent.trim()}`);
         return [...new Set(bad)];
       });
       if (errors.length || over.length) {

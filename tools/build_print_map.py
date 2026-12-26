@@ -216,12 +216,12 @@ def main(admin1, admin0):
             neighbors.append(poly[0])
 
     # まわりの国（灰色）。日本のまわりだけ切り出す
-    view = project(122.0, 46.5) + project(150.0, 23.5)
+    view = project(118.0, 48.0) + project(152.0, 23.0)
     nb_rings = []
     for ring in neighbors:
         lons = [q[0] for q in ring]
         lats = [q[1] for q in ring]
-        if max(lons) < 122 or min(lons) > 150 or max(lats) < 23.5 or min(lats) > 46.5:
+        if max(lons) < 118 or min(lons) > 152 or max(lats) < 23 or min(lats) > 48:
             continue
         pts = clip(ring_pts(ring, 0.6), view)
         if len(pts) >= 3:
