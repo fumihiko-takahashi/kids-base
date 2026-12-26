@@ -85,6 +85,8 @@ p, h1, ul { margin: 0; padding: 0; }
 .furigana .card.detail b { height: 6mm; align-items: flex-end; padding-bottom: .25mm; font-size: 3.5mm; }
 .furigana .card.detail li span { font-size: 2.45mm; line-height: 1; }
 .furigana .card.detail li p { --fs: 2.35mm; line-height: 1; white-space: nowrap; }
+/* 漢字の ない 説明は、ふりがなの ぶんの すきまが ないので、名前との あいだを すこし あける */
+.furigana .card.detail li p:not(:has(rt)) { margin-top: .5mm; }
 
 /* 白地図：県の 名前と すきな ものの 絵を かきこむ */
 .blank .card b { background: #fff; border-bottom: .2mm dashed #b9ad9c; }

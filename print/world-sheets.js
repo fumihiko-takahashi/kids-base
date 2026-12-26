@@ -49,7 +49,7 @@ const sea = (id, lon, lat) => ({ at: lonlat(lon, lat), sea: true, text: SEAS[id]
 const SUB = "同{おな}じ 番号{ばんごう}の 四角{しかく}を 探{~さが}してね";
 
 const WORLD_SHEET = {
-  id: "world", set: WORLD, orient: "landscape", title: printTitle("world"), sub: SUB, shades: true, whole: true,
+  id: "world", set: WORLD, orient: "landscape", title: printTitle("world"), sub: SUB, shades: true,
   scale: 0.0755, at: [[0, 0], [0, 113.1]],
   card: { w: 37, h: 15.5 }, mark: { r: 1.45, name: 1.75 },
   panels: [
@@ -61,8 +61,8 @@ const WORLD_SHEET = {
     { region: "samerica", at: [194.9, 140], cells: [["PER"], ["BRA"], ["ARG"]] },
   ],
   names: {
-    GBR: [0, 0, "t", -1.5, -4.1], NLD: [-1.2, -2.5, "t", 2], DEU: [0.3, 0.4, "r"], FRA: [0, 0, "l", -1.6], ESP: [0, 0, "b", 5.2, -0.9], ITA: [0.6, 0.3, "b", 2.2, 4],
-    JPN: [3.6, 0.6, "r"], KOR: [-1, 3.4, "b"], NZL: [-3.4, -1.4, "b"], MEX: [0, 0, "l", -1], PER: [0, 0, "l"], ZAF: [0, 0, "b"], IDN: [0, 0, "b", 0, 3.6],
+    GBR: [0, 0, "t", -4.2, -5.4], NLD: [-1.2, -2.5, "t", 2], DEU: [0.3, 0.4, "r"], FRA: [0, 0, "l", -1.6], ESP: [0, 0, "b", 5.2, -0.9], ITA: [0.6, 0.3, "r"],
+    JPN: [3.6, 0.6, "r"], KOR: [-3.4, 1.5, "b", -0.4, 0.3], NZL: [-3.4, -1.4, "b", 0, 2.2], MEX: [0, 0, "l", -1], PER: [0, 0, "l"], ZAF: [0, 0, "b"], IDN: [0, 0, "b", -2, 6],
   },
   boxes: { title: [154.5, 1.5, 49.5, 37.4], legend: [235.5, 166.5, 46, 27] },
   islands: [sea("pacific", 182, 34), sea("indian", 80, -22), sea("atlantic", -44, 28), sea("atlantic", -10, -18)],
@@ -80,10 +80,10 @@ const continent = ({ left, right, boxes, ...s }) => {
 
 const CONTINENT_SHEETS = [
   continent({
-    id: "asia-oceania", title: printTitle("asia-oceania"), regions: ["asia", "oceania"],
+    id: "asia-oceania", title: printTitle("asia-oceania"), regions: ["asia", "oceania"], credit: "西アジアの多くの国・南極と、小さな島は省略",
     scale: 0.09, at: [[1519.5, 0], [141.5, 83]],
     left: ["CHN", "IND", "THA", "IDN"], right: ["JPN", "KOR", "AUS", "NZL"],
-    names: { JPN: [5.1, 1.6, "r"], KOR: [-1.7, 5, "b"], NZL: [-4.6, -1.6, "b"], IDN: [0, 0, "b", -3.4, 6.4] },
+    names: { JPN: [5.1, 1.6, "r"], CHN: [-7, -3], KOR: [-4.6, 1.7, "b", -1.1], NZL: [-4.6, -1.6, "b", 0, 1.6], IDN: [-0.8, -0.6, "b", -2.6, 7] },
     boxes: { locator: [161, 57, 32, 14], quiz: [99, 146.4, 85, 47] },
     quiz: ["パンダが いるのは どこ？", "カンガルーが いるのは どこ？", "世界{せかい}で 一番{いちばん} 大{おお}きい トカゲは どこ？", "お寿司{~すし}の 国{くに}は どこ？"],
     islands: [sea("pacific", 160, 7), sea("indian", 80, -20)],
@@ -92,7 +92,7 @@ const CONTINENT_SHEETS = [
     id: "europe-africa", title: printTitle("europe-africa"), regions: ["europe", "africa"],
     scale: 0.139, at: [[395, 0], [141.5, 133]],
     left: ["GBR", "NLD", "FRA", "ESP", "ITA"], right: ["RUS", "DEU", "EGY", "KEN", "ZAF"],
-    names: { GBR: [0, 0, "t", -5, -7.8], NLD: [-2.3, -4.8, "t", 1.2], DEU: [0, 0, "r"], FRA: [0, 0, "l", -3], ESP: [-0.8, -0.6, "b", 9.4, 0], ITA: [0, 0, "r"] }, pins: { RUS: lonlat(44, 58) }, cut: ["RUS"],
+    names: { GBR: [0, 0, "t", -7.6, -9.85], NLD: [-2.3, -4.8, "t", 1.2], DEU: [0, 0, "r"], FRA: [0, 0, "l", -3], ESP: [-0.8, -0.6, "b", 9.4, 0], ITA: [0, 0, "r"] }, pins: { RUS: lonlat(44, 58) }, cut: ["RUS"],
     boxes: { locator: [90, 150, 38, 16.5] },
     islands: [sea("atlantic", -9, -6)],
   }),
@@ -102,7 +102,7 @@ const CONTINENT_SHEETS = [
     left: ["CAN", "USA", "MEX"], right: ["BRA", "PER", "ARG"],
     names: { MEX: [0, 0, "l", -1.5, 3.2], PER: [0, 0, "l"] }, cut: ["USA"], // アリューシャン列島の 西が 切れる
     boxes: { locator: [90, 118, 34, 15], quiz: [99, 146.4, 85, 47] },
-    quiz: ["自由{じゆう}の 女神{めがみ}は どこ？", "アルパカが いるのは どこ？", "メープルシロップの 国{くに}は どこ？", "アマゾン川{=がわ}は どこ？"],
+    quiz: ["自由{じゆう}の 女神{めがみ}は どこ？", "アルパカが いるのは どこ？", "メープルシロップの 国{くに}は どこ？", "サンバを 踊{~おど}るのは どこ？"],
     islands: [sea("pacific", -145, 15), sea("atlantic", -50, 30)],
   }),
 ];

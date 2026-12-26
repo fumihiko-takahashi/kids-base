@@ -11,6 +11,7 @@
 //   - 番号は 都道府県コード（1〜47）。色は、全国の 地図は 地方の 色（ゲームの 日本地図と 同じ）、地方の 地図は 県ごとの 色
 import { PREFECTURES, REGIONS } from "../js/data/prefectures.js";
 import { PREFECTURE_FACTS } from "../js/data/prefecture-facts.js";
+import { FACT_CATEGORIES } from "../js/data/facts-categories.js";
 import { PRINT_TEXTS, printTitle, pdfFile } from "../js/data/prints.js";
 import { PARTS, NEIGHBORS, MARKS, LAKES } from "./map-data.js";
 import { WORLD_SHEETS } from "./world-sheets.js";
@@ -46,16 +47,18 @@ const JAPAN_SET = {
 };
 
 /**
- * 四角の 中の ならび（凡例）。items と 同じ じゅん。いちばん はじめが 名物、いちばん さいごが 食べ物。
+ * 四角の 中の ならび（凡例）。items と 同じ じゅん（名物の あとは FACT_CATEGORIES の じゅん）。いちばん はじめが 名物、いちばん さいごが 食べ物。
  * eg: 例（空白の ところで 行を かえる）。全国・世界の 地図は 見本の 四角（boxes.legend）、地方・大陸の 地図は 題名の 下の 1行で 知らせる。
  */
 export const KINDS = [
-  { icon: "svg:star", name: "名物{めいぶつ}", eg: "一番{いちばん} 有名{ゆうめい}" },
-  { icon: "svg:castle-white", name: "建物{たてもの}", eg: "お城{しろ}や お寺{てら}" },
-  { icon: "svg:drum", name: "文化{ぶんか}", eg: "お祭{~まつ}りや 踊{~おど}り" },
-  { icon: "svg:tree", name: "自然{しぜん}", eg: "山{やま}や 海{うみ}" },
-  { icon: "svg:rice-bowl", name: "食{た}べ物{もの}", eg: "おいしい もの" },
-];
+  { id: "meibutsu", name: "名物{めいぶつ}" }, ...FACT_CATEGORIES,
+].map((k) => ({ ...k, ...{
+  meibutsu: { icon: "svg:star", eg: "有名{ゆうめい}な もの" },
+  building: { icon: "svg:castle-white", eg: "お城{しろ}や お寺{てら}" },
+  culture: { icon: "svg:drum", eg: "お祭{~まつ}りや 踊{~おど}り" },
+  nature: { icon: "svg:tree", eg: "山{やま}や 海{うみ}" },
+  food: { icon: "svg:rice-bowl", eg: "おいしい もの" },
+}[k.id] }));
 
 /** 地図の わくの 大きさ（mm）。紙の ふちは 7mm あける（家の プリンターは ふちまで 刷れない） */
 export const FRAME = { landscape: [283, 195], portrait: [196, 281] };

@@ -73,6 +73,7 @@ try {
         }
         // 四角の 中：となりの 名前・上下の 行・見出しの 番号や 形と 重ならないか
         for (const u of document.querySelectorAll(".five ul")) { const w = [...u.querySelectorAll("span")].map(inkRect); w.forEach((q, i) => { if (i && q.left < w[i - 1].right + 0.25 * MM) bad.push(`文字が となりと くっつく: ${u.textContent.trim()}`); }); }
+        for (const e of document.querySelectorAll(".legend li b, .legend li span")) { const q = inkRect(e), r = R(e.parentElement); if (q.left < r.left - 0.5 || q.right > r.right + 0.5) bad.push(`凡例の 文字が となりに 出る: ${e.textContent.trim()}`); }
         for (const u of document.querySelectorAll(".card.detail ul")) { const w = [...u.children].map(R); w.forEach((q, i) => { if (i && q.top < w[i - 1].bottom - 0.5) bad.push(`行が 重なる: ${u.children[i].textContent.trim()}`); if (q.bottom > R(u).bottom + 0.5 || w[0].top < R(u).top - 0.5) bad.push(`行が はみ出す: ${nameOf(u.parentElement)}`); }); }
         for (const b of document.querySelectorAll(".card b")) { const n = b.querySelector(".nm"); if (n.textContent) for (const e of b.querySelectorAll("em, .shape path")) if (hit(inkRect(n), R(e), 1)) bad.push(`見出しの 重なり: ${nameOf(b)}`); }
         // ふりがなは 行の 外に はみ出して 書かれるので、べつに しらべる
@@ -132,6 +133,21 @@ try {
             const pt = ring.map(([x, y]) => [(x - v[0]) * s.scale, (y - v[1]) * s.scale]);
             if (s.detail && world && pt.some(([x]) => x < 88 || x > 195)) { bad.push(`国が 地図の はしで 切れる: ${kanji(p)} ${pt[0].map((q) => q.toFixed(1))}`); continue; }
             if (rects.some((r) => pt.some(([x, y]) => x > r[0] && x < r[0] + r[2] && y > r[1] && y < r[1] + r[3]))) bad.push(`陸や 島が わくに かくれる: ${kanji(p)} ${pt[0].map((q) => q.toFixed(1))}（地図の 座標 ${ring[0]}）`);
+          }
+        }
+        // 世界：番号が 湖の 上に ないか。番号・名前が 日本の 陸や、ほかの 国の 島を かくして いないか
+        if (world) {
+          const e = svg.appendChild(document.createElementNS(ns, "path")); e.setAttribute("d", s.set.lakesPath);
+          for (const p of placesOf(s)) if (e.isPointInFill(to(anchorOf(s, p.code)))) bad.push(`番号が 湖の 上: ${kanji(p)}`);
+          const MM = 96 / 25.4, m = document.querySelector(".mapbox").getBoundingClientRect();
+          const labels = [...document.querySelectorAll(".pn, circle.no")].map((t) => { const r = t.getBoundingClientRect(), cut = t.matches(".pn") ? r.height * 0.14 : 0; return { t: t.matches(".pn") ? t.textContent : t.nextSibling.textContent, x0: (r.left - m.left) / MM, x1: (r.right - m.left) / MM, y0: (r.top + cut - m.top) / MM, y1: (r.bottom - cut - m.top) / MM }; });
+          const CHONGMING = "1478.5,-324.5"; // 長江の 口の 島（崇明島）。大陸に くっついて 見えるので、「韓国」の 名前の 下に なって よい
+          const under = ([x, y], l) => x > l.x0 && x < l.x1 && y > l.y0 && y < l.y1;
+          for (const p of placesOf(s)) for (const ring of rings(PARTS[p.code].main.d)) {
+            const pt = ring.map(([x, y]) => [(x - v[0]) * s.scale, (y - v[1]) * s.scale]);
+            if (p.code === "JPN") for (const l of labels) { if (pt.some((q) => under(q, l))) bad.push(`日本の 陸や 島が 文字に かくれる: ${l.t} ${pt[0].map((q) => q.toFixed(1))}`); }
+            // ほかの 国：0.5mm より 大きい 島の 半分から 上が かくれて いないか
+            else if (!(p.code === "CHN" && ring[0].join() === CHONGMING) && Math.max(...[0, 1].map((k) => Math.max(...pt.map((q) => q[k])) - Math.min(...pt.map((q) => q[k])))) > 0.5 && pt.filter((q) => labels.some((l) => under(q, l))).length > pt.length / 2) bad.push(`島が 文字に かくれる: ${kanji(p)} ${pt[0].map((q) => q.toFixed(1))}（地図の 座標 ${ring[0]}）`);
           }
         }
         // 世界の 1枚の 地図：ほかの 国の 大きな 陸も かくさない

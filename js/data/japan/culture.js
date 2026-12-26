@@ -6,7 +6,7 @@ export const SKIN = "#fbdcbc", SKIN2 = "#eebf98", HAIR = "#2b2422";
 export const smile = (x, y, k = 1, cheek = "#ff9f9a") => g(`translate(${x} ${y}) scale(${k})`, l("M-5 -.6 q1.6 -2 3.2 0 M1.8 -.6 q1.6 -2 3.2 0", HAIR, 1.2), l("M-1.8 3 Q0 4.8 1.8 3", "#c4402e", 1.2), e(-5.4, 2.4, 1.6, 1, cheek), e(5.4, 2.4, 1.6, 1, cheek));
 /** まげの ない ふつうの 小さい 人 */
 export const eye = (x, y, k = 1) => c(x, y, k, "#2b2320") + c(x - k * 0.35, y - k * 0.35, k * 0.35, "#fff");
-export const sakuraDot = (x, y, k = 1, f = "#ffb7cf") => flower(x, y, k, f, "#fff0f5");
+const sakuraDot = (x, y, k = 1, f = "#ffb7cf") => flower(x, y, k, f, "#fff0f5");
 
 export const CULTURE = {
   // ---------- 生きもの ----------

@@ -38,11 +38,12 @@ function el(tag, cls, html = "", rect) {
 
 /**
  * 地図の SVG。view: 見せる はんい（地図の 座標）/ mm: 1mm が 地図の 座標で いくつか
- *   clip: 地図を かく よこの はんい [左, 右]（mm）。ほかは 海の 色だけ
+ *   clip: 地図を かく はんい [左, 右, 上（なければ 0）]（mm）。ほかは 海の 色だけ
+ *   fine: 小さい 島の 線を 細く する（世界の 地図。線が 太いと、島の 色が 見えない ため）
  *   boost: 小さい 島を 見えるように する ふちの 太さ（mm）
  *   otherOf: ほかの 国の 色（世界の 地図だけ。大陸の id → 色）/ line: 線の 太さ（mm）
  */
-function mapSVG({ view, mm, parts, colorOf, boost = 0, neighbors = true, clip, otherOf, line = 0.18 }) {
+function mapSVG({ view, mm, parts, colorOf, boost = 0, neighbors = true, clip, otherOf, line = 0.18, fine = false }) {
   const sea = `<rect x="${view[0]}" y="${view[1]}" width="${view[2]}" height="${view[3]}" fill="${SEA}"/>`;
   let b = "";
   if (neighbors && set.neighbors) b += `<path d="${set.neighbors}" fill="${FOREIGN}"/>`;
@@ -55,11 +56,21 @@ function mapSVG({ view, mm, parts, colorOf, boost = 0, neighbors = true, clip, o
     if (!p[part]) continue;
     const c = colorOf(code) || OTHER_PREF, d = p[part].d;
     if (boost) b += `<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="${mm * (boost + 0.35)}" stroke-linejoin="round"/><path d="${d}" fill="${c}" stroke="${c}" stroke-width="${mm * boost}" stroke-linejoin="round"/>`;
-    else b += `<path d="${d}" fill="${c}" fill-rule="evenodd" stroke="${INK}" stroke-width="${mm * line}" stroke-linejoin="round"/>`;
+    else for (const [dd, k] of fine ? bySize(d, mm * 1.6) : [[d, 1]]) b += `<path d="${dd}" fill="${c}" fill-rule="evenodd" stroke="${INK}" stroke-width="${mm * line * k}" stroke-linejoin="round"/>`;
   }
   if (set.lakesPath) b += `<path d="${set.lakesPath}" fill="${LAKE}" stroke="${INK}" stroke-width="${mm * line * 0.5}" stroke-linejoin="round"/>`;
   if (parts.includes("main")) for (const l of Object.values(set.lakes || {})) b += `<path d="${l.d}" fill="${LAKE}" stroke="${INK}" stroke-width="${mm * 0.12}" stroke-linejoin="round"/>`;
-  return `<svg class="map" viewBox="${view.join(" ")}" preserveAspectRatio="none">${sea}${clip ? `<clipPath id="mid"><rect x="${view[0] + clip[0] * mm}" y="${view[1]}" width="${(clip[1] - clip[0]) * mm}" height="${view[3]}"/></clipPath><g clip-path="url(#mid)">${b}</g>` : b}</svg>`;
+  return `<svg class="map" viewBox="${view.join(" ")}" preserveAspectRatio="none">${sea}${clip ? `<clipPath id="mid"><rect x="${view[0] + clip[0] * mm}" y="${view[1] + (clip[2] || 0) * mm}" width="${(clip[1] - clip[0]) * mm}" height="${view[3]}"/></clipPath><g clip-path="url(#mid)">${b}</g>` : b}</svg>`;
+}
+
+/** 形を、大きい 陸と 小さい 島（たて・よこが small より 小さい）に わける [[形, 線の 太さの わりあい], …] */
+function bySize(d, small) {
+  const big = [], tiny = [];
+  for (const t of d.match(/M[^M]+/g)) {
+    const n = t.match(/-?[\d.]+/g).map(Number), xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2);
+    (Math.max(...xs) - Math.min(...xs) < small && Math.max(...ys) - Math.min(...ys) < small ? tiny : big).push(t);
+  }
+  return [[big.join(""), 1], [tiny.join(""), 0.4]].filter(([t]) => t);
 }
 
 /** 県の 形（四角に 入れる 小さい 絵）。はなれた 小さい 島は はぶく（形が 小さく なって しまう ため） */
@@ -93,11 +104,11 @@ function draw(page) {
   page.appendChild(box);
   if (world) page.classList.add("world");
   if (sheet.rows) page.classList.add(`rows${sheet.rows}`);
-  page.appendChild(el("footer", "credit", `キッズベース　｜　地図データ：Made with Natural Earth（${set.credit || `${sheet.regions ? "" : "鳥島・"}${codeSet.has("13") ? "南鳥島・沖ノ鳥島など、" : ""}一部の小さな島は省略`}）`));
+  page.appendChild(el("footer", "credit", `キッズベース　｜　地図データ：Made with Natural Earth（${sheet.credit || set.credit || `${sheet.regions ? "" : "鳥島・"}${codeSet.has("13") ? "南鳥島・沖ノ鳥島など、" : ""}一部の小さな島は省略`}）`));
 
   // ほかの 国：その 大陸の 色を うすく する（この 紙の 大陸で なければ 灰色）
   const otherOf = world && ((g) => (sheet.blank ? "#f4f1ea" : !sheet.regions || sheet.regions.includes(g) ? mix(COLOR[g], "#f6f1e6", 0.3) : FOREIGN));
-  box.insertAdjacentHTML("beforeend", mapSVG({ view: viewOf(sheet), mm: 1 / sheet.scale, parts: sheet.parts || ["main", "izu"], colorOf, otherOf, line: world ? 0.13 : 0.18, clip: sheet.detail && [88, 195] }));
+  box.insertAdjacentHTML("beforeend", mapSVG({ view: viewOf(sheet), mm: 1 / sheet.scale, parts: sheet.parts || ["main", "izu"], colorOf, otherOf, line: world ? 0.13 : 0.18, fine: world, clip: sheet.detail && [88, 195, world ? sheet.boxes.title[1] + sheet.boxes.title[3] : 0] }));
 
   // 別の わくの 島
   for (const inset of sheet.insets || []) {
