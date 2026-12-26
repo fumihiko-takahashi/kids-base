@@ -2,15 +2,15 @@
 import { p, l, c, e, r, g, rep, at, obj, scene, SKY, GRASS, SEA, waves, cloud, steam, pine, cedar, flower } from "../draw.js";
 
 // ---------- お城の ぶひん ----------
-const n1 = (v) => +v.toFixed(1);
+export const n1 = (v) => +v.toFixed(1);
 /** 反った 屋根（y から 下へ h、軒の 幅 w） */
-const roof = (cx, y, w, h, f, d, k = 0.9) => {
+export const roof = (cx, y, w, h, f, d, k = 0.9) => {
   const a = cx - w / 2, b = cx + w / 2, t = h * k;
   return p(`M${n1(a + t)} ${y} L${n1(b - t)} ${y} Q${n1(b - t * 0.35)} ${n1(y + h * 0.75)} ${n1(b + 1)} ${n1(y + h * 0.75)} L${b} ${n1(y + h + 0.6)} Q${cx} ${n1(y + h * 0.88)} ${a} ${n1(y + h + 0.6)} L${n1(a - 1)} ${n1(y + h * 0.75)} Q${n1(a + t * 0.35)} ${n1(y + h * 0.75)} ${n1(a + t)} ${y}Z`, f)
     + p(`M${n1(cx + w * 0.16)} ${y} L${n1(b - t)} ${y} Q${n1(b - t * 0.35)} ${n1(y + h * 0.75)} ${n1(b + 1)} ${n1(y + h * 0.75)} L${b} ${n1(y + h + 0.6)} L${n1(cx + w * 0.2)} ${n1(y + h * 0.92)}Z`, d);
 };
 /** 三角の 破風 */
-const gable = (cx, y, w, h, f, wall) => p(`M${cx} ${n1(y - h)} L${n1(cx + w / 2)} ${y} L${n1(cx - w / 2)} ${y}Z`, f) + p(`M${cx} ${n1(y - h * 0.58)} L${n1(cx + w * 0.27)} ${y} L${n1(cx - w * 0.27)} ${y}Z`, wall);
+export const gable = (cx, y, w, h, f, wall) => p(`M${cx} ${n1(y - h)} L${n1(cx + w / 2)} ${y} L${n1(cx - w / 2)} ${y}Z`, f) + p(`M${cx} ${n1(y - h * 0.58)} L${n1(cx + w * 0.27)} ${y} L${n1(cx - w * 0.27)} ${y}Z`, wall);
 /** まるい 唐破風 */
 const kara = (cx, y, w, f, wall) => p(`M${cx - w / 2} ${y} Q${cx - w * 0.3} ${y - 0.4} ${cx - w * 0.2} ${y - 2.4} Q${cx} ${y - 5} ${cx + w * 0.2} ${y - 2.4} Q${cx + w * 0.3} ${y - 0.4} ${cx + w / 2} ${y} L${cx + w / 2} ${y + 1.4} L${cx - w / 2} ${y + 1.4}Z`, f) + p(`M${cx - w * 0.2} ${y + 0.6} Q${cx} ${y - 4} ${cx + w * 0.2} ${y + 0.6}Z`, wall);
 /**
@@ -45,22 +45,22 @@ const ishi = (cx, y, y2, w1, w2, bend = 2, f = "#b5aea1", s = "#928b7e") => {
     + rep(rows, (i) => { const t = (i + 0.5) / rows, q = (w1 + (w2 - w1) * t * t) / 2 - 3, m = 4; return rep(m, (j) => { const x = n1(cx - q + ((2 * q) / m) * (j + (i % 2 ? 0.75 : 0.3))); return l(`M${x} ${n1(y + (h * i) / rows + 0.4)} L${x} ${n1(y + (h * (i + 1)) / rows - 0.4)}`, s, 0.8); }); });
 };
 const moat = (y, f = "#5aaee0") => r(0, y, 64, 64 - y, f) + waves([[4, y + 4], [40, y + 6]]);
-const sakura = (x, y, k = 1) => g(`translate(${x} ${y}) scale(${k})`, l("M0 0 Q-1 -5 1 -9 M0 -5 L4 -9", "#7a5233", 1.8), c(-4, -10, 4.6, "#ffb7cf"), c(4, -11, 5, "#ffa6c4"), c(0, -14, 5, "#ffc9db"), c(-1.6, -15.6, 1.4, "#fff0f5"));
-const bush = (x, y, k = 1, f = "#4f9e45") => g(`translate(${x} ${y}) scale(${k})`, c(-4, -2.6, 3.6, f), c(4, -2.6, 3.6, f), c(0, -4.6, 4.4, f), r(-7, -3, 14, 3, f));
+export const sakura = (x, y, k = 1) => g(`translate(${x} ${y}) scale(${k})`, l("M0 0 Q-1 -5 1 -9 M0 -5 L4 -9", "#7a5233", 1.8), c(-4, -10, 4.6, "#ffb7cf"), c(4, -11, 5, "#ffa6c4"), c(0, -14, 5, "#ffc9db"), c(-1.6, -15.6, 1.4, "#fff0f5"));
+export const bush = (x, y, k = 1, f = "#4f9e45") => g(`translate(${x} ${y}) scale(${k})`, c(-4, -2.6, 3.6, f), c(4, -2.6, 3.6, f), c(0, -4.6, 4.4, f), r(-7, -3, 14, 3, f));
 
 // ---------- やしろ・お寺の ぶひん ----------
 /** 大きな 反り屋根 */
-const bigRoof = (cx, y, w, h, f, d, ridge) => p(`M${cx - w * 0.3} ${y} L${cx + w * 0.3} ${y} Q${cx + w * 0.36} ${y + h * 0.7} ${cx + w / 2 + 1.5} ${y + h * 0.74} L${cx + w / 2 - 1} ${y + h} L${cx - w / 2 + 1} ${y + h} L${cx - w / 2 - 1.5} ${y + h * 0.74} Q${cx - w * 0.36} ${y + h * 0.7} ${cx - w * 0.3} ${y}Z`, f) + p(`M${cx + w * 0.12} ${y} L${cx + w * 0.3} ${y} Q${cx + w * 0.36} ${y + h * 0.7} ${cx + w / 2 + 1.5} ${y + h * 0.74} L${cx + w / 2 - 1} ${y + h} L${cx + w * 0.2} ${y + h}Z`, d) + (ridge ? r(cx - w * 0.32, y - 1.4, w * 0.64, 2.4, ridge, 1) : "");
+export const bigRoof = (cx, y, w, h, f, d, ridge) => p(`M${cx - w * 0.3} ${y} L${cx + w * 0.3} ${y} Q${cx + w * 0.36} ${y + h * 0.7} ${cx + w / 2 + 1.5} ${y + h * 0.74} L${cx + w / 2 - 1} ${y + h} L${cx - w / 2 + 1} ${y + h} L${cx - w / 2 - 1.5} ${y + h * 0.74} Q${cx - w * 0.36} ${y + h * 0.7} ${cx - w * 0.3} ${y}Z`, f) + p(`M${cx + w * 0.12} ${y} L${cx + w * 0.3} ${y} Q${cx + w * 0.36} ${y + h * 0.7} ${cx + w / 2 + 1.5} ${y + h * 0.74} L${cx + w / 2 - 1} ${y + h} L${cx + w * 0.2} ${y + h}Z`, d) + (ridge ? r(cx - w * 0.32, y - 1.4, w * 0.64, 2.4, ridge, 1) : "");
 const torii = (x, y, k, f = "#e2462f", d = "#b9321f", top = "#2d2a2e") => g(`translate(${x} ${y}) scale(${k})`, p("M-9 -14 L-6.4 -14 L-5.6 0 L-9 0Z", f), p("M9 -14 L6.4 -14 L5.6 0 L9 0Z", d), r(-12, -13.4, 24, 2.4, f), r(-1.2, -17, 2.4, 4, d), p("M-14.4 -21 Q0 -17 14.4 -21 L13.6 -17.4 Q0 -14.6 -13.6 -17.4Z", top), p("M-13.6 -18.4 Q0 -15 13.6 -18.4 L13 -16 Q0 -13.4 -13 -16Z", f));
 const pagodaT = (cx, y, ws, h, wall, f, d) => { let o = "", yy = y; ws.forEach((w, i) => { o += r(cx - w * 0.28, yy - h, w * 0.56, h, wall) + r(cx + w * 0.08, yy - h, w * 0.2, h, "rgba(0,0,0,.18)") + r(cx - w * 0.06, yy - h * 0.7, w * 0.12, h * 0.7, "#fbf1dc") + roof(cx, yy - h - 3, w, 3.2, f, d, 1.4); yy -= h + 2.6; }); return o + l(`M${cx} ${yy} L${cx} ${yy - 9}`, "#d9a92f", 1.4) + l(`M${cx - 1.6} ${yy - 3} l3.2 0 M${cx - 1.4} ${yy - 5} l2.8 0 M${cx - 1} ${yy - 7} l2 0`, "#d9a92f", 1); };
 /** 滝の 水 */
-const fall = (x, y, w, h, k = 1) => p(`M${x} ${y} L${x + w} ${y} L${x + w + 1.5} ${y + h} L${x - 1.5} ${y + h}Z`, "#dff3fd") + l(`M${x + w * 0.22} ${y + 1} L${x + w * 0.16} ${y + h} M${x + w * 0.55} ${y + 1} L${x + w * 0.55} ${y + h} M${x + w * 0.82} ${y + 1} L${x + w * 0.9} ${y + h}`, "#9fd6f3", 1.2 * k);
-const mist = (x, y, w) => e(x, y, w, w * 0.28, "#ffffff") + e(x - w * 0.5, y - 1.6, w * 0.4, w * 0.2, "#ffffff") + e(x + w * 0.45, y - 2, w * 0.42, w * 0.22, "#ffffff");
-const maple = (x, y, k, f) => g(`translate(${x} ${y}) scale(${k})`, c(-4, 1, 4.4, f), c(4, 0.6, 4.8, f), c(0, -3, 5, f), c(-2, -4, 1.6, "rgba(255,255,255,.35)"));
+export const fall = (x, y, w, h, k = 1) => p(`M${x} ${y} L${x + w} ${y} L${x + w + 1.5} ${y + h} L${x - 1.5} ${y + h}Z`, "#dff3fd") + l(`M${x + w * 0.22} ${y + 1} L${x + w * 0.16} ${y + h} M${x + w * 0.55} ${y + 1} L${x + w * 0.55} ${y + h} M${x + w * 0.82} ${y + 1} L${x + w * 0.9} ${y + h}`, "#9fd6f3", 1.2 * k);
+export const mist = (x, y, w) => e(x, y, w, w * 0.28, "#ffffff") + e(x - w * 0.5, y - 1.6, w * 0.4, w * 0.2, "#ffffff") + e(x + w * 0.45, y - 2, w * 0.42, w * 0.22, "#ffffff");
+export const maple = (x, y, k, f) => g(`translate(${x} ${y}) scale(${k})`, c(-4, 1, 4.4, f), c(4, 0.6, 4.8, f), c(0, -3, 5, f), c(-2, -4, 1.6, "rgba(255,255,255,.35)"));
 /** 富士山 */
 const fujisan = (cx, base, w, h, f = "#4c7fb8", d = "#3a669b") => p(`M${cx - w / 2} ${base} Q${cx - w * 0.2} ${base - h * 0.45} ${cx - w * 0.09} ${base - h} Q${cx} ${base - h * 1.03} ${cx + w * 0.09} ${base - h} Q${cx + w * 0.2} ${base - h * 0.45} ${cx + w / 2} ${base}Z`, f) + p(`M${cx + w * 0.02} ${base - h * 1.02} L${cx + w * 0.09} ${base - h} Q${cx + w * 0.2} ${base - h * 0.45} ${cx + w / 2} ${base} L${cx + w * 0.14} ${base} Q${cx + w * 0.12} ${base - h * 0.5} ${cx + w * 0.02} ${base - h * 1.02}Z`, d)
   + p(`M${cx - w * 0.09} ${base - h} Q${cx} ${base - h * 1.03} ${cx + w * 0.09} ${base - h} L${cx + w * 0.185} ${base - h * 0.6} L${cx + w * 0.12} ${base - h * 0.66} L${cx + w * 0.08} ${base - h * 0.52} L${cx + w * 0.02} ${base - h * 0.64} L${cx - w * 0.05} ${base - h * 0.5} L${cx - w * 0.1} ${base - h * 0.64} L${cx - w * 0.185} ${base - h * 0.6}Z`, "#fff");
-const isle = (x, y, k, f = "#3f8f4a") => g(`translate(${x} ${y}) scale(${k})`, p("M-10 0 Q-9 -4 -5 -4.6 L5 -4.6 Q9 -4 10 0Z", "#d8c9a8"), p("M-9 -3.4 Q-8 -10 -2 -10 Q3 -13 7 -8 Q10 -7 9 -3.4 Q0 -2 -9 -3.4Z", f), p("M3 -11 Q6 -10.4 7 -8 Q10 -7 9 -3.4 Q5 -2.8 2 -2.8 Q7 -6 3 -11Z", "rgba(0,0,0,.16)"));
+export const isle = (x, y, k, f = "#3f8f4a") => g(`translate(${x} ${y}) scale(${k})`, p("M-10 0 Q-9 -4 -5 -4.6 L5 -4.6 Q9 -4 10 0Z", "#d8c9a8"), p("M-9 -3.4 Q-8 -10 -2 -10 Q3 -13 7 -8 Q10 -7 9 -3.4 Q0 -2 -9 -3.4Z", f), p("M3 -11 Q6 -10.4 7 -8 Q10 -7 9 -3.4 Q5 -2.8 2 -2.8 Q7 -6 3 -11Z", "rgba(0,0,0,.16)"));
 
 const TILE = "#5b6573", TILE2 = "#434b57";
 export const PLACE = {

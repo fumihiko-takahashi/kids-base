@@ -1,20 +1,20 @@
 // 日本地図・図鑑の 絵：料理・おかし・海の さち（すべて オリジナル）
 import { p, l, c, e, r, g, rep, at, obj, scene, bowl, sticks, plate, negi, pot, steam, waves } from "../draw.js";
 
-const mirror = (...b) => b.join("") + g("matrix(-1 0 0 1 64 0)", ...b);
+export const mirror = (...b) => b.join("") + g("matrix(-1 0 0 1 64 0)", ...b);
 /** めん（だえんの 中に 波の 線） */
 const noodles = (s, s2, w = 2.2) => l("M10 26 q4 -5 9 -2 t10 0 t10 -1 t12 2 M9 29 q5 -4 10 0 t10 0 t10 0 t13 -1 M13 32.5 q5 -4 9 0 t10 0 t9 0 t9 -1", s, w) + l("M12 23.5 q6 -4 11 -1 t11 -1 t12 0 M18 35 q6 -3 11 0 t13 -1", s2, w);
-const chashu = (x, y, k = 1, a = 0) => g(`translate(${x} ${y}) rotate(${a}) scale(${k})`, e(0, 0.8, 7, 4.8, "#7c4527"), e(0, 0, 7, 4.6, "#b9744a"), e(0, 0, 5.8, 3.6, "#e2ab85"), l("M-4 0 Q-1 -3 3 -1 Q4 1.5 0 1.2", "#fbe6d3", 1.4));
+export const chashu = (x, y, k = 1, a = 0) => g(`translate(${x} ${y}) rotate(${a}) scale(${k})`, e(0, 0.8, 7, 4.8, "#7c4527"), e(0, 0, 7, 4.6, "#b9744a"), e(0, 0, 5.8, 3.6, "#e2ab85"), l("M-4 0 Q-1 -3 3 -1 Q4 1.5 0 1.2", "#fbe6d3", 1.4));
 const naruto = (x, y, k = 1) => g(`translate(${x} ${y}) scale(${k})`, rep(8, (i) => c(4 * Math.cos(i * Math.PI / 4), 3 * Math.sin(i * Math.PI / 4), 1.9, "#fff")), e(0, 0, 4.4, 3.4, "#fff"), l("M-2 1.2 Q-3 -1.6 0 -1.8 Q2.6 -1.6 1.8 .6 Q.6 1.8 -.4 .4", "#f2719b", 1.2));
 const eggHalf = (x, y, k = 1, a = -10) => g(`translate(${x} ${y}) rotate(${a}) scale(${k})`, e(0, 0.6, 6, 4.4, "#ddd5c6"), e(0, 0, 6, 4.2, "#fff"), e(0.4, 0.2, 3.3, 2.5, "#ffb21e"), e(-0.6, -0.5, 1.1, 0.7, "#ffe08a"));
-const shrimp = (x, y, k = 1, a = 0) => g(`translate(${x} ${y}) rotate(${a}) scale(${k})`, l("M-4 2 Q-4 -4 1 -4 Q6 -3 4.5 2", "#ff9d7a", 3.4), l("M-3.8 -1 L-2 -1.5 M-1 -4.6 L0 -2.8 M3 -4.4 L2.6 -2.4", "#fff0e6", 1), p("M4.5 2 L3 5.4 L7 4.6Z", "#ee6f4c"));
-const leafy = (x, y, k = 1, a = 0, f = "#7cc255") => g(`translate(${x} ${y}) rotate(${a}) scale(${k})`, p("M-6 0 Q-5 -4 -1 -3 Q2 -6 5 -3 Q8 0 5 2 Q2 4 -1 2.6 Q-5 4 -6 0Z", f), l("M-4 0 Q0 -1 4 -.6", "#dff3c8", 1));
+export const shrimp = (x, y, k = 1, a = 0) => g(`translate(${x} ${y}) rotate(${a}) scale(${k})`, l("M-4 2 Q-4 -4 1 -4 Q6 -3 4.5 2", "#ff9d7a", 3.4), l("M-3.8 -1 L-2 -1.5 M-1 -4.6 L0 -2.8 M3 -4.4 L2.6 -2.4", "#fff0e6", 1), p("M4.5 2 L3 5.4 L7 4.6Z", "#ee6f4c"));
+export const leafy = (x, y, k = 1, a = 0, f = "#7cc255") => g(`translate(${x} ${y}) rotate(${a}) scale(${k})`, p("M-6 0 Q-5 -4 -1 -3 Q2 -6 5 -3 Q8 0 5 2 Q2 4 -1 2.6 Q-5 4 -6 0Z", f), l("M-4 0 Q0 -1 4 -.6", "#dff3c8", 1));
 /** さしの 入った 肉 */
 const beef = (d, x = "") => g(x, p(d, "#fbe3dc"), "");
 const marble = (x, y, k = 1, a = 0) => g(`translate(${x} ${y}) rotate(${a}) scale(${k})`, p("M-9 1 Q-10 -5 -3 -5.5 Q3 -7 8 -4 Q11 0 8 3 Q3 6 -3 5 Q-8 5.5 -9 1Z", "#f8d9cf"), p("M-7.6 .8 Q-8 -3.8 -2.6 -4.2 Q3 -5.4 7 -3 Q9.2 0 6.8 2 Q2.6 4.6 -2.6 3.7 Q-7 4 -7.6 .8Z", "#d9403f"), l("M-5.5 -1 q2 -2 4 0 t4 -.6 t3.6 -.4 M-4.6 1.8 q2 -1.6 3.6 0 t4 -.2 M0 -3.2 l1.6 1.4 M4.4 .8 l1.4 -1", "#fbd9d0", 0.9));
 /** 手羽先 */
 const wing = (x, y, k = 1, a = 0) => g(`translate(${x} ${y}) rotate(${a}) scale(${k})`, p("M4 31 C1 22 9 17 17 20 C24 22 29 26 33 23 C37 20 38 13 44 7 C47 4.4 50.4 7 49.4 13 C48 25 44 37 34 40 C24 43 7 41 4 31Z", "#8f4313"), p("M6 29 C5 23 11 19.6 17 22 C25 25 30 28 35 25 C39.6 21 40 14.6 45 9.4 C46.8 8 48 9.4 47.4 12.6 C45.6 24 42 34 33.6 36.6 C24 39.4 8 38 6 29Z", "#c8691f"), p("M10 26 C12 23.4 16 24 20 26 C27 29.4 33 30 38 26 C35 32.4 28 33.6 21 31 C16 29.4 11 30 10 26Z", "#eb9a45"), at([[13, 32], [20, 35], [27, 33.4], [33, 32], [40, 25], [44, 15], [17, 25.6], [26, 28.6]], (u, v) => e(u, v, 1.1, 0.7, "#fff0c8", 30)));
-const mochi = (x, y, rad, f, d, hi) => c(x, y, rad, d) + c(x - rad * 0.1, y - rad * 0.12, rad * 0.88, f) + e(x - rad * 0.35, y - rad * 0.45, rad * 0.28, rad * 0.17, hi, -30);
+export const mochi = (x, y, rad, f, d, hi) => c(x, y, rad, d) + c(x - rad * 0.1, y - rad * 0.12, rad * 0.88, f) + e(x - rad * 0.35, y - rad * 0.45, rad * 0.28, rad * 0.17, hi, -30);
 /** ズワイガニ：小さい こうらと、ほそ長い 足 */
 const crab = (tag = "") => [
   mirror(l("M22 34 L9 26 L3 35", "#c93324", 3.6), l("M21 38 L7 35 L3 46", "#d63d2b", 3.6), l("M22 42 L10 44 L7 55", "#c93324", 3.4), l("M24 45 L16 51 L16 60", "#d63d2b", 3), l("M24 30 L14 21 L15 14", "#e2482f", 4.6),

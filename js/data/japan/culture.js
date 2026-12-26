@@ -1,12 +1,12 @@
 // 日本地図・図鑑の 絵：人・人形・まつり・道具・生きもの（すべて オリジナル）
 import { p, l, c, e, r, g, rep, at, obj, scene, SKY, GRASS, waves, cloud, pine, flower } from "../draw.js";
 
-const SKIN = "#fbdcbc", SKIN2 = "#eebf98", HAIR = "#2b2422";
+export const SKIN = "#fbdcbc", SKIN2 = "#eebf98", HAIR = "#2b2422";
 /** にこにこ顔（x,y: 顔の まん中 / k: 大きさ） */
-const smile = (x, y, k = 1, cheek = "#ff9f9a") => g(`translate(${x} ${y}) scale(${k})`, l("M-5 -.6 q1.6 -2 3.2 0 M1.8 -.6 q1.6 -2 3.2 0", HAIR, 1.2), l("M-1.8 3 Q0 4.8 1.8 3", "#c4402e", 1.2), e(-5.4, 2.4, 1.6, 1, cheek), e(5.4, 2.4, 1.6, 1, cheek));
+export const smile = (x, y, k = 1, cheek = "#ff9f9a") => g(`translate(${x} ${y}) scale(${k})`, l("M-5 -.6 q1.6 -2 3.2 0 M1.8 -.6 q1.6 -2 3.2 0", HAIR, 1.2), l("M-1.8 3 Q0 4.8 1.8 3", "#c4402e", 1.2), e(-5.4, 2.4, 1.6, 1, cheek), e(5.4, 2.4, 1.6, 1, cheek));
 /** まげの ない ふつうの 小さい 人 */
-const eye = (x, y, k = 1) => c(x, y, k, "#2b2320") + c(x - k * 0.35, y - k * 0.35, k * 0.35, "#fff");
-const sakuraDot = (x, y, k = 1, f = "#ffb7cf") => flower(x, y, k, f, "#fff0f5");
+export const eye = (x, y, k = 1) => c(x, y, k, "#2b2320") + c(x - k * 0.35, y - k * 0.35, k * 0.35, "#fff");
+export const sakuraDot = (x, y, k = 1, f = "#ffb7cf") => flower(x, y, k, f, "#fff0f5");
 
 export const CULTURE = {
   // ---------- 生きもの ----------
