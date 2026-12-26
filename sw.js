@@ -3,7 +3,7 @@
 // - つながって いるときは いつも あたらしい ファイルを とりにいき、だめなら ほぞんした ものを つかう
 // ⚠️ ASSETS と VERSION は tools/build_sw.py が つくる。ファイルを ふやしたら うごかす。
 // BUILD:START
-const VERSION = "e38a5831eb";
+const VERSION = "9db81482d6";
 const ASSETS = [
   "./",
   "board.html",
@@ -82,6 +82,7 @@ const ASSETS = [
   "js/data/combo-art.js",
   "js/data/countries.js",
   "js/data/country-facts.js",
+  "js/data/draw.js",
   "js/data/facts-categories.js",
   "js/data/games.js",
   "js/data/icon-parts.js",
@@ -98,10 +99,15 @@ const ASSETS = [
   "js/data/icons-world.js",
   "js/data/icons-zukan.js",
   "js/data/icons.js",
+  "js/data/japan/culture.js",
+  "js/data/japan/food.js",
+  "js/data/japan/fruit.js",
+  "js/data/japan/place.js",
   "js/data/japan-map.js",
   "js/data/maze-art.js",
   "js/data/prefecture-facts.js",
   "js/data/prefectures.js",
+  "js/data/prints.js",
   "js/data/quiz-names.js",
   "js/data/quiz.js",
   "js/data/riddles.js",
@@ -113,6 +119,7 @@ const ASSETS = [
   "js/data/world-map.js",
   "manifest.webmanifest",
   "parents.html",
+  "prints.html",
   "records.html",
 ];
 // BUILD:END
@@ -135,6 +142,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  if (url.pathname.endsWith(".pdf")) return; // 印刷用の 地図は 大きいので、ブラウザに そのまま まかせる（保存しない）
   if (url.origin === location.origin) {
     // あたらしい ものを さきに。つながらなければ ほぞんした もの
     e.respondWith(

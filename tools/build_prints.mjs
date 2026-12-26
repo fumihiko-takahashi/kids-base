@@ -6,7 +6,7 @@
 //   --png <dir> を付けると、見て確かめる用の画像も <dir> に書く
 //
 // Playwright（Chromium）を使う。文字は Google Fonts の M PLUS Rounded 1c（OFL）を読み込み、PDF に埋め込む。
-// 見本の画像（downloads/thumbs/*.png。ダウンロードのページで使う）も作る。
+// 見本の画像（downloads/thumbs/*.jpg。ダウンロードのページで使う）も作る。
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -20,6 +20,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "downloads");
 const THUMBS = path.join(OUT, "thumbs");
 const { SHEETS, textsOf, pdfName } = await import(path.join(ROOT, "print/sheets.js"));
+const { thumbFile } = await import(path.join(ROOT, "js/data/prints.js"));
 
 const args = process.argv.slice(2);
 let pngDir = null;
@@ -120,7 +121,13 @@ try {
       const size = sheet.orient === "portrait" ? { width: 794, height: 1123 } : { width: 1123, height: 794 };
       await page.setViewportSize(size);
       const pg = await page.$("#page");
-      if (t.id === "hira") await pg.screenshot({ path: path.join(THUMBS, `${sheet.id}.png`), scale: "css" });
+      if (t.id === "hira" && !sheet.blank) {
+        const w = sheet.regions ? 720 : size.width; // 全国の 地図は ページで 大きく 見せる
+        const png = await pg.screenshot({ scale: "css" }), v = await browser.newPage({ viewport: { width: w, height: Math.round((w * size.height) / size.width) } });
+        await v.setContent(`<style>body{margin:0}img{display:block;width:100%}</style><img src="data:image/png;base64,${png.toString("base64")}">`, { waitUntil: "load" });
+        await v.screenshot({ path: path.join(OUT, thumbFile(sheet.id)), type: "jpeg", quality: 82 });
+        await v.close();
+      }
       if (pngDir) {
         await page.setViewportSize({ width: size.width * 2, height: size.height * 2 });
         await page.evaluate(() => { document.body.style.zoom = "2"; });

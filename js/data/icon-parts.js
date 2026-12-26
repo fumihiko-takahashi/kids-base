@@ -36,55 +36,6 @@ export function castle({ wall = "#f6f3ec", roof = "#5b6573", gold = false, base 
     <rect x="25" y="28" width="3" height="3"/><rect x="36" y="28" width="3" height="3"/><rect x="30" y="18" width="4" height="3"/></g>`);
 }
 
-/** とりい */
-export function torii({ color = "#e2453b", bg = "", rows = 1 } = {}) {
-  let t = "";
-  for (let i = rows - 1; i >= 0; i--) {
-    const s = 1 - i * 0.18, dx = 32 - 32 * s + i * 4, dy = 6 * i;
-    t += `<g transform="translate(${dx} ${dy}) scale(${s})" opacity="${1 - i * 0.12}">
-      <rect x="15" y="20" width="5" height="40" fill="${color}"/><rect x="44" y="20" width="5" height="40" fill="${color}"/>
-      <path d="M6 12 Q32 18 58 12 L56 18 Q32 22 8 18Z" fill="#2d2a28"/>
-      <rect x="10" y="17" width="44" height="4" fill="${color}"/>
-      <rect x="12" y="26" width="40" height="4" fill="${color}"/>
-      <rect x="30" y="21" width="4" height="5" fill="${color}"/></g>`;
-  }
-  return svg(bg + t);
-}
-
-/** じんじゃ・おてらの たてもの（かわら やね） */
-export function shrine({ wall = "#e2453b", roof = "#4a4e57", base = "#d6cfc2", gold = false } = {}) {
-  return svg(`
-    <rect x="6" y="54" width="52" height="6" fill="${base}"/>
-    <rect x="14" y="34" width="36" height="20" fill="${wall}"/>
-    <path d="M18 34 L18 54 M26 34 L26 54 M38 34 L38 54 M46 34 L46 54" stroke="rgba(0,0,0,.18)" stroke-width="2"/>
-    <rect x="26" y="40" width="12" height="14" fill="#f2e6c8"/>
-    <path d="M2 36 Q12 34 16 22 L48 22 Q52 34 62 36 L56 38 Q32 33 8 38Z" fill="${roof}"/>
-    <path d="M16 22 L48 22" stroke="${gold ? "#e8b923" : "#2d2a28"}" stroke-width="2.4"/>`);
-}
-
-/** ごじゅうのとう */
-export function pagoda({ wall = "#d9603b", roof = "#4a3a2a", bg = "" } = {}) {
-  let t = "";
-  for (let i = 0; i < 5; i++) {
-    const y = 50 - i * 9, w = 34 - i * 4;
-    t += `<rect x="${32 - (w - 14) / 2}" y="${y - 3}" width="${w - 14}" height="${6}" fill="${wall}"/>
-      <path d="M${32 - w / 2} ${y + 1} L${32 + w / 2} ${y + 1} L${32 + w / 2 - 5} ${y - 4} L${32 - w / 2 + 5} ${y - 4}Z" fill="${roof}"/>`;
-  }
-  return svg(`${bg}<rect x="27" y="51" width="10" height="9" fill="${wall}"/>${t}<rect x="31.2" y="2" width="1.6" height="12" fill="#b8892f"/><circle cx="32" cy="6" r="1.4" fill="#b8892f"/><circle cx="32" cy="9.5" r="1.4" fill="#b8892f"/>`);
-}
-
-/** つりばし（ロープは 塔の 上から、まん中は ゆるく たれ、りょうはしは 橋の はしへ ななめに おりる） */
-export function suspensionBridge({ tower = "#9fb3c8", cable = "#5b6573", bg = water(48) } = {}) {
-  const mid = (x) => 32 - 20 * ((x - 32) / 17) ** 2, side = (x) => 12 + 25 * ((x - 49) / 15) ** 0.85; // ロープの 高さ
-  const hang = [18, 21, 24, 27, 30, 34, 37, 40, 43, 46].map((x) => [x, mid(x)]).concat([52, 56, 60].flatMap((x) => [[x, side(x)], [64 - x, side(x)]]));
-  return svg(`${sky()}${bg}
-    <path d="M12 38 L18 38 L18 54 L12 54Z M46 38 L52 38 L52 54 L46 54Z" fill="#8a97a6"/>
-    <path d="${hang.map(([x, y]) => `M${x} ${y.toFixed(1)} L${x} 38`).join(" ")}" stroke="${cable}" stroke-width=".8"/>
-    <rect x="0" y="37" width="64" height="4" fill="#7c8794"/>
-    <path d="M13 8 L13 40 M17 8 L17 40 M47 8 L47 40 M51 8 L51 40" stroke="${tower}" stroke-width="2.2"/><path d="M13 10 L17 10 M13 18 L17 18 M13 26 L17 26 M47 10 L51 10 M47 18 L51 18 M47 26 L51 26" stroke="${tower}" stroke-width="1.6"/>
-    <path d="M0 37 Q9 25 15 12 Q32 52 49 12 Q55 25 64 37" stroke="${cable}" stroke-width="2" fill="none"/>`);
-}
-
 // ---------- しぜん ----------
 export function mountain({ color = "#6f8fa8", shade = "#5a7a92", snow = true, bg = sky(), front = "" } = {}) {
   return svg(`${bg}
@@ -98,14 +49,6 @@ export function fuji({ bg = sky(), front = "" } = {}) {
     <path d="M0 52 L24 16 Q32 12 40 16 L64 52Z" fill="#4f7fb3"/>
     <path d="M32 14 Q36 14 40 16 L64 52 L44 52Z" fill="#3f6b9b"/>
     <path d="M17 27 L24 16 Q32 12 40 16 L47 27 L42 25 L38 29 L33 25 L28 29 L23 25Z" fill="#fff"/>
-    ${front}`);
-}
-export function volcano({ color = "#7a6a5c", shade = "#655649", smoke = true, bg = sky(), front = "" } = {}) {
-  return svg(`${bg}
-    ${smoke ? `<circle cx="34" cy="12" r="6" fill="#d9d9d9"/><circle cx="41" cy="7" r="5" fill="#e6e6e6"/><circle cx="28" cy="8" r="4" fill="#ececec"/>` : ""}
-    <path d="M2 56 L24 20 L40 20 L62 56Z" fill="${color}"/>
-    <path d="M32 20 L40 20 L62 56 L42 56Z" fill="${shade}"/>
-    <path d="M24 20 Q32 24 40 20" stroke="#4d4036" stroke-width="2" fill="none"/>
     ${front}`);
 }
 export function waterfall({ rock = "#7d8a72", rockShade = "#6a7660", leaf = "#5fae5a", accent = "" } = {}) {
@@ -140,13 +83,6 @@ export function beach({ sand = "#f2dc9b", sea = "#3fb6d9", palm = true, rocks = 
 export function tree({ leaf = "#3f8f4a", leaf2 = "#5fae5a", trunk = "#8a6533", bg = "" } = {}) {
   return svg(`${bg}<rect x="28" y="38" width="8" height="20" fill="${trunk}"/><circle cx="32" cy="24" r="18" fill="${leaf}"/><circle cx="24" cy="20" r="9" fill="${leaf2}"/><circle cx="40" cy="28" r="8" fill="${leaf2}"/>${ground("#7fbf6a", 56)}`);
 }
-export function flowerField({ petal = "#ff8fb1", center = "#ffd34d", bg = sky() } = {}) {
-  let f = "";
-  const spots = [[8, 50], [20, 46], [32, 52], [44, 47], [56, 51], [14, 58], [27, 59], [39, 59], [51, 58], [3, 58], [61, 44]];
-  for (const [x, y] of spots) f += `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-3" rx="2.2" ry="3.2" fill="${petal}" transform="rotate(${a})"/>`).join("")}<circle r="1.6" fill="${center}"/></g>`;
-  return svg(`${bg}<path d="M0 40 Q32 30 64 40 L64 64 L0 64Z" fill="#7fbf6a"/>${f}`);
-}
-
 // ---------- たべもの ----------
 /** めんの おわん。toppings: "egg","naruto","chashu","negi","nori","shrimp","ice","kimchi","veg","clam","daikon","beef" */
 export function noodleBowl({ soup = "#e8b56a", noodle = "#f6df9a", bowl = "#e2453b", bowl2 = "#c9372f", toppings = [], thick = false, plate = false } = {}) {
@@ -215,18 +151,4 @@ export function dancer({ robe = "#3c79d6", robe2 = "#2f63b5", hat = "", item = "
     <circle cx="32" cy="26" r="8" fill="${face}"/>
     <path d="M24 24 Q24 16 32 16 Q40 16 40 24 Q36 20 32 21 Q28 20 24 24Z" fill="#2d2a28"/>
     ${hat}${item}`);
-}
-/** おめん */
-export function mask({ face = "#e2453b", shade = "#c62f2a", hair = "#f4f1ea", horns = false, nose = false, teeth = true, eyes = "#f2c94c" } = {}) {
-  return svg(`
-    <path d="M6 30 Q2 6 20 4 Q32 0 44 4 Q62 6 58 30 Q62 50 50 58 L14 58 Q2 50 6 30Z" fill="${hair}"/>
-    ${horns ? `<path d="M18 12 L14 0 L24 10Z M46 12 L50 0 L40 10Z" fill="#f2e6c8"/>` : ""}
-    <path d="M14 22 Q14 10 32 10 Q50 10 50 22 L50 40 Q50 56 32 56 Q14 56 14 40Z" fill="${face}"/>
-    <path d="M32 10 Q50 10 50 22 L50 40 Q50 56 32 56Z" fill="${shade}" opacity=".5"/>
-    <path d="M18 22 L28 26 M46 22 L36 26" stroke="#1d1d1d" stroke-width="3" stroke-linecap="round"/>
-    <circle cx="24" cy="30" r="4" fill="${eyes}"/><circle cx="40" cy="30" r="4" fill="${eyes}"/>
-    <circle cx="24" cy="30" r="1.8" fill="#1d1d1d"/><circle cx="40" cy="30" r="1.8" fill="#1d1d1d"/>
-    ${nose ? `<path d="M32 30 Q40 40 32 42 Q30 36 32 30Z" fill="${shade}"/>` : `<ellipse cx="32" cy="38" rx="3" ry="2.4" fill="${shade}"/>`}
-    <path d="M22 46 Q32 52 42 46" stroke="#1d1d1d" stroke-width="2.4" fill="#5a1a1a"/>
-    ${teeth ? `<path d="M24 46 L26 50 L28 47 M36 47 L38 50 L40 46" fill="#fff"/>` : ""}`);
 }

@@ -124,6 +124,7 @@ main { max-width: 720px; margin: 0 auto; padding: 16px 16px calc(env(safe-area-i
 .link-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
 .link-row .records-link { margin-top: 0; font-size: clamp(16px, 5vw, 21px); white-space: nowrap; }
 .records-link.board { background: #f58cba; color: #fff; }
+.link-row .prints { grid-column: 1 / -1; background: #4fb3e8; color: #fff; }
 
 .bar .gear { width: 44px; height: 44px; flex: none; color: inherit; }
 

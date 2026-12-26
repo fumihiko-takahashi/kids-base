@@ -97,6 +97,17 @@ export const UI_ICONS = {
     <circle cx="58" cy="45" r="3.2" fill="#339af0"/>
     <rect x="45" y="50" width="6" height="6" rx="1" fill="#51cf66" transform="rotate(30 48 53)"/>`),
   // シールちょう：ひらいた ノートに シールが はってある
+  // かべに はる ちず：プリンターから 日本の 地図が 出てくる
+  "print-map": svg(`
+    <rect x="16" y="4" width="32" height="20" rx="2" fill="#dee2e6"/>
+    <path d="M10 20 H54 Q60 20 60 26 V43 Q60 48 55 48 H9 Q4 48 4 43 V26 Q4 20 10 20 Z" fill="#5c6b7d"/>
+    <path d="M10 20 H54 Q60 20 60 26 V29 H4 V26 Q4 20 10 20 Z" fill="#7a8a9e"/>
+    <circle cx="52" cy="35" r="2.6" fill="#69db7c"/>
+    <rect x="10" y="37" width="44" height="5" rx="2.5" fill="#36414f"/>
+    <path d="M13 39 H51 V59 Q51 61 49 61 H15 Q13 61 13 59 Z" fill="#dff1fb"/>
+    <path d="M38 42 L44 41 L46 45 L41 47 Z" fill="#74c0fc"/><path d="M39 48 L42 48 L42 53 L36 56 L34 54 Z" fill="#69db7c"/>
+    <path d="M34 54.6 L35.4 56.6 L26 59 L25 57 Z" fill="#ffa94d"/><path d="M21 57 L24 57 L23.4 60.4 L20.6 60 Z" fill="#f783ac"/>
+    <circle cx="19.5" cy="46.5" r="3" fill="#ffd43b"/>`),
   "sticker-book": svg(`
     <rect x="3" y="10" width="58" height="48" rx="5" fill="#1971c2"/>
     <path d="M30.5 13 H9 Q6 13 6 16 V51 Q6 54 9 54 H30.5 Z" fill="#fff9db"/>

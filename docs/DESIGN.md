@@ -80,6 +80,7 @@
  ├─ 🤖 ろぼっと        games/robot/
  ├─ 🏆 きろく          records.html
  ├─ 🖼️ しーるちょう    board.html
+ ├─ 🖨️ かべに はる ちず prints.html（印刷用の PDF。保護者向けページからも開ける）
  └─ ⚙️ 保護者向け設定  （トップの ★ の となりの 歯車ボタン）
 ```
 
@@ -468,13 +469,27 @@
 
 日本地図・世界地図で出る絵（めいぶつ・国の有名なもの・ものしり 計355こ）は、**すべて絵文字のテイストに合わせた自作の SVG アイコン**。絵文字だと誤解を生むもの（例：CNタワーに東京タワーの絵、キリスト像にモアイ）を無くし、見た目もそろえるため。
 
-- 部品：`js/data/icon-parts.js`（お城・鳥居・神社・五重塔・つり橋・山・富士山・火山・滝・湖・島・浜・木・花畑・めんのおわん・なべ・おさら・肉・魚・果物・踊る人・お面 など。色や形を引数で変えて使い回す）
-  - 例：`castle({ wall, roof, gold, shachi, stone })` で 姫路城（白）・松本城（黒）・鶴ヶ城（赤瓦）・名古屋城（金のしゃちほこ）・熊本城（石垣）を描き分け
-  - 例：`noodleBowl({ soup, noodle, toppings })` で 喜多方/博多ラーメン・うどん・ちゃんぽん・冷麺・太平燕 を描き分け
-- アイコン：`js/data/icons.js`（最初に作った36こ）・`js/data/icons-japan.js`・`js/data/icons-world.js`
+- 日本の絵（235こ）：`js/data/japan/`（`fruit.js` 野菜・果物、`food.js` 食べ物、`place.js` お城・建物・けしき、`culture.js` 人・人形・まつり・道具・生き物）。`js/data/icons-japan.js` が1つにまとめる。日本地図の図鑑・クイズだけでなく、クイズ・ことば・ABC・なぞなぞ・シール、印刷用の地図でも同じ絵を使う（1か所直せば全部に出る）。
+  - 描く道具は `js/data/draw.js`（`p` 面・`l` 線・`c` 丸・`e` だ円・`r` 四角・`g` 移動／回転・`at` 並べる・`obj` 物の絵・`scene` 角の丸い背景つきのけしき、どんぶり・お皿・松・杉・花 など）。光は左上から（右下を濃く、左上につや）。
+  - 地図では1cmより小さく出るので、小さくしても何の絵かわかる形にする。文字に見えてしまう模様は描かない。物の数が決まっているもの（ヤマタノオロチの頭は8つ など）は合わせる。
+- 世界の絵：`js/data/icons-world.js`・`js/data/icons.js`。部品は `js/data/icon-parts.js`（お城・山・湖・島・めんのおわん・なべ・おさら・肉・魚・果物・踊る人 など。色や形を引数で変えて使い回す）。
+- ⚠️ 同じ名前の絵を2つのファイルに書かない（`js/core/icon.js` で後のファイルが勝ち、直したのに変わらなくなる）。
 - 使い方：データの `emoji` に `"svg:アイコン名"` と書く。表示は `js/core/icon.js` の `iconHTML()`（絵文字と同じ大きさ）。
 - テイスト：viewBox 64×64、ふちどり なしの平らな色＋少しの影。必要なものだけ空・水・地面の背景を付ける。
 - チェック：全項目が `svg:` で、そのアイコンが存在し、めいぶつクイズで絵が重ならないことを自動で確認している。
+
+### 壁に貼る地図（印刷用の PDF）
+家で印刷して壁に貼り、画面を見ない時間にも学べるようにするもの。`prints.html` から保存する。
+
+- 種類：日本地図1枚＋地方の地図6枚（北海道・東北／関東／中部／近畿／中国・四国／九州・沖縄）。それぞれ「ひらがな」「漢字＋ふりがな」と、書きこむ「白地図」（計21個）。
+- 紙の大きさで分けない。A4 の比（1:√2）で1つ作り、拡大して印刷する。日本地図は A2〜A1、地方の地図は A3 がおすすめ。
+- デザインの決まり（`print/sheets.js` の初めにも書いてある）
+  - 1つの都道府県に四角は1つ。名物・名所は必ず四角の中に並べる（県の上に散らばすと、その市町村のものだと誤解されるため）。
+  - 四角と県は「番号（都道府県コード）・名前・色・県の形」で結ぶ。線は引かない。
+  - 日本地図は地方ごとの色（`REGIONS` の color）。地方の地図は、その色をもとに濃さと色みを少しずつ変えた県ごとの色（`SHADES`。隣どうしは差が大きくなる組み合わせ）。
+  - 四角で日本の陸や島を隠さない（鳥島など、とても小さい無人島は別）。北方領土・竹島・尖閣諸島も入れる。
+- 中身は `js/data/prefectures.js`・`prefecture-facts.js` と日本の絵をそのまま使う。⚠️ **これらを変えたら PDF も作り直す**：`NODE_PATH=$(npm root -g) node tools/build_prints.mjs`（一部だけなら後ろに id。`--png <dir>` で確認用の画像も出る）。文字のはみ出し・重なり、番号が県の外に出ていないか、島が隠れていないかを自動で点検し、NG があれば知らせる。
+- PDF は大きいので `sw.js` では保存しない（保存するのはページだけ。PDF はブラウザの機能で保存する）。
 
 ### 地図の共通部品
 - 小さい国・県（11px など）でも押せるよう、どこにも当たらなかったタップは、画面で22px以内のいちばん近い国・県を押したことにする（`svgmap.js`）。地方・大陸のタブは横に隠れないよう2行に折り返す。
@@ -518,10 +533,13 @@ kids-base/
 │       ├── facts-categories.js  # ものしりの分類（たてもの・ぶんか・しぜん・たべもの）
 │       ├── prefecture-facts.js  # 都道府県の ものしり
 │       ├── country-facts.js     # 国の ものしり
-│       ├── icons.js             # オリジナル アイコン（SVG・最初の36こ）
-│       ├── icon-parts.js        # アイコンの部品（お城・おわん・果物 など）
-│       ├── icons-japan.js       # 日本のアイコン
-│       └── icons-world.js       # 世界のアイコン
+│       ├── icons.js             # オリジナル アイコン（ゲームカード・世界の建物 など）
+│       ├── icon-parts.js        # 世界のアイコンの部品（お城・おわん・果物 など）
+│       ├── draw.js              # 日本のアイコンを描く道具
+│       ├── japan/               # 日本のアイコン（fruit / food / place / culture）
+│       ├── icons-japan.js       # japan/ の4つをまとめる
+│       ├── icons-world.js       # 世界のアイコン
+│       └── prints.js            # 印刷用の地図の一覧（題名・ファイル名）
 ├── games/
 │   ├── abc/        (index.html, abc.js)
 │   ├── counting/   (index.html, counting.js)
@@ -537,7 +555,14 @@ kids-base/
 │   ├── look/       (index.html, look.js)
 │   ├── rhythm/     (index.html, rhythm.js)
 │   └── quiz/       (index.html, quiz.js。問題は js/data/quiz.js)
+├── print/                  # 印刷用の地図を描くページ（PDF を作るときだけ使う。サイトからはリンクしない）
+│   ├── sheet.html / sheet.js / print.css
+│   ├── sheets.js           # 1枚ごとの配置（四角・名前・島のわく・県の色）
+│   └── map-data.js         # くわしい地図データ（自動生成）
+├── downloads/              # 作った PDF と見本の画像（thumbs/）
 ├── tools/
+│   ├── build_prints.mjs    # print/ → downloads/ の PDF（はみ出し・重なりの点検つき）
+│   ├── build_print_map.py  # 地図データ（Natural Earth 10m）→ print/map-data.js
 │   ├── build_japan_map.py  # 地図データ（Natural Earth）→ js/data/japan-map.js
 │   └── build_world_map.py  # 地図データ（Natural Earth）→ js/data/world-map.js
 └── docs/DESIGN.md
@@ -643,7 +668,7 @@ iPhone はマナーモード（サイレントスイッチ）だと、何もし�
 - `manifest.webmanifest`（`display: standalone`）で、ホーム画面から開くとアドレスバーなしの全画面になる。
   - iPhone：Safari の共有ボタン →「ホーム画面に追加」
   - Android：Chrome のメニュー →「アプリをインストール」（または「ホーム画面に追加」）
-- `sw.js`（サービスワーカー）が最初に全ファイルを保存するので、**電波がなくても遊べる**。つながっているときは毎回新しいファイルを取りに行く（更新はすぐ反映）。フォントは保存したものを先に使う。
+- `sw.js`（サービスワーカー）が最初に全ファイルを保存するので、**電波がなくても遊べる**。つながっているときは毎回新しいファイルを取りに行く（更新はすぐ反映）。フォントは保存したものを先に使う。印刷用の PDF（`downloads/`）は保存しない。
 - 登録は `js/core/pwa.js`（各ページが読み込む）。
 - ⚠️ **ファイルを増やしたり変えたりしたら `python3 tools/build_sw.py`** を実行して、`sw.js` の保存リスト（ASSETS）と VERSION を作り直す。忘れても遊べるが、新しいファイルが「電波なし」で使えなくなる。
 - アイコン：`icons/icon-192.png`・`icons/icon-512.png`・`icons/maskable-512.png`（Android の丸い切り抜き用に小さめ）・`icon-180.png`（iPhone 用。角は iPhone が丸める）。`icon.svg` を変えたら `node tools/build_icons.js` で作り直す。

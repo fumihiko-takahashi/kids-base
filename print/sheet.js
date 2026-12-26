@@ -8,7 +8,7 @@ import { iconHTML } from "../js/core/icon.js";
 import { REGIONS } from "../js/data/prefectures.js";
 import { PREFECTURE_FACTS } from "../js/data/prefecture-facts.js";
 import { PARTS, NEIGHBORS, MARKS } from "./map-data.js";
-import { sheetById, SHEETS, FRAME, INSET_HEAD, prefsOf, viewOf, insetViewOf, anchorOf, cardsOf, panelRect, textsOf } from "./sheets.js";
+import { sheetById, SHEETS, FRAME, SHADES, INSET_HEAD, prefsOf, viewOf, insetViewOf, anchorOf, cardsOf, panelRect, textsOf } from "./sheets.js";
 
 const q = new URLSearchParams(location.search);
 const sheet = sheetById(q.get("id")) || SHEETS[0];
@@ -21,8 +21,6 @@ const FOREIGN = "#e3dfd7";    // まわりの国
 const INK = "#5b4a3a";
 
 const COLOR = Object.fromEntries(REGIONS.map((r) => [r.id, r.color]));
-/** 地方の 地図で つかう、県ごとの 色（1枚の 中で 同じ 色は つかわない） */
-const PREF_COLORS = ["#ff9a94", "#ffc168", "#8ed67c", "#7cbcf7", "#c3a5f5", "#f9a3d2", "#f4dc50", "#66cfc5", "#d2b48c"];
 /** 色を こく する（ふち。白い 紙の 上でも 見えるように） */
 const deep = (hex, k = 0.62) => `rgb(${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k)).join(",")})`;
 
@@ -84,7 +82,7 @@ const itemsOf = (p) => [{ emoji: p.emoji, name: p.meibutsu, setsumei: p.setsumei
 
 function draw(page) {
   const prefs = prefsOf(sheet), color = {}, codeSet = new Set(prefs.map((p) => p.code));
-  prefs.forEach((p, i) => { color[p.code] = sheet.cards ? PREF_COLORS[i] : COLOR[p.region]; });
+  for (const p of prefs) color[p.code] = sheet.cards ? SHADES[p.code] : COLOR[p.region];
   const colorOf = (c) => color[c] && (sheet.blank ? "#ffffff" : color[c]);
   const [W, H] = FRAME[sheet.orient];
   const tint = (e, c) => { e.style.setProperty("--c", c); e.style.setProperty("--d", deep(c)); return e; };

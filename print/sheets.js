@@ -1,4 +1,4 @@
-// 印刷用の地図（PDF）の一覧。print/sheet.html・prints.html・tools/build_prints.mjs が使う。
+// 印刷用の地図（PDF）の 中身と 配置。print/sheet.html・tools/build_prints.mjs が使う（一覧・題名・ファイル名は js/data/prints.js）。
 // 文字は記法「漢字{よみ}」で書く。
 // PDF は A4 の比（1:√2）で作るので、A4 にも A3 にも A1 にも そのまま 大きさを かえて 印刷できる。
 //
@@ -9,13 +9,21 @@
 //   - 四角は 日本の 陸や 島を かくさない（鳥島など、とても 小さい 無人島は べつ）
 //   - 番号は 都道府県コード（1〜47）。色は、全国の 地図は 地方の 色（ゲームの 日本地図と 同じ）、地方の 地図は 県ごとの 色
 import { PREFECTURES } from "../js/data/prefectures.js";
+import { PRINT_TEXTS, printTitle, pdfFile } from "../js/data/prints.js";
 import { PARTS } from "./map-data.js";
 
-/** 文字の表記（白地図は ひらがなだけ） */
-export const PRINT_TEXTS = [
-  { id: "hira", label: "ひらがな" },
-  { id: "furigana", label: "漢字{かんじ}＋ふりがな" },
-];
+/**
+ * 地方の 地図の、県ごとの 色。全国地図の 地方の 色（REGIONS の color）を もとに、明るさ 3だん × 色みを 左右に 少し ずらして 作った。
+ * となりどうしの 県は 差が 大きく なる 組み合わせに し（OKLab の 差 0.08 以上）、海の 色とも まちがえない ように した。
+ */
+export const SHADES = {
+  "01": "#7ec8f0", "02": "#6fdece", "03": "#deecb7", "04": "#07c3b1", "05": "#93b85a", "06": "#bff5d3", "07": "#b5d489", // 北海道・東北（水色・緑）
+  "08": "#e9914b", "09": "#ffb0a4", 10: "#d79e32", 11: "#ffdbd7", 12: "#eebf71", 13: "#f38676", 14: "#fbe2ab", // 関東（だいだい）
+  15: "#ecddff", 16: "#999efd", 17: "#f1aceb", 18: "#bf91ef", 19: "#bcc2ff", 20: "#da87d3", 21: "#d3d6ff", 22: "#ffd6f4", 23: "#d8b5ff", // 中部（むらさき）
+  24: "#ef7cbc", 25: "#feb1a0", 26: "#ffd7ef", 27: "#fea9d5", 28: "#fb7a90", 29: "#fc7f65", 30: "#ffdcd0", // 近畿（ピンク・赤）
+  31: "#f2a03a", 32: "#b4b833", 33: "#eef0a0", 34: "#ffd0a8", 35: "#f7bd45", 36: "#cdf2c4", 37: "#6addd8", 38: "#49c392", 39: "#18bce1", // 中国（黄色）・四国（青緑）
+  40: "#f28199", 41: "#eedcff", 42: "#cb8de4", 43: "#ffdadc", 44: "#e4b1f9", 45: "#e584bf", 46: "#feadbb", 47: "#fbaad9", // 九州・沖縄（桃むらさき）
+};
 
 /** 地図の わくの 大きさ（mm）。紙の ふちは 7mm あける（家の プリンターは ふちまで 刷れない） */
 export const FRAME = { landscape: [283, 195], portrait: [196, 281] };
@@ -39,8 +47,7 @@ const NANSEI = {
 const OGASAWARA = { part: "ogasawara", fit: [905, 1115, 990, 1345], title: "小笠原{おがさわら}" };
 
 const JAPAN = {
-  id: "japan", orient: "landscape",
-  title: "日本{=にほん}地図{ちず}",
+  id: "japan", orient: "landscape", title: printTitle("japan"),
   sub: "同{おな}じ 番号{ばんごう}の 四角{しかく}を 探{さが}してね",
   scale: 0.17, at: [[320, 58], [72, 2]],
   card: { w: 33, h: 13.2 }, mark: { r: 1.45, name: 1.5 },
@@ -84,7 +91,7 @@ const region = ({ cols, boxes, ...s }) => ({
 
 const REGION_SHEETS = [
   region({
-    id: "hokkaido-tohoku", title: "北海道{ほっかいどう}・東北{とうほく}", regions: ["hokkaido", "tohoku"],
+    id: "hokkaido-tohoku", title: printTitle("hokkaido-tohoku"), regions: ["hokkaido", "tohoku"],
     scale: 0.222, at: [[833, 58], [89.5, 24]],
     cols: { left: ["01", "05", "06", "07"], right: ["02", "03", "04"] },
     names: { "02": [0, -0.6, "r"], "05": [0, 0, "l"], "03": [0.5, 0, "b"], "04": [0, 0.4, "r"], "06": [-0.3, 0, "b"] },
@@ -93,32 +100,32 @@ const REGION_SHEETS = [
     islands: [{ at: [1190, 200], size: [22, 4], text: "北方{ほっぽう}領土{りょうど}" }],
   }),
   region({
-    id: "kanto", title: "関東{かんとう}地方{ちほう}", regions: ["kanto"], parts: ["main"],
+    id: "kanto", title: printTitle("kanto"), regions: ["kanto"], parts: ["main"],
     scale: 0.82, at: [[795, 561], [91.5, 25]],
     cols: { left: ["10", "11", "13", "14"], right: ["09", "08", "12"] },
     names: { "13": [-4.5, -0.6, "r"], "14": [1, 0, "b"] },
     boxes: { locator: [148, 146, 42, 45], izu: [196.5, ROW(3), 42, CARD.h], ogasawara: [239.5, ROW(3), 42, CARD.h] },
     insets: [
-      { part: "izu", box: "izu", fit: [835, 695, 895, 970], title: "伊豆{いず}諸島{しょとう}（東京{とうきょう}）", labels: [{ text: "大島{おおしま}", at: [858, 697] }, { text: "三宅島{みやけじま}", at: [866, 736] }, { text: "八丈島{はちじょうじま}", at: [880, 794] }] },
+      { part: "izu", box: "izu", fit: [835, 695, 895, 970], title: "伊豆{いず}諸島{しょとう}（東京{とうきょう}）", labels: [{ text: "大島{おおしま}", at: [858, 697] }, { text: "三宅島{=みやけじま}", at: [866, 736] }, { text: "八丈島{=はちじょうじま}", at: [880, 794] }] },
       { ...OGASAWARA, box: "ogasawara", title: "小笠原{おがさわら}（東京{とうきょう}）", labels: [{ text: "父島{ちちじま}", at: [989, 1156] }, { text: "母島{ははじま}", at: [989, 1181] }, { text: "硫黄島{いおうとう}", at: [948, 1294] }] },
     ],
   }),
   region({
-    id: "chubu", title: "中部{ちゅうぶ}地方{ちほう}", regions: ["chubu"],
+    id: "chubu", title: printTitle("chubu"), regions: ["chubu"],
     scale: 0.485, at: [[652, 477], [89.5, 25]],
     cols: { left: ["16", "17", "18", "21"], right: ["15", "20", "19", "22"], center: "23" },
     names: { "17": [0, -1, "l"], "18": [0, -0.5, "l"], "15": [1, 0, "b"], "19": [0, -0.5, "b"] },
     boxes: { locator: [90, 22, 33, 32] },
   }),
   region({
-    id: "kinki", title: "近畿{きんき}地方{ちほう}", regions: ["kinki"],
+    id: "kinki", title: printTitle("kinki"), regions: ["kinki"],
     scale: 0.76, at: [[595, 644], [92, 25]],
     cols: { left: ["28", "27", "30"], right: ["26", "25", "24", "29"] },
     boxes: { locator: [148, 146, 42, 45], quiz: [1.5, ROW(3), CARD.w, CARD.h] },
     quiz: ["海{うみ}が ない 県{けん}は どれと どれ？", "忍者{にんじゃ}が いるのは どこ？", "シカが いるのは どこ？", "たこ焼{や}きが 有名{ゆうめい}なのは どこ？"],
   }),
   region({
-    id: "chugoku-shikoku", title: "中国{ちゅうごく}・四国{しこく}", regions: ["chugoku", "shikoku"],
+    id: "chugoku-shikoku", title: printTitle("chugoku-shikoku"), regions: ["chugoku", "shikoku"],
     scale: 0.44, at: [[524, 555], [141.5, 23]],
     cols: { left: ["32", "34", "35", "38"], right: ["31", "33", "37", "36"], center: "39" },
     names: { "31": [-3, 0, "b"], "37": [-1.5, -0.8, "b"], "36": [1, 1, "b"], "38": [0, 0, "l"], "39": [2.5, 1.2, "b"], "34": [-2, 0, "b"] },
@@ -126,7 +133,7 @@ const REGION_SHEETS = [
     islands: [{ at: [466, 555.1], size: [11, 5], ring: "takeshima", text: "竹島{たけしま}" }],
   }),
   region({
-    id: "kyushu", title: "九州{きゅうしゅう}・沖縄{おきなわ}", regions: ["kyushu"],
+    id: "kyushu", title: printTitle("kyushu"), regions: ["kyushu"],
     scale: 0.46, at: [[405, 708], [139, 22]],
     cols: { left: ["40", "41", "42", "46"], right: ["44", "43", "45", "47"] },
     names: { "42": [-7.5, 0, "b"], "47": [6, 1.5, "r"], "40": [0, -1, "b"], "41": [-1, -0.5, "b"] },
@@ -185,4 +192,4 @@ export function anchorOf(sheet, code) {
 /** その 紙で 作る 文字の表記 */
 export const textsOf = (sheet) => (sheet.blank ? PRINT_TEXTS.slice(0, 1) : PRINT_TEXTS);
 /** PDF のファイル名（downloads/ の中） */
-export const pdfName = (sheet, text) => (sheet.blank ? `${sheet.id}.pdf` : `${sheet.id}-${text}.pdf`);
+export const pdfName = (sheet, text) => (sheet.blank ? `${sheet.id}.pdf` : pdfFile(sheet.id, text)); // 白地図の id は「◯◯-blank」
