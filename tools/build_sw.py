@@ -3,7 +3,7 @@
 import hashlib, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-INCLUDE = ["*.html", "manifest.webmanifest", "icon.svg", "icon-180.png", "icons/*.png", "css/*.css", "js/**/*.js", "games/**/*"]
+INCLUDE = ["*.html", "manifest.webmanifest", "icon.svg", "icon-180.png", "icons/*.png", "css/*.css", "js/**/*.js", "games/**/*", "downloads/thumbs/*.jpg"]  # 地図の PDF は 大きいので 入れない（見本の 画像だけ）
 
 files = sorted({p for pat in INCLUDE for p in ROOT.glob(pat) if p.is_file()})
 h = hashlib.sha256()

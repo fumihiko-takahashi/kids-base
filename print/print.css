@@ -1,0 +1,107 @@
+/* 印刷用の地図。1枚 = A4（A3 に印刷しても同じ比で大きくなる）。寸法は mm で書く */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-weight: 500; color: #3d3226;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+@media screen { body { background: #888; padding: 10mm; } .page { margin: 0 auto; box-shadow: 0 2mm 8mm rgba(0,0,0,.4); } }
+/* 家の プリンターは 紙の ふちまで 刷れないので、まわりに 7mm あける */
+.page { background: #fff; overflow: hidden; position: relative; }
+.page.landscape { width: 297mm; height: 210mm; }
+.page.portrait { width: 210mm; height: 297mm; }
+rt { font-size: 50%; font-weight: 500; }
+p, h1, ul { margin: 0; padding: 0; }
+
+.credit { position: absolute; right: 8mm; bottom: 3.6mm; font-size: 2.2mm; line-height: 1.3; color: #8a7d6d; }
+.mapbox { position: absolute; margin: 7mm; border-radius: 3mm; overflow: hidden; }
+.map, .lines { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+.title, .inset, .card, .island, .inset-map, .panel, .quiz { position: absolute; }
+.title { display: flex; flex-direction: column; justify-content: center; }
+.title h1 { font-size: 8.8mm; font-weight: 800; line-height: 1.1; letter-spacing: .5mm; white-space: nowrap; }
+.furigana .title h1 { font-size: 7.4mm; line-height: 1; }
+.title p { margin-top: .6mm; font-size: 2.3mm; line-height: 1.2; white-space: nowrap; }
+
+.inset { background: #fff; border: .35mm solid #a99b88; border-radius: 2mm; overflow: hidden; }
+.inset > p { height: 5.5mm; display: flex; align-items: flex-end; justify-content: center; padding-bottom: .5mm; font-size: 2.4mm; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+.island { font-size: 1.8mm; line-height: 1.1; white-space: nowrap; text-shadow: 0 0 .3mm #fff, 0 0 .3mm #fff; }
+.island.under { text-align: center; }
+
+/* 地図の 上の 県の 名前（文字の 大きさは sheet.js） */
+.pn { font-weight: 800; fill: #3d3226; stroke: #fff; paint-order: stroke; stroke-linejoin: round; }
+
+/* 地方の わく（全国の 地図） */
+.panel { background: color-mix(in srgb, var(--c) 55%, #fff); border: .4mm solid var(--d); border-radius: 2mm; }
+.panel h2 { margin: 0; height: 4.4mm; display: flex; align-items: center; padding-left: 2mm; font-size: 2.9mm; font-weight: 800; white-space: nowrap; }
+.furigana .panel h2 { font-size: 2.3mm; align-items: flex-end; line-height: 1; padding-bottom: .15mm; }
+
+/* 四角：上に 番号・県の 名前・県の 形、下に 有名な もの 5つ */
+.card { background: #fff; border: .35mm solid var(--d); border-radius: 1.3mm; overflow: hidden; display: flex; flex-direction: column; }
+.card b { position: relative; flex: none; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--c) 45%, #fff); font-weight: 800; line-height: 1; letter-spacing: .1mm; white-space: nowrap; }
+.card em { position: absolute; border-radius: 9mm; background: #fff; border: .25mm solid var(--d); font-style: normal; text-align: center; }
+.card .shape { position: absolute; overflow: visible; }
+.card .shape path { fill: var(--c); stroke: var(--d); stroke-linejoin: round; }
+.card rt { font-size: 46%; }
+.card ul { flex: 1; min-height: 0; list-style: none; display: flex; }
+.card li { min-width: 0; display: flex; }
+.card .ic { flex: none; display: block; }
+/* けしきの 絵：角の まるは clip-path で 切る（PDF に すると border-radius の 切りぬきが あらく なり、角が かける ため） */
+.card .ic[style*="border-radius"] { border-radius: 0 !important; overflow: visible; clip-path: inset(0 round 14%); }
+.card i { font-style: normal; display: inline-block; white-space: nowrap; }
+
+/* 全国の 四角。大きな 紙（A1・A2）に 刷る つもりで、文字は とても 小さい */
+.five b { height: 3.4mm; font-size: 2.45mm; }
+.five em { left: .4mm; top: .35mm; height: 2.7mm; min-width: 3.6mm; padding: 0 .4mm; font-size: 2.05mm; line-height: 2.2mm; }
+.five .shape { right: .6mm; top: .2mm; width: 5.4mm; height: 3mm; }
+.five ul { column-gap: .15mm; padding: .3mm .25mm 0; }
+.five li { flex-direction: column; align-items: center; }
+.five .ic { width: 5.6mm; height: 5.6mm; }
+.five li span { margin-top: .3mm; font-size: 1.25mm; line-height: 1.12; text-align: center; letter-spacing: -.02em; }
+.furigana .five b { height: 3.9mm; align-items: flex-end; padding-bottom: .15mm; font-size: 2.15mm; }
+.furigana .five em { top: .55mm; }
+.furigana .five .shape { height: 3.4mm; }
+.furigana .five .ic { width: 5.1mm; height: 5.1mm; }
+.furigana .five li span { font-size: 1.15mm; line-height: 1.12; margin-top: .2mm; }
+.furigana .five li rt { font-size: 60%; } /* A1 に した とき 約2mm */
+.furigana .five li .tight { line-height: 1.08; }
+.furigana .five li .tight rt { font-size: 50%; }
+
+/* 地方の 地図の 四角。A4 でも 読める 大きさで、説明の 文も 書く */
+.detail .title h1 { font-size: 8mm; }
+.detail.furigana .title h1 { font-size: 6.6mm; }
+.detail .title p { font-size: 2.9mm; }
+.card.detail { border-width: .5mm; border-radius: 2mm; }
+.card.detail b { height: 5.7mm; font-size: 4.1mm; }
+.card.detail em { left: .8mm; top: .45mm; height: 4.8mm; min-width: 6.4mm; padding: 0 .8mm; border-width: .35mm; font-size: 3.4mm; line-height: 4.1mm; }
+.card.detail .shape { right: 1.2mm; top: .3mm; width: 9mm; height: 5.2mm; }
+.card.detail ul { flex-direction: column; justify-content: space-around; padding: .2mm 1mm; }
+.card.detail li { align-items: center; gap: 1.4mm; }
+.card.detail .ic { width: 7.4mm; height: 7.4mm; }
+.card.detail li div { min-width: 0; }
+.card.detail li span { display: block; font-size: 2.6mm; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+.card.detail li p { --fs: 2.3mm; font-size: var(--fs); line-height: 1.08; }
+.furigana .card.detail b { height: 6mm; align-items: flex-end; padding-bottom: .25mm; font-size: 3.5mm; }
+.furigana .card.detail li span { font-size: 2.45mm; line-height: 1; }
+.furigana .card.detail li p { --fs: 2.35mm; line-height: 1; white-space: nowrap; }
+
+/* 白地図：県の 名前と すきな ものの 絵を かきこむ */
+.blank .card b { background: #fff; border-bottom: .2mm dashed #b9ad9c; }
+.blank .card .shape path { fill: #fff; }
+.blank .panel { background: color-mix(in srgb, var(--c) 28%, #fff); }
+
+/* 探して みよう（四角が 7つの 紙の あいた ところ） */
+.quiz { background: #fffaf0; border: .5mm dashed #d9a21c; border-radius: 2mm; }
+.quiz h2 { margin: 0; height: 9mm; display: flex; align-items: center; justify-content: center; font-size: 4mm; font-weight: 800; }
+.quiz ul { margin: 0; padding: 0 3mm 0 5mm; list-style: none; }
+.quiz li { height: 8.4mm; display: block; font-size: 3.4mm; line-height: 8.4mm; white-space: nowrap; font-weight: 500; }
+/* できたら しるしを つける 四角 */
+.quiz li i { display: inline-block; width: 3.6mm; height: 3.6mm; margin-right: 2mm; vertical-align: -.5mm; border: .4mm solid #d9831c; border-radius: .7mm; background: #fff; }
+.stars div { height: calc(100% - 10mm); padding: 0 3mm 2mm; display: flex; flex-wrap: wrap; align-content: space-evenly; justify-content: center; column-gap: 3mm; }
+.stars svg { width: 14.5mm; height: 14.5mm; }
+.furigana .quiz li { line-height: 2; font-size: 3.2mm; }
+.detail .island { font-size: 2.6mm; }
+.detail .inset > p { font-size: 2.6mm; }
+/* 地図の 上に かさなる 題名 */
+.detail .title { background: #fff; border-radius: 2mm; padding: 0 1.5mm; }
