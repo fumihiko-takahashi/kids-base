@@ -58,7 +58,7 @@ export function shrine({ wall = "#e2453b", roof = "#4a4e57", base = "#d6cfc2", g
     <rect x="14" y="34" width="36" height="20" fill="${wall}"/>
     <path d="M18 34 L18 54 M26 34 L26 54 M38 34 L38 54 M46 34 L46 54" stroke="rgba(0,0,0,.18)" stroke-width="2"/>
     <rect x="26" y="40" width="12" height="14" fill="#f2e6c8"/>
-    <path d="M2 36 Q12 36 16 22 L48 22 Q52 36 62 36 L54 34 Q46 30 46 26 L18 26 Q18 30 10 34Z" fill="${roof}"/>
+    <path d="M2 36 Q12 34 16 22 L48 22 Q52 34 62 36 L56 38 Q32 33 8 38Z" fill="${roof}"/>
     <path d="M16 22 L48 22" stroke="${gold ? "#e8b923" : "#2d2a28"}" stroke-width="2.4"/>`);
 }
 
@@ -73,13 +73,16 @@ export function pagoda({ wall = "#d9603b", roof = "#4a3a2a", bg = "" } = {}) {
   return svg(`${bg}<rect x="27" y="51" width="10" height="9" fill="${wall}"/>${t}<rect x="31.2" y="2" width="1.6" height="12" fill="#b8892f"/><circle cx="32" cy="6" r="1.4" fill="#b8892f"/><circle cx="32" cy="9.5" r="1.4" fill="#b8892f"/>`);
 }
 
-/** つりばし */
-export function suspensionBridge({ tower = "#9fb3c8", cable = "#5b6573", bg = water(46) } = {}) {
+/** つりばし（ロープは 塔の 上から、まん中は ゆるく たれ、りょうはしは 橋の はしへ ななめに おりる） */
+export function suspensionBridge({ tower = "#9fb3c8", cable = "#5b6573", bg = water(48) } = {}) {
+  const mid = (x) => 32 - 20 * ((x - 32) / 17) ** 2, side = (x) => 12 + 25 * ((x - 49) / 15) ** 0.85; // ロープの 高さ
+  const hang = [18, 21, 24, 27, 30, 34, 37, 40, 43, 46].map((x) => [x, mid(x)]).concat([52, 56, 60].flatMap((x) => [[x, side(x)], [64 - x, side(x)]]));
   return svg(`${sky()}${bg}
-    <rect x="0" y="40" width="64" height="4" fill="#7c8794"/>
-    <rect x="14" y="10" width="5" height="40" fill="${tower}"/><rect x="45" y="10" width="5" height="40" fill="${tower}"/>
-    <path d="M0 22 Q8 38 16 12 Q32 40 48 12 Q56 38 64 22" stroke="${cable}" stroke-width="2" fill="none"/>
-    <path d="M24 30 L24 40 M32 33 L32 40 M40 30 L40 40 M8 30 L8 40 M56 30 L56 40" stroke="${cable}" stroke-width="1"/>`);
+    <path d="M12 38 L18 38 L18 54 L12 54Z M46 38 L52 38 L52 54 L46 54Z" fill="#8a97a6"/>
+    <path d="${hang.map(([x, y]) => `M${x} ${y.toFixed(1)} L${x} 38`).join(" ")}" stroke="${cable}" stroke-width=".8"/>
+    <rect x="0" y="37" width="64" height="4" fill="#7c8794"/>
+    <path d="M13 8 L13 40 M17 8 L17 40 M47 8 L47 40 M51 8 L51 40" stroke="${tower}" stroke-width="2.2"/><path d="M13 10 L17 10 M13 18 L17 18 M13 26 L17 26 M47 10 L51 10 M47 18 L51 18 M47 26 L51 26" stroke="${tower}" stroke-width="1.6"/>
+    <path d="M0 37 Q9 25 15 12 Q32 52 49 12 Q55 25 64 37" stroke="${cable}" stroke-width="2" fill="none"/>`);
 }
 
 // ---------- しぜん ----------
@@ -93,7 +96,7 @@ export function mountain({ color = "#6f8fa8", shade = "#5a7a92", snow = true, bg
 export function fuji({ bg = sky(), front = "" } = {}) {
   return svg(`${bg}
     <path d="M0 52 L24 16 Q32 12 40 16 L64 52Z" fill="#4f7fb3"/>
-    <path d="M32 13 Q36 13 40 16 L64 52 L44 52Z" fill="#3f6b9b"/>
+    <path d="M32 14 Q36 14 40 16 L64 52 L44 52Z" fill="#3f6b9b"/>
     <path d="M17 27 L24 16 Q32 12 40 16 L47 27 L42 25 L38 29 L33 25 L28 29 L23 25Z" fill="#fff"/>
     ${front}`);
 }

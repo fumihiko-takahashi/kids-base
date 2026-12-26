@@ -261,14 +261,14 @@ export const ICONS = {
   "gold-temple": svg(`
     <rect x="0" y="50" width="64" height="14" fill="#5aa9e6"/>
     <path d="M0 56 Q10 54 20 56 T40 56 T64 56" stroke="#8fcaf3" stroke-width="1.5" fill="none"/>
-    <rect x="12" y="38" width="40" height="13" fill="#e8b923"/>
+    <rect x="12" y="38" width="40" height="13" fill="#f6f1e4"/>
     <rect x="16" y="26" width="32" height="10" fill="#f2c94c"/>
     <rect x="22" y="15" width="20" height="9" fill="#f6d35c"/>
     <path d="M6 39 Q12 40 14 35 L50 35 Q52 40 58 39 L52 36 L12 36Z" fill="#4a3a2a"/>
     <path d="M10 27 Q16 28 18 24 L46 24 Q48 28 54 27 L48 25 L16 25Z" fill="#4a3a2a"/>
     <path d="M16 16 Q22 17 24 12 L40 12 Q42 17 48 16 L42 14 L22 14Z" fill="#4a3a2a"/>
     <path d="M31 12 L32 5 L33 12Z" fill="#e8b923"/>
-    <path d="M18 40 L18 50 M26 40 L26 50 M38 40 L38 50 M46 40 L46 50" stroke="#c99a12" stroke-width="1.6"/>`),
+    <path d="M18 40 L18 50 M26 40 L26 50 M38 40 L38 50 M46 40 L46 50" stroke="#7a5836" stroke-width="1.6"/>`),
   "standing-buddha": svg(`
     <rect x="0" y="56" width="64" height="8" fill="#7fbf6a"/>
     <rect x="22" y="50" width="20" height="7" fill="#9aa5b1"/>
@@ -384,14 +384,11 @@ export const ICONS = {
     <path d="M27 18 Q28.5 17 30 18 M34 18 Q35.5 17 37 18" stroke="#1d1d1d" stroke-width="1.4" fill="none"/>
     <circle cx="32" cy="23" r="1.6" fill="#e2453b"/>
     <circle cx="25" cy="21" r="2" fill="#f7b3b3"/><circle cx="39" cy="21" r="2" fill="#f7b3b3"/>`),
-  "gassho": svg(`
-    <rect x="0" y="54" width="64" height="10" fill="#7fbf6a"/>
-    <path d="M6 54 L32 8 L58 54Z" fill="#a1773f"/>
-    <path d="M32 8 L58 54 L32 54Z" fill="#8a6533"/>
-    <path d="M32 8 L22 26 Q32 22 42 26Z" fill="#ffffff"/>
-    <rect x="16" y="40" width="32" height="15" fill="#efe3c8"/>
-    <path d="M24 40 L24 55 M40 40 L40 55 M16 47 L48 47" stroke="#6e4b26" stroke-width="1.6"/>
-    <g fill="#5b4a3a"><rect x="27" y="30" width="4" height="5"/><rect x="33" y="30" width="4" height="5"/></g>`),
+  "gassho": svg(`<rect x="0" y="0" width="64" height="64" fill="#cfe9fb"/><path d="M0 44 Q14 26 30 38 Q46 24 64 40 L64 64 L0 64Z" fill="#6fae5f"/><rect x="0" y="56" width="64" height="8" fill="#a5d66b"/>
+    <rect x="13" y="42" width="38" height="16" fill="#8a6533"/><rect x="17" y="46" width="8" height="8" fill="#f2e6c8"/><rect x="28" y="46" width="8" height="12" fill="#4a3420"/><rect x="39" y="46" width="8" height="8" fill="#f2e6c8"/><path d="M21 46 L21 54 M17 50 L25 50 M43 46 L43 54 M39 50 L47 50" stroke="#8a6533" stroke-width="1"/>
+    <path d="M32 10 L51 43 L13 43Z" fill="#eadcbc"/><path d="M20 32 L44 32 M25 23 L39 23 M32 12 L32 43" stroke="#7a5836" stroke-width="1.6"/><g fill="#5a4632"><rect x="22" y="35" width="7" height="5"/><rect x="35" y="35" width="7" height="5"/><rect x="27" y="25.5" width="4" height="4.5"/><rect x="33" y="25.5" width="4" height="4.5"/></g>
+    <path d="M32 1 L61 45 L52 47 L32 13 L12 47 L3 45Z" fill="#8f7146"/><path d="M32 1 L61 45 L52 47 L32 13Z" fill="#755a35"/><path d="M29 2 L35 2 L36 6 L28 6Z" fill="#5a4326"/>
+    <path d="M27 11 L8 43 M37 11 L56 43" stroke="#a98a5a" stroke-width="1.2"/>`),
   "hot-air-balloon": svg(`
     <path d="M32 4 Q52 4 52 24 Q52 36 38 46 L26 46 Q12 36 12 24 Q12 4 32 4Z" fill="#e2453b"/>
     <path d="M32 4 Q40 4 40 24 Q40 36 35 46 L29 46 Q24 36 24 24 Q24 4 32 4Z" fill="#f2c94c"/>
