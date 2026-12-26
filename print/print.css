@@ -1,0 +1,52 @@
+/* 印刷用の地図。1枚 = A4（A3 に印刷しても同じ比で大きくなる）。寸法は mm で書く */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  font-weight: 500; color: #3d3226;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+@media screen { body { background: #888; padding: 10mm; } .page { margin: 0 auto; box-shadow: 0 2mm 8mm rgba(0,0,0,.4); } }
+.page { background: #fffdf8; overflow: hidden; position: relative; display: flex; flex-direction: column; padding: 8mm 9mm 5mm; }
+.page.landscape { width: 297mm; height: 210mm; }
+.page.portrait { width: 210mm; height: 297mm; }
+rt { font-size: 50%; font-weight: 500; }
+
+.title { display: flex; align-items: baseline; gap: 5mm; margin-bottom: 3mm; }
+.title h1 { margin: 0; font-size: 11mm; font-weight: 800; line-height: 1.15; letter-spacing: .5mm; }
+.title p { margin: 0; font-size: 4.2mm; }
+.credit { font-size: 2.4mm; color: #8a7d6d; text-align: right; margin-top: 2mm; }
+
+.body { flex: 1; display: flex; gap: 5mm; min-height: 0; }
+.mapbox { flex: 1; position: relative; border-radius: 3mm; overflow: hidden; border: .4mm solid #b9ad9c; }
+.map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* 地図の上の名前（点が 絵と名前の まんなか） */
+.pin { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; pointer-events: none; white-space: nowrap; }
+.pin .ic { width: 10mm; height: 10mm; display: block; }
+.pin b, .pin i {
+  font-size: 4.2mm; font-weight: 800; font-style: normal; line-height: 1.1;
+  text-shadow: 0 0 .5mm #fff, .3mm .3mm 0 #fff, -.3mm .3mm 0 #fff, .3mm -.3mm 0 #fff, -.3mm -.3mm 0 #fff, 0 .4mm 0 #fff, 0 -.4mm 0 #fff, .4mm 0 0 #fff, -.4mm 0 0 #fff;
+}
+.pin i { font-size: 3.4mm; font-weight: 500; transform: translateX(50%); }
+.pin i.l { transform: translateX(-50%); }
+
+.inset { position: absolute; left: 3mm; top: 3mm; width: 32mm; height: 46mm; background: #fffdf8; border: .4mm solid #8a7d6d; border-radius: 2mm; display: flex; flex-direction: column; padding: 1.2mm; }
+.inset > p { margin: 0 0 .5mm; font-size: 3.2mm; font-weight: 800; text-align: center; word-break: keep-all; line-height: 1.2; }
+.inset-row { flex: 1; display: flex; gap: 1.2mm; min-height: 0; }
+.inset-col { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.inset-col > span { font-size: 2.8mm; line-height: 1.15; text-align: center; word-break: keep-all; min-height: 6.5mm; display: flex; align-items: flex-end; }
+.inset-map { flex: 1; width: 100%; position: relative; border-radius: 1mm; overflow: hidden; }
+
+/* カード：県1つが 横1れつ（名前・名物 ｜ ものしり 4つ） */
+.cards { width: 128mm; display: grid; grid-template-rows: repeat(var(--n), 1fr); gap: 1.6mm; }
+.card { border: .7mm solid var(--c); border-radius: 2.5mm; background: #fff; display: flex; overflow: hidden; min-height: 0; }
+.card .head { width: 37mm; flex: none; background: var(--c); display: flex; flex-direction: column; justify-content: center; padding: .5mm 1.5mm; }
+.card h2 { margin: 0; font-size: 4.3mm; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+.card .meibutsu span { display: block; flex: 1; min-width: 0; }
+.card .meibutsu { display: flex; align-items: center; gap: 1.2mm; font-size: 3.2mm; font-weight: 800; line-height: 1.15; word-break: keep-all; }
+.card .ic { width: 9mm; height: 9mm; flex: none; display: block; }
+.card .meibutsu .ic { width: 10.5mm; height: 10.5mm; }
+.facts { list-style: none; margin: 0; padding: .6mm 1mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1mm; flex: 1; min-width: 0; }
+.facts li span { display: block; max-width: 100%; }
+.facts li { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3mm; font-size: 3mm; line-height: 1.15; text-align: center; word-break: keep-all; min-width: 0; }
