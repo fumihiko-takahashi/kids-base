@@ -19,7 +19,7 @@ const { chromium } = require("playwright");
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(ROOT, "downloads");
 const THUMBS = path.join(OUT, "thumbs");
-const { SHEETS, PRINT_TEXTS, pdfName } = await import(path.join(ROOT, "print/sheets.js"));
+const { SHEETS, textsOf, pdfName } = await import(path.join(ROOT, "print/sheets.js"));
 
 const args = process.argv.slice(2);
 let pngDir = null;
@@ -50,7 +50,7 @@ const browser = await chromium.launch();
 let failed = false;
 try {
   for (const sheet of targets) {
-    for (const t of PRINT_TEXTS) {
+    for (const t of textsOf(sheet)) {
       const page = await browser.newPage();
       const errors = [];
       page.on("pageerror", (e) => errors.push(String(e)));
@@ -59,28 +59,58 @@ try {
       await page.goto(`${base}/print/sheet.html?id=${sheet.id}&text=${t.id}`);
       await page.waitForSelector("body[data-ready]", { timeout: 30000 });
       // 位置で しらべる：文字や 絵が 四角・わくから はみ出して いないか、四角どうしが 重なって いないか、文字が 小さすぎないか
-      const over = await page.evaluate(() => {
+      const over = await page.evaluate(({ detail, blank }) => {
         const bad = [], R = (e) => e.getBoundingClientRect(), MM = 96 / 25.4;
         const out = (q, r) => q.left < r.left - 0.5 || q.right > r.right + 0.5 || q.top < r.top - 0.5 || q.bottom > r.bottom + 0.5;
+        const hit = (a, b, m = 0) => a.left < b.right - m && b.left < a.right - m && a.top < b.bottom - m && b.top < a.bottom - m;
+        const nameOf = (e) => (e.querySelector?.("b") || e).textContent.trim().slice(0, 30);
         // 文字の よこは じっさいの 文字の はば、たては 行の 高さで しらべる
         const inkRect = (e) => { const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect(), r = R(e); return { left: q.left, right: q.right, top: r.top, bottom: r.bottom }; };
-        for (const box of document.querySelectorAll(".page, .title, .inset, .legend, .card")) {
-          for (const e of box.querySelectorAll("h1, p, span, b")) if (out(inkRect(e), R(box))) bad.push(`はみ出し: ${e.textContent.trim()}（${box.className}）`);
-          for (const e of box.querySelectorAll("svg.ic")) if (out(R(e), R(box))) bad.push(`はみ出し: 絵（${box.textContent.trim()}）`);
+        for (const box of document.querySelectorAll(".page, .title, .inset, .card, .panel, .quiz")) {
+          for (const e of box.querySelectorAll("h1, h2, p, span, b, li")) if (e.textContent && out(inkRect(e), R(box))) bad.push(`はみ出し: ${e.textContent.trim()}（${box.className}）`);
+          for (const e of box.querySelectorAll("svg.ic, .shape, em")) if (out(R(e), R(box))) bad.push(`はみ出し: 絵・番号（${nameOf(box)}）`);
         }
-        for (const u of document.querySelectorAll(".card ul")) { const w = [...u.querySelectorAll("span")].map((e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }); w.forEach((q, i) => { if (i && q.left < w[i - 1].right + 0.25 * MM) bad.push(`文字が となりと くっつく: ${u.textContent.trim()}`); }); }
+        // 四角の 中：となりの 名前・上下の 行・見出しの 番号や 形と 重ならないか
+        for (const u of document.querySelectorAll(".five ul")) { const w = [...u.querySelectorAll("span")].map(inkRect); w.forEach((q, i) => { if (i && q.left < w[i - 1].right + 0.25 * MM) bad.push(`文字が となりと くっつく: ${u.textContent.trim()}`); }); }
+        for (const u of document.querySelectorAll(".card.detail ul")) { const w = [...u.children].map(R); w.forEach((q, i) => { if (i && q.top < w[i - 1].bottom - 0.5) bad.push(`行が 重なる: ${u.children[i].textContent.trim()}`); if (q.bottom > R(u).bottom + 0.5 || w[0].top < R(u).top - 0.5) bad.push(`行が はみ出す: ${nameOf(u.parentElement)}`); }); }
+        for (const b of document.querySelectorAll(".card b")) { const n = b.querySelector(".nm"); if (n.textContent) for (const e of b.querySelectorAll("em, .shape path")) if (hit(inkRect(n), R(e), 1)) bad.push(`見出しの 重なり: ${nameOf(b)}`); }
         // ふりがなは 行の 外に はみ出して 書かれるので、べつに しらべる
-        for (const rt of document.querySelectorAll(".card rt")) { const top = R(rt).top + parseFloat(getComputedStyle(rt).fontSize) * 0.2, c = R(rt.closest(".card")); /* 0.2：字の 上の 余白 */ if (top < c.top + 0.35 * MM) bad.push(`ふりがなが 切れる: ${rt.closest(".card").querySelector("b").textContent}`); }
-        const tops = [...document.querySelectorAll(".card, .title, .inset, .legend, .mapbox > .island")];
-        for (let i = 0; i < tops.length; i++) for (let j = i + 1; j < tops.length; j++) {
-          const a = R(tops[i]), b = R(tops[j]);
-          if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) bad.push(`重なり: ${tops[i].textContent.trim()} ／ ${tops[j].textContent.trim()}`);
-        }
-        // 四角の 文字：紙は A1・A2 に 大きくして 刷る つもり（A1 で 2.8倍）。A1 で 県の 名前 5mm・ものの 名前 2mm より 小さく しない
-        for (const [q, least] of [[".card b", 1.8], [".card span", 0.72]]) for (const e of document.querySelectorAll(q)) { const s = parseFloat(getComputedStyle(e).fontSize) / MM; if (s < least) bad.push(`文字が 小さい（${s.toFixed(2)}mm）: ${e.textContent.trim()}`); }
-        for (const e of document.querySelectorAll(".card")) if (e.querySelectorAll("li .ic").length !== 5) bad.push(`絵が 5つ ない: ${e.textContent.trim()}`);
+        for (const rt of document.querySelectorAll(".card rt, .panel rt")) { const top = R(rt).top + parseFloat(getComputedStyle(rt).fontSize) * 0.2, c = R(rt.closest(".card, .panel")); /* 0.2：字の 上の 余白 */ if (top < c.top + 0.35 * MM) bad.push(`ふりがなが 切れる: ${nameOf(rt.closest(".card, .panel"))}`); }
+        const tops = [...document.querySelectorAll(".mapbox > .card, .title, .inset, .quiz, .mapbox > .island")], panels = [...document.querySelectorAll(".panel")];
+        for (const [xs, ys] of [[tops, tops], [panels, panels], [panels, tops.filter((e) => !e.matches(".card"))]]) xs.forEach((x, i) => ys.forEach((y, j) => { if ((xs !== ys || i < j) && hit(R(x), R(y))) bad.push(`重なり: ${nameOf(x)} ／ ${nameOf(y)}`); }));
+        for (const c of document.querySelectorAll(".mapbox > .card")) if (panels.length && !panels.some((p) => !out(R(c), R(p)))) bad.push(`地方の わくから 出て いる: ${nameOf(c)}`);
+        for (const e of tops.concat(panels)) if (out(R(e), R(document.querySelector(".mapbox")))) bad.push(`紙から はみ出す: ${nameOf(e)}`);
+        // 地図の 番号と 名前：ほかの 県の 番号・名前や、四角・わくと 重ならないか
+        const no = [...document.querySelectorAll("circle.no")], nm = [...document.querySelectorAll(".pn")].map((e) => { const r = R(e), m = r.height * 0.18; return { left: r.left, right: r.right, top: r.top + m, bottom: r.bottom - m, t: e.textContent }; });
+        const covers = [...document.querySelectorAll(".mapbox > .card, .panel, .title, .locator, .quiz")];
+        nm.forEach((a, i) => { nm.forEach((b, j) => { if (i < j && hit(a, b, 0.5)) bad.push(`名前の 重なり: ${a.t}／${b.t}`); }); no.forEach((c) => { if (hit(a, R(c), 0.5)) bad.push(`名前と 番号の 重なり: ${a.t}／${c.nextSibling.textContent}`); }); covers.forEach((c) => { if (hit(a, R(c))) bad.push(`名前が わくに 重なる: ${a.t}`); }); });
+        no.forEach((a, i) => { const p = R(a); no.forEach((b, j) => { const q = R(b); if (i < j && Math.hypot(p.x - q.x, p.y - q.y) < p.width) bad.push(`番号の 重なり: ${a.nextSibling.textContent}／${b.nextSibling.textContent}`); }); covers.forEach((c) => { if (hit(p, R(c))) bad.push(`番号が わくに 重なる: ${a.nextSibling.textContent}`); }); });
+        // 文字の 大きさ：全国の 地図は A1・A2 に 大きくして 刷る つもり（A1 は 2.8倍）。地方の 地図は A4 でも 読める こと
+        for (const [q, least] of detail ? [[".card b", 3.4], [".card li span", 2.4], [".card li p", 1.95]] : [[".card b", 2.1], [".card li span", 0.8]]) for (const e of document.querySelectorAll(q)) { const s = parseFloat(getComputedStyle(e).fontSize) / MM; if (s < least) bad.push(`文字が 小さい（${s.toFixed(2)}mm）: ${e.textContent.trim()}`); }
+        if (!blank) for (const e of document.querySelectorAll(".card")) if (e.querySelectorAll("li .ic").length !== 5) bad.push(`絵が 5つ ない: ${nameOf(e)}`);
+        if (document.querySelectorAll(".card").length !== no.length) bad.push("四角と 番号の かずが ちがう");
         return [...new Set(bad)];
-      });
+      }, { detail: !!sheet.detail, blank: !!sheet.blank });
+      // 番号の 丸の まん中が、その 県の 中に あるか・陸が 四角に かくれて いないかは page の 中の 地図で しらべる
+      over.push(...await page.evaluate(async (id) => {
+        const { sheetById, prefsOf, viewOf, anchorOf, panelRect, cardsOf } = await import("/print/sheets.js"), { PARTS } = await import("/print/map-data.js");
+        const s = sheetById(id), v = viewOf(s), bad = [], ns = "http://www.w3.org/2000/svg", svg = document.body.appendChild(document.createElementNS(ns, "svg"));
+        const to = ([x, y]) => new DOMPoint(v[0] + x / s.scale, v[1] + y / s.scale);
+        const rects = [...(s.panels ? s.panels.map((p) => panelRect(s, p)) : Object.values(cardsOf(s)).map((a) => [...a, s.card.w, s.card.h])), ...Object.values(s.boxes)];
+        for (const p of prefsOf(s)) for (const part of s.parts || ["main", "izu"]) {
+          if (!PARTS[p.code][part]) continue;
+          const e = svg.appendChild(document.createElementNS(ns, "path")); e.setAttribute("d", PARTS[p.code][part].d);
+          if (part === "main" && !e.isPointInFill(to(anchorOf(s, p.code)))) bad.push(`番号が 県の 外: ${p.kana.replace(/\{.*?\}/g, "")}`);
+          for (const t of PARTS[p.code][part].d.match(/M[^M]+/g)) {
+            const n = t.match(/-?[\d.]+/g).map(Number), pt = []; for (let i = 0; i < n.length; i += 2) pt.push([(n[i] - v[0]) * s.scale, (n[i + 1] - v[1]) * s.scale]);
+            const w = Math.max(...pt.map((q) => q[0])) - Math.min(...pt.map((q) => q[0])), h = Math.max(...pt.map((q) => q[1])) - Math.min(...pt.map((q) => q[1]));
+            if (Math.max(w, h) < 0.6) continue; // とても 小さい 無人島
+            if (rects.some((r) => pt.some(([x, y]) => x > r[0] && x < r[0] + r[2] && y > r[1] && y < r[1] + r[3]))) bad.push(`陸や 島が わくに かくれる: ${p.kana.replace(/\{.*?\}/g, "")} ${pt[0].map((q) => q.toFixed(0))}`);
+          }
+        }
+        svg.remove();
+        return bad;
+      }, sheet.id));
       if (errors.length || over.length) {
         failed = true;
         console.error(`NG ${sheet.id} (${t.id})`, [...errors, ...over].join("\n  "));
