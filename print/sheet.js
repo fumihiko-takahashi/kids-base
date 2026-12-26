@@ -5,7 +5,7 @@
 // デザインの きまりは print/sheets.js の はじめに 書いて ある。
 import { toHTML, toPlain } from "../js/core/text.js";
 import { iconHTML } from "../js/core/icon.js";
-import { sheetById, SHEETS, FRAME, INSET_HEAD, placesOf, viewOf, insetViewOf, anchorOf, cardsOf, panelRect, emptyCells, textsOf } from "./sheets.js";
+import { sheetById, SHEETS, FRAME, INSET_HEAD, placesOf, viewOf, insetViewOf, anchorOf, cardsOf, panelRect, emptyCells, textsOf, KINDS } from "./sheets.js";
 
 const q = new URLSearchParams(location.search);
 const sheet = sheetById(q.get("id")) || SHEETS[0];
@@ -123,7 +123,9 @@ function draw(page) {
     box.appendChild(el("span", l.ring ? "island under" : "island", T(l.text), l.ring ? [x, y + (mode === "hira" ? 1.7 : 2.3), l.size[0]] : [x, y + 0.4]));
   }
 
-  box.appendChild(el("header", "title", `<h1>${T(sheet.title)}</h1><p>${T(sheet.sub)}</p>`, sheet.boxes.title));
+  box.appendChild(el("header", "title", `<h1>${T(sheet.title)}</h1><p>${T(sheet.sub)}</p>${sheet.detail && !sheet.blank ? `<div class="kinds"><b>${T(mode === "hira" ? "四角{しかく}は 上{うえ}から" : "上{うえ}から")}</b>${KINDS.map((k) => `<span>${svgOf(k.icon, 'class="ic"')}<i>${T(k.name)}</i></span>`).join("")}</div>` : ""}`, sheet.boxes.title));
+  // 凡例：四角の 中の ならび（全国・世界の 地図だけ）
+  if (sheet.boxes.legend && !sheet.blank) box.appendChild(el("div", "legend", `<h2>${T("四角{しかく}の 中{なか}の 並{~なら}び方{かた}")}</h2><ul>${KINDS.map((k) => `<li>${svgOf(k.icon, 'class="ic"')}<b>${T(k.name)}</b><span>${k.eg.split(" ").map(T).join("<br>")}</span></li>`).join("")}</ul><p>${T("どの 四角{しかく}も、一番{いちばん} 右{みぎ}が 食{た}べ物{もの}だよ。")}</p>`, sheet.boxes.legend));
 
   if (sheet.boxes.quiz && !sheet.blank) box.appendChild(el("div", "quiz", `<h2>${T("探{~さが}して みよう")}</h2><ul>${sheet.quiz.map((t) => `<li><i></i>${T(t)}</li>`).join("")}</ul>`, sheet.boxes.quiz));
 
