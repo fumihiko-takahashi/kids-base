@@ -2,7 +2,7 @@
 //
 // 使い方:
 //   NODE_PATH=$(npm root -g) node tools/build_prints.mjs            … ぜんぶ
-//   NODE_PATH=$(npm root -g) node tools/build_prints.mjs japan-kanto  … 1枚だけ（ひらがな・ふりがなの両方）
+//   NODE_PATH=$(npm root -g) node tools/build_prints.mjs japan  … 1枚だけ（ひらがな・ふりがなの両方）
 //   --png <dir> を付けると、見て確かめる用の画像も <dir> に書く
 //
 // Playwright（Chromium）を使う。文字は Google Fonts の M PLUS Rounded 1c（OFL）を読み込み、PDF に埋め込む。
@@ -58,21 +58,22 @@ try {
       await page.emulateMedia({ media: "print" });
       await page.goto(`${base}/print/sheet.html?id=${sheet.id}&text=${t.id}`);
       await page.waitForSelector("body[data-ready]", { timeout: 30000 });
-      // 文字が はみ出していないか（名前・カード）
-      // 文字が 箱から はみ出して いないか・地図の 上の 絵や 名前が かさなって いないか（位置で しらべる）
+      // 位置で しらべる：文字や 絵が 四角・わくから はみ出して いないか、四角どうしが 重なって いないか、文字が 小さすぎないか
       const over = await page.evaluate(() => {
-        const bad = [];
-        const R = (e) => e.getBoundingClientRect();
+        const bad = [], R = (e) => e.getBoundingClientRect(), MM = 96 / 25.4;
         const out = (q, r) => q.left < r.left - 0.5 || q.right > r.right + 0.5 || q.top < r.top - 0.5 || q.bottom > r.bottom + 0.5;
-        for (const box of document.querySelectorAll(".page, .mapbox, .title, .inset, .inset-col, .callout")) {
-          const r = R(box);
-          for (const e of box.querySelectorAll("h1, h3, p, span, b, svg.ic")) if (R(e).width && out(R(e), r)) bad.push(`はみ出し: ${e.textContent.trim() || e.tagName}（${box.className}）`);
+        // 文字の よこは じっさいの 文字の はば、たては 行の 高さで しらべる
+        const inkRect = (e) => { const g = document.createRange(); g.selectNodeContents(e); const q = g.getBoundingClientRect(), r = R(e); return { left: q.left, right: q.right, top: r.top, bottom: r.bottom }; };
+        for (const box of document.querySelectorAll(".page, .title, .inset, .legend, .card")) {
+          for (const e of box.querySelectorAll("h1, p, span, b")) if (out(inkRect(e), R(box))) bad.push(`はみ出し: ${e.textContent.trim()}（${box.className}）`);
+          for (const e of box.querySelectorAll("svg.ic")) if (out(R(e), R(box))) bad.push(`はみ出し: 絵（${box.textContent.trim()}）`);
         }
-        const tops = [...document.querySelectorAll(".items > .it, .callout, .title, .inset")];
+        const tops = [...document.querySelectorAll(".card, .title, .inset, .legend, .mapbox > .island")];
         for (let i = 0; i < tops.length; i++) for (let j = i + 1; j < tops.length; j++) {
           const a = R(tops[i]), b = R(tops[j]);
-          if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) bad.push(`かさなり: ${tops[i].textContent.trim()} ／ ${tops[j].textContent.trim()}`);
+          if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) bad.push(`重なり: ${tops[i].textContent.trim()} ／ ${tops[j].textContent.trim()}`);
         }
+        for (const e of document.querySelectorAll(".card b, .card span")) { const s = parseFloat(getComputedStyle(e).fontSize) / MM; if (s < 1.95) bad.push(`文字が 小さい（${s.toFixed(2)}mm）: ${e.textContent.trim()}`); }
         return [...new Set(bad)];
       });
       if (errors.length || over.length) {

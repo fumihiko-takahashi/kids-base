@@ -121,7 +121,7 @@ def check_reading(tagger, s):
 
 def main():
     fix = "--fix-eq" in sys.argv
-    files = sorted(p for p in list(ROOT.glob("games/**/*.js")) + list(ROOT.glob("js/**/*.js"))
+    files = sorted(p for p in list(ROOT.glob("games/**/*.js")) + list(ROOT.glob("js/**/*.js")) + [ROOT / "print/sheets.js"]
                    if str(p.relative_to(ROOT)) not in SKIP_FILES)
     try:
         import fugashi

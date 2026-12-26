@@ -12,7 +12,7 @@
 使い方:
   1. https://github.com/nvkelso/natural-earth-vector/tree/master/geojson から
      ne_10m_admin_1_states_provinces.geojson と ne_10m_admin_0_countries_jpn.geojson をダウンロード
-  2. python3 tools/build_print_map.py <admin_1 のパス> <admin_0_countries_jpn のパス> > js/data/japan-map-print.js
+  2. python3 tools/build_print_map.py <admin_1 のパス> <admin_0_countries_jpn のパス> > print/map-data.js
 
 座標はゲームの地図と同じ投影（1度=60px、緯度36度で横を縮める）。沖縄を動かしたりはしない。
 地図の「わく」（どこを切り出して並べるか）は印刷ページ（print/）が決める。
@@ -61,6 +61,12 @@ def part_of(code, lon, lat):
     if code == "47":
         return "nansei"
     return "main"
+
+
+def fix_code(code, lon, lat):
+    """Natural Earth は奄美群島（奄美大島・喜界島・徳之島・沖永良部島・与論島 など）を沖縄県に入れているので、鹿児島県に直す。
+    伊平屋島（東経127.97度）・硫黄鳥島（128.23度）は沖縄県のまま"""
+    return "46" if code == "47" and lat > 27.0 and lon > 128.3 else code
 
 
 def ring_pts(ring, tol=0.35):
@@ -187,9 +193,10 @@ def main(admin1, admin0):
             code = p["iso_3166_2"].split("-")[1]
             for poly in polys_of(f["geometry"]):
                 lon, lat = centroid(poly[0])
-                part = part_of(code, lon, lat)
+                c = fix_code(code, lon, lat)
+                part = part_of(c, lon, lat)
                 if part:
-                    add(code, part, poly, "senkaku" if code == "47" and in_box(lon, lat, SENKAKU) else None)
+                    add(c, part, poly, "senkaku" if c == "47" and in_box(lon, lat, SENKAKU) else None)
         elif p.get("iso_3166_2") == "RU-SAK":
             for poly in polys_of(f["geometry"]):
                 lon, lat = centroid(poly[0])
