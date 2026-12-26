@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5a623">
   <title>壁{~かべ}に 貼{~は}る 地図{ちず} | キッズベース</title>
-  <meta name="description" content="家で印刷して壁に貼れる、子ども向けの日本地図（PDF）">
+  <meta name="description" content="家で印刷して壁に貼れる、子ども向けの日本地図・世界地図（PDF）">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-180.png">
   <link rel="manifest" href="manifest.webmanifest">
@@ -22,7 +22,9 @@
     .maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
     .map-card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; min-width: 0; }
     .map-card.wide { grid-column: 1 / -1; }
-    .map-card h2 { margin: 0 0 10px; text-align: center; font-size: 23px; }
+    .maps + .maps-title { margin-top: 28px; }
+    .maps-title { margin: 0 0 12px; text-align: center; font-size: 26px; }
+    .map-card h3 { margin: 0 0 10px; text-align: center; font-size: 23px; }
     .map-card img { display: block; width: 100%; height: auto; aspect-ratio: 1123 / 794; border-radius: 10px; border: 2px solid var(--line); background: #e6f4fc; }
     .pdfs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
     .pdf {
@@ -49,16 +51,16 @@
   </header>
   <main>
     <p class="lead">紙{かみ}に 印刷{~いんさつ}して 壁{~かべ}に 貼{~は}ろう。<br>おうちの 人{ひと}に お願{~ねが}いしてね。</p>
-    <div class="maps" id="maps"></div>
+    <div id="maps"></div>
 
     <section class="how" data-raw>
       <h2>おうちの方へ（印刷のしかた）</h2>
       <p>どの地図も、PDFは1つでどの大きさの紙にも印刷できます（A判と同じ縦横の比です）。印刷の画面で用紙を選び、<b>横向き</b>・<b>「用紙サイズに合わせる」</b>にしてください。</p>
       <h3>おすすめの大きさ</h3>
       <table>
-        <tr><th>日本地図</th><td><b>A2〜A1</b>。47都道府県の名物を5つずつ載せているので、A4・A3では絵の下の名前がとても小さくなります。「漢字＋ふりがな」は、ふりがなが小さいので<b>A1</b>がおすすめです。</td></tr>
-        <tr><th>地方の地図</th><td><b>A3</b>。A4でも読めますが、壁に貼って見るなら大きい方が見やすいです。</td></tr>
-        <tr><th>白地図</th><td><b>A4〜A3</b>。何枚も印刷して、名前や絵をかいたり、色を塗ったりして使えます。日本地図の白地図はA3以上がかきやすいです。</td></tr>
+        <tr><th>日本地図・世界地図</th><td><b>A2〜A1</b>。47都道府県・24か国の名物を5つずつ載せているので、A4・A3では絵の下の名前がとても小さくなります。「漢字＋ふりがな」は、ふりがなが小さいので<b>A1</b>がおすすめです。</td></tr>
+        <tr><th>地方・大陸の地図</th><td><b>A3</b>。A4でも読めますが、壁に貼って見るなら大きい方が見やすいです。</td></tr>
+        <tr><th>白地図</th><td><b>A4〜A3</b>。何枚も印刷して、名前や絵をかいたり、色を塗ったりして使えます。日本地図・世界地図の白地図はA3以上がかきやすいです。</td></tr>
       </table>
       <h3>大きく印刷するには</h3>
       <ul>
@@ -71,28 +73,32 @@
       <h3>うまく保存できないとき</h3>
       <p>地図は、インターネットにつながっているときに保存してください。ホーム画面に追加したアプリから保存できないときは、SafariやChromeなどのブラウザでこのページを開いてください。</p>
       <h3>地図について</h3>
-      <p>四角の中の絵は、その都道府県の名物や見どころです（置いてある場所は、産地や所在地を表していません）。地図データは Natural Earth を使い、一部の小さな島は省いています。</p>
+      <p>四角の中の絵は、その都道府県や国の名物・見どころです（置いてある場所は、産地や所在地を表していません）。地図データは Natural Earth を使い、一部の小さな島と、世界地図の南極は省いています。</p>
+      <p>世界地図で四角を付けているのは、「せかいちず」のゲームに出てくる24か国です。ほかの国は、大陸ごとの薄い色で表しています。南樺太と千島列島の北（ウルップ島より北）は、日本の学校の地図と同じように、どこの国の色も塗っていません。</p>
     </section>
   </main>
 
   <script type="module">
     import { toPlain } from "./js/core/text.js";
     import "./js/core/pwa.js";
-    import { PRINTS, PRINT_TEXTS, pdfFile, thumbFile } from "./js/data/prints.js";
+    import { PRINTS, PRINT_GROUPS, PRINT_TEXTS, pdfFile, thumbFile } from "./js/data/prints.js";
 
     const DOWN = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M12 4v10M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>`;
     // 保存する ときの 名前は 日本語に する（中身は downloads/ の PDF）
     const link = (p, text, name, label, cls = "") =>
       `<a class="pdf ${cls}" aria-label="${toPlain(`${p.title}、${name}を 保存{~ほぞん}する`)}" href="downloads/${pdfFile(p.id, text)}" download="${toPlain(p.title, "kanji")}（${toPlain(name, "kanji")}）.pdf">${DOWN}<span>${label}</span></a>`;
-    document.getElementById("maps").innerHTML = PRINTS.map((p, i) => `
+    const card = (p, i, lazy) => `
       <section class="map-card${i ? "" : " wide"}">
-        <h2>${p.title}</h2>
-        <img src="downloads/${thumbFile(p.id)}" alt="" width="720" height="509" ${i ? 'loading="lazy"' : ""}>
+        <h3>${p.title}</h3>
+        <img src="downloads/${thumbFile(p.id)}" alt="" width="720" height="509" ${lazy ? 'loading="lazy"' : ""}>
         <div class="pdfs">
           ${PRINT_TEXTS.map((t) => link(p, t.id, t.label, t.label.replace("＋", "＋<wbr>"))).join("")}
           ${link(p, "blank", "白地図{しろちず}", "白地図{しろちず}（かきこむ）", "blank")}
         </div>
-      </section>`).join("");
+      </section>`;
+    document.getElementById("maps").innerHTML = PRINT_GROUPS.map((g, n) => `
+      <h2 class="maps-title">${g.title}</h2>
+      <div class="maps">${PRINTS.filter((p) => p.group === g.id).map((p, i) => card(p, i, n || i)).join("")}</div>`).join("");
   </script>
 </body>
 </html>

@@ -5,13 +5,13 @@ import { COUNTRY_FACTS } from "../js/data/country-facts.js";
 import { printTitle } from "../js/data/prints.js";
 import { PARTS, OTHERS, WHITE, LAKES } from "./world-data.js";
 
-/** 国ごとの 色。大陸の 色（CONTINENTS の color）を もとに、明るさと 色みを 少し ずらした（同じ 大陸の 国どうしは OKLab の 差 0.08 以上） */
+/** 国ごとの 色。大陸の 色（CONTINENTS の color）を もとに、明るさと 色みを 少し ずらした（同じ 大陸の 国どうしは OKLab の 差 0.09 以上） */
 const SHADES = {
-  JPN: "#f4715c", KOR: "#ffc48f", CHN: "#ff9d6e", IND: "#e9a23b", THA: "#ffd23f", IDN: "#e8875a",
-  GBR: "#e58fd0", FRA: "#8fa0ee", DEU: "#c98af0", ITA: "#f0a6e6", ESP: "#b56fd6", NLD: "#f3b0c4", RUS: "#bfa6f0",
-  EGY: "#f2c53d", KEN: "#e39b2d", ZAF: "#cfc23a",
-  USA: "#6db4f2", CAN: "#8edcf5", MEX: "#4fc3c9",
-  BRA: "#86d38f", ARG: "#b9dc6a", PER: "#3fb58a",
+  JPN: "#ef5a4c", KOR: "#ca915f", CHN: "#ff9d6e", IND: "#e2a805", THA: "#ffd240", IDN: "#e18199",
+  GBR: "#f57fc0", FRA: "#6e9ef1", DEU: "#9f7efd", ITA: "#db81fb", ESP: "#c171c0", NLD: "#f9b0d4", RUS: "#bfa6f0",
+  EGY: "#fdc63f", KEN: "#e39b2d", ZAF: "#bec036",
+  USA: "#6fb3f7", CAN: "#8edcf5", MEX: "#50c3c7",
+  BRA: "#7bd195", ARG: "#bedd65", PER: "#3fb58a",
   AUS: "#f39ac7", NZL: "#e0679f",
 };
 
