@@ -5,13 +5,11 @@
 // デザインの きまりは print/sheets.js の はじめに 書いて ある。
 import { toHTML, toPlain } from "../js/core/text.js";
 import { iconHTML } from "../js/core/icon.js";
-import { REGIONS } from "../js/data/prefectures.js";
-import { PREFECTURE_FACTS } from "../js/data/prefecture-facts.js";
-import { PARTS, NEIGHBORS, MARKS, LAKES } from "./map-data.js";
-import { sheetById, SHEETS, FRAME, SHADES, INSET_HEAD, prefsOf, viewOf, insetViewOf, anchorOf, cardsOf, panelRect, textsOf } from "./sheets.js";
+import { sheetById, SHEETS, FRAME, INSET_HEAD, placesOf, viewOf, insetViewOf, anchorOf, cardsOf, panelRect, emptyCells, textsOf } from "./sheets.js";
 
 const q = new URLSearchParams(location.search);
 const sheet = sheetById(q.get("id")) || SHEETS[0];
+const { set } = sheet, world = set.id === "world";
 const mode = textsOf(sheet).some((t) => t.id === q.get("text")) ? q.get("text") : "hira";
 const T = (s) => toHTML(s, mode);
 
@@ -21,7 +19,9 @@ const FOREIGN = "#e3dfd7";    // まわりの国
 const INK = "#5b4a3a";
 const LAKE = sheet.blank ? "#e3f2fb" : "#a5d8f3";
 
-const COLOR = Object.fromEntries(REGIONS.map((r) => [r.id, r.color]));
+const COLOR = Object.fromEntries(set.groups.map((r) => [r.id, r.color]));
+/** 色を まぜる（k: a の わりあい） */
+const mix = (a, b, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * k + parseInt(b.slice(i, i + 2), 16) * (1 - k)).toString(16).padStart(2, "0")).join("")}`;
 /** 色を こく する（ふち。白い 紙の 上でも 見えるように） */
 const deep = (hex, k = 0.62) => `rgb(${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k)).join(",")})`;
 
@@ -40,18 +40,25 @@ function el(tag, cls, html = "", rect) {
  * 地図の SVG。view: 見せる はんい（地図の 座標）/ mm: 1mm が 地図の 座標で いくつか
  *   clip: 地図を かく よこの はんい [左, 右]（mm）。ほかは 海の 色だけ
  *   boost: 小さい 島を 見えるように する ふちの 太さ（mm）
+ *   otherOf: ほかの 国の 色（世界の 地図だけ。大陸の id → 色）/ line: 線の 太さ（mm）
  */
-function mapSVG({ view, mm, parts, colorOf, boost = 0, neighbors = true, clip }) {
+function mapSVG({ view, mm, parts, colorOf, boost = 0, neighbors = true, clip, otherOf, line = 0.18 }) {
   const sea = `<rect x="${view[0]}" y="${view[1]}" width="${view[2]}" height="${view[3]}" fill="${SEA}"/>`;
   let b = "";
-  if (neighbors) b += `<path d="${NEIGHBORS}" fill="${FOREIGN}"/>`;
-  for (const [code, p] of Object.entries(PARTS)) for (const part of parts) {
+  if (neighbors && set.neighbors) b += `<path d="${set.neighbors}" fill="${FOREIGN}"/>`;
+  if (otherOf) {
+    const thin = `stroke="${INK}" stroke-width="${mm * line * 0.6}" stroke-opacity=".55" stroke-linejoin="round"`;
+    for (const [g, ds] of Object.entries(set.others)) b += `<g fill="${otherOf(g)}" ${thin}>${ds.map((d) => `<path d="${d}"/>`).join("")}</g>`;
+    b += `<path d="${set.white}" fill="#fff" ${thin}/>`;
+  }
+  for (const [code, p] of Object.entries(set.parts)) for (const part of parts) {
     if (!p[part]) continue;
     const c = colorOf(code) || OTHER_PREF, d = p[part].d;
     if (boost) b += `<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="${mm * (boost + 0.35)}" stroke-linejoin="round"/><path d="${d}" fill="${c}" stroke="${c}" stroke-width="${mm * boost}" stroke-linejoin="round"/>`;
-    else b += `<path d="${d}" fill="${c}" fill-rule="evenodd" stroke="${INK}" stroke-width="${mm * 0.18}" stroke-linejoin="round"/>`;
+    else b += `<path d="${d}" fill="${c}" fill-rule="evenodd" stroke="${INK}" stroke-width="${mm * line}" stroke-linejoin="round"/>`;
   }
-  if (parts.includes("main")) for (const l of Object.values(LAKES)) b += `<path d="${l.d}" fill="${LAKE}" stroke="${INK}" stroke-width="${mm * 0.12}" stroke-linejoin="round"/>`;
+  if (set.lakesPath) b += `<path d="${set.lakesPath}" fill="${LAKE}" stroke="${INK}" stroke-width="${mm * line * 0.5}" stroke-linejoin="round"/>`;
+  if (parts.includes("main")) for (const l of Object.values(set.lakes || {})) b += `<path d="${l.d}" fill="${LAKE}" stroke="${INK}" stroke-width="${mm * 0.12}" stroke-linejoin="round"/>`;
   return `<svg class="map" viewBox="${view.join(" ")}" preserveAspectRatio="none">${sea}${clip ? `<clipPath id="mid"><rect x="${view[0] + clip[0] * mm}" y="${view[1]}" width="${(clip[1] - clip[0]) * mm}" height="${view[3]}"/></clipPath><g clip-path="url(#mid)">${b}</g>` : b}</svg>`;
 }
 
@@ -59,39 +66,38 @@ function mapSVG({ view, mm, parts, colorOf, boost = 0, neighbors = true, clip })
 function shapeOf(code) {
   const ns = "http://www.w3.org/2000/svg", v = document.createElementNS(ns, "svg"), parts = [];
   document.body.appendChild(v);
-  for (const t of (PARTS[code].main || PARTS[code].nansei).d.match(/M[^M]+/g)) {
+  for (const t of (set.parts[code].main || set.parts[code].nansei).d.match(/M[^M]+/g)) {
     const e = v.appendChild(document.createElementNS(ns, "path"));
     e.setAttribute("d", t);
     const b = e.getBBox();
     parts.push({ t, b, a: b.width * b.height });
   }
   v.remove();
-  const big = Math.max(...parts.map((p) => p.a)), on = parts.filter((p) => p.a > big * 0.4);
+  const big = Math.max(...parts.map((p) => p.a)), on = parts.filter((p) => p.a > big * (set.shapeMin?.[code] ?? 0.4));
   const x0 = Math.min(...on.map((p) => p.b.x)), y0 = Math.min(...on.map((p) => p.b.y)), x1 = Math.max(...on.map((p) => p.b.x + p.b.width)), y1 = Math.max(...on.map((p) => p.b.y + p.b.height));
   const s = Math.max(x1 - x0, y1 - y0), m = s * 0.06;
-  return `<svg class="shape" viewBox="${x0 - m} ${y0 - m} ${x1 - x0 + 2 * m} ${y1 - y0 + 2 * m}"><path d="${on.map((p) => p.t).join("")}" stroke-width="${s * 0.05}"/>${Object.values(LAKES).filter((l) => l.code === code).map((l) => `<path class="lake" d="${l.d}" style="fill:${LAKE}" stroke-width="${s * 0.02}"/>`).join("")}</svg>`;
+  return `<svg class="shape" viewBox="${x0 - m} ${y0 - m} ${x1 - x0 + 2 * m} ${y1 - y0 + 2 * m}"><path d="${on.map((p) => p.t).join("")}" stroke-width="${s * 0.05}"/>${Object.values(set.lakes || {}).filter((l) => l.code === code).map((l) => `<path class="lake" d="${l.d}" style="fill:${LAKE}" stroke-width="${s * 0.02}"/>`).join("")}</svg>`;
 }
 
-/** 地図に 書く 県の 名前 [漢字, よみ]（「けん」「ふ」「と」は はぶく。北海道は そのまま） */
-function shortName(p) {
-  const [, kanji, kana] = p.kana.match(/^(.+?)\{[=~]?(.+?)\}$/);
-  return p.code === "01" ? [kanji, kana] : [kanji.replace(/[県府都]$/, ""), kana.replace(/(けん|ふ|と)$/, "")];
-}
-
-const itemsOf = (p) => [{ emoji: p.emoji, name: p.meibutsu, setsumei: p.setsumei }, ...PREFECTURE_FACTS[p.code]];
+/** 地図に 書く 名前を、漢字と 読みに わける [[もじ, よみ（なければ 空）], …] */
+const partsOfName = (s) => [...s.matchAll(/([^{}]*?)([\u3400-\u9fff々]+)\{[=~]?([^{}]+)\}|([^{}]+)$/g)].flatMap((m) => (m[2] ? [[m[1], ""], [m[2], m[3]]] : [[m[4], ""]])).filter(([t]) => t);
 
 function draw(page) {
-  const prefs = prefsOf(sheet), color = {}, codeSet = new Set(prefs.map((p) => p.code));
-  for (const p of prefs) color[p.code] = sheet.cards ? SHADES[p.code] : COLOR[p.region];
+  const places = placesOf(sheet), color = {}, codeSet = new Set(places.map((p) => p.code));
+  for (const p of places) color[p.code] = sheet.cards || sheet.shades ? p.shade : COLOR[p.group];
   const colorOf = (c) => color[c] && (sheet.blank ? "#ffffff" : color[c]);
   const [W, H] = FRAME[sheet.orient];
   const tint = (e, c) => { e.style.setProperty("--c", c); e.style.setProperty("--d", deep(c)); return e; };
   const box = el("div", "mapbox", "", [0, 0, W, H]);
   page.classList.add(sheet.orient, mode, ...(sheet.detail ? ["detail"] : []), ...(sheet.blank ? ["blank"] : []));
   page.appendChild(box);
-  page.appendChild(el("footer", "credit", `キッズベース　｜　地図データ：Made with Natural Earth（${sheet.regions ? "" : "鳥島・"}${codeSet.has("13") ? "南鳥島・沖ノ鳥島など、" : ""}一部の小さな島は省略）`));
+  if (world) page.classList.add("world");
+  if (sheet.rows) page.classList.add(`rows${sheet.rows}`);
+  page.appendChild(el("footer", "credit", `キッズベース　｜　地図データ：Made with Natural Earth（${set.credit || `${sheet.regions ? "" : "鳥島・"}${codeSet.has("13") ? "南鳥島・沖ノ鳥島など、" : ""}一部の小さな島は省略`}）`));
 
-  box.insertAdjacentHTML("beforeend", mapSVG({ view: viewOf(sheet), mm: 1 / sheet.scale, parts: sheet.parts || ["main", "izu"], colorOf, clip: sheet.detail && [88, 195] }));
+  // ほかの 国：その 大陸の 色を うすく する（この 紙の 大陸で なければ 灰色）
+  const otherOf = world && ((g) => (sheet.blank ? "#f4f1ea" : !sheet.regions || sheet.regions.includes(g) ? mix(COLOR[g], "#f6f1e6", 0.3) : FOREIGN));
+  box.insertAdjacentHTML("beforeend", mapSVG({ view: viewOf(sheet), mm: 1 / sheet.scale, parts: sheet.parts || ["main", "izu"], colorOf, otherOf, line: world ? 0.13 : 0.18, clip: sheet.detail && [88, 195] }));
 
   // 別の わくの 島
   for (const inset of sheet.insets || []) {
@@ -102,17 +108,18 @@ function draw(page) {
     box.appendChild(e);
   }
 
-  // 日本の どこの 地方か（地方の 地図だけ）
+  // 日本の どこの 地方か・世界の どこの 大陸か（地方・大陸の 地図だけ）
   if (sheet.boxes.locator) {
-    const r = sheet.boxes.locator, w = r[2], h = r[3], fit = [312, 48, 1312, 985], k = Math.min(w / (fit[2] - fit[0]), h / (fit[3] - fit[1]));
+    const r = sheet.boxes.locator, w = r[2], h = r[3], fit = set.locatorFit, k = Math.min(w / (fit[2] - fit[0]), h / (fit[3] - fit[1]));
     const view = [(fit[0] + fit[2]) / 2 - w / k / 2, (fit[1] + fit[3]) / 2 - h / k / 2, w / k, h / k];
-    box.appendChild(el("div", "inset locator", mapSVG({ view, mm: 0.5 / k, parts: ["main"], colorOf: (c) => (color[c] ? "#ff8a65" : "#ffffff"), neighbors: false }), r));
+    box.appendChild(el("div", "inset locator", mapSVG({ view, mm: 0.5 / k, parts: ["main"], colorOf: (c) => (color[c] ? "#ff8a65" : "#ffffff"), neighbors: false, otherOf: world && ((g) => (sheet.regions.includes(g) ? "#ff8a65" : "#ffffff")), line: world ? 0.04 : 0.18 }), r));
   }
 
-  // 小さい 島の 名前
+  // 小さい 島・海の 名前
   for (const l of sheet.islands || []) {
     const v = viewOf(sheet), at = ([x, y]) => [(x - v[0]) * sheet.scale, (y - v[1]) * sheet.scale], [x, y] = at(l.at);
-    if (l.ring) { const m = MARKS[l.ring].box, [cx, cy] = at([(m[0] + m[2]) / 2, (m[1] + m[3]) / 2]); box.insertAdjacentHTML("beforeend", `<svg class="lines" viewBox="0 0 ${W} ${H}"><circle cx="${cx}" cy="${cy}" r=".45" fill="${INK}"/></svg>`); }
+    if (l.sea) { box.appendChild(el("span", "sea", T(l.text), [x, y])); continue; }
+    if (l.ring) { const m = set.marks[l.ring].box, [cx, cy] = at([(m[0] + m[2]) / 2, (m[1] + m[3]) / 2]); box.insertAdjacentHTML("beforeend", `<svg class="lines" viewBox="0 0 ${W} ${H}"><circle cx="${cx}" cy="${cy}" r=".45" fill="${INK}"/></svg>`); }
     box.appendChild(el("span", l.ring ? "island under" : "island", T(l.text), l.ring ? [x, y + (mode === "hira" ? 1.7 : 2.3), l.size[0]] : [x, y + 0.4]));
   }
 
@@ -122,38 +129,41 @@ function draw(page) {
 
   // 白地図の あいた ところ：県の 名前が 書けたら 星に 色を 塗る
   if (sheet.boxes.quiz && sheet.blank) {
-    const star = (c) => `<svg viewBox="0 0 40 40"><path d="M20 2.6 L25.4 14 L38 15.7 L28.8 24.4 L31.1 36.9 L20 30.8 L8.9 36.9 L11.2 24.4 L2 15.7 L14.6 14Z" fill="#fff" stroke="#d9a21c" stroke-width="1.6" stroke-linejoin="round"/><text x="20" y="25.2" font-size="10.5" font-weight="800" text-anchor="middle" fill="#8a7d6d">${+c}</text></svg>`;
-    box.appendChild(el("div", "quiz stars", `<h2>${T("名前{なまえ}が 書{か}けたら 星{ほし}を 塗{~ぬ}ろう")}</h2><div>${prefs.map((p) => star(p.code)).join("")}</div>`, sheet.boxes.quiz));
+    const star = (c) => `<svg viewBox="0 0 40 40"><path d="M20 2.6 L25.4 14 L38 15.7 L28.8 24.4 L31.1 36.9 L20 30.8 L8.9 36.9 L11.2 24.4 L2 15.7 L14.6 14Z" fill="#fff" stroke="#d9a21c" stroke-width="1.6" stroke-linejoin="round"/><text x="20" y="25.2" font-size="10.5" font-weight="800" text-anchor="middle" fill="#8a7d6d">${c}</text></svg>`;
+    box.appendChild(el("div", "quiz stars", `<h2>${T("名前{なまえ}が 書{か}けたら 星{ほし}を 塗{~ぬ}ろう")}</h2><div>${places.map((p) => star(p.no)).join("")}</div>`, sheet.boxes.quiz));
   }
 
   // 地方の わく（全国の 地図だけ）
   for (const p of sheet.panels || []) {
-    const r = REGIONS.find((x) => x.id === p.region);
+    const r = set.groups.find((x) => x.id === p.region);
     box.appendChild(tint(el("div", "panel", `<h2>${T(r.name)}</h2>`, panelRect(sheet, p)), r.color));
+    for (const at of set.continentFit ? emptyCells(sheet, p) : []) box.appendChild(continentMap(p.region, at));
   }
 
   // 県の 番号と 名前
   const { r, name: fs } = sheet.mark;
   let marks = "";
-  for (const p of prefs) {
-    const [x, y] = anchorOf(sheet, p.code), [, , side = "b", nx = 0] = sheet.names?.[p.code] || [];
+  for (const p of places) {
+    const [x, y] = anchorOf(sheet, p.code), [, , side = "b", nx = 0, ny = 0] = sheet.names?.[p.code] || [];
     // ふりがなの 版は、漢字の 上に 読みを 小さく 書く（rs: 読みの 文字の 大きさ）
-    const ruby = mode !== "hira", rs = ruby ? fs * 0.52 : 0, [kanji, kana] = shortName(p);
-    const [tx, ty, anchor] = { b: [nx, r + fs * 0.92 + rs * 0.92, "middle"], l: [-r - fs * 0.2, fs * 0.36 + rs * 0.5, "end"], r: [r + fs * 0.2, fs * 0.36 + rs * 0.5, "start"] }[side];
+    const ruby = mode !== "hira", name = partsOfName(p.short), rs = ruby && name.some(([, yomi]) => yomi) ? fs * 0.52 : 0, kana = toPlain(p.short, "hira");
+    const [tx, ty, anchor] = { b: [nx, r + fs * 0.92 + rs * (world ? 1.25 : 0.92) + ny, "middle"], t: [nx, -r - fs * 0.2 + ny, "middle"], l: [-r - fs * 0.2 + nx, fs * 0.36 + rs * 0.5 + ny, "end"], r: [r + fs * 0.2 + nx, fs * 0.36 + rs * 0.5 + ny, "start"] }[side];
     if (!sheet.blank) {
-      const w = Math.max(kanji.length * fs, kana.length * rs), cx = x + tx + { middle: 0, end: -w / 2, start: w / 2 }[anchor];
-      marks += `<text class="pn" font-size="${fs}" stroke-width="${fs * 0.29}" text-anchor="middle">${ruby ? `<tspan x="${cx}" y="${y + ty - fs * 0.94}" font-size="${rs}" stroke-width="${rs * 0.4}">${kana}</tspan><tspan x="${cx}" y="${y + ty}">${kanji}</tspan>` : `<tspan x="${x + tx}" y="${y + ty}" text-anchor="${anchor}">${kana}</tspan>`}</text>`;
+      const ws = name.map(([t, yomi]) => Math.max(t.length * fs, yomi.length * rs)), w = ws.reduce((a, b) => a + b, 0);
+      let cx = x + tx + { middle: -w / 2, end: -w, start: 0 }[anchor];
+      const spans = name.map(([t, yomi], i) => { const c = cx + ws[i] / 2; cx += ws[i]; return `${yomi ? `<tspan x="${c}" y="${y + ty - fs * 0.94}" font-size="${rs}" stroke-width="${rs * 0.4}">${yomi}</tspan>` : ""}<tspan x="${c}" y="${y + ty}">${t}</tspan>`; }).join("");
+      marks += `<text class="pn" font-size="${fs}" stroke-width="${fs * 0.29}" text-anchor="middle">${ruby ? spans : `<tspan x="${x + tx}" y="${y + ty}" text-anchor="${anchor}">${kana}</tspan>`}</text>`;
     }
-    marks += `<circle class="no" cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${sheet.blank ? "#8a7d6d" : deep(color[p.code])}" stroke-width="${r * 0.25}"/><text x="${x}" y="${y + r * 0.47}" font-size="${r * 1.33}" font-weight="800" text-anchor="middle" letter-spacing="${-r * 0.05}" fill="#3d3226">${+p.code}</text>`;
+    marks += `<circle class="no" cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${sheet.blank ? "#8a7d6d" : deep(color[p.code])}" stroke-width="${r * 0.25}"/><text x="${x}" y="${y + r * 0.47}" font-size="${r * 1.33}" font-weight="800" text-anchor="middle" letter-spacing="${-r * 0.05}" fill="#3d3226">${p.no}</text>`;
   }
   box.insertAdjacentHTML("beforeend", `<svg class="lines" viewBox="0 0 ${W} ${H}">${marks}</svg>`);
 
   // 四角：上に 番号・県の 名前・県の 形、下に 有名な もの 5つ（名物・たてもの・ぶんか・しぜん・たべもの）
   for (const [code, at] of Object.entries(cardsOf(sheet))) {
-    const p = prefs.find((x) => x.code === code);
-    const name = sheet.blank ? `<span class="nm write"></span>` : `<span class="nm">${T(p.kana)}</span>`;
-    const body = sheet.blank ? "" : `<ul>${itemsOf(p).map((it) => `<li>${svgOf(it.emoji, 'class="ic"')}${sheet.detail ? `<div><span>${T(it.name)}</span><p>${mode === "hira" ? words(it.setsumei) : T(it.setsumei)}</p></div>` : `<span>${words(it.name)}</span>`}</li>`).join("")}</ul>`;
-    box.appendChild(tint(el("section", sheet.detail ? "card detail" : "card five", `<b><em>${+code}</em>${name}${shapeOf(code)}</b>${body}`, [...at, sheet.card.w, sheet.card.h]), color[code]));
+    const p = places.find((x) => x.code === code);
+    const name = sheet.blank ? `<span class="nm write"></span>` : `<span class="nm">${T(p.name)}</span>`;
+    const body = sheet.blank ? "" : `<ul>${p.items.map((it) => `<li>${svgOf(it.emoji, 'class="ic"')}${sheet.detail ? `<div><span>${T(it.name)}</span><p>${mode === "hira" ? words(it.setsumei) : T(it.setsumei)}</p></div>` : `<span>${words(it.short)}</span>`}</li>`).join("")}</ul>`;
+    box.appendChild(tint(el("section", sheet.detail ? "card detail" : "card five", `<b><em>${p.no}</em>${p.flag && !sheet.blank ? svgOf(p.flag, 'class="flag"') : ""}${name}${shapeOf(code)}</b>${body}`, [...at, sheet.card.w, sheet.card.h]), color[code]));
   }
 }
 
@@ -202,6 +212,19 @@ function fitDetail(p) {
   for (let k = 1; k > 0.8 && g.getBoundingClientRect().right > room; ) { k -= 0.02; p.style.fontSize = `calc(var(--fs) * ${k})`; }
 }
 
+/** 旗の ある 見出し（世界）：長い 国の 名前は、入るまで 文字を 小さく する */
+function fitName(b) {
+  const nm = b.querySelector(".nm"), cs = getComputedStyle(b), room = b.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), base = parseFloat(cs.fontSize);
+  for (let k = 1; k > 0.7 && nm.getBoundingClientRect().width > room; ) { k -= 0.02; nm.style.fontSize = `${base * k}px`; }
+}
+
+/** 大陸の わくの あいた ところに 入れる、その 大陸だけの 小さい 地図 */
+function continentMap(id, rect) {
+  const [x0, y0, x1, y1] = set.continentFit[id], [, , w, h] = rect, k = Math.min(w / (x1 - x0), h / (y1 - y0)), c = COLOR[id];
+  const view = [(x0 + x1) / 2 - w / k / 2, (y0 + y1) / 2 - h / k / 2, w / k, h / k], of = (g) => (g === id ? c : "#ffffff");
+  return el("div", "conti", mapSVG({ view, mm: 1 / k, parts: ["main"], colorOf: (code) => of(set.places.find((p) => p.code === code).group), otherOf: of, line: 0.06 }), rect);
+}
+
 async function main() {
   const page = document.getElementById("page");
   const style = document.createElement("style");
@@ -212,6 +235,11 @@ async function main() {
   document.title = `${toPlain(sheet.title, "kanji")}（${sheet.blank ? "白地図" : toPlain(textsOf(sheet).find((t) => t.id === mode).label, "kanji")}）｜キッズベース`;
   // 文字を 入れてから、字の かたち（フォント）が よみこまれるのを まつ
   await document.fonts.ready;
+  // 長い 題名は、入るまで 文字を 小さく する
+  const h1 = page.querySelector(".title h1"), room = h1.parentElement.clientWidth - parseFloat(getComputedStyle(h1.parentElement).paddingLeft) * 2, size = parseFloat(getComputedStyle(h1).fontSize);
+  h1.style.width = "fit-content";
+  for (let k = 1; k > 0.6 && h1.getBoundingClientRect().width > room; ) { k -= 0.02; h1.style.fontSize = `${size * k}px`; }
+  if (world && !sheet.blank) page.querySelectorAll(".card b").forEach(fitName);
   if (!sheet.detail && !sheet.blank) page.querySelectorAll(".card").forEach(fitCard);
   if (sheet.detail && !sheet.blank && mode === "hira") page.querySelectorAll(".card").forEach(fitGap);
   if (sheet.detail && mode !== "hira") page.querySelectorAll(".card li p").forEach(fitDetail);

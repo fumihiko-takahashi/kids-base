@@ -16,6 +16,10 @@ export const PRINTS = [
   { id: "kinki", title: "近畿{きんき}地方{ちほう}" },
   { id: "chugoku-shikoku", title: "中国{ちゅうごく}・四国{しこく}" },
   { id: "kyushu", title: "九州{きゅうしゅう}・沖縄{おきなわ}" },
+  { id: "world", title: "世界{せかい}地図{ちず}" },
+  { id: "asia-oceania", title: "アジア・オセアニア" },
+  { id: "europe-africa", title: "ヨーロッパ・アフリカ" },
+  { id: "americas", title: "北{きた}アメリカ・南{みなみ}アメリカ" },
 ];
 export const printTitle = (id) => PRINTS.find((p) => p.id === id).title;
 

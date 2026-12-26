@@ -7,16 +7,19 @@
 //     （県の 上に ばらばらに 置くと「その 市や 町の もの」に 見えて しまう ため）
 //   - 四角と 県は「番号・名前・色・県の 形」で むすぶ。線は 引かない（何本も ならぶと 目で 追えない ため）
 //   - 四角は 日本の 陸や 島を かくさない（鳥島など、とても 小さい 無人島は べつ）
+//   - 世界の 地図（print/world-sheets.js）も 同じ きまりで、県の かわりに 国、地方の かわりに 大陸に する
 //   - 番号は 都道府県コード（1〜47）。色は、全国の 地図は 地方の 色（ゲームの 日本地図と 同じ）、地方の 地図は 県ごとの 色
-import { PREFECTURES } from "../js/data/prefectures.js";
+import { PREFECTURES, REGIONS } from "../js/data/prefectures.js";
+import { PREFECTURE_FACTS } from "../js/data/prefecture-facts.js";
 import { PRINT_TEXTS, printTitle, pdfFile } from "../js/data/prints.js";
-import { PARTS } from "./map-data.js";
+import { PARTS, NEIGHBORS, MARKS, LAKES } from "./map-data.js";
+import { WORLD_SHEETS } from "./world-sheets.js";
 
 /**
  * 地方の 地図の、県ごとの 色。全国地図の 地方の 色（REGIONS の color）を もとに、明るさ 3だん × 色みを 左右に 少し ずらして 作った。
  * となりどうしの 県は 差が 大きく なる 組み合わせに し（OKLab の 差 0.08 以上。9つ ある 中部は、となりで ない 県どうしも 0.08 以上）、海の 色とも まちがえない ように した。
  */
-export const SHADES = {
+const SHADES = {
   "01": "#7ec8f0", "02": "#6fdece", "03": "#deecb7", "04": "#07c3b1", "05": "#93b85a", "06": "#bff5d3", "07": "#b5d489", // 北海道・東北（水色・緑）
   "08": "#e9914b", "09": "#ffb0a4", 10: "#d79e32", 11: "#ffdbd7", 12: "#eebf71", 13: "#f38676", 14: "#fbe2ab", // 関東（だいだい）
   15: "#fa8edd", 16: "#c0cbfe", 17: "#cc8dbe", 18: "#bbaaff", 19: "#94a2dd", 20: "#c385ef", 21: "#feafff", 22: "#dfa9d7", 23: "#fedaff", // 中部（むらさき）
@@ -25,17 +28,34 @@ export const SHADES = {
   40: "#f28199", 41: "#eedcff", 42: "#cb8de4", 43: "#ffdadc", 44: "#e4b1f9", 45: "#e584bf", 46: "#feadbb", 47: "#fbaad9", // 九州・沖縄（桃むらさき）
 };
 
+/** 地図に 書く 県の 名前（「けん」「ふ」「と」は はぶく。北海道は そのまま） */
+const shortName = (p) => (p.code === "01" ? p.kana : p.kana.replace(/^(.+?)[県府都]\{([=~]?)(.+?)(?:けん|ふ|と)\}$/, "$1{$2$3}"));
+
+/**
+ * 地図の もと（日本 / 世界）
+ *   places: 県や 国 { code, no: 番号, name, short: 地図に 書く 名前, group: 地方や 大陸, shade: 色, flag: 旗, items: 有名な もの 5つ }
+ *   parts: 形 / groups: 地方や 大陸 { id, name, color }
+ *   日本だけ：neighbors まわりの 国・lakes 湖・marks 小さい 島 / 世界だけ：others ほかの 国・white 色を ぬらない ところ・lakesPath 湖
+ */
+const JAPAN_SET = {
+  id: "japan", groups: REGIONS, parts: PARTS, neighbors: NEIGHBORS, lakes: LAKES, marks: MARKS, locatorFit: [312, 48, 1312, 985],
+  places: PREFECTURES.map((p) => ({
+    code: p.code, no: +p.code, name: p.kana, short: shortName(p), group: p.region, shade: SHADES[p.code],
+    items: [{ emoji: p.emoji, name: p.meibutsu, setsumei: p.setsumei }, ...PREFECTURE_FACTS[p.code]].map((it) => ({ ...it, short: it.name })),
+  })),
+};
+
 /** 地図の わくの 大きさ（mm）。紙の ふちは 7mm あける（家の プリンターは ふちまで 刷れない） */
 export const FRAME = { landscape: [283, 195], portrait: [196, 281] };
 
 /*
- * 1枚ずつの紙（長さは ぜんぶ mm、地図の わくの 左上から）
+ * 1枚ずつの紙（set: 地図の もと。長さは ぜんぶ mm、地図の わくの 左上から）
  *   regions: かく 地方（なければ ぜんぶ）
  *   scale: 地図の 1（緯度の 1/60度）が なん mm か / at: 地図の 座標 [x, y] を 紙の どこに 置くか
  *   card: 四角の 大きさ / detail: 四角に 説明の 文も 書く（地方の 地図）
  *   panels: 地方の わく { region, at, cells: 県の ならび }（全国）/ cards: 四角の 場所（地方）
  *   mark: 番号の 丸の 半径・名前の 文字の 大きさ
- *   names: 番号と 名前を ずらす { 県: [右へ, 下へ, 名前の 場所 b=下 l=左 r=右, 名前だけ 右へ] }
+ *   names: 番号と 名前を ずらす { 県: [右へ, 下へ, 名前の 場所 b=下 t=上 l=左 r=右, 名前だけ 右へ, 名前だけ 下へ] }
  *   boxes: 題名・べつの わく [x, y, w, h] / quiz: 「探して みよう」の 問題（答えは その 紙の 中に ある）
  *   insets: 別の わくで 見せる 島 { box, part, fit: 見せる はんい（地図の 座標）, title, labels } / locator: 日本の どこかを 見せる わく
  *   islands: 小さい 島の 名前 { at: 地図の 座標, size: [幅, 高さ], text, ring: 点を 打つ 島（MARKS の 名前。名前は 点の 下に 書く） }
@@ -146,11 +166,11 @@ const REGION_SHEETS = [
 /** 白地図：同じ 場所の 四角に、県の 名前と 絵を かきこむ。地図は 色を ぬる */
 const blankOf = (s) => ({ ...s, id: `${s.id}-blank`, blank: true, sub: "名前{なまえ}と 絵{え}を かいて、色{いろ}を 塗{~ぬ}ろう" });
 
-const FACT_SHEETS = [JAPAN, ...REGION_SHEETS];
+const FACT_SHEETS = [JAPAN, ...REGION_SHEETS].map((s) => ({ set: JAPAN_SET, ...s })).concat(WORLD_SHEETS);
 export const SHEETS = [...FACT_SHEETS, ...FACT_SHEETS.map(blankOf)];
 
 export const sheetById = (id) => SHEETS.find((s) => s.id === id);
-export const prefsOf = (sheet) => PREFECTURES.filter((p) => !sheet.regions || sheet.regions.includes(p.region));
+export const placesOf = (sheet) => sheet.set.places.filter((p) => !sheet.regions || sheet.regions.includes(p.group));
 /** 地図の わくに 見える はんい（地図の 座標） [x, y, w, h] */
 export function viewOf({ scale, at: [from, to], orient }) {
   const [w, h] = FRAME[orient];
@@ -162,13 +182,16 @@ export function panelRect({ card }, p) {
   const n = p.cells[0].length, m = p.cells.length;
   return [...p.at, 2 * PANEL.pad + n * card.w + (n - 1) * PANEL.gap, PANEL.head + PANEL.pad + m * card.h + (m - 1) * PANEL.gap];
 }
+const cellAt = ({ card }, p, x, y) => [p.at[0] + PANEL.pad + x * (card.w + PANEL.gap), p.at[1] + PANEL.head + y * (card.h + PANEL.gap)];
 /** 四角の 場所 { 県: [x, y] } */
 export function cardsOf(sheet) {
   if (sheet.cards) return sheet.cards;
   const o = {};
-  for (const p of sheet.panels) p.cells.forEach((row, y) => row.forEach((c, x) => { if (c) o[c] = [p.at[0] + PANEL.pad + x * (sheet.card.w + PANEL.gap), p.at[1] + PANEL.head + y * (sheet.card.h + PANEL.gap)]; }));
+  for (const p of sheet.panels) p.cells.forEach((row, y) => row.forEach((c, x) => { if (c) o[c] = cellAt(sheet, p, x, y); }));
   return o;
 }
+/** 地方の わくの 中の、四角の ない ところ [x, y, w, h] */
+export const emptyCells = (sheet, p) => p.cells.flatMap((row, y) => row.flatMap((c, x) => (c ? [] : [[...cellAt(sheet, p, x, y), sheet.card.w, sheet.card.h]])));
 /** 別の わくの 地図の はんい（見出しの 分 INSET_HEAD を 上に あける） */
 export const INSET_HEAD = 5.5;
 export function insetViewOf(sheet, inset) {
@@ -178,12 +201,12 @@ export function insetViewOf(sheet, inset) {
   const k = Math.min(w / (x1 - x0), h / (y1 - y0));
   return { view: [(x0 + x1) / 2 - w / k / 2, (y0 + y1) / 2 - h / k / 2, w / k, h / k], k };
 }
-/** 県の 番号を 書く 場所（mm） */
+/** 県の 番号を 書く 場所（mm）。pins に あれば、その 場所（地図の 座標） */
 export function anchorOf(sheet, code) {
-  const p = PARTS[code], [dx, dy] = sheet.names?.[code] || [0, 0];
+  const p = sheet.set.parts[code], [dx, dy] = sheet.names?.[code] || [0, 0];
   if (p.main) {
-    const [vx, vy] = viewOf(sheet);
-    return [(p.main.label[0] - vx) * sheet.scale + dx, (p.main.label[1] - vy) * sheet.scale + dy];
+    const [vx, vy] = viewOf(sheet), [x, y] = sheet.pins?.[code] || p.main.label;
+    return [(x - vx) * sheet.scale + dx, (y - vy) * sheet.scale + dy];
   }
   const inset = sheet.insets.find((i) => p[i.part]);
   const { view, k } = insetViewOf(sheet, inset);

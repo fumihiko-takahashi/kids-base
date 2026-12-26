@@ -105,3 +105,41 @@ p, h1, ul { margin: 0; padding: 0; }
 .detail .inset > p { font-size: 2.6mm; }
 /* 地図の 上に かさなる 題名 */
 .detail .title { background: #fff; border-radius: 2mm; padding: 0 1.5mm; }
+
+/* ---- 世界の 地図 ---- */
+.sea { position: absolute; transform: translate(-50%, -50%); font-size: 3mm; font-weight: 800; line-height: 1; letter-spacing: .6mm; color: #5b9cc4; white-space: nowrap; }
+.card .flag { position: absolute; }
+/* 1枚の 世界地図：国は 24なので、日本地図より 四角も 絵も 大きく できる */
+.world .five b { height: 4mm; font-size: 2.7mm; }
+.world .five em { height: 3.1mm; min-width: 4.1mm; font-size: 2.35mm; line-height: 2.6mm; }
+.world .five b:has(.flag) { padding: 0 6.7mm 0 9.8mm; }
+.world .five .flag { left: 5.1mm; top: -.3mm; width: 4.6mm; height: 4.6mm; }
+.conti { position: absolute; border-radius: 1.3mm; overflow: hidden; }
+.world .five .shape { width: 6mm; height: 3.5mm; }
+.world .five .ic { width: 6.6mm; height: 6.6mm; }
+.world .five li span { font-size: 1.55mm; }
+.world.furigana .five b { height: 4.5mm; font-size: 2.4mm; padding-bottom: .3mm; }
+.world.furigana .five .shape { height: 3.8mm; }
+.world.furigana .five .ic { width: 5.9mm; height: 5.9mm; }
+.world.furigana .five li span { font-size: 1.35mm; }
+.world:not(.detail) .title { align-items: center; text-align: center; }
+/* ふりがなの 版でも、カタカナだけの 名前は まん中に */
+.world.furigana .card b:not(:has(rt)) { align-items: center; padding-bottom: 0; }
+.world.furigana .panel h2:not(:has(rt)) { align-items: center; padding-bottom: 0; font-size: 2.6mm; }
+/* 大陸の 地図 */
+.card.detail .flag { left: 8.4mm; top: -.6mm; width: 7mm; height: 7mm; }
+/* 四角が 5だん（ヨーロッパ・アフリカ）：すこし 小さく / 3だん（南北アメリカ）：大きく */
+.rows5 .card.detail .ic { width: 6mm; height: 6mm; }
+.rows5 .card.detail b { height: 5.4mm; font-size: 3.9mm; }
+.rows5 .card.detail li span { font-size: 2.45mm; }
+.rows5 .card.detail li p { --fs: 2.2mm; }
+.rows3 .card.detail .ic { width: 10mm; height: 10mm; }
+.rows3 .card.detail li { gap: 2mm; }
+.rows3 .card.detail li span { font-size: 3.2mm; }
+.rows3 .card.detail li p { --fs: 2.7mm; }
+.rows5.furigana .card.detail li span { font-size: 2.4mm; }
+.rows5.furigana .card.detail li p { --fs: 2.05mm; }
+.rows5.furigana .card.detail li p:has(rt) { margin-top: -.25mm; } /* ふりがなの 上の 余白の 分 つめる */
+.rows5.furigana .card.detail b { height: 5.7mm; font-size: 3.4mm; }
+.rows5.furigana .card.detail b rt { font-size: 40%; }
+.rows5.furigana .card.detail li rt { font-size: 45%; }
