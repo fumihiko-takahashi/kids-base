@@ -47,6 +47,8 @@ p, h1, ul { margin: 0; padding: 0; }
 .card ul { flex: 1; min-height: 0; list-style: none; display: flex; }
 .card li { min-width: 0; display: flex; }
 .card .ic { flex: none; display: block; }
+/* けしきの 絵：角の まるは clip-path で 切る（PDF に すると border-radius の 切りぬきが あらく なり、角が かける ため） */
+.card .ic[style*="border-radius"] { border-radius: 0 !important; overflow: visible; clip-path: inset(0 round 14%); }
 .card i { font-style: normal; display: inline-block; white-space: nowrap; }
 
 /* 全国の 四角。大きな 紙（A1・A2）に 刷る つもりで、文字は とても 小さい */
@@ -61,23 +63,26 @@ p, h1, ul { margin: 0; padding: 0; }
 .furigana .five em { top: .55mm; }
 .furigana .five .shape { height: 3.4mm; }
 .furigana .five .ic { width: 5.1mm; height: 5.1mm; }
-.furigana .five li span { font-size: 1.15mm; line-height: 1.08; margin-top: .2mm; }
+.furigana .five li span { font-size: 1.15mm; line-height: 1.12; margin-top: .2mm; }
+.furigana .five li rt { font-size: 60%; } /* A1 に した とき 約2mm */
+.furigana .five li .tight { line-height: 1.08; }
+.furigana .five li .tight rt { font-size: 50%; }
 
 /* 地方の 地図の 四角。A4 でも 読める 大きさで、説明の 文も 書く */
 .detail .title h1 { font-size: 8mm; }
 .detail.furigana .title h1 { font-size: 6.6mm; }
 .detail .title p { font-size: 2.9mm; }
 .card.detail { border-width: .5mm; border-radius: 2mm; }
-.card.detail b { height: 6mm; font-size: 4.1mm; }
-.card.detail em { left: .8mm; top: .6mm; height: 4.8mm; min-width: 6.4mm; padding: 0 .8mm; border-width: .35mm; font-size: 3.4mm; line-height: 4.1mm; }
-.card.detail .shape { right: 1.2mm; top: .4mm; width: 9mm; height: 5.2mm; }
+.card.detail b { height: 5.7mm; font-size: 4.1mm; }
+.card.detail em { left: .8mm; top: .45mm; height: 4.8mm; min-width: 6.4mm; padding: 0 .8mm; border-width: .35mm; font-size: 3.4mm; line-height: 4.1mm; }
+.card.detail .shape { right: 1.2mm; top: .3mm; width: 9mm; height: 5.2mm; }
 .card.detail ul { flex-direction: column; justify-content: space-around; padding: .2mm 1mm; }
 .card.detail li { align-items: center; gap: 1.4mm; }
 .card.detail .ic { width: 7.4mm; height: 7.4mm; }
 .card.detail li div { min-width: 0; }
 .card.detail li span { display: block; font-size: 2.6mm; font-weight: 800; line-height: 1.1; white-space: nowrap; }
 .card.detail li p { --fs: 2.3mm; font-size: var(--fs); line-height: 1.08; }
-.furigana .card.detail b { align-items: flex-end; padding-bottom: .25mm; font-size: 3.5mm; }
+.furigana .card.detail b { height: 6mm; align-items: flex-end; padding-bottom: .25mm; font-size: 3.5mm; }
 .furigana .card.detail li span { font-size: 2.45mm; line-height: 1; }
 .furigana .card.detail li p { --fs: 2.35mm; line-height: 1; white-space: nowrap; }
 
@@ -93,8 +98,10 @@ p, h1, ul { margin: 0; padding: 0; }
 .quiz li { height: 8.4mm; display: block; font-size: 3.4mm; line-height: 8.4mm; white-space: nowrap; font-weight: 500; }
 /* できたら しるしを つける 四角 */
 .quiz li i { display: inline-block; width: 3.6mm; height: 3.6mm; margin-right: 2mm; vertical-align: -.5mm; border: .4mm solid #d9831c; border-radius: .7mm; background: #fff; }
+.stars div { height: calc(100% - 10mm); padding: 0 3mm 2mm; display: flex; flex-wrap: wrap; align-content: space-evenly; justify-content: center; column-gap: 3mm; }
+.stars svg { width: 14.5mm; height: 14.5mm; }
 .furigana .quiz li { line-height: 2; font-size: 3.2mm; }
 .detail .island { font-size: 2.6mm; }
 .detail .inset > p { font-size: 2.6mm; }
 /* 地図の 上に かさなる 題名 */
-.detail .title { background: rgba(255, 255, 255, .82); border-radius: 2mm; padding: 0 1.5mm; }
+.detail .title { background: #fff; border-radius: 2mm; padding: 0 1.5mm; }

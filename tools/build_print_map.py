@@ -8,11 +8,12 @@
   - 尖閣諸島は沖縄県（州データに入っている）
   - 伊豆諸島・小笠原諸島・奄美・先島諸島も省かない
   - まわりの国の陸地は、灰色の背景として入れる（日本から見た国境データ）
+  - 琵琶湖を入れる（湖のデータ。日本の湖は、ほかには入っていない）
 
 使い方:
   1. https://github.com/nvkelso/natural-earth-vector/tree/master/geojson から
-     ne_10m_admin_1_states_provinces.geojson と ne_10m_admin_0_countries_jpn.geojson をダウンロード
-  2. python3 tools/build_print_map.py <admin_1 のパス> <admin_0_countries_jpn のパス> > print/map-data.js
+     ne_10m_admin_1_states_provinces.geojson・ne_10m_admin_0_countries_jpn.geojson・ne_10m_lakes.geojson をダウンロード
+  2. python3 tools/build_print_map.py <admin_1 のパス> <admin_0_countries_jpn のパス> <lakes のパス> > print/map-data.js
 
 座標はゲームの地図と同じ投影（1度=60px、緯度36度で横を縮める）。沖縄を動かしたりはしない。
 地図の「わく」（どこを切り出して並べるか）は印刷ページ（print/）が決める。
@@ -45,6 +46,7 @@ def in_box(lon, lat, box):
 HOPPO = (145.3, 148.9, 43.2, 45.6)       # 北方領土（ウルップ島より南）
 TAKESHIMA = (131.7, 132.0, 37.1, 37.4)
 SENKAKU = (123.3, 124.7, 25.6, 26.1)
+LAKES = {"Biwa Ko": ("biwa", "25")}       # 湖の名前 → (キー, 県)
 OGASAWARA_LON_MAX = 150                  # 南鳥島（東の はし）は遠すぎるので入れない
 
 
@@ -170,7 +172,7 @@ def label_point(rings):
     return [round(best[0], 1), round(best[1], 1), round(bd, 1)]
 
 
-def main(admin1, admin0):
+def main(admin1, admin0, lakes_path):
     a1 = json.load(open(admin1, encoding="utf-8"))
     a0 = json.load(open(admin0, encoding="utf-8"))
 
@@ -227,6 +229,12 @@ def main(admin1, admin0):
         if len(pts) >= 3:
             nb_rings.append(pts)
 
+    lakes = {}   # キー -> (県, [rings])
+    for f in json.load(open(lakes_path, encoding="utf-8"))["features"]:
+        if f["properties"].get("name") in LAKES:
+            key, code = LAKES[f["properties"]["name"]]
+            lakes[key] = (code, [ring_pts(r, 0.2) for poly in polys_of(f["geometry"]) for r in poly])
+
     out = sys.stdout
     out.write("// 自動生成ファイル（tools/build_print_map.py）。手で編集しない。\n")
     out.write("// 地図データ: Made with Natural Earth（パブリックドメイン） https://www.naturalearthdata.com/\n")
@@ -241,7 +249,9 @@ def main(admin1, admin0):
             if part == "main" and code in ("01", "32"):
                 # 名前の位置は 本島で きめる（北方領土・竹島に ひっぱられない ように）
                 main_rings = [max(rings, key=lambda r: len(r))]
-            lp = label_point([max(main_rings, key=lambda r: len(r))] if len(main_rings) > 1 else main_rings)
+            # 湖の 上にも 名前を 置かない（湖は 穴として 入れる）
+            holes = [r for c, rs in lakes.values() if c == code and part == "main" for r in rs]
+            lp = label_point([max(main_rings, key=lambda r: len(r))] + holes)
             out.write(f'    {part}: {{ box: {json.dumps(bbox(rings))}, label: {json.dumps(lp)}, d: "{to_d(rings)}" }},\n')
         out.write("  },\n")
     out.write("};\n")
@@ -250,9 +260,14 @@ def main(admin1, admin0):
     for k, m in marks.items():
         out.write(f'  {k}: {{ code: "{m["code"]}", part: "{m["part"]}", box: {json.dumps(bbox(m["rings"]))} }},\n')
     out.write("};\n")
+    out.write("/** 湖（県の 上に 水色で かく） */\n")
+    out.write("export const LAKES = {\n")
+    for k, (code, rings) in lakes.items():
+        out.write(f'  {k}: {{ code: "{code}", box: {json.dumps(bbox(rings))}, d: "{to_d(rings)}" }},\n')
+    out.write("};\n")
     out.write("/** まわりの国の陸地（灰色の背景） */\n")
     out.write(f'export const NEIGHBORS = "{to_d(nb_rings)}";\n')
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], sys.argv[3])

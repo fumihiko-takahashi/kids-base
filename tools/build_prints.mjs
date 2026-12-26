@@ -94,19 +94,36 @@ try {
       }, { detail: !!sheet.detail, blank: !!sheet.blank });
       // 番号の 丸の まん中が、その 県の 中に あるか・陸が 四角に かくれて いないかは page の 中の 地図で しらべる
       over.push(...await page.evaluate(async (id) => {
-        const { sheetById, prefsOf, viewOf, anchorOf, panelRect, cardsOf } = await import("/print/sheets.js"), { PARTS } = await import("/print/map-data.js");
+        const { sheetById, prefsOf, viewOf, anchorOf, panelRect, cardsOf, insetViewOf, INSET_HEAD } = await import("/print/sheets.js"), { PARTS, LAKES } = await import("/print/map-data.js");
         const s = sheetById(id), v = viewOf(s), bad = [], ns = "http://www.w3.org/2000/svg", svg = document.body.appendChild(document.createElementNS(ns, "svg"));
         const to = ([x, y]) => new DOMPoint(v[0] + x / s.scale, v[1] + y / s.scale);
         const rects = [...(s.panels ? s.panels.map((p) => panelRect(s, p)) : Object.values(cardsOf(s)).map((a) => [...a, s.card.w, s.card.h])), ...Object.values(s.boxes)];
+        const kanji = (p) => p.kana.replace(/\{.*?\}/g, ""), rings = (d) => d.match(/M[^M]+/g).map((t) => { const n = t.match(/-?[\d.]+/g).map(Number), o = []; for (let i = 0; i < n.length; i += 2) o.push([n[i], n[i + 1]]); return o; });
+        const inRing = ([x, y], r) => r.reduce((c, [ax, ay], i) => { const [bx, by] = r[(i || r.length) - 1]; return (ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !c : c; }, false);
+        // 省いて よい 無人島（伊豆諸島の 鳥島・孀婦岩）。紙の credit に「鳥島は 省略」と 書いて ある
+        const SKIP = { "13": (y) => y > 900 };
+        // 別の わくの 島：わくから 出て いないか。本土の 地図に ない 県（沖縄）は、番号が 県の 島の そばに あるか
+        for (const inset of s.insets || []) {
+          const { view, k } = insetViewOf(s, inset), [bx, by] = s.boxes[inset.box];
+          for (const p of prefsOf(s)) {
+            if (!PARTS[p.code][inset.part]) continue;
+            const pts = rings(PARTS[p.code][inset.part].d).flat();
+            if (pts.some(([x, y]) => x < view[0] + 0.3 / k || x > view[0] + view[2] - 0.3 / k || y < view[1] + 0.3 / k || y > view[1] + view[3] - 0.3 / k)) bad.push(`島が わくから 出て いる: ${kanji(p)}（${inset.part}）`);
+            if (PARTS[p.code].main) continue;
+            const [ax, ay] = anchorOf(s, p.code), near = Math.min(...pts.map(([x, y]) => Math.hypot(bx + (x - view[0]) * k - ax, by + INSET_HEAD + (y - view[1]) * k - ay)));
+            if (near > s.mark.r + 2.5) bad.push(`番号が 県の 島から 遠い: ${kanji(p)}（${near.toFixed(1)}mm）`);
+          }
+        }
+        // 湖の 上に 番号が ないか
+        for (const p of prefsOf(s)) for (const l of Object.values(LAKES)) if (l.code === p.code) { const q = to(anchorOf(s, p.code)); if (rings(l.d).some((r) => inRing([q.x, q.y], r))) bad.push(`番号が 湖の 上: ${kanji(p)}`); }
         for (const p of prefsOf(s)) for (const part of s.parts || ["main", "izu"]) {
           if (!PARTS[p.code][part]) continue;
           const e = svg.appendChild(document.createElementNS(ns, "path")); e.setAttribute("d", PARTS[p.code][part].d);
-          if (part === "main" && !e.isPointInFill(to(anchorOf(s, p.code)))) bad.push(`番号が 県の 外: ${p.kana.replace(/\{.*?\}/g, "")}`);
-          for (const t of PARTS[p.code][part].d.match(/M[^M]+/g)) {
-            const n = t.match(/-?[\d.]+/g).map(Number), pt = []; for (let i = 0; i < n.length; i += 2) pt.push([(n[i] - v[0]) * s.scale, (n[i + 1] - v[1]) * s.scale]);
-            const w = Math.max(...pt.map((q) => q[0])) - Math.min(...pt.map((q) => q[0])), h = Math.max(...pt.map((q) => q[1])) - Math.min(...pt.map((q) => q[1]));
-            if (Math.max(w, h) < 0.6) continue; // とても 小さい 無人島
-            if (rects.some((r) => pt.some(([x, y]) => x > r[0] && x < r[0] + r[2] && y > r[1] && y < r[1] + r[3]))) bad.push(`陸や 島が わくに かくれる: ${p.kana.replace(/\{.*?\}/g, "")} ${pt[0].map((q) => q.toFixed(0))}`);
+          if (part === "main" && !e.isPointInFill(to(anchorOf(s, p.code)))) bad.push(`番号が 県の 外: ${kanji(p)}`);
+          for (const ring of rings(PARTS[p.code][part].d)) {
+            if (SKIP[p.code]?.(ring[0][1])) continue;
+            const pt = ring.map(([x, y]) => [(x - v[0]) * s.scale, (y - v[1]) * s.scale]);
+            if (rects.some((r) => pt.some(([x, y]) => x > r[0] && x < r[0] + r[2] && y > r[1] && y < r[1] + r[3]))) bad.push(`陸や 島が わくに かくれる: ${kanji(p)} ${pt[0].map((q) => q.toFixed(1))}（地図の 座標 ${ring[0]}）`);
           }
         }
         svg.remove();

@@ -17,7 +17,7 @@ export const NAMES = {
   carrot: "にんじん", cabbage: "キャベツ", potato: "じゃがいも", corn: "とうもろこし",
   mushroom: "きのこ", peanut: "ピーナッツ", olive: "オリーブ", cake: "ケーキ", "birthday-cake": "たんじょうびケーキ",
   "soft-cream": "ソフトクリーム", "rice-ball": "おにぎり", "rice-bowl": "ごはん", croissant: "パン", pizza: "ピザ",
-  curry: "カレー", "ramen-shoyu": "ラーメン", sushi: "おすし", dango: "おだんご", cheese: "チーズ", egg: "たまご",
+  curry: "カレー", "ramen-shoyu": "ラーメン", sushi: "おすし", dango: "おだんご", "tsukimi-dango": "お月見{~つきみ}だんご", cheese: "チーズ", egg: "たまご",
   milk: "牛乳{~ぎゅうにゅう}", "green-tea": "お茶{ちゃ}", garlic: "にんにく",
   // もの
   umbrella: "かさ", glasses: "めがね", toothbrush: "歯{~は}ブラシ", scissors: "はさみ", pencil: "えんぴつ",

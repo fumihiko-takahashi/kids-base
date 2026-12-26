@@ -2,7 +2,9 @@
 // - 絵（アイコン）が あるか・名前（quiz-names.js）が あるか
 // - 1つの 問題の 選択肢に 同じ ものが ないか・正解が まちがいに まざって いないか
 // - 同じ 問題文が 2回 ないか
-import { hasIcon } from "../js/core/icon.js";
+// - よく みよう（games/look/look.js の PICS）の 絵に、背景の ある 絵が まざって いないか
+import { readFileSync } from "node:fs";
+import { hasIcon, iconHTML } from "../js/core/icon.js";
 import { NAMES } from "../js/data/quiz-names.js";
 import * as QZ from "../js/data/quiz.js";
 
@@ -33,5 +35,13 @@ for (const [name, pool] of Object.entries(QZ)) {
   });
   console.log(name, pool.length); total += pool.length;
 }
+// よく みよう（かげあて など）の 絵：背景の ある 絵は、かげに すると 四角に なって しまうので つかわない
+const look = readFileSync(new URL("../games/look/look.js", import.meta.url), "utf8");
+const pics = [...look.match(/const PICS = \[([\s\S]*?)\]/)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+for (const n of pics) {
+  if (!hasIcon(n)) { ng("よく みよう", "アイコンが ない:", n); continue; }
+  if (/border-radius/.test(iconHTML(`svg:${n}`))) ng("よく みよう", "背景の ある 絵:", n);
+}
+
 console.log(bad ? `NG: ${bad}` : "OK", "問題の 数:", total);
 process.exit(bad ? 1 : 0);

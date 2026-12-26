@@ -3,11 +3,11 @@
 //   text … hira（ひらがな）/ furigana（漢字＋ふりがな）
 // かき終わると body[data-ready] が付く（tools/build_prints.mjs はそれを待って PDF にする）。
 // デザインの きまりは print/sheets.js の はじめに 書いて ある。
-import { toHTML } from "../js/core/text.js";
+import { toHTML, toPlain } from "../js/core/text.js";
 import { iconHTML } from "../js/core/icon.js";
 import { REGIONS } from "../js/data/prefectures.js";
 import { PREFECTURE_FACTS } from "../js/data/prefecture-facts.js";
-import { PARTS, NEIGHBORS, MARKS } from "./map-data.js";
+import { PARTS, NEIGHBORS, MARKS, LAKES } from "./map-data.js";
 import { sheetById, SHEETS, FRAME, SHADES, INSET_HEAD, prefsOf, viewOf, insetViewOf, anchorOf, cardsOf, panelRect, textsOf } from "./sheets.js";
 
 const q = new URLSearchParams(location.search);
@@ -19,6 +19,7 @@ const SEA = sheet.blank ? "#f3f9fd" : "#e6f4fc";
 const OTHER_PREF = "#efeadf"; // この紙に 出て こない 県
 const FOREIGN = "#e3dfd7";    // まわりの国
 const INK = "#5b4a3a";
+const LAKE = sheet.blank ? "#e3f2fb" : "#a5d8f3";
 
 const COLOR = Object.fromEntries(REGIONS.map((r) => [r.id, r.color]));
 /** 色を こく する（ふち。白い 紙の 上でも 見えるように） */
@@ -50,6 +51,7 @@ function mapSVG({ view, mm, parts, colorOf, boost = 0, neighbors = true, clip })
     if (boost) b += `<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="${mm * (boost + 0.35)}" stroke-linejoin="round"/><path d="${d}" fill="${c}" stroke="${c}" stroke-width="${mm * boost}" stroke-linejoin="round"/>`;
     else b += `<path d="${d}" fill="${c}" fill-rule="evenodd" stroke="${INK}" stroke-width="${mm * 0.18}" stroke-linejoin="round"/>`;
   }
+  if (parts.includes("main")) for (const l of Object.values(LAKES)) b += `<path d="${l.d}" fill="${LAKE}" stroke="${INK}" stroke-width="${mm * 0.12}" stroke-linejoin="round"/>`;
   return `<svg class="map" viewBox="${view.join(" ")}" preserveAspectRatio="none">${sea}${clip ? `<clipPath id="mid"><rect x="${view[0] + clip[0] * mm}" y="${view[1]}" width="${(clip[1] - clip[0]) * mm}" height="${view[3]}"/></clipPath><g clip-path="url(#mid)">${b}</g>` : b}</svg>`;
 }
 
@@ -67,15 +69,13 @@ function shapeOf(code) {
   const big = Math.max(...parts.map((p) => p.a)), on = parts.filter((p) => p.a > big * 0.4);
   const x0 = Math.min(...on.map((p) => p.b.x)), y0 = Math.min(...on.map((p) => p.b.y)), x1 = Math.max(...on.map((p) => p.b.x + p.b.width)), y1 = Math.max(...on.map((p) => p.b.y + p.b.height));
   const s = Math.max(x1 - x0, y1 - y0), m = s * 0.06;
-  return `<svg class="shape" viewBox="${x0 - m} ${y0 - m} ${x1 - x0 + 2 * m} ${y1 - y0 + 2 * m}"><path d="${on.map((p) => p.t).join("")}" stroke-width="${s * 0.05}"/></svg>`;
+  return `<svg class="shape" viewBox="${x0 - m} ${y0 - m} ${x1 - x0 + 2 * m} ${y1 - y0 + 2 * m}"><path d="${on.map((p) => p.t).join("")}" stroke-width="${s * 0.05}"/>${Object.values(LAKES).filter((l) => l.code === code).map((l) => `<path class="lake" d="${l.d}" style="fill:${LAKE}" stroke-width="${s * 0.02}"/>`).join("")}</svg>`;
 }
 
-/** 地図に 書く 県の 名前（「けん」「ふ」「と」は はぶく。北海道は そのまま） */
+/** 地図に 書く 県の 名前 [漢字, よみ]（「けん」「ふ」「と」は はぶく。北海道は そのまま） */
 function shortName(p) {
-  const s = p.kana, kanji = s.replace(/\{.*?\}/g, "");
-  if (mode !== "hira") return p.code === "01" ? kanji : kanji.replace(/[県府都]$/, "");
-  const kana = T(s).replace(/<[^>]+>/g, "");
-  return p.code === "01" ? kana : kana.replace(/(けん|ふ|と)$/, "");
+  const [, kanji, kana] = p.kana.match(/^(.+?)\{[=~]?(.+?)\}$/);
+  return p.code === "01" ? [kanji, kana] : [kanji.replace(/[県府都]$/, ""), kana.replace(/(けん|ふ|と)$/, "")];
 }
 
 const itemsOf = (p) => [{ emoji: p.emoji, name: p.meibutsu, setsumei: p.setsumei }, ...PREFECTURE_FACTS[p.code]];
@@ -118,7 +118,13 @@ function draw(page) {
 
   box.appendChild(el("header", "title", `<h1>${T(sheet.title)}</h1><p>${T(sheet.sub)}</p>`, sheet.boxes.title));
 
-  if (sheet.boxes.quiz && !sheet.blank) box.appendChild(el("div", "quiz", `<h2>${T("探{さが}して みよう")}</h2><ul>${sheet.quiz.map((t) => `<li><i></i>${T(t)}</li>`).join("")}</ul>`, sheet.boxes.quiz));
+  if (sheet.boxes.quiz && !sheet.blank) box.appendChild(el("div", "quiz", `<h2>${T("探{~さが}して みよう")}</h2><ul>${sheet.quiz.map((t) => `<li><i></i>${T(t)}</li>`).join("")}</ul>`, sheet.boxes.quiz));
+
+  // 白地図の あいた ところ：県の 名前が 書けたら 星に 色を 塗る
+  if (sheet.boxes.quiz && sheet.blank) {
+    const star = (c) => `<svg viewBox="0 0 40 40"><path d="M20 2.6 L25.4 14 L38 15.7 L28.8 24.4 L31.1 36.9 L20 30.8 L8.9 36.9 L11.2 24.4 L2 15.7 L14.6 14Z" fill="#fff" stroke="#d9a21c" stroke-width="1.6" stroke-linejoin="round"/><text x="20" y="25.2" font-size="10.5" font-weight="800" text-anchor="middle" fill="#8a7d6d">${+c}</text></svg>`;
+    box.appendChild(el("div", "quiz stars", `<h2>${T("名前{なまえ}が 書{か}けたら 星{ほし}を 塗{~ぬ}ろう")}</h2><div>${prefs.map((p) => star(p.code)).join("")}</div>`, sheet.boxes.quiz));
+  }
 
   // 地方の わく（全国の 地図だけ）
   for (const p of sheet.panels || []) {
@@ -131,8 +137,13 @@ function draw(page) {
   let marks = "";
   for (const p of prefs) {
     const [x, y] = anchorOf(sheet, p.code), [, , side = "b", nx = 0] = sheet.names?.[p.code] || [];
-    const [tx, ty, anchor] = { b: [nx, r + fs * 0.92, "middle"], l: [-r - fs * 0.2, fs * 0.36, "end"], r: [r + fs * 0.2, fs * 0.36, "start"] }[side];
-    if (!sheet.blank) marks += `<text class="pn" x="${x + tx}" y="${y + ty}" font-size="${fs}" stroke-width="${fs * 0.29}" text-anchor="${anchor}">${shortName(p)}</text>`;
+    // ふりがなの 版は、漢字の 上に 読みを 小さく 書く（rs: 読みの 文字の 大きさ）
+    const ruby = mode !== "hira", rs = ruby ? fs * 0.52 : 0, [kanji, kana] = shortName(p);
+    const [tx, ty, anchor] = { b: [nx, r + fs * 0.92 + rs * 0.92, "middle"], l: [-r - fs * 0.2, fs * 0.36 + rs * 0.5, "end"], r: [r + fs * 0.2, fs * 0.36 + rs * 0.5, "start"] }[side];
+    if (!sheet.blank) {
+      const w = Math.max(kanji.length * fs, kana.length * rs), cx = x + tx + { middle: 0, end: -w / 2, start: w / 2 }[anchor];
+      marks += `<text class="pn" font-size="${fs}" stroke-width="${fs * 0.29}" text-anchor="middle">${ruby ? `<tspan x="${cx}" y="${y + ty - fs * 0.94}" font-size="${rs}" stroke-width="${rs * 0.4}">${kana}</tspan><tspan x="${cx}" y="${y + ty}">${kanji}</tspan>` : `<tspan x="${x + tx}" y="${y + ty}" text-anchor="${anchor}">${kana}</tspan>`}</text>`;
+    }
     marks += `<circle class="no" cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${sheet.blank ? "#8a7d6d" : deep(color[p.code])}" stroke-width="${r * 0.25}"/><text x="${x}" y="${y + r * 0.47}" font-size="${r * 1.33}" font-weight="800" text-anchor="middle" letter-spacing="${-r * 0.05}" fill="#3d3226">${+p.code}</text>`;
   }
   box.insertAdjacentHTML("beforeend", `<svg class="lines" viewBox="0 0 ${W} ${H}">${marks}</svg>`);
@@ -162,12 +173,25 @@ function fitCard(card) {
   for (const x of it) { x.li.style.flex = `0 0 ${need(x) + extra}px`; x.span.style.fontSize = `${x.base * x.k}px`; x.span.style.maxWidth = `${need(x) + extra - GAP + 0.3}px`; }
   // 下に はみ出す ものは、文字を 小さく する
   const bottom = card.getBoundingClientRect().top + card.clientTop + card.clientHeight;
+  // （先に ふりがなだけ 小さく してみる）
+  for (const x of it) if (x.span.getBoundingClientRect().bottom > bottom) x.span.classList.add("tight");
   for (const x of it) while (x.k > LEAST && x.span.getBoundingClientRect().bottom > bottom) { x.k -= 0.02; x.span.style.fontSize = `${x.base * x.k}px`; }
   // 行の かわる ところを 固定する（PDF に する とき、わずかな 幅の ちがいで かわって しまう ため）
   for (const x of it) {
     const ws = [...x.span.querySelectorAll("i")], y = ws.map((i) => i.getBoundingClientRect().bottom);
     ws.forEach((w, n) => { if (n && y[n] > y[n - 1] + 3) w.before(document.createElement("br")); });
     x.span.style.whiteSpace = "nowrap"; x.span.style.maxWidth = "none";
+  }
+}
+
+/** 地方の 四角（ひらがなの 版）：名前と 説明の あいだを あける。2行の 説明が 多くて 入らない ときは、説明の 文字を すこし 小さく する */
+function fitGap(card) {
+  const ul = card.querySelector("ul"), ps = [...ul.querySelectorAll("p")], mm = 96 / 25.4;
+  const room = ul.clientHeight - parseFloat(getComputedStyle(ul).paddingTop) * 2;
+  const free = () => (room - [...ul.children].reduce((t, li) => t + Math.max(li.querySelector(".ic").getBoundingClientRect().height, li.querySelector("div").getBoundingClientRect().height), 0)) / mm;
+  for (const g of [0.6, 0.55, 0.5, 0.45, 0.4]) for (const k of [1, 0.98, 0.96]) {
+    ps.forEach((p) => { p.style.marginTop = `${g}mm`; p.style.fontSize = `calc(var(--fs) * ${k})`; });
+    if (free() >= 0) return;
   }
 }
 
@@ -184,9 +208,12 @@ async function main() {
   style.textContent = `@page { size: A4 ${sheet.orient}; margin: 0; }`;
   document.head.appendChild(style);
   draw(page);
+  // PDF の 題名（ファイルを 開いた ときに 出る）
+  document.title = `${toPlain(sheet.title, "kanji")}（${sheet.blank ? "白地図" : toPlain(textsOf(sheet).find((t) => t.id === mode).label, "kanji")}）｜キッズベース`;
   // 文字を 入れてから、字の かたち（フォント）が よみこまれるのを まつ
   await document.fonts.ready;
   if (!sheet.detail && !sheet.blank) page.querySelectorAll(".card").forEach(fitCard);
+  if (sheet.detail && !sheet.blank && mode === "hira") page.querySelectorAll(".card").forEach(fitGap);
   if (sheet.detail && mode !== "hira") page.querySelectorAll(".card li p").forEach(fitDetail);
   document.body.dataset.ready = "1";
 }

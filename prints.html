@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5a623">
-  <title>壁に貼る地図 | キッズベース</title>
+  <title>壁{~かべ}に 貼{~は}る 地図{ちず} | キッズベース</title>
   <meta name="description" content="家で印刷して壁に貼れる、子ども向けの日本地図（PDF）">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-180.png">
@@ -56,20 +56,20 @@
       <p>どの地図も、PDFは1つでどの大きさの紙にも印刷できます（A判と同じ縦横の比です）。印刷の画面で用紙を選び、<b>横向き</b>・<b>「用紙サイズに合わせる」</b>にしてください。</p>
       <h3>おすすめの大きさ</h3>
       <table>
-        <tr><th>日本地図</th><td><b>A2〜A1</b>。47都道府県の名物を5つずつ載せているので、A4・A3では絵の下の名前がとても小さくなります。</td></tr>
+        <tr><th>日本地図</th><td><b>A2〜A1</b>。47都道府県の名物を5つずつ載せているので、A4・A3では絵の下の名前がとても小さくなります。「漢字＋ふりがな」は、ふりがなが小さいので<b>A1</b>がおすすめです。</td></tr>
         <tr><th>地方の地図</th><td><b>A3</b>。A4でも読めますが、壁に貼って見るなら大きい方が見やすいです。</td></tr>
         <tr><th>白地図</th><td><b>A4〜A3</b>。何枚も印刷して、名前や絵をかいたり、色を塗ったりして使えます。日本地図の白地図はA3以上がかきやすいです。</td></tr>
       </table>
       <h3>大きく印刷するには</h3>
       <ul>
         <li>A3まで：コンビニのマルチコピー機などで印刷できます。</li>
-        <li>A2・A1：印刷店やネット印刷の「ポスター印刷」に、PDFをそのまま渡せます。</li>
+        <li>A2・A1：印刷店やネット印刷の「ポスター印刷」に、PDFをそのまま渡せます。PDFの大きさはA4なので、「A2（A1）に拡大して印刷してください」と伝えてください。</li>
         <li>家のプリンターで貼り合わせる：Adobe Acrobat Reader（パソコン版）の印刷画面で「ポスター」を選ぶと、何枚かの紙に分けて印刷できます。A4の用紙なら、倍率200％でA2、283％でA1の大きさになります。</li>
       </ul>
       <h3>「ひらがな」と「漢字＋ふりがな」</h3>
       <p>書いてある内容は同じです。お子さんが読みやすい方を選んでください。「ひらがな」では、カタカナの言葉もひらがなで書いています。</p>
       <h3>うまく保存できないとき</h3>
-      <p>ホーム画面に追加したアプリから保存できないときは、SafariやChromeなどのブラウザでこのページを開いてください。</p>
+      <p>地図は、インターネットにつながっているときに保存してください。ホーム画面に追加したアプリから保存できないときは、SafariやChromeなどのブラウザでこのページを開いてください。</p>
       <h3>地図について</h3>
       <p>四角の中の絵は、その都道府県の名物や見どころです（置いてある場所は、産地や所在地を表していません）。地図データは Natural Earth を使い、一部の小さな島は省いています。</p>
     </section>
@@ -83,7 +83,7 @@
     const DOWN = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M12 4v10M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>`;
     // 保存する ときの 名前は 日本語に する（中身は downloads/ の PDF）
     const link = (p, text, name, label, cls = "") =>
-      `<a class="pdf ${cls}" href="downloads/${pdfFile(p.id, text)}" download="${toPlain(p.title, "kanji")}（${toPlain(name, "kanji")}）.pdf">${DOWN}<span>${label}</span></a>`;
+      `<a class="pdf ${cls}" aria-label="${toPlain(`${p.title}、${name}を 保存{~ほぞん}する`)}" href="downloads/${pdfFile(p.id, text)}" download="${toPlain(p.title, "kanji")}（${toPlain(name, "kanji")}）.pdf">${DOWN}<span>${label}</span></a>`;
     document.getElementById("maps").innerHTML = PRINTS.map((p, i) => `
       <section class="map-card${i ? "" : " wide"}">
         <h2>${p.title}</h2>

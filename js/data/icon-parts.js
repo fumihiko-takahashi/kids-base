@@ -44,13 +44,6 @@ export function mountain({ color = "#6f8fa8", shade = "#5a7a92", snow = true, bg
     ${snow ? `<path d="M23 24 L32 10 L41 24 L37 22 L34 26 L30 22 L27 25Z" fill="#fff"/>` : ""}
     ${front}${ground("#7fbf6a", 54)}`);
 }
-export function fuji({ bg = sky(), front = "" } = {}) {
-  return svg(`${bg}
-    <path d="M0 52 L24 16 Q32 12 40 16 L64 52Z" fill="#4f7fb3"/>
-    <path d="M32 14 Q36 14 40 16 L64 52 L44 52Z" fill="#3f6b9b"/>
-    <path d="M17 27 L24 16 Q32 12 40 16 L47 27 L42 25 L38 29 L33 25 L28 29 L23 25Z" fill="#fff"/>
-    ${front}`);
-}
 export function waterfall({ rock = "#7d8a72", rockShade = "#6a7660", leaf = "#5fae5a", accent = "" } = {}) {
   return svg(`${sky()}
     <path d="M0 64 L0 10 Q8 6 16 10 L22 64Z" fill="${rock}"/>
