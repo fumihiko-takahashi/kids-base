@@ -59,21 +59,25 @@ try {
       await page.goto(`${base}/print/sheet.html?id=${sheet.id}&text=${t.id}`);
       await page.waitForSelector("body[data-ready]", { timeout: 30000 });
       // 文字が はみ出していないか（名前・カード）
-      // 文字が 箱から はみ出していないか（地図の上の名前は のぞく）。位置で しらべる
+      // 文字が 箱から はみ出して いないか・地図の 上の 絵や 名前が かさなって いないか（位置で しらべる）
       const over = await page.evaluate(() => {
         const bad = [];
-        for (const box of document.querySelectorAll(".page, .title, .card, .card .head, .facts li, .inset, .inset-col")) {
-          const r = box.getBoundingClientRect();
-          for (const e of box.querySelectorAll("h1, h2, p, span, svg.ic")) {
-            const q = e.getBoundingClientRect();
-            if (q.left < r.left - 0.5 || q.right > r.right + 0.5 || q.top < r.top - 0.5 || q.bottom > r.bottom + 0.5) bad.push(`${e.textContent.trim() || e.tagName}（${box.className}）`);
-          }
+        const R = (e) => e.getBoundingClientRect();
+        const out = (q, r) => q.left < r.left - 0.5 || q.right > r.right + 0.5 || q.top < r.top - 0.5 || q.bottom > r.bottom + 0.5;
+        for (const box of document.querySelectorAll(".page, .mapbox, .title, .inset, .inset-col, .callout")) {
+          const r = R(box);
+          for (const e of box.querySelectorAll("h1, h3, p, span, b, svg.ic")) if (R(e).width && out(R(e), r)) bad.push(`はみ出し: ${e.textContent.trim() || e.tagName}（${box.className}）`);
+        }
+        const tops = [...document.querySelectorAll(".items > .it, .callout, .title, .inset")];
+        for (let i = 0; i < tops.length; i++) for (let j = i + 1; j < tops.length; j++) {
+          const a = R(tops[i]), b = R(tops[j]);
+          if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) bad.push(`かさなり: ${tops[i].textContent.trim()} ／ ${tops[j].textContent.trim()}`);
         }
         return [...new Set(bad)];
       });
       if (errors.length || over.length) {
         failed = true;
-        console.error(`NG ${sheet.id} (${t.id})`, [...errors, ...over.map((s) => "はみ出し: " + s)].join("\n  "));
+        console.error(`NG ${sheet.id} (${t.id})`, [...errors, ...over].join("\n  "));
       }
       const file = path.join(OUT, pdfName(sheet, t.id));
       await page.pdf({ path: file, preferCSSPageSize: true, printBackground: true });

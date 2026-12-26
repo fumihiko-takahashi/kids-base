@@ -7,46 +7,60 @@ body {
   -webkit-print-color-adjust: exact; print-color-adjust: exact;
 }
 @media screen { body { background: #888; padding: 10mm; } .page { margin: 0 auto; box-shadow: 0 2mm 8mm rgba(0,0,0,.4); } }
-.page { background: #fffdf8; overflow: hidden; position: relative; display: flex; flex-direction: column; padding: 8mm 9mm 5mm; }
+/* 家の プリンターは 紙の ふちまで 刷れないので、まわりに 7mm あける */
+.page { background: #fffdf8; overflow: hidden; position: relative; display: flex; flex-direction: column; padding: 7mm 7mm 3mm; }
 .page.landscape { width: 297mm; height: 210mm; }
 .page.portrait { width: 210mm; height: 297mm; }
 rt { font-size: 50%; font-weight: 500; }
 
-.title { display: flex; align-items: baseline; gap: 5mm; margin-bottom: 3mm; }
-.title h1 { margin: 0; font-size: 11mm; font-weight: 800; line-height: 1.15; letter-spacing: .5mm; }
-.title p { margin: 0; font-size: 4.2mm; }
-.credit { font-size: 2.4mm; color: #8a7d6d; text-align: right; margin-top: 2mm; }
-
-.body { flex: 1; display: flex; gap: 5mm; min-height: 0; }
+.credit { font-size: 2.4mm; color: #8a7d6d; text-align: right; margin-top: 1mm; }
 .mapbox { flex: 1; position: relative; border-radius: 3mm; overflow: hidden; border: .4mm solid #b9ad9c; }
 .map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-/* 地図の上の名前（点が 絵と名前の まんなか） */
-.pin { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; pointer-events: none; white-space: nowrap; }
-.pin .ic { width: 10mm; height: 10mm; display: block; }
-.pin b, .pin i {
-  font-size: 4.2mm; font-weight: 800; font-style: normal; line-height: 1.1;
-  text-shadow: 0 0 .5mm #fff, .3mm .3mm 0 #fff, -.3mm .3mm 0 #fff, .3mm -.3mm 0 #fff, -.3mm -.3mm 0 #fff, 0 .4mm 0 #fff, 0 -.4mm 0 #fff, .4mm 0 0 #fff, -.4mm 0 0 #fff;
-}
-.pin i { font-size: 3.4mm; font-weight: 500; transform: translateX(50%); }
-.pin i.l { transform: translateX(-50%); }
+/* 題名・島の わく：地図の 隅に のせる（どの隅かは sheet.js が きめる） */
+.title, .inset { position: absolute; left: 0; top: 0; background: rgba(255,253,248,.94); border: .4mm solid #8a7d6d; border-radius: 2.5mm; }
+.title { padding: 2mm 4mm 2.5mm; }
+.title h1 { margin: 0; font-size: 10mm; font-weight: 800; line-height: 1.15; letter-spacing: .5mm; white-space: nowrap; }
+.title p { margin: .5mm 0 0; font-size: 3.8mm; white-space: nowrap; }
 
-.inset { position: absolute; left: 3mm; top: 3mm; width: 32mm; height: 46mm; background: #fffdf8; border: .4mm solid #8a7d6d; border-radius: 2mm; display: flex; flex-direction: column; padding: 1.2mm; }
+.inset { width: 32mm; height: 46mm; display: flex; flex-direction: column; padding: 1.2mm; }
 .inset > p { margin: 0 0 .5mm; font-size: 3.2mm; font-weight: 800; text-align: center; word-break: keep-all; line-height: 1.2; }
 .inset-row { flex: 1; display: flex; gap: 1.2mm; min-height: 0; }
 .inset-col { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .inset-col > span { font-size: 2.8mm; line-height: 1.15; text-align: center; word-break: keep-all; min-height: 6.5mm; display: flex; align-items: flex-end; }
 .inset-map { flex: 1; width: 100%; position: relative; border-radius: 1mm; overflow: hidden; }
 
-/* カード：県1つが 横1れつ（名前・名物 ｜ ものしり 4つ） */
-.cards { width: 128mm; display: grid; grid-template-rows: repeat(var(--n), 1fr); gap: 1.6mm; }
-.card { border: .7mm solid var(--c); border-radius: 2.5mm; background: #fff; display: flex; overflow: hidden; min-height: 0; }
-.card .head { width: 37mm; flex: none; background: var(--c); display: flex; flex-direction: column; justify-content: center; padding: .5mm 1.5mm; }
-.card h2 { margin: 0; font-size: 4.3mm; font-weight: 800; line-height: 1.2; white-space: nowrap; }
-.card .meibutsu span { display: block; flex: 1; min-width: 0; }
-.card .meibutsu { display: flex; align-items: center; gap: 1.2mm; font-size: 3.2mm; font-weight: 800; line-height: 1.15; word-break: keep-all; }
-.card .ic { width: 9mm; height: 9mm; flex: none; display: block; }
-.card .meibutsu .ic { width: 10.5mm; height: 10.5mm; }
-.facts { list-style: none; margin: 0; padding: .6mm 1mm; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1mm; flex: 1; min-width: 0; }
-.facts li span { display: block; max-width: 100%; }
-.facts li { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3mm; font-size: 3mm; line-height: 1.15; text-align: center; word-break: keep-all; min-width: 0; }
+/* 県の 上に のせる 名前・名物・ものしり（どこに おくかは sheet.js が きめる） */
+.items, .lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.items > .it, .callout { position: absolute; left: 0; top: 0; }
+.it { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.it.h { flex-direction: row; text-align: left; gap: 1mm; }
+.it .t { display: flex; flex-direction: column; align-items: center; }
+.it.h .t { align-items: flex-start; }
+.it span, .it b { word-break: keep-all; line-height: 1.12; text-shadow: 0 0 .4mm #fff, .25mm .25mm 0 #fff, -.25mm .25mm 0 #fff, .25mm -.25mm 0 #fff, -.25mm -.25mm 0 #fff, 0 .35mm 0 #fff, 0 -.35mm 0 #fff, .35mm 0 0 #fff, -.35mm 0 0 #fff; }
+.it .ic { display: block; flex: none; }
+.it.head b { font-size: 6mm; font-weight: 800; white-space: nowrap; }
+.it.head .ic { width: 13mm; height: 13mm; }
+.it.head span { font-size: 3.6mm; font-weight: 800; max-width: 30mm; }
+.it.head.s b { font-size: 4.8mm; }
+.it.head.s .ic { width: 10mm; height: 10mm; }
+.it.head.s span { font-size: 3.2mm; }
+.it.head.n .ic, .it.head.n span { display: none; }
+.it.fact .ic { width: 9.5mm; height: 9.5mm; }
+.it.fact span { font-size: 3mm; max-width: 22mm; margin-top: .3mm; }
+.it.fact.h span { margin-top: 0; }
+.it.fact.s .ic { width: 8mm; height: 8mm; }
+.it.fact.s span { font-size: 2.7mm; max-width: 19mm; }
+
+/* 県に 入りきらない ものの ふきだし */
+.callout { background: rgba(255,255,255,.95); border: .7mm solid var(--c); border-radius: 2.5mm; overflow: hidden; }
+.callout h3 { margin: 0; background: var(--c); font-size: 3.6mm; font-weight: 800; padding: .3mm 2mm; line-height: 1.3; white-space: nowrap; }
+.callout .row { display: grid; gap: 1mm 1.5mm; padding: 1mm 1.5mm 1.2mm; align-items: start; justify-items: center; }
+.callout .it.head .ic { width: 10.5mm; height: 10.5mm; }
+.callout .it.head b { display: none; }
+.callout.c1 .row { grid-template-columns: repeat(1, auto); }
+.callout.c2 .row { grid-template-columns: repeat(2, auto); }
+.callout.c3 .row { grid-template-columns: repeat(3, auto); }
+.callout.c4 .row { grid-template-columns: repeat(4, auto); }
+.callout.c5 .row { grid-template-columns: repeat(5, auto); }
+.callout.c6 .row { grid-template-columns: repeat(6, auto); }
