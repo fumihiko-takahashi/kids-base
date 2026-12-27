@@ -157,12 +157,34 @@ function peekOrder() {
   while (inner.length || outer.length) order.push(...inner.splice(0, 1), ...outer.splice(0, 1));
   return order;
 }
+// せんたくしは おなじ いろの くみから だす（いろだけで わかって しまわず、かたちや もようを みて かんがえる ように）。
+// くみに いれる えは、めだつ べつの いろ（だるまの しろい かお・ちきゅうの みどり など）が ない もの。おなじ えを 2つの くみに いれない
+const PEEK_SETS = [
+  ["apple", "strawberry", "cherry", "balloon", "mushroom"], // あか
+  ["car", "fire-truck", "helicopter"], // あかい のりもの
+  ["crab", "lobster", "tokyo-tower"], // しゅいろ
+  ["game-clock", "scissors", "glasses"], // あかと ぎんいろの どうぐ
+  ["lemon", "banana", "star", "moon", "sun", "chick"], // きいろ
+  ["crown", "trumpet", "cheese"], // きんいろ
+  ["bus", "excavator", "dump-truck"], // きいろい くるま
+  ["lion", "giraffe", "croissant"], // きつねいろ
+  ["potato", "peanut", "dog"], // うすい ちゃいろ
+  ["bear", "monkey", "owl", "tanuki"], // ちゃいろ
+  ["horse", "squirrel", "kangaroo"], // あかるい ちゃいろ
+  ["pretzel", "boomerang", "violin"], // こい ちゃいろ
+  ["burger", "taco", "pizza"], // いろいろな いろの たべもの
+  ["frog", "turtle", "cabbage", "clover", "tree", "puzzle"], // みどり
+  ["fish", "wave", "toothbrush", "ice"], // あお
+  ["cat", "mouse", "elephant", "rock"], // はいいろ
+  ["panda", "zebra", "penguin", "soccer"], // しろくろ
+  ["stag", "ant", "spider", "iron-kettle"], // くろ
+];
 function peekQ() {
-  const target = pick(PICS);
-  const opts = shuffle([target, ...pickApart(PICS.filter((p) => p !== target), 2, alike, [target])]);
+  const set = pick(PEEK_SETS);
+  const opts = shuffle(set).slice(0, 3), target = pick(opts);
   let tiles = [];
   return {
-    key: target,
+    key: set.join(), // 1かいの あそびで おなじ いろの くみは 1どだけ
     speech: "何{=なに}が 隠{~かく}れてる かな？ 分{わ}かったら 押{~お}してね",
     prompt: "何{=なに}が 隠{~かく}れてる？",
     choiceClass: "pics",

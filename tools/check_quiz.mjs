@@ -5,7 +5,8 @@
 // - 絵の 選択肢には 名前を 出すので、名前を 見ると 答えが わかって しまう 問題は H( )（名前は 正解の あと）に なって いるか
 //   （答えの 名前と 問題文に 同じ 言葉が ある：丸ごと・3文字 いじょう・はじめの 2文字）。わかって しまわない ものは NAME_OK に 書く
 // - H( ) は 選択肢が ぜんぶ 絵の 問題だけか（文字の 選択肢は 読まないと 選べない）
-// - よく みよう（games/look/look.js の PICS）の 絵に、背景の ある 絵が まざって いないか
+// - よく みよう（games/look/look.js の PICS・PEEK_SETS）の 絵に、背景の ある 絵が まざって いないか
+//   PEEK_SETS（何が 隠れてる？ の 色の 組）は 3つ いじょうで、同じ 絵・同じ 名前が 重ならないか
 import { readFileSync } from "node:fs";
 import { hasIcon, iconHTML } from "../js/core/icon.js";
 import { NAMES } from "../js/data/quiz-names.js";
@@ -59,7 +60,15 @@ for (const [name, pool] of Object.entries(QZ)) {
 // よく みよう（かげあて など）の 絵：背景の ある 絵は、かげに すると 四角に なって しまうので つかわない
 const look = readFileSync(new URL("../games/look/look.js", import.meta.url), "utf8");
 const pics = [...look.match(/const PICS = \[([\s\S]*?)\]/)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-for (const n of pics) {
+const sets = [...look.match(/const PEEK_SETS = \[([\s\S]*?)\n\];/)[1].matchAll(/^\s*\[(.*?)\]/gm)].map((m) => [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]));
+if (!sets.length) ng("何が 隠れてる？", "PEEK_SETS が 読めない");
+const inSets = sets.flat();
+for (const n of new Set(inSets)) if (inSets.filter((x) => x === n).length > 1) ng("何が 隠れてる？", "同じ 絵が 2つの 組に ある:", n);
+for (const s of sets) {
+  if (s.length < 3) ng("何が 隠れてる？", "組が 3つ より 少ない:", s.join());
+  if (new Set(s.map((n) => NAMES[n])).size !== s.length) ng("何が 隠れてる？", "同じ 名前が ある:", s.join());
+}
+for (const n of new Set([...pics, ...inSets])) {
   if (!hasIcon(n)) { ng("よく みよう", "アイコンが ない:", n); continue; }
   if (!NAMES[n]) ng("よく みよう", "名前が ない:", n);
   if (/border-radius/.test(iconHTML(`svg:${n}`))) ng("よく みよう", "背景の ある 絵:", n);
