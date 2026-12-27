@@ -7,7 +7,7 @@ import { el } from "../../js/core/util.js";
 import * as L from "./logic.js";
 import { tokSVG } from "../../js/core/tokens.js";
 import { animal } from "../../js/data/story-art.js";
-import { shuffle, pick, later } from "../../js/core/util.js";
+import { shuffle, pick, later, capHTML } from "../../js/core/util.js";
 
 const qCell = () => `<span class="cell q">？</span>`;
 
@@ -223,26 +223,27 @@ function houseQ(i) {
   const clueSay = clues.map((k) => `${WHO[k.who]}の 家{いえ}は ${HOUSES[k.c].name}${k.yes ? "" : " じゃない"}`).join("。");
   let boxEl = null;
   const qSay = askHouse ? `${HOUSES[ask].name}の 家{いえ}に 住{~す}んで いるのは だれ？` : `${WHO[ask]}の 家{いえ}は どれ？`;
-  return {
+  const q = {
     key: `${i < 2 ? i : 2 + (i % 3)}:${kids.join()}:${cols.join()}`,
     speech: `動物{~どうぶつ}は みんな 違{~ちが}う 家{いえ}に 住{~す}んで いるよ。${clueSay}。${qSay}`,
     deferChoices: true, // ヒントを さいごまで きいてから えらぶ
     prompt: `${qSay}<span class="hint">ヒントを 合{あ}わせて 考{かんが}えよう</span>`,
     choiceClass: "houses",
     choices: askHouse
-      ? kids.map((k) => ({ value: k, label: animalSVG(k) }))
-      : cols.map((c) => ({ value: c, label: houseSVG(c) })),
+      ? kids.map((k) => ({ value: k, label: animalSVG(k) + capHTML(WHO[k]) }))
+      : cols.map((c) => ({ value: c, label: houseSVG(c) + capHTML(HOUSES[c].name) })),
     answer,
     correctSpeech: askHouse ? `${WHO[answer]}だね` : `${HOUSES[answer].name}の 家{いえ} だね`,
     render(stage, ctx) {
       const box = el("div", { class: "clues" });
       box.append(el("div", { class: "row-homes" }, cols.map((c) => `<span class="home">${houseSVG(c)}<i class="slot"></i></span>`).join("")));
       clues.forEach((k) => box.append(el("div", { class: "clue" + (k.yes ? "" : " no") }, `${animalSVG(k.who)}<span class="arrow">→</span><span class="hx">${houseSVG(k.c)}<b>${k.yes ? "○" : "✕"}</b></span>`)));
-      const q = el("div", { class: "clue ask" }, askHouse ? `<span class="qm">？</span><span class="arrow">→</span>${houseSVG(ask)}` : `${animalSVG(ask)}<span class="arrow">→</span><span class="qm">？</span>`);
-      box.append(q);
+      const askRow = el("div", { class: "clue ask" }, askHouse ? `<span class="qm">？</span><span class="arrow">→</span>${houseSVG(ask)}` : `${animalSVG(ask)}<span class="arrow">→</span><span class="qm">？</span>`);
+      box.append(askRow);
       stage.append(box);
-      // よみあげが ほんとうに おわってから えらべる
-      const wait = () => { const p = speechDone(); p.then(() => (speechDone() === p ? later(ctx.ready, 150) : wait())); };
+      // よみあげが ほんとうに おわってから えらべる。せんたくしの 名前は、だした あとに よむ（さきに いれると まつ ところが おわらない）
+      const show = () => { ctx.ready(); q.readChoices = askHouse ? kids.map((k) => WHO[k]) : cols.map((c) => HOUSES[c].name); ctx.readAll(); };
+      const wait = () => { const p = speechDone(); p.then(() => (speechDone() === p ? later(show, 150) : wait())); };
       later(wait, 60);
       boxEl = box;
     },
@@ -252,6 +253,7 @@ function houseQ(i) {
       if (homes) cols.forEach((c, j) => { const who = kids.find((k) => home[k] === c); homes[j].innerHTML = animalSVG(who); homes[j].classList.add("in"); });
     },
   };
+  return q;
 }
 
 // ---------- れべる ----------

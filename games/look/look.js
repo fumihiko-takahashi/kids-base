@@ -5,9 +5,10 @@
 // （おとの もんだい〔たかい おと・リズム〕は ゲーム「リズムと おんがく」へ うつした）
 import { runGame } from "../../js/core/game.js";
 import { speechDone } from "../../js/core/speech.js";
-import { el, pick, shuffle, randInt, later, pickApart } from "../../js/core/util.js";
+import { el, pick, shuffle, randInt, later, pickApart, capHTML } from "../../js/core/util.js";
 import { iconHTML } from "../../js/core/icon.js";
 import { SHAPES, COLORS, tok, tokSVG, tokKey } from "../../js/core/tokens.js";
+import { NAMES } from "../../js/data/quiz-names.js";
 
 const sampleN = (arr, n) => shuffle(arr).slice(0, n);
 /** せつめいを ききおわってから えらべる ように する（deferChoices と いっしょに つかう） */
@@ -34,6 +35,8 @@ const LOOKALIKE = [["bear", "akita-dog", "lion"], ["apple", "strawberry", "grape
 const alike = (a, b) => a === b || LOOKALIKE.some((g) => g.includes(a) && g.includes(b));
 const twinOf = (a) => (LOOKALIKE.find((g) => g.includes(a)) || []).filter((x) => x !== a);
 const pic = (name, cls = "") => `<span class="lpic ${cls}">${iconHTML(`svg:${name}`)}</span>`;
+/** 絵の 下の 名前。later：かげを えらぶ とき（名前で わかって しまう）は 正解の あとに 見せる */
+const cap = (name, later) => capHTML(NAMES[name], later);
 
 
 // ---------- 1 おなじ ものは どれ？ ----------
@@ -134,7 +137,8 @@ function shadowQ(i) {
     speech: reverse ? "この 影{~かげ}は どれ かな？" : "これの 影{~かげ}は どれ？",
     prompt: reverse ? "この 影{~かげ}は どれ かな？" : "これの 影{~かげ}は どれ？",
     choiceClass: "pics",
-    choices: opts.map((p) => ({ value: p, label: pic(p, reverse ? "" : "sil") })),
+    choices: opts.map((p) => ({ value: p, label: pic(p, reverse ? "" : "sil") + cap(p, !reverse) })),
+    readChoices: reverse ? opts.map((p) => NAMES[p]) : undefined,
     answer: target,
     render(stage) { stage.append(el("div", { class: "target" }, pic(target, `big ${reverse ? "sil" : ""}`))); },
     onCorrect() { if (reverse) document.querySelector(".target .lpic").classList.remove("sil"); },
@@ -151,7 +155,8 @@ function peekQ() {
     speech: "何{=なに}が 隠{~かく}れてる かな？ 分{わ}かったら 押{~お}してね",
     prompt: "何{=なに}が 隠{~かく}れてる？",
     choiceClass: "pics",
-    choices: opts.map((p) => ({ value: p, label: pic(p) })),
+    choices: opts.map((p) => ({ value: p, label: pic(p) + cap(p) })),
+    readChoices: opts.map((p) => NAMES[p]),
     answer: target,
     render(stage) {
       const box = el("div", { class: "peek" }, `${pic(target)}<div class="tiles">${"<i></i>".repeat(9)}</div>`);
@@ -235,7 +240,7 @@ const OUTLINE = {
   heart: { name: "ハート", d: '<path d="M20 35 C6 25 2 17 7 10 C11 5 18 6 20 12 C22 6 29 5 33 10 C38 17 34 25 20 35 Z"/>', turn: true },
   diamond: { name: "菱形{~ひしがた}", d: '<path d="M20 2 L35 20 L20 38 L5 20 Z"/>', turn: false },
   moon: { name: "三日月{=みかづき}", d: '<path d="M26 4 A16 16 0 1 0 26 36 A20 20 0 0 1 26 4 Z"/>', turn: true }, // うちがわの ゆみの はんけいは げん（32）より おおきく（ちいさいと はんえんに なる）
-  cross: { name: "足{た}す", d: '<path d="M15 4 H25 V15 H36 V25 H25 V36 H15 V25 H4 V15 H15 Z"/>', turn: false },
+  cross: { name: "十字{じゅうじ}", d: '<path d="M15 4 H25 V15 H36 V25 H25 V36 H15 V25 H4 V15 H15 Z"/>', turn: false },
   house: { name: "家{いえ}の 形{かたち}", d: '<path d="M20 3 L36 17 V36 H4 V17 Z"/>', turn: true },
 };
 const OUTLINE_ALIKE = [["circle", "moon"], ["square", "diamond"], ["square", "house"]];
@@ -248,7 +253,7 @@ function overlapQ(i) {
   do ids = shuffle(Object.keys(OUTLINE)).slice(0, n + 2);
   while (OUTLINE_ALIKE.some(([a, b]) => ids.includes(a) && ids.includes(b)) && ++guard < 500);
   const inside = ids.slice(0, n), outside = ids.slice(n, n + 2);
-  const answer = pick(inside);
+  const answer = pick(inside), opts = shuffle([answer, ...outside]);
   // まんなかの まわりに すこしずつ ずらして かさねる
   const spots = shuffle([[-15, -14], [15, -12], [-12, 15], [14, 14], [0, 0]]).slice(0, n);
   let fig = null;
@@ -257,7 +262,8 @@ function overlapQ(i) {
     speech: i === 0 ? "形{かたち}が 重{~かさ}なって いるよ。この 中{なか}に ある 形{かたち}は どれ？" : "この 中{なか}に ある 形{かたち}は どれ？",
     prompt: "この 中{なか}に ある 形{かたち}は どれ？",
     choiceClass: "toks",
-    choices: shuffle([answer, ...outside]).map((id) => ({ value: id, label: outlineSVG(id) })),
+    choices: opts.map((id) => ({ value: id, label: outlineSVG(id) + capHTML(OUTLINE[id].name) })),
+    readChoices: opts.map((id) => OUTLINE[id].name),
     answer,
     correctSpeech: `${OUTLINE[answer].name}が あったね`,
     render(stage) {

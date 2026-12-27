@@ -10,7 +10,7 @@
 import { runGame } from "../../js/core/game.js";
 import { speak } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
-import { el, pick, shuffle, later } from "../../js/core/util.js";
+import { el, pick, shuffle, later, capHTML } from "../../js/core/util.js";
 import { iconHTML } from "../../js/core/icon.js";
 import * as G from "./geometry.js";
 import { SOLIDS, solidById, flatNetSVG, foldSolid, solidPic } from "./solids.js";
@@ -292,13 +292,15 @@ function solidOptions(i, answer, avoid = []) {
 }
 function toSolidQ(i) {
   const solid = pick(SOLIDS);
+  const opts = solidOptions(i, solid.id, [["pyramid", "tetra"]]);
   let lower = null;
   return {
     key: `${i < 2 ? 0 : 1}:${solid.id}`,
     speech: i === 0 ? "この 紙{かみ}を 組{~く}み立{~た}てると、どの 形{かたち}に なるかな？" : "組{~く}み立{~た}てると どの 形{かたち}に なる？",
     prompt: `組{~く}み立{~た}てると どの 形{かたち}に なる？<span class="hint">まるや さんかくの 数{かず}を 見{み}てね</span>`,
     choiceClass: "cubes3",
-    choices: solidOptions(i, solid.id, [["pyramid", "tetra"]]).map((id) => ({ value: id, label: solidPic(id, QUIZ_COLOR) })),
+    choices: opts.map((id) => ({ value: id, label: solidPic(id, QUIZ_COLOR) + capHTML(solidById(id).say) })),
+    readChoices: opts.map((id) => solidById(id).say),
     answer: solid.id,
     correctSpeech: `${solid.say}に なるね`,
     holdMs: 3800, // くみたてる うごきを みせる

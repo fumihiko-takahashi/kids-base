@@ -5,7 +5,7 @@ import { runGame } from "../../js/core/game.js";
 import { speak } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
 import { getSettings } from "../../js/core/storage.js";
-import { el, pick, shuffle } from "../../js/core/util.js";
+import { el, pick, shuffle, capHTML } from "../../js/core/util.js";
 import { iconHTML } from "../../js/core/icon.js";
 const ic = (name) => iconHTML(`svg:${name}`); // オリジナルの アイコン（絵文字は 端末ごとに 絵が ちがう）
 import { toSpeech } from "../../js/core/text.js";
@@ -16,7 +16,10 @@ const canSpeak = () => getSettings().speech && typeof window !== "undefined" && 
 /** きいて こたえる もんだいの ことば：よみあげ できる ときは かくす */
 const heard = (markup) => (canSpeak() ? `<span class="ear" aria-label="きこえた ことば">${ic("speaker")}</span>` : `「${markup}」`);
 const pic = (v) => `<span class="vpic">${iconHTML(v.icon)}</span>`;
-const picChoice = (v) => ({ value: v.icon, label: pic(v) });
+/** 絵と 名前の 選択肢 */
+const picChoice = (v) => ({ value: v.icon, label: `${pic(v)}${capHTML(v.word)}` });
+/** 名前の 字を 見ると 答えが わかる 問題（はじめの 音・ひらがな など）：名前は 正解の あとに 見せる */
+const picOnly = (v) => ({ value: v.icon, label: `${pic(v)}${capHTML(v.word, true)}` });
 const sampleN = (arr, n) => shuffle(arr).slice(0, n);
 const first = (v) => morae(v.kana)[0];
 
@@ -48,7 +51,7 @@ function whichQ() {
     speech: `${target.word} は どれかな？`,
     prompt: `${heard(target.word)} は どれ？<span class="hint">聞{き}こえた ものを 押{~お}してね</span>`,
     choiceClass: "pics",
-    choices: choices.map(picChoice),
+    choices: choices.map(canSpeak() ? picChoice : picOnly), // よみあげ オフでは ことばが 画面に 出るので、おなじ 字を さがす だけに ならない ように
     answer: target.icon,
     correctSpeech: `${target.word}！`,
     onCorrect() { showWord(target); },
@@ -77,6 +80,7 @@ function oddGroupQ() {
     prompt: `仲間{~なかま}はずれは どれ？<span class="hint">似{~に}て いる 仲間{~なかま}を 考{かんが}えてね</span>`,
     choiceClass: "pics four",
     choices: items.map(picChoice),
+    readChoices: items.map((v) => v.word),
     answer: odd.icon,
     correctSpeech: `ほかは みんな ${GROUPS[g1]} だね`,
     onCorrect() { const fb = document.querySelector(".feedback"); if (fb) fb.textContent = `ほかは みんな「${GROUPS[g1]}」`; },
@@ -89,13 +93,15 @@ function adjQ() {
   if (kind === "cold" || kind === "hot") {
     const a = pick(VOCAB.filter((v) => v[kind]));
     const b = pick(VOCAB.filter((v) => v[kind === "cold" ? "hot" : "cold"]));
+    const pair = shuffle([a, b]);
     const word = kind === "cold" ? "冷{~つめ}たい" : "熱{~あつ}い";
     return {
       key: kind + a.icon + b.icon,
       speech: `${word} ものは どっち？`,
       prompt: `${heard(word)} ものは どっち？<span class="hint">触{~さわ}ったら どう かな？</span>`,
       choiceClass: "pics two",
-      choices: shuffle([a, b]).map(picChoice),
+      choices: pair.map(picChoice),
+      readChoices: pair.map((x) => x.word),
       answer: a.icon,
       correctSpeech: `${a.word}は ${word}ね`,
     };
@@ -129,7 +135,7 @@ function firstSoundQ(i) {
     speech: i === 0 ? `「${first(target)}」の 音{おと}で 始{~はじ}まる ものは どれかな？ ${first(target)}、${first(target)}、${first(target)}` : `「${first(target)}」で 始{~はじ}まる ものは どれ？`,
     prompt: `${heard(first(target))} で 始{~はじ}まるのは どれ？<span class="hint">ことばの 最初{~さいしょ}の 音{おと}を 聞{き}いてね</span>`,
     choiceClass: "pics",
-    choices: shuffle([target, ...ds]).map(picChoice),
+    choices: shuffle([target, ...ds]).map(picOnly),
     answer: target.icon,
     correctSpeech: `${morae(target.kana).join("、")}。 ${target.word}！`,
     onCorrect() { showWord(target); },
@@ -226,7 +232,7 @@ function kanaQ(i) {
     speech: "この 文字{もじ}で 始{~はじ}まる ものは どれかな？",
     prompt: `<span class="kana-big" data-raw>${first(target)}</span><span>で 始{~はじ}まるのは どれ？</span>`,
     choiceClass: "pics",
-    choices: shuffle([target, ...ds]).map(picChoice),
+    choices: shuffle([target, ...ds]).map(picOnly),
     answer: target.icon,
     correctSpeech: `${first(target)}！ ${target.word}`,
     onCorrect() { showWord(target); },

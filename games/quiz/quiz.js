@@ -1,12 +1,13 @@
 // クイズ（ものしり）：たくさんの 問題から 5問 ランダムに 出す。問題は js/data/quiz.js。
-// - 問題は 読み上げる。答えは 絵（文字の ある 答えは 1つずつ 光らせて 読み上げる）
+// - 問題は 読み上げる。答えは 絵と 名前か、文字。1つずつ 光らせて 読み上げる
+//   （名前を 言うと 答えが わかって しまう 問題 H( ) だけは 絵だけで 出して、正解の あとに 名前を 見せる）
 // - 正解の あと、ひとこと（なぜ そうなのか）を 読み上げて 出す
 import { runGame } from "../../js/core/game.js";
 import { drawN, mixChoices, nameOf, showSay } from "../../js/core/quizkit.js";
 import { QUIZ_EASY, QUIZ_USE, QUIZ_LIVING, QUIZ_SEASON, QUIZ_ORIGIN, QUIZ_MOST, QUIZ_WHY, QUIZ_JAPAN, QUIZ_WORLD, QUIZ_CARS, QUIZ_BUGS, QUIZ_SPACE, QUIZ_DINO, QUIZ_CARS_PRO } from "../../js/data/quiz.js";
 
 function toQuestion(d) {
-  const { answer, all, cls, hasText } = mixChoices(d.a, d.x);
+  const { answer, all, cls } = mixChoices(d.a, d.x, d.hide);
   const say = d.say || (nameOf(d.a) ? `${nameOf(d.a)} だね` : "");
   return {
     speech: d.q,
@@ -14,7 +15,7 @@ function toQuestion(d) {
     choiceClass: cls,
     choices: all.map((c) => ({ value: c.value, label: c.label })),
     answer: answer.value,
-    readChoices: hasText ? all.map((c) => c.read) : undefined,
+    readChoices: d.hide ? undefined : all.map((c) => c.read),
     correctSpeech: say,
     onCorrect() { showSay(say); },
   };

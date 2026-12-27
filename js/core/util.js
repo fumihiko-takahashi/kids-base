@@ -42,6 +42,18 @@ export function el(tag, attrs = {}, html = "") {
   return e;
 }
 
+/** 画面に 出る 文字の 数（ひらがな表記の ときの おおよその 長さ） */
+const kanaLen = (t) => t.replace(/[㐀-鿿々〆ヵヶ]+\{[~=]?([^{}]+)\}/g, "$1").replace(/\s/g, "").length;
+/**
+ * 絵の 選択肢の 下に 入れる 名前（絵だけだと 何の 絵か わからない ことが ある ので、いつも 入れる）。
+ * later：名前が 答えに なって しまう 問題。はじめは かくして、正解の あとに 見せる（css/game.css の .pcap.later）
+ */
+export function capHTML(name, later = false) {
+  const words = name.trim().split(/\s+/); // ことばの とちゅうで 行を かえない ように、ことば ごとに 包む
+  const n = Math.max(3, ...words.map(kanaLen)); // いちばん 長い ことばの 字の 数 → 1ぎょうに 入る 字の 大きさ（css）
+  return `<span class="pcap${later ? " later" : ""}" style="--n:${n}">${words.map((w) => `<span>${w}</span>`).join(" ")}</span>`;
+}
+
 export function starsHTML(n, max = 3) {
   let s = "";
   for (let i = 0; i < max; i++) s += `<span class="${i < n ? "on" : ""}">★</span>`;

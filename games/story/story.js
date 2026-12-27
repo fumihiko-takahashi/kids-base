@@ -7,22 +7,23 @@ const ic = (name) => iconHTML(`svg:${name}`); // オリジナルの アイコン
 import { speak, estimateMs } from "../../js/core/speech.js";
 import { getSettings } from "../../js/core/storage.js";
 import { sound } from "../../js/core/sound.js";
-import { el, shuffle } from "../../js/core/util.js";
-import { STORIES, ITEMS, beliefSet } from "../../js/data/stories.js";
+import { el, shuffle, capHTML } from "../../js/core/util.js";
+import { STORIES, ITEMS, ITEM_NAMES, beliefSet } from "../../js/data/stories.js";
 
 const PANEL_MS = 3200;
 
 /**
  * ばめんを 1まいずつ おおきく だして よみあげる（count まいめ まで）。おわったら done()。
  * したに 3まいの ちいさい え（おすと その ばめんを おおきく みせて よみあげる）。
+ * ききなおす ときは、せんたくしの よみあげを とめる（ctx.stopReading。とめないと おはなしが とちゅうで きれる）
  */
-function player(stage, story, count, done) {
+function player(stage, ctx, story, count, done) {
   const big = el("div", { class: "big-view" });
   const strip = el("div", { class: "strip" });
   const scenes = story.scenes.slice(0, count);
   const thumbs = scenes.map((sc, i) => {
     const t = el("button", { class: "panel" }, `<span class="num">${i + 1}</span>${sc.art}`);
-    t.addEventListener("click", () => { if (!t.classList.contains("show")) return; sound.tap(); focus(i, true); });
+    t.addEventListener("click", () => { if (!t.classList.contains("show")) return; sound.tap(); ctx.stopReading(); focus(i, true); });
     strip.appendChild(t); return t;
   });
   const again = el("button", { class: "mini-btn" }, `${ic("speaker")} もう 一回{=いっかい} 聞{き}く`);
@@ -48,11 +49,12 @@ function player(stage, story, count, done) {
     }
     if (my === run && pending) { const d = pending; pending = null; d(); }
   };
-  again.addEventListener("click", () => { sound.tap(); play(); });
+  again.addEventListener("click", () => { sound.tap(); ctx.stopReading(); play(); });
   play();
   return () => { run++; };
 }
-const itemChoice = (k) => ({ value: k, label: `<span class="pick">${ITEMS[k]}</span>` });
+/** 絵と 名前の 選択肢（read：しつもんの あとに 読み上げる） */
+const itemChoice = (k) => ({ value: k, label: `<span class="pick">${ITEMS[k]}${capHTML(ITEM_NAMES[k])}</span>`, read: ITEM_NAMES[k] });
 const noteNow = (text) => { const fb = document.querySelector(".feedback"); if (fb) fb.textContent = text; };
 
 // ---------- 1. なにが おきた？ ----------
@@ -65,13 +67,16 @@ function whatQ(story) {
     choices: shuffle(story.what.choices).map(itemChoice),
     answer: story.what.answer,
     render(stage, ctx) {
-      return player(stage, story, 3, () => ask(q, ctx, story.what.q));
+      return player(stage, ctx, story, 3, () => ask(q, ctx, story.what.q));
     },
   };
   return q;
 }
-/** しつもんを だす：もんだいぶん・よみあげ・🔊 で ききなおし（q.speech）・せんたくし */
-function ask(q, ctx, text, say = text) { setPrompt(text); q.speech = say; speak(say); ctx.ready(); }
+/** しつもんを だす：もんだいぶん・よみあげ・🔊 で ききなおし（q.speech）・せんたくし（1つずつ よみあげる） */
+function ask(q, ctx, text, say = text) {
+  setPrompt(text); q.speech = say; speak(say); ctx.ready();
+  q.readChoices = q.choices.map((c) => c.read); ctx.readAll();
+}
 function setPrompt(text) {
   const pt = document.querySelector(".prompt-text"); if (pt) pt.innerHTML = text;
   // えらぶ ボタンが みえる ように すこし スクロール
@@ -92,7 +97,7 @@ function orderQ(story) {
     render(stage, ctx) {
       const grid = el("div", { class: "order-grid" });
       const cards = order.map((k) => {
-        const c = el("button", { class: "panel show pickable" }, `<span class="num"></span>${story.scenes[k].art}`);
+        const c = el("button", { class: "panel show pickable" }, `<span class="num"></span>${story.scenes[k].art}${capHTML(story.scenes[k].cap)}`);
         c.addEventListener("click", () => {
           if (c.classList.contains("chosen")) return;
           sound.tap();
@@ -124,7 +129,7 @@ function whyQ(story) {
     answer: w.answer,
     correctSpeech: w.note,
     onCorrect() { noteNow(w.note); },
-    render(stage, ctx) { return player(stage, story, w.at + 1, () => ask(q, ctx, w.q)); },
+    render(stage, ctx) { return player(stage, ctx, story, w.at + 1, () => ask(q, ctx, w.q)); },
   };
   return q;
 }
@@ -133,16 +138,16 @@ function whyQ(story) {
 function nextQ(story) {
   // まちがいは おなじ おはなしの ひと・ばしょで つくる（ふくの いろや はいけいで あてられない ように）：
   // さいしょに もどる え（もとに もどらない へんか なので ありえない）と、ありえない つづき
-  const opts = shuffle([{ v: "ok", art: story.scenes[2].art }, { v: "back", art: story.scenes[0].art }, { v: "odd", art: story.nextWrong }]);
+  const opts = shuffle([{ v: "ok", ...story.scenes[2] }, { v: "back", ...story.scenes[0] }, { v: "odd", art: story.nextWrong, cap: story.nextCap }]);
   const q = {
     speech: "",
     prompt: `お話{はなし}を 聞{き}いてね`,
     deferChoices: true,
     choiceClass: "scenes",
-    choices: opts.map((o) => ({ value: o.v, label: `<span class="mini-scene">${o.art}</span>` })),
+    choices: opts.map((o) => ({ value: o.v, label: `<span class="mini-scene">${o.art}${capHTML(o.cap)}</span>`, read: o.cap })),
     answer: "ok",
     correctSpeech: story.scenes[2].say,
-    render(stage, ctx) { return player(stage, story, 2, () => ask(q, ctx, "次{~つぎ}は どうなる？", "次{~つぎ}は どう なるかな？")); },
+    render(stage, ctx) { return player(stage, ctx, story, 2, () => ask(q, ctx, "次{~つぎ}は どうなる？", "次{~つぎ}は どう なるかな？")); },
   };
   return q;
 }
@@ -155,12 +160,12 @@ function beliefQ(st) {
     prompt: `お話{はなし}を 聞{き}いてね`,
     deferChoices: true,
     choiceClass: "picks two",
-    choices: shuffle(b.choices).map((k) => ({ value: k, label: `<span class="pick">${st.contItems[k]}</span>` })),
+    choices: shuffle(b.choices).map((k) => ({ value: k, label: `<span class="pick">${st.contItems[k]}${capHTML(st.contNames[k])}</span>`, read: st.contNames[k] })),
     answer: b.answer,
     correctSpeech: b.note,
     wrongSpeech: () => b.wrong || "そこに あるのは 知{し}って いるけど…探{~さが}す 人{ひと}は 見{み}て いたかな？",
     onCorrect() { noteNow(b.note); },
-    render(stage, ctx) { return player(stage, st, st.count || 3, () => ask(q, ctx, b.q)); },
+    render(stage, ctx) { return player(stage, ctx, st, st.count || 3, () => ask(q, ctx, b.q)); },
   };
   return q;
 }
@@ -181,7 +186,7 @@ function makeExplore({ stage, promptText, speakBtn, feedback }, done) {
     slots.innerHTML = [0, 1, 2].map((i) => (chosen[i] ? `<div class="panel show"><span class="num">${i + 1}</span>${chosen[i].art}</div>` : `<div class="panel empty"><span class="num">${i + 1}</span></div>`)).join("");
   };
   pool.forEach((sc) => {
-    const b = el("button", { class: "panel show pickable" }, sc.art);
+    const b = el("button", { class: "panel show pickable" }, sc.art + capHTML(sc.cap));
     // おなじ えは 1かい だけ（えらんだ えは しるしを つけて おせなく する）
     b.addEventListener("click", () => { if (chosen.length >= 3 || chosen.includes(sc)) return; sound.tap(); chosen.push(sc); draw(); });
     b.dataset.say = sc.say;
