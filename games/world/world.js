@@ -3,7 +3,7 @@ import { iconHTML } from "../../js/core/icon.js";
 const ic = (name) => iconHTML(`svg:${name}`); // オリジナルの アイコン（絵文字は 端末ごとに 絵が ちがう）
 import { speak } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
-import { shuffle, el, pickApart, similarItem } from "../../js/core/util.js";
+import { shuffle, el, pickApart, similarItem, capHTML } from "../../js/core/util.js";
 import { createSvgMap } from "../../js/core/svgmap.js";
 import { COUNTRIES, CONTINENTS } from "../../js/data/countries.js";
 import { VIEWBOX, PATHS, BACKDROP } from "../../js/data/world-map.js";
@@ -176,7 +176,7 @@ function flagQuestions(n) {
     speech: `${c.kana}の 旗{はた}は どれかな？`,
     prompt: `${c.kana}の 旗{はた}は どれ？`,
     choiceClass: "flags",
-    choices: shuffle([c, ...shuffle(COUNTRIES.filter((x) => x !== c)).slice(0, 2)]).map((x) => ({ value: x.code, label: `<span class="flag-choice">${iconHTML(x.flag)}</span>` })),
+    choices: shuffle([c, ...shuffle(COUNTRIES.filter((x) => x !== c)).slice(0, 2)]).map((x) => ({ value: x.code, label: `<span class="flag-choice">${iconHTML(x.flag)}</span>${capHTML(x.kana, true)}` })), // 国の 名前を 出すと 答えが わかるので、正解の あとに 見せる
     answer: c.code,
     correctSpeech: `${c.kana}の 旗{はた}だよ！`,
     correctNote: note(c),

@@ -34,7 +34,7 @@ const RETRY = ["ちがうよ。 もう一度{いちど}", "もう一度{いち�
  *   choiceClass?: "list"  // なまえ など ながい もじの せんたくしを たてに ならべる
  *   correctNote?         // せいかいの あとに みせる せつめい（HTML）。「つぎへ」ぼたんで すすむ
  *   correctSpeech?, wrongSpeech?(value), hint?()  // せいかい/まちがい の よみあげ を たす、2かい まちがえたときの ひんと
- *   readChoices?: [よみ]  // もじの せんたくしを じゅんに ひからせて よみあげる（choices と おなじ じゅん）
+ *   readChoices?: [よみ]  // せんたくしの もじ・えの なまえを じゅんに ひからせて よみあげる（choices と おなじ じゅん）。あとから q.readChoices に いれて ctx.readAll() でも よい
  *   onCorrect?()  // せいかいした すぐ あとに よばれる（こたえの りゆうを え で みせる）
  *   holdMs?       // せいかいの あと つぎへ すすむ までの さいていの じかん（うごきを さいごまで みせる とき）
  *   quiet?, quietText?, quietDelay? // みじかい れんしゅうを たくさん：せいかいは「〇」と おとだけで すぐ つぎへ（ほめる こえ・かみふぶき なし）
@@ -304,6 +304,7 @@ export function runGame(gameId, logic) {
         const rightBtn = buttons.find((x, i) => String(q.choices[i].value) === String(q.answer));
         if (String(value) === String(q.answer)) {
           locked = true;
+          choices.classList.add("answered"); // かくして いた 名前（.pcap.later）を 見せる
           if (wrongHere === 0) firstTry++;
           if (b) b.classList.add("correct");
           else if (rightBtn) rightBtn.classList.add("correct");
@@ -356,8 +357,8 @@ export function runGame(gameId, logic) {
 
       if (!q.choices.length) choices.className = "choices hidden-empty";
       if (q.render) {
-        // stopReading：せんたくしの よみあげを とめる（ほかの ことを よむ まえ）。afterReading：せんたくしを よみおわったら resolve
-        const ctx = { ready: () => choices.classList.remove("hidden"), answer: (v) => judge(v, null), stopReading, afterReading: () => reading };
+        // stopReading：せんたくしの よみあげを とめる（ほかの ことを よむ まえ）。readAll：せんたくしを よみあげる（あとから だす とき）。afterReading：せんたくしを よみおわったら resolve
+        const ctx = { ready: () => choices.classList.remove("hidden"), answer: (v) => judge(v, null), stopReading, readAll, afterReading: () => reading };
         cleanup = q.render(stage, ctx) || null;
       }
       if (q.speech) speak(q.speech); // （みじかい れんしゅうでは まいかい よまない ことも ある）

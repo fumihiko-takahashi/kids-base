@@ -26,9 +26,9 @@ const key = (c) => c.icon || `t:${c.reading}`;
 const choiceLabel = (c) => (isNum(c) ? pic(c.icon) : isText(c) ? `<span class="rtext">${view(c.label)}</span>` : `${pic(c.icon)}<span class="rlabel">${c.label}</span>`);
 /** 答えの 絵（文字の 答えは 大きな 文字） */
 const answerArt = (a, cls = "") => (a.icon ? pic(a.icon, cls) : `<span class="rword${a.reading.length > 6 ? " long" : ""}">${view(a.label)}</span>`);
-// 数の 読み上げ（数字の まま だと 7＝しち・4＝し などと 読みが ゆれるので、漢字と 読みで 渡す）。1〜99
-const ONES = ["", "一{=いち}", "二{=に}", "三{=さん}", "四{=よん}", "五{=ご}", "六{=ろく}", "七{=なな}", "八{=はち}", "九{=きゅう}"];
-const numWord = (n) => (n < 10 ? ONES[n] : `${n >= 20 ? ONES[Math.floor(n / 10)] : ""}十{=じゅう}${ONES[n % 10]}`);
+// 数の 選択肢の 読み上げ：カタカナで 渡す（数字だけだと 7＝しち・4＝し などと 読まれる ことが ある。ひらがなの「よん」「きゅう」は 抑揚が おかしく なる）。1〜99
+const ONES = ["", "イチ", "ニ", "サン", "ヨン", "ゴ", "ロク", "ナナ", "ハチ", "キュウ"];
+const numWord = (n) => (n < 10 ? ONES[n] : `${n >= 20 ? ONES[Math.floor(n / 10)] : ""}ジュウ${ONES[n % 10]}`);
 const numSpeech = (c) => c.icon.slice(1).replace(/\d+/g, (d) => numWord(Number(d)));
 
 /** 拍の タイル。marks の 中の 音を 光らせる */

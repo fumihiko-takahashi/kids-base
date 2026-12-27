@@ -1,5 +1,5 @@
 // たくさんの 問題から 選んで 出す ゲーム（クイズ）の 共通の 部品。
-import { shuffle } from "./util.js";
+import { shuffle, capHTML } from "./util.js";
 import { iconHTML } from "./icon.js";
 import { NAMES } from "../data/quiz-names.js";
 
@@ -22,31 +22,25 @@ export function drawN(key, pool, n) {
 /** 絵の 名前（記法） */
 export const nameOf = (icon) => NAMES[icon] || "";
 
-/** 画面に 出る 文字の 数（ひらがな表記の ときの おおよその 長さ） */
-const capLen = (t) => t.replace(/[㐀-鿿々〆ヵヶ]+\{[~=]?([^{}]+)\}/g, "$1").replace(/\s/g, "").length;
-
 /**
- * 選択肢の 書き方 → 
- *   "dog"：絵／：文字／：絵と 文字
+ * 選択肢の 書き方 →
+ *   "dog"：絵（下に 名前。quiz-names.js）／{ t }：文字／{ icon, t }：絵と、下に 出す 文字
+ * later：名前が 答えに なって しまう 問題（名前は 正解の あとに 見せる・読み上げない）
  */
-export function makeChoice(spec) {
-  if (typeof spec === "string") {
-    return { value: spec, label: `<span class="qpic">${iconHTML(`svg:${spec}`)}</span>`, read: nameOf(spec), pic: true };
-  }
-  if (spec.icon) {
-    return { value: spec.t, label: `<span class="qpic small">${iconHTML(`svg:${spec.icon}`)}</span><span class="qcap${capLen(spec.t) >= 5 ? " long" : ""}">${spec.t}</span>`, read: spec.t, pic: true, cap: true };
-  }
-  return { value: spec.t, label: `<span class="qtext">${spec.t}</span>`, read: spec.t, pic: false };
+export function makeChoice(spec, later = false) {
+  const icon = typeof spec === "string" ? spec : spec.icon;
+  const name = typeof spec === "string" ? nameOf(spec) : spec.t;
+  if (!icon) return { value: name, label: `<span class="qtext">${name}</span>`, read: name, pic: false };
+  return { value: typeof spec === "string" ? spec : name, label: `<span class="qpic">${iconHTML(`svg:${icon}`)}</span>${capHTML(name, later)}`, read: name, pic: true };
 }
 
 /** 正解と まちがいを まぜた 選択肢と、選択肢の 並べ方（class） */
-export function mixChoices(a, x) {
-  const answer = makeChoice(a);
-  const all = shuffle([answer, ...x.map(makeChoice)]);
+export function mixChoices(a, x, later = false) {
+  const answer = makeChoice(a, later);
+  const all = shuffle([answer, ...x.map((c) => makeChoice(c, later))]);
   const pics = all.every((c) => c.pic);
   const cls = !pics ? "list" : all.length === 4 ? "pics four" : "pics";
-  // 文字が ある（絵と 文字も）ときは 1つずつ 読み上げる（文字が 読めなくても 選べる）
-  return { answer, all, cls, hasText: all.some((c) => !c.pic || c.cap) };
+  return { answer, all, cls };
 }
 
 /** 正解の あと：ひとことを 画面の 下に 出す */

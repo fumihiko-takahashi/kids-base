@@ -26,13 +26,10 @@
     .choices.pics .choice { min-height: 104px; padding: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
     .choices.pics.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .choices.pics.four .choice { min-height: 92px; }
-    .qpic { display: grid; place-items: center; width: 76px; height: 76px; }
-    .qpic.small { width: 56px; height: 56px; }
+    .qpic { display: grid; place-items: center; width: 64px; height: 64px; }
     .qpic .icon-svg { display: block; width: 100%; height: 100%; font-size: inherit; }
     .qpic .icon-svg svg, .qpic svg { width: 100%; height: 100%; display: block; }
-    .qcap { font-size: 20px; font-weight: 800; line-height: 1.1; }
-    .qcap.long { font-size: 15px; letter-spacing: -0.5px; word-break: keep-all; }
-    .choices.pics.four .qpic { width: 66px; height: 66px; }
+    .choices.pics.four .qpic { width: 58px; height: 58px; }
 
     /* 文字の 選択肢（1つずつ 読み上げる） */
     .choices.list .choice { font-size: 22px; min-height: 60px; padding: 8px 12px; line-height: 1.3; }
@@ -43,8 +40,8 @@
 
     @media (max-height: 640px) {
       .choices.pics .choice { min-height: 84px; }
-      .qpic { width: 60px; height: 60px; }
-      .choices.pics.four .qpic { width: 52px; height: 52px; }
+      .qpic { width: 52px; height: 52px; }
+      .choices.pics.four .qpic { width: 46px; height: 46px; }
     }
   </style>
 </head>

@@ -56,6 +56,13 @@
   font-size: 56px; font-weight: 800; line-height: 1;
 }
 .choice:active { transform: translateY(3px); }
+/* 絵の 選択肢の 下の 名前（js/core/util.js の capHTML）。later：名前が 答えに なる 問題は、正解の あとに 見せる */
+/* 字の 大きさ：いちばん 長い ことば（--n 字）が 1ぎょうに 入る ように する。--cw：カードの 中の 幅（3つ ならぶ ときが 標準） */
+.pcap { display: block; font-size: clamp(9.5px, calc(var(--cw, calc(33.3vw - 42px)) / var(--n)), 19px); font-weight: 800; line-height: 1.2; letter-spacing: -0.03em; word-break: keep-all; overflow-wrap: anywhere; }
+.pcap > span { display: inline-block; max-width: 100%; }
+.choices.two, .choices.four { --cw: calc(50vw - 46px); }
+html[data-text="furigana"] .pcap, html[data-text="kanji"] .pcap { word-spacing: -0.25em; } /* 漢字の 表記では ことばの 間を あけない */
+.choices:not(.answered) .pcap.later { display: none; }
 .choice.correct { background: var(--good); border-color: var(--good); color: #fff; animation: pop 0.4s; }
 .choice.wrong { background: #ffe5e5; border-color: var(--bad); color: #d45; animation: shake 0.4s; opacity: 0.55; }
 .choice.hint { border-color: var(--good); animation: pulse 1s ease-in-out infinite; }
