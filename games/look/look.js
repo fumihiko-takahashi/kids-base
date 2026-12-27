@@ -146,12 +146,45 @@ function shadowQ(i) {
 }
 
 // ---------- 5 なにが かくれてる？ ----------
+// えを 5×5 の ぱねるで かくして、1まいずつ あける。まんなか → うちがわ（3×3）と そとがわ を かわりばんこ（そとがわは よはくが おおいので、つづけて あけない）
+const PEEK_N = 5, PEEK_MS = 800; // ぜんぶ あくまで 20びょう くらい
+function peekOrder() {
+  const mid = (PEEK_N - 1) / 2;
+  const ring = (k) => Math.max(Math.abs((k % PEEK_N) - mid), Math.abs(Math.floor(k / PEEK_N) - mid)); // まんなか からの とおさ
+  const all = shuffle([...Array(PEEK_N * PEEK_N).keys()]);
+  const inner = all.filter((k) => ring(k) === 1), outer = all.filter((k) => ring(k) > 1);
+  const order = all.filter((k) => ring(k) === 0);
+  while (inner.length || outer.length) order.push(...inner.splice(0, 1), ...outer.splice(0, 1));
+  return order;
+}
+// せんたくしは おなじ いろの くみから だす（いろだけで わかって しまわず、かたちや もようを みて かんがえる ように）。
+// くみに いれる えは、めだつ べつの いろ（だるまの しろい かお・ちきゅうの みどり など）が ない もの。おなじ えを 2つの くみに いれない
+const PEEK_SETS = [
+  ["apple", "strawberry", "cherry", "balloon", "mushroom"], // あか
+  ["car", "fire-truck", "helicopter"], // あかい のりもの
+  ["crab", "lobster", "tokyo-tower"], // しゅいろ
+  ["game-clock", "scissors", "glasses"], // あかと ぎんいろの どうぐ
+  ["lemon", "banana", "star", "moon", "sun", "chick"], // きいろ
+  ["crown", "trumpet", "cheese"], // きんいろ
+  ["bus", "excavator", "dump-truck"], // きいろい くるま
+  ["lion", "giraffe", "croissant"], // きつねいろ
+  ["potato", "peanut", "dog"], // うすい ちゃいろ
+  ["bear", "monkey", "owl", "tanuki"], // ちゃいろ
+  ["horse", "squirrel", "kangaroo"], // あかるい ちゃいろ
+  ["pretzel", "boomerang", "violin"], // こい ちゃいろ
+  ["burger", "taco", "pizza"], // いろいろな いろの たべもの
+  ["frog", "turtle", "cabbage", "clover", "tree", "puzzle"], // みどり
+  ["fish", "wave", "toothbrush", "ice"], // あお
+  ["cat", "mouse", "elephant", "rock"], // はいいろ
+  ["panda", "zebra", "penguin", "soccer"], // しろくろ
+  ["stag", "ant", "spider", "iron-kettle"], // くろ
+];
 function peekQ() {
-  const target = pick(PICS);
-  const opts = shuffle([target, ...pickApart(PICS.filter((p) => p !== target), 2, alike, [target])]);
+  const set = pick(PEEK_SETS);
+  const opts = shuffle(set).slice(0, 3), target = pick(opts);
   let tiles = [];
   return {
-    key: target,
+    key: set.join(), // 1かいの あそびで おなじ いろの くみは 1どだけ
     speech: "何{=なに}が 隠{~かく}れてる かな？ 分{わ}かったら 押{~お}してね",
     prompt: "何{=なに}が 隠{~かく}れてる？",
     choiceClass: "pics",
@@ -159,13 +192,13 @@ function peekQ() {
     readChoices: opts.map((p) => NAMES[p]),
     answer: target,
     render(stage) {
-      const box = el("div", { class: "peek" }, `${pic(target)}<div class="tiles">${"<i></i>".repeat(9)}</div>`);
+      const box = el("div", { class: "peek" }, `${pic(target)}<div class="tiles">${"<i></i>".repeat(PEEK_N * PEEK_N)}</div>`);
       stage.append(box);
       const all = [...box.querySelectorAll(".tiles i")];
-      tiles = [all[4], ...shuffle(all.filter((_, k) => k !== 4))]; // え の ある まんなか から あける
+      tiles = peekOrder().map((k) => all[k]);
       // はじめに 1まい あけて、あとは すこしずつ（はやく わかった ほうが たのしい。まちがえても すすむ）
       let k = 0;
-      const step = () => { if (k < tiles.length - 1) { tiles[k++].classList.add("off"); t = setTimeout(step, 1800); } };
+      const step = () => { if (k < tiles.length - 1) { tiles[k++].classList.add("off"); t = setTimeout(step, PEEK_MS); } };
       let t = setTimeout(step, 600);
       return () => clearTimeout(t);
     },
