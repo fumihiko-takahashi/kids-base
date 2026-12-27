@@ -50,10 +50,10 @@
     .choices.spot .choice { min-height: 0; width: 64px; height: 64px; padding: 4px; border-radius: 12px; }
     .choices.spot .tok { width: 52px; height: 52px; }
     /* なにが かくれてる */
-    .peek { position: relative; width: 180px; height: 180px; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: var(--shadow); }
-    .peek .lpic { width: 100%; height: 100%; padding: 14px; }
-    .peek .tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
-    .peek .tiles i { background: #ced4da; border: 2px solid #adb5bd; transition: opacity .5s, transform .5s; }
+    .peek { --s: clamp(180px, 28vh, 260px); position: relative; width: var(--s); height: var(--s); border-radius: 20px; overflow: hidden; background: #fff; box-shadow: var(--shadow); }
+    .peek .lpic { width: 100%; height: 100%; padding: 10px; }
+    .peek .tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr); }
+    .peek .tiles i { background: #ced4da; border: 1px solid #adb5bd; transition: opacity .5s, transform .5s; }
     .peek .tiles i.off { opacity: 0; transform: scale(.4); }
     /* せんを たどろう */
     .trace { width: min(100%, 320px); display: flex; flex-direction: column; gap: 0; padding: 8px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); }
