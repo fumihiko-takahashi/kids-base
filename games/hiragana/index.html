@@ -67,19 +67,19 @@
     /* 3 しりとりの 道 */
     .st-next { min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 20px; font-weight: 800; }
     .st-next b { display: inline-grid; place-items: center; min-width: 44px; height: 44px; border-radius: 12px; background: var(--accent); color: #fff; font-size: 30px; }
-    .st-grid { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: min(100%, 420px); touch-action: manipulation; }
-    .st-cell { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 90px; padding: 6px 2px; border-radius: 18px; background: var(--surface); border: 4px solid var(--line); box-shadow: 0 4px 0 rgba(74,59,42,.1); }
-    .st-cell .kpic { width: min(15vw, 7.4vh, 60px); height: min(15vw, 7.4vh, 60px); }
-    .st-cell .nm { font-size: calc(min(24vw, 104px) / var(--n)); font-weight: 800; line-height: 1.15; white-space: nowrap; }
+    .st-grid { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; width: min(100%, 440px); touch-action: manipulation; }
+    .st-cell { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 88px; padding: 6px 0; border-radius: 16px; background: var(--surface); border: 3px solid var(--line); box-shadow: 0 4px 0 rgba(74,59,42,.1); }
+    .st-cell .kpic { width: min(14vw, 7.4vh, 58px); height: min(14vw, 7.4vh, 58px); }
+    .st-cell .nm { font-size: calc(min(17vw, 76px) / var(--n)); font-weight: 800; line-height: 1.15; white-space: nowrap; }
     .st-cell.near { border-color: #ff8fa0; background: #fff7f8; } /* いま すすめる となりの マス */
     .st-cell:not(.near, .went, .goal) .kpic, .st-cell:not(.near, .went, .goal) .nm { opacity: .62; }
     .st-cell.reading .kpic, .st-cell.reading .nm { opacity: 1; }
     .st-cell.went { background: #fff0f1; border-color: var(--accent); }
     .st-cell.now { background: #ffe3e6; border-color: var(--accent); animation: nowcell 1.3s ease-in-out infinite; }
-    .st-cell.now .nm i { background: var(--accent); color: #fff; border-radius: 6px; padding: 0 3px; }
+    .st-cell.now .nm i { background: var(--accent); color: #fff; border-radius: 6px; padding: 0 2px; }
     .st-cell .nm i { font-style: normal; }
     .st-cell.goal { border-color: #f59f00; background: #fff9db; }
-    .st-cell .flag { position: absolute; top: -16px; right: -10px; width: 48px; height: 48px; }
+    .st-cell .flag { position: absolute; top: -16px; right: -9px; width: 42px; height: 42px; }
     .st-cell .flag .icon-svg, .st-cell .flag svg { display: block; width: 100%; height: 100%; }
     .st-cell.ng { animation: shake .35s; border-color: var(--bad); background: #ffe5e5; }
     .st-cell.hint { border-color: var(--good); background: #ebfbee; animation: pulse 1s ease-in-out infinite; }
@@ -87,8 +87,8 @@
     .st-line { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: visible; }
     .st-line polyline { fill: none; stroke: var(--accent); stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
     @keyframes nowcell { 50% { transform: scale(1.05); } }
-    @media (max-height: 740px) { .st-cell { min-height: 74px; } .st-grid { gap: 9px; } .mk-tile { height: 76px; } }
-    @media (max-height: 620px) { .stage { gap: 6px; } .st-next { min-height: 36px; } .st-next b { min-width: 36px; height: 36px; font-size: 25px; } .st-grid { gap: 7px; } .st-cell { min-height: 70px; padding: 4px 2px; } }
+    @media (max-height: 740px) { .st-cell { min-height: 74px; } .st-grid { gap: 7px; } .mk-tile { height: 76px; } }
+    @media (max-height: 620px) { .stage { gap: 6px; } .st-next { min-height: 36px; } .st-next b { min-width: 36px; height: 36px; font-size: 25px; } .st-grid { gap: 6px; } .st-cell { min-height: 66px; padding: 3px 0; } }
     @media (max-width: 350px) { .mk-tool { min-width: 0; padding: 8px 10px; font-size: 17px; } .mk-tool svg { width: 32px; height: 32px; } }
     /* 横むきの スマホ */
     @media (max-height: 480px) {
@@ -108,7 +108,7 @@
     @media (min-width: 700px) and (min-height: 900px) {
       .tracer { width: 560px; } .tw .w { font-size: 34px; } .tw .w b { font-size: 48px; }
       .mk-pic { width: 230px; height: 230px; } .mk-tile { flex-basis: 120px; height: 130px; font-size: 72px; } .mk-tool { font-size: 24px; padding: 12px 26px; }
-      .st-grid { width: 620px; gap: 16px; } .st-cell { min-height: 136px; } .st-cell .kpic { width: 84px; height: 84px; } .st-cell .nm { font-size: calc(150px / var(--n)); }
+      .st-grid { width: 660px; gap: 14px; } .st-cell { min-height: 136px; } .st-cell .kpic { width: 84px; height: 84px; } .st-cell .nm { font-size: calc(136px / var(--n)); }
       .st-cell .flag { width: 64px; height: 64px; }
     }
   </style>

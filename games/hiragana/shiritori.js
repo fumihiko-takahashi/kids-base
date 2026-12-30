@@ -1,6 +1,10 @@
 // しりとりの 道の ますを 作る（画面なし。tools/check_kana.mjs でも つかう）
 import { shuffle } from "../../js/core/util.js";
-export const COLS = 3;
+export const COLS = 4;
+/** もんだいごとの 盤（4×4）。len：とおる 絵の 数、forks：まよう 道（つながるけれど 行き止まり）の 数、far：旗までの 遠さ（たて＋よこ。盤を ひろく つかう） */
+export const STAGES = [
+  { rows: 4, len: 5, forks: 0, far: 4 }, { rows: 4, len: 6, forks: 1, far: 5 }, { rows: 4, len: 7, forks: 1, far: 4 }, { rows: 4, len: 8, forks: 2, far: 5 }, { rows: 4, len: 9, forks: 3, far: 6 },
+];
 
 /** となりの ます（上下左右） */
 export function around(k, rows) {
@@ -16,15 +20,15 @@ const first = (w) => w.k[0], last = (w) => w.k[w.k.length - 1];
 export const chainable = (w) => w.k.length >= 2 && w.k.length <= 6 && !/[んーゃゅょっ]$/.test(w.k);
 
 /**
- * rows × 3 の ますに、しりとりで つながる 道（len 個）を おく。
+ * rows × 4 の ますに、しりとりで つながる 道（len 個）を おく。
  *   forks：つながるけれど ゴールに つかない（行き止まりの）となりの 数。ほかの ますは 道から つながらない ことば
  *   used：前の 問題の 道で つかった ことば（なるべく つかわない）
  * → { cells: [ことば], path: [ますの 番号] }
  */
-export function makeShiritori(words, { rows, len, forks = 0, used = new Set() }) {
+export function makeShiritori(words, { rows, len, forks = 0, far = 0, used = new Set() }) {
   const pool = words.filter(chainable), n = rows * COLS;
   for (let tries = 0; ; tries++) {
-    const path = walk(rows, len);
+    const path = walk(rows, len, far);
     const chain = path && chainOf(shuffle(pool.filter((w) => tries > 400 || !used.has(w.k))), len);
     if (!chain) { if (tries > 5000) throw new Error("shiritori: no board"); continue; }
     const cells = Array(n).fill(null);
@@ -49,11 +53,11 @@ export function makeShiritori(words, { rows, len, forks = 0, used = new Set() })
     if (ok && (left === 0 || tries > 3000)) return { cells, path };
   }
 }
-/** おなじ ますを とおらない 道。左上から はじめる */
-function walk(rows, len) {
+/** おなじ ますを とおらない 道。左上から はじめて、たて＋よこ far ます いじょう はなれた ところで おわる */
+function walk(rows, len, far) {
   const path = [0];
   const go = () => {
-    if (path.length === len) return true;
+    if (path.length === len) { const k = path[len - 1]; return (k % COLS) + Math.floor(k / COLS) >= far; }
     for (const m of shuffle(around(path[path.length - 1], rows))) { if (path.includes(m)) continue; path.push(m); if (go()) return true; path.pop(); }
     return false;
   };
