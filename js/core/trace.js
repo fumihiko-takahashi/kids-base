@@ -7,9 +7,54 @@ import { iconHTML } from "./icon.js";
 
 const NEAR = 14;   // この 中なら 線の 上に いる（100×100 の ますで）
 const STRAY = 27;  // これより はなれたら やりなおし
-const LOOK = 20;   // 先の 線を さがす 長さ（重なる ところで 先の 線へ とばない ように）
-const SLACK = 2;   // いちばん 近い 点と この くらいしか ちがわなければ、先の 点へ すすむ（とがった 角で とまらない ように）
+const LOOK = 24;   // 先の 線を さがす 長さ（重なる ところで 先の 線へ とばない ように）
+const STEP = 1.5;  // 指が これだけ 動く ごとに 見る（ふるえは 見ない）
+const BACK = 5;    // 指の うごく 向きは、これだけ 前の 場所から 見て きめる
+const AIM = 0.25;  // 指の うごく 向きと 線の 向きが このくらい（cos）合って いる ところ だけ すすむ
 const NS = "http://www.w3.org/2000/svg";
+
+/**
+ * 指の 場所 → 線の どこまで 書けたか（画面なし。tools/check_kana.mjs でも つかう）
+ *   指の うごく 向きと 線を 書く 向きが 合う 点の 中で、いちばん 近い 点へ すすむ。
+ *   だから、折り返しや 輪（る・ぬ・ね など）で、まだ なぞって いない 近くの 線へ とばない。角を はやめに まがっても つづけられる。
+ */
+export function makeFollower(l) {
+  const n = l.pts.length;
+  const dir = l.pts.map((_, i) => { const a = l.pts[Math.max(0, i - 1)], b = l.pts[Math.min(n - 1, i + 1)], h = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / h, (b[1] - a[1]) / h]; });
+  const aimed = (j, x, y) => dir[j][0] * x + dir[j][1] * y >= AIM;
+  let at = 0, trail = []; // trail：指が とおった 点（STEP ごと）
+  return {
+    get at() { return at; },
+    /** 指を おいた */
+    down(p) { trail = [p]; },
+    /** 指が うごいた → "ok" / "stray"（はなれすぎ）/ "end"（おわりまで 書けた） */
+    move(p) {
+      const from = trail[trail.length - 1], d = Math.hypot(p[0] - from[0], p[1] - from[1]);
+      if (d < STEP) return "ok";
+      const m = Math.ceil(d / 2);
+      for (let i = 1; i <= m; i++) {
+        const q = [from[0] + ((p[0] - from[0]) * i) / m, from[1] + ((p[1] - from[1]) * i) / m];
+        let b = trail.length - 1;
+        while (b > 0 && Math.hypot(q[0] - trail[b][0], q[1] - trail[b][1]) < BACK) b--;
+        const far = trail[b];
+        const vx = q[0] - far[0], vy = q[1] - far[1], v = Math.hypot(vx, vy) || 1;
+        trail.push(q);
+        let best = -1, bd = NEAR, any = Infinity;
+        for (let j = 0; j < n; j++) {
+          const e = Math.hypot(l.pts[j][0] - q[0], l.pts[j][1] - q[1]);
+          any = Math.min(any, e); // はなれたか どうかは 線 ぜんたいで きめる
+          if (e <= bd && Math.abs(l.len[j] - l.len[at]) <= LOOK && aimed(j, vx / v, vy / v)) { bd = e; best = j; }
+        }
+        if (any > STRAY) return "stray";
+        if (best > at) at = Math.min(best, at + 4); // 1どに 少しずつ（1つの 点は およそ 1）
+        // おわりの ちかくまで 来たら できた（みじかい はねは、指が おわりに 来れば よい）
+        const left = l.total - l.len[at], goal = l.pts[n - 1];
+        if (left <= Math.min(8, l.total * 0.25) || (left <= Math.min(LOOK, l.total * 0.6) && Math.hypot(goal[0] - q[0], goal[1] - q[1]) <= 11 && aimed(n - 1, vx / v, vy / v))) return "end";
+      }
+      return "ok";
+    },
+  };
+}
 
 /**
  * makeTracer(strokes, { onStroke(i), onStray(i), onFar(i), onDone() }) → { el, demo(), stop() }
@@ -30,7 +75,7 @@ export function makeTracer(strokes, { onStroke, onStray, onFar, onDone } = {}) {
   const $ = (q) => svg.querySelector(q);
   const ink = [...svg.querySelectorAll(".ink path")];
   const road = $(".road"), center = $(".center"), start = $(".start"), guide = $(".guide");
-  let k = 0, at = 0, pointer = null, last = null, done = false, raf = 0, idle = 0;
+  let k = 0, at = 0, finger = null, pointer = null, done = false, raf = 0, idle = 0;
 
   const paint = () => {
     const l = lines[k];
@@ -43,6 +88,7 @@ export function makeTracer(strokes, { onStroke, onStray, onFar, onDone } = {}) {
   function begin(i) {
     k = i; at = 0;
     const l = lines[k];
+    finger = makeFollower(l);
     road.setAttribute("d", l.d); center.setAttribute("d", l.d);
     start.querySelector("text").textContent = String(k + 1);
     paint();
@@ -66,32 +112,21 @@ export function makeTracer(strokes, { onStroke, onStray, onFar, onDone } = {}) {
   const hideGuide = () => { cancelAnimationFrame(raf); clearTimeout(idle); guide.style.display = "none"; };
 
   const toUnit = (e) => { const r = svg.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 108 - 4, ((e.clientY - r.top) / r.height) * 108 - 4]; };
-  /** 指が p に きた。すすめたら true、はなれすぎたら false */
-  function follow(p) {
-    const l = lines[k], dist = l.pts.map((q) => Math.hypot(q[0] - p[0], q[1] - p[1]));
-    let end = at;
-    while (end + 1 < l.pts.length && l.len[end + 1] - l.len[at] <= LOOK) end++;
-    const near = Math.min(...dist.slice(at, end + 1));
-    if (near <= NEAR) { let i = end; while (dist[i] > near + SLACK) i--; at = i; }
-    return Math.min(...dist) <= STRAY; // はなれたか どうかは 線 ぜんたいで きめる（角を はやめに まがっても やりなおしに しない）
-  }
-  function release() { pointer = null; last = null; wait(3500); }
+  function release() { pointer = null; wait(3500); }
   function move(e) {
-    const p = toUnit(e);
-    const n = Math.max(1, Math.ceil(Math.hypot(p[0] - last[0], p[1] - last[1]) / 2));
-    const from = last;
-    for (let i = 1; i <= n; i++) {
-      const q = [from[0] + ((p[0] - from[0]) * i) / n, from[1] + ((p[1] - from[1]) * i) / n];
-      if (!follow(q)) { at = 0; paint(); const j = k; release(); svg.classList.remove("oops"); void svg.getBoundingClientRect(); svg.classList.add("oops"); if (onStray) onStray(j); return; }
-      const l = lines[k];
-      if (l.total - l.len[at] <= Math.min(6, l.total * 0.2)) return finishStroke(); // おわりの ちかくまで 来たら できた
+    const r = finger.move(toUnit(e));
+    if (r === "stray") {
+      finger = makeFollower(lines[k]); at = 0; paint(); release();
+      svg.classList.remove("oops"); void svg.getBoundingClientRect(); svg.classList.add("oops");
+      if (onStray) onStray(k);
+      return;
     }
-    last = p;
-    paint();
+    at = finger.at;
+    if (r === "end") finishStroke(); else paint();
   }
   function finishStroke() {
     at = lines[k].pts.length - 1; paint();
-    pointer = null; last = null;
+    pointer = null;
     const j = k;
     if (k + 1 < lines.length) { begin(k + 1); if (onStroke) onStroke(j); return; }
     done = true; hideGuide();
@@ -105,9 +140,8 @@ export function makeTracer(strokes, { onStroke, onStray, onFar, onDone } = {}) {
     const p = toUnit(e), s = lines[k].pts[at];
     hideGuide();
     if (Math.hypot(p[0] - s[0], p[1] - s[1]) > NEAR + 4) { start.classList.remove("call"); void svg.getBoundingClientRect(); start.classList.add("call"); if (onFar) onFar(k); wait(1200); return; }
-    pointer = e.pointerId; last = p;
+    pointer = e.pointerId; finger.down(p);
     try { svg.setPointerCapture(e.pointerId); } catch {}
-    move(e);
   });
   svg.addEventListener("pointermove", (e) => {
     if (e.pointerId !== pointer) return;

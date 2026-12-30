@@ -10,7 +10,7 @@ import { drawN } from "../../js/core/quizkit.js";
 import { makeTracer } from "../../js/core/trace.js";
 import { KANA_STROKES } from "../../js/data/kana-strokes.js";
 import { KANA_WORDS, TRACE_SETS, wordFor, bare, markOf, withMark } from "../../js/data/kana-words.js";
-import { makeShiritori, around } from "./shiritori.js";
+import { STAGES, makeBoards, around } from "./shiritori.js";
 
 const ic = (name) => iconHTML(`svg:${name}`);
 /** 読み上げに わたす 字・ことば。カタカナに する（ひらがなの「は」「へ」1字は「わ」「え」と 読まれる） */
@@ -123,13 +123,8 @@ function markQ(w, two) {
 }
 
 // ---------- 3. しりとりの 道 ----------
-const STAGES = [ // 列は 3。rows：だん、len：とおる 絵の 数、forks：まよう 道（つながるけれど 行き止まり）の 数
-  { rows: 3, len: 4, forks: 0 }, { rows: 3, len: 5, forks: 0 }, { rows: 3, len: 5, forks: 1 }, { rows: 4, len: 6, forks: 1 }, { rows: 4, len: 7, forks: 2 },
-];
-function shiritoriQ(i, used) {
-  const { rows, len, forks } = STAGES[i];
-  const { cells, path } = makeShiritori(KANA_WORDS, { rows, len, forks, used });
-  for (const k of path) used.add(cells[k].k);
+function shiritoriQ({ cells, path }, i) {
+  const { rows } = STAGES[i];
   const start = path[0], goal = path[path.length - 1];
   const route = [start]; // とおった マス
   const at = () => route[route.length - 1];
@@ -225,5 +220,5 @@ function shiritoriQ(i, used) {
 runGame("hiragana", {
   "1": { questionCount: 5, makeQuestions: () => [[0, 2], [1, 2], [2, 1]].flatMap(([s, n]) => drawN(`trace${s}`, TRACE_SETS[s], n)).map(traceQ) },
   "2": { questionCount: 5, makeQuestions: () => MARK_SETS.flatMap((set, s) => drawN(`mark${s}`, set, s === 3 ? 2 : 1).map((w) => markQ(w, s === 3))) },
-  "3": { questionCount: 5, makeQuestions: (n) => { const used = new Set(); return [...Array(n).keys()].map((i) => shiritoriQ(i, used)); } },
+  "3": { questionCount: 5, makeQuestions: () => makeBoards(KANA_WORDS).map(shiritoriQ) },
 });

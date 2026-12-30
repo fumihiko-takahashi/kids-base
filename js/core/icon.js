@@ -14,8 +14,9 @@ import { DAILY_ICONS } from "../data/icons-daily.js";
 import { ZUKAN_ICONS } from "../data/icons-zukan.js";
 import { RIDDLE_ICONS } from "../data/icons-riddle.js";
 import { MOJI_ICONS } from "../data/icons-moji.js";
+import { KATA_ICONS } from "../data/icons-kata.js";
 
-const ALL = { ...JAPAN_ICONS, ...WORLD_ICONS, ...ICONS, ...ANIMAL_ICONS, ...ANIMAL2_ICONS, ...FOOD_ICONS, ...THING_ICONS, ...STICKER_EXTRA_ICONS, ...FLAG_ICONS, ...UI_ICONS, ...DAILY_ICONS, ...ZUKAN_ICONS, ...RIDDLE_ICONS, ...MOJI_ICONS };
+const ALL = { ...JAPAN_ICONS, ...WORLD_ICONS, ...ICONS, ...ANIMAL_ICONS, ...ANIMAL2_ICONS, ...FOOD_ICONS, ...THING_ICONS, ...STICKER_EXTRA_ICONS, ...FLAG_ICONS, ...UI_ICONS, ...DAILY_ICONS, ...ZUKAN_ICONS, ...RIDDLE_ICONS, ...MOJI_ICONS, ...KATA_ICONS };
 
 export function iconHTML(e) {
   if (typeof e === "string" && e.startsWith("svg:")) {
