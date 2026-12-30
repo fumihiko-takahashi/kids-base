@@ -49,7 +49,7 @@ export function makeFollower(l) {
         if (best > at) at = Math.min(best, at + 4); // 1どに 少しずつ（1つの 点は およそ 1）
         // おわりの ちかくまで 来たら できた（みじかい はねは、指が おわりに 来れば よい）
         const left = l.total - l.len[at], goal = l.pts[n - 1];
-        if (left <= Math.min(8, l.total * 0.25) || (left <= Math.min(LOOK, l.total * 0.6) && Math.hypot(goal[0] - q[0], goal[1] - q[1]) <= 9 && aimed(n - 1, vx / v, vy / v))) return "end";
+        if (left <= Math.min(8, l.total * 0.25) || (left <= Math.min(LOOK, l.total * 0.6) && Math.hypot(goal[0] - q[0], goal[1] - q[1]) <= 11 && aimed(n - 1, vx / v, vy / v))) return "end";
       }
       return "ok";
     },

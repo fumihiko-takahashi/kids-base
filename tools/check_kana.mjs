@@ -11,10 +11,10 @@ import { sampleStroke } from "../js/core/strokes.js";
 import { makeFollower } from "../js/core/trace.js";
 import { KANA_STROKES } from "../js/data/kana-strokes.js";
 import { KANA_WORDS, TRACE_SETS, wordFor, bare, markOf, withMark } from "../js/data/kana-words.js";
-import { COLS, STAGES, makeShiritori, around } from "../games/hiragana/shiritori.js";
+import { COLS, STAGES, makeBoards, around } from "../games/hiragana/shiritori.js";
 import { KATA_STROKES } from "../js/data/kata-strokes.js";
 import * as kata from "../js/data/kata-words.js";
-import { apart, pairBoards, addPicks, STEPS, keysFor, foolsFor, solvable } from "../games/katakana/make.js";
+import { apart, pairBoards, addPicks, STEPS, ciphers, mixedAt } from "../games/katakana/make.js";
 import { PICTO, PART_STROKES, SCENE } from "../js/data/kanji-art.js";
 import { PICTO_CLASH, COMBOS, PARTS, SIGNS, SIGN_CLASH, LOOKALIKE, mixed } from "../js/data/kanji.js";
 import { CUTS } from "../js/data/kanji-cuts.js";
@@ -63,11 +63,13 @@ for (const w of KANA_WORDS) {
 ok(new Set(KANA_WORDS.map((w) => w.k)).size === KANA_WORDS.length, "ことばが 重なって いる");
 
 // ---------- しりとりの 盤 ----------
+let again = 0;
 for (let n = 0; n < 60; n++) {
   const used = new Set();
-  for (const { rows, len, forks, far } of STAGES) {
-    const { cells, path } = makeShiritori(KANA_WORDS, { rows, len, forks, far, used });
-    path.forEach((k) => used.add(cells[k].k));
+  for (const [i, { cells, path }] of makeBoards(KANA_WORDS).entries()) {
+    const { rows, len, forks, far } = STAGES[i];
+    ok(path.length === len, `しりとり: 道の 長さ ${path.length}`);
+    for (const k of path) { if (used.has(cells[k].k)) again++; used.add(cells[k].k); }
     const goal = path[path.length - 1]; let sols = 0, dead = 0;
     const go = (k, r) => {
       if (k === goal) { sols++; ok(r.length === len, `しりとり: 近道 ${r.map((x) => cells[x].k).join("→")}`); return; }
@@ -82,6 +84,8 @@ for (let n = 0; n < 60; n++) {
   }
 }
 
+ok(again / 60 < 9, `しりとり: 1回に 同じ ことばが 平均 ${(again / 60).toFixed(1)}回 また 出る`);
+
 // ---------- カタカナ ----------
 const KATA = [...ALL].map((c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
 for (const c of KATA) { ok(KATA_STROKES[c], `${c}: 線が ない`); if (KATA_STROKES[c]) { strokes(KATA_STROKES[c], c); traceable(KATA_STROKES[c], c); } }
@@ -90,8 +94,9 @@ ok(new Set(kata.KATA_WORDS.map((w) => w.k)).size === kata.KATA_WORDS.length, "�
 { // なぞる 字：46字 ぜんぶ 出る・重ならない・ことばに その 字が ある
   const list = kata.TRACE_SETS.flat(), twins = kata.TWINS.flatMap((t) => [t.a, t.b]);
   ok(new Set(list).size === list.length, "カタカナ: なぞる字が 重なって いる");
-  for (const c of KATA) { ok(list.includes(c) || twins.includes(c), `${c}: なぞる 問題に ない`); const w = kata.wordFor(c); ok(c === "ヲ" || w?.k.includes(c), `${c}: ことばが ない`); }
-  for (const t of kata.TWINS) { ok(t.diff.every((d, i) => d === null || KATA_STROKES[[t.a, t.b][i]][d]), `${t.a}・${t.b}: ちがう 線が ない`); }
+  for (const c of KATA) { ok(list.includes(c) || twins.includes(c), `${c}: なぞる 問題に ない`); const w = kata.wordFor(c); ok(c === "ヲ" || w?.k.includes(c), `${c}: ことばが ない`); ok(!w || kata.beats(w.k).some((b) => b.t === c), `${c}: 「${w?.k}」の その 字は 小さい 字と いっしょの 音`); }
+  for (const t of kata.TWINS) { ok(t.diff.every((d, i) => d === null || KATA_STROKES[[t.a, t.b][i]][d]), `${t.a}・${t.b}: ちがう 線が ない`); if (t.way) ok(t.diff.every((d, i) => d === KATA_STROKES[[t.a, t.b][i]].length - 1), `${t.a}・${t.b}: 書く 向きが ちがうのは さいごの 長い 線`);
+    if (t.diff.includes(null)) ok(KATA_STROKES[t.b].length === KATA_STROKES[t.a].length + 1, `${t.a}・${t.b}: 多い 線の 数`); }
   ok([true, undefined].every((w) => kata.TWINS.some((t) => t.way === w)), "そっくりさんの 2問が 作れない");
 }
 { // ペア：ひらがなと 重ならない 分けかた・どの 回も 盤が 5つ できる・にた 字が いっしょに 出ない
@@ -100,27 +105,37 @@ ok(new Set(kata.KATA_WORDS.map((w) => w.k)).size === kata.KATA_WORDS.length, "�
   for (let n = 0; n < 500; n++) { const b = pairBoards(); ok(b.map((l) => l.length).join() === "2,3,3,4,4", `ペア: 盤の 数が ${b.map((l) => l.length)}`); for (const l of b) l.forEach((c, i) => ok(apart(c, l.slice(i + 1)), `ペア: にた 字が いっしょ（${l.join("")}）`)); }
 }
 { // 1本 足すと：のこりの 線の 数と 向きが 同じ・まちがいの 字が 答えに ならない
+  // add 画目を ぬいた のこりが from に いちばん 近い（ほかの 画を ぬくより）。足す 線の かたむきが line と 合う
+  const ANGLE = { h: [-20, 20], v: [75, 100], l: [100, 160], r: [20, 75] };
+  const far = (x, y) => { const p = sampleStroke(x).pts, q = sampleStroke(y).pts; return [0, 0.25, 0.5, 0.75, 1].reduce((t, k) => { const a = p[Math.round(k * (p.length - 1))], b = q[Math.round(k * (q.length - 1))]; return t + Math.hypot(a[0] - b[0], a[1] - b[1]); }, 0) / 5; };
+  const gap = (from, to, skip) => to.filter((_, i) => i !== skip).reduce((t, s, i) => t + far(s, from[i]), 0);
   const turn = (s) => { const a = s[0], b = s[s.length - 1], h = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / h, (b[1] - a[1]) / h]; };
+  const along = (from, to, skip) => to.filter((_, i) => i !== skip).every((s, i) => { const p = turn(s), q = turn(from[i]); return p[0] * q[0] + p[1] * q[1] > 0.85; });
   for (const a of kata.ADDS) {
     const from = KATA_STROKES[a.from], to = KATA_STROKES[a.to], who = `${a.from}→${a.to}`;
     ok(to.length === from.length + 1 && to[a.add], `${who}: 線の 数`);
-    to.filter((_, i) => i !== a.add).forEach((s, i) => { const p = turn(s), q = turn(from[i]); ok(p[0] * q[0] + p[1] * q[1] > 0.85, `${who}: のこりの ${i + 1}本目の 向きが ちがう`); });
+    ok(along(from, to, a.add), `${who}: のこりの 線の 向きが ちがう`);
     ok(kata.LINE_NAME[a.line], `${who}: 線の 名前`);
+    if (to.length === from.length + 1) ok(to.every((_, i) => i === a.add || !along(from, to, i) || gap(from, to, i) > gap(from, to, a.add)), `${who}: 足す 線が ${a.add} 画目では ない`);
+    const add = to[a.add] || to[0], deg = (Math.atan2(add[add.length - 1][1] - add[0][1], add[add.length - 1][0] - add[0][0]) * 180) / Math.PI;
+    ok(!ANGLE[a.line] || (deg >= ANGLE[a.line][0] && deg <= ANGLE[a.line][1]), `${who}: 線の しゅるい ${a.line} と かたむき ${Math.round(deg)}° が 合わない`);
     ok(new Set(a.not).size === a.not.length && a.not.length >= 2 && ![a.from, a.to].some((c) => a.not.includes(c)), `${who}: まちがいの 字`);
     for (const c of a.not) { ok(KATA_STROKES[c], `${who}: ${c} の 線が ない`); ok(!kata.ADDS.some((x) => x.from === a.from && x.to === c && x.line === a.line), `${who}: ${c} も 答えに なる`); }
   }
   for (let n = 0; n < 500; n++) { const p = addPicks(); ok(p.which.length === 2 && p.add.length === 3, `線を 足す: ${p.which.length}＋${p.add.length}問`); }
 }
-kata.LONG_SETS.forEach((l, i) => ok(l.length >= 3, `のばす 音 ${i + 1}: ことばが ${l.length}`));
+kata.LONG_SETS.forEach((l, i) => ok(l.length >= 5, `のばす 音 ${i + 1}: ことばが ${l.length}`));
 let codes = 0;
-for (const step of STEPS) { // 暗号：ヒントに ぜんぶの 字が ある・どの ヒントも いる・選択肢は ちがう ことば 3つ
-  const list = solvable(kata.PLAIN_WORDS, step);
-  ok(list.length >= 8, `暗号 ${step.len}字・ヒント${step.keys}: ことばが ${list.length}`);
-  for (const w of list) {
-    const keys = keysFor(w, kata.PLAIN_WORDS, step.keys), all = [w, ...foolsFor(w, kata.PLAIN_WORDS, keys)]; codes++;
-    ok([...w.k].every((c) => keys.some((k) => k.k.includes(c))), `暗号 ${w.k}: ヒントに ない 字が ある`);
-    ok(all.length === 3 && new Set(all.map((x) => x.k)).size === 3 && new Set(all.map((x) => x.icon)).size === 3, `暗号 ${w.k}: 選択肢`);
-    ok(!all.some((x) => keys.some((k) => k.icon === x.icon)), `暗号 ${w.k}: ヒントの 絵が 選択肢に ある`);
+for (const step of STEPS) for (let n = 0; n < 3; n++) { // 暗号：ヒントに ぜんぶの 字が ある・どの ヒントも いる・選択肢は ちがう ことば 3つ・まぎらわしい 字の 数
+  const list = ciphers(kata.PLAIN_WORDS, step), who = `暗号 ${step.len}字・ヒント${step.keys}`;
+  ok(list.length >= 7, `${who}: ことばが ${list.length}`); if (!n) codes += list.length;
+  for (const { w, keys, fools } of list) {
+    const all = [w, ...fools], solve = (ks) => [...w.k].every((c) => ks.some((k) => k.k.includes(c)));
+    ok(keys.length === step.keys && solve(keys), `${who} ${w.k}: ヒントに ない 字が ある`);
+    ok(keys.every((k) => !solve(keys.filter((x) => x !== k))), `${who} ${w.k}: なくても よい ヒントが ある`);
+    ok(all.length === 3 && new Set(all.map((x) => x.k)).size === 3 && new Set(all.map((x) => x.icon)).size === 3 && fools.every((x) => x.k.length === step.len), `${who} ${w.k}: 選択肢`);
+    ok(!all.some((x) => keys.includes(x)), `${who} ${w.k}: ヒントの 絵が 選択肢に ある`);
+    const m = mixedAt(w, fools); ok(m.filter(Boolean).length >= step.mix && (step.mix > 1 || m[0]), `${who} ${w.k}: 1字だけで 決まる（${fools.map((x) => x.k)}）`);
   }
 }
 

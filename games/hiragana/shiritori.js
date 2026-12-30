@@ -29,7 +29,9 @@ export function makeShiritori(words, { rows, len, forks = 0, far = 0, used = new
   const pool = words.filter(chainable), n = rows * COLS;
   for (let tries = 0; ; tries++) {
     const path = walk(rows, len, far);
-    const chain = path && chainOf(shuffle(pool.filter((w) => tries > 400 || !used.has(w.k))), len);
+    // まだ 出て いない ことばだけで 作れなければ、出た ことばも 後ろに 足す（はじめに ためすのは いつも 新しい ことば）
+    const fresh = shuffle(pool.filter((w) => !used.has(w.k)));
+    const chain = path && chainOf(tries < 40 ? fresh : [...fresh, ...shuffle(pool.filter((w) => used.has(w.k)))], len);
     if (!chain) { if (tries > 5000) throw new Error("shiritori: no board"); continue; }
     const cells = Array(n).fill(null);
     path.forEach((k, i) => (cells[k] = chain[i]));
@@ -52,6 +54,16 @@ export function makeShiritori(words, { rows, len, forks = 0, far = 0, used = new
     }
     if (ok && (left === 0 || tries > 3000)) return { cells, path };
   }
+}
+/** 1回ぶんの 盤。長い 道から 先に 作る（ことばが えらべる うちに 作ると、同じ ことばが くり返し 出にくい） */
+export function makeBoards(words) {
+  const used = new Set(), out = [];
+  for (const [i, s] of [...STAGES.entries()].sort((a, b) => b[1].len - a[1].len)) {
+    const b = makeShiritori(words, { ...s, used });
+    b.path.forEach((k) => used.add(b.cells[k].k));
+    out[i] = b;
+  }
+  return out;
 }
 /** おなじ ますを とおらない 道。左上から はじめて、たて＋よこ far ます いじょう はなれた ところで おわる */
 function walk(rows, len, far) {

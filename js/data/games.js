@@ -247,7 +247,7 @@ export const GAMES = [
       { id: "1", name: "なぞって 書{か}こう", desc: "そっくりな 字{じ}の ちがいも 見{み}つけよう", skills: S(["sensorimotor.visuomotor", "perception.visual_discrimination"], ["sensorimotor.fine_motor", "language.letter_recognition"]) },
       { id: "2", name: "ひらがなと ペア", desc: "カードを めくって、同{おな}じ 音{おと}を 見{み}つけよう", skills: S(["memory.associative", "memory.spatial"], ["language.letter_recognition", "executive.working_memory"]) },
       { id: "3", name: "線{せん}を 1本{ぽん} 足{た}すと？", desc: "ちがう 字{じ}に 変身{~へんしん}するよ", skills: S(["spatial.visualization", "perception.feature_extraction"], ["language.letter_recognition", "perception.visual_discrimination"]) },
-      { id: "4", name: "のばす 音{おと}", desc: "「けき」を 「けーき」に 直{~なお}そう", skills: S(["language.phonological_awareness", "language.letter_recognition"], ["perception.auditory_discrimination"]) },
+      { id: "4", name: "のばす 音{おと}", desc: "「ケキ」を 「ケーキ」に 直{~なお}そう", skills: S(["language.phonological_awareness", "language.phoneme_segmentation"], ["language.letter_recognition", "perception.auditory_discrimination"]) },
       { id: "5", name: "暗号{~あんごう}を 解{~と}こう", desc: "ヒントの ことばから 字{じ}の 音{おと}を 見{み}つけよう", skills: S(["reasoning.deduction", "language.phoneme_segmentation"], ["language.letter_recognition", "perception.visual_search"]) },
     ],
   },

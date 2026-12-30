@@ -2,7 +2,7 @@
 const svg = (body) => `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
 
 export const KATA_ICONS = {
-  // カタカナ：ふうとうから 出る「ア」（暗号の 手紙）
+  // カタカナ：ます目の 紙の「ア」と 虫めがね
   "game-katakana": svg(`
     <rect x="4" y="6" width="50" height="52" rx="8" fill="#fff"/>
     <rect x="5.5" y="7.5" width="47" height="49" rx="6.5" fill="none" stroke="#66d9e8" stroke-width="3"/>
@@ -37,6 +37,20 @@ export const KATA_ICONS = {
     <path d="M32 24.4 Q41 22.6 41.8 28.6 Q41.6 32.4 38.6 36.4 Q46.6 41 46.6 51 Q46 61.6 32 61.6 Q18 61.6 17.4 51 Q17.4 41 25.4 36.4 Q22.4 32.4 22.2 28.6 Q23 22.6 32 24.4Z" fill="#ffa94d"/>
     <circle cx="32" cy="40" r="6.4" fill="#5c3617"/><rect x="25" y="52" width="14" height="4" rx="1.6" fill="#5c3617"/>
     <path d="M30.4 -6 V53 M32 -6 V53 M33.6 -6 V53" stroke="#fff4e6" stroke-width=".8"/></g>`),
+  // ポップコーン：しましまの 入れ物に 山もり
+  popcorn: svg(`
+    <g fill="#fff3bf" stroke="#f2c14e" stroke-width="1.6"><circle cx="16" cy="25" r="7"/><circle cx="48" cy="25" r="7"/><circle cx="23" cy="16" r="7.6"/><circle cx="41" cy="16" r="7.6"/><circle cx="32" cy="9.6" r="7"/></g>
+    <g fill="#fffbe6" stroke="#f2c14e" stroke-width="1.6"><circle cx="32" cy="21" r="8"/><circle cx="23" cy="26.4" r="6.6"/><circle cx="41" cy="26.4" r="6.6"/></g>
+    <path d="M21 13 Q24 11 25.4 14 M39.6 13.4 Q42.6 11.4 44 14.6 M29.4 7.6 Q32 5.6 34 8.4 M29 19 Q32 16.4 34.6 19.6 M14 23 Q16 21.4 18 23.6 M46.4 23.4 Q48.6 21.4 50.4 24" fill="none" stroke="#e8a317" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M9 29 H55 L49.4 62 H14.6Z" fill="#fff"/><path d="M9 29 H18.2 L21.6 62 H14.6Z M27.4 29 H36.6 L35.5 62 H28.5Z M45.8 29 H55 L49.4 62 H42.4Z" fill="#e03131"/>
+    <path d="M9 29 H55 L54.2 33.6 H9.8Z" fill="#000" opacity=".1"/><path d="M9 29 H55 L49.4 62 H14.6Z" fill="none" stroke="#c92a2a" stroke-width="1.6" stroke-linejoin="round"/>`),
+  // シーソー：公園の シーソー（いすと もつ 所が 両がわに）
+  seesaw: svg(`
+    <ellipse cx="32" cy="57" rx="28" ry="4" fill="#8ce99a"/><path d="M32 30 L43 57 H21Z" fill="#1c7ed6"/><path d="M32 30 L36 57 H21Z" fill="#339af0"/>
+    <g transform="rotate(-15 32 32)"><rect x="1" y="29" width="62" height="6.4" rx="3" fill="#ffa94d"/><rect x="1" y="32.6" width="62" height="2.8" rx="1.4" fill="#e8790c"/>
+    <rect x="2" y="24.6" width="13" height="5" rx="2.4" fill="#e03131"/><rect x="49" y="24.6" width="13" height="5" rx="2.4" fill="#e03131"/>
+    <path d="M19.6 29.6 V19 M16.4 19 H22.8 M44.4 29.6 V19 M41.2 19 H47.6" stroke="#495057" stroke-width="3" stroke-linecap="round" fill="none"/></g>
+    <circle cx="32" cy="32" r="3.6" fill="#ffd43b" stroke="#e8790c" stroke-width="1.6"/>`),
   // コップ：水の 入った ガラスの コップ
   cup: svg(`
     <path d="M13 8 H51 L46 56 Q45.6 59 42 59 H22 Q18.4 59 18 56Z" fill="#e7f5ff" stroke="#74c0fc" stroke-width="3" stroke-linejoin="round"/>

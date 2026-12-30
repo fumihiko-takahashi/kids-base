@@ -26,15 +26,18 @@ export function addPicks() {
 
 // ---------- 5. 暗号を 解こう ----------
 
-/** もんだいごとの：len 暗号の 字の 数、keys ヒントの ことばの 数、short ヒントの ことばは この 字数まで（できる ときは） */
-export const STEPS = [{ len: 2, keys: 2, short: 3 }, { len: 3, keys: 2, short: 3 }, { len: 3, keys: 2 }, { len: 3, keys: 3 }, { len: 4, keys: 3 }];
+/**
+ * もんだいごとの：len 暗号の字の 数、keys ヒントの ことばの 数、short ヒントの ことばは この 字数まで（できる ときは）
+ * mix：まちがいの 絵の 名前と 同じ 所に 同じ 字が ある 数（暗号の 何字を まぎらわしく するか）。1字 読めた だけでは 決まらない ように。1 のときは はじめの 字
+ */
+export const STEPS = [{ len: 2, keys: 2, short: 3, mix: 1 }, { len: 3, keys: 2, short: 3, mix: 2 }, { len: 3, keys: 2, mix: 2 }, { len: 3, keys: 3, mix: 2 }, { len: 4, keys: 3, mix: 2 }];
 const has = (w, c) => w.k.includes(c);
 const letters = (w) => [...new Set(w.k)];
 const inside = (a, b) => a.k.includes(b.k) || b.k.includes(a.k);
 
-/** 暗号 w の 字が ぜんぶ 出て くる、n こ の ヒントの ことば（どれも なくては ならない）。なければ null */
-export function keysFor(w, words, n, used = new Set()) {
-  const need = letters(w), pool = shuffle(words.filter((x) => x.k !== w.k && !used.has(x.k) && x.k.length <= 4 && !inside(x, w) && need.some((c) => has(x, c))));
+/** 暗号 w の 字が ぜんぶ 出て くる、n こ の ヒントの ことば（どれも なくては ならない。used は つかわない）。なければ null */
+function keysFor(w, words, n, used = []) {
+  const need = letters(w), pool = shuffle(words.filter((x) => x.k !== w.k && !used.includes(x) && x.k.length <= 4 && !inside(x, w) && need.some((c) => has(x, c))));
   const got = (list) => need.filter((c) => list.some((x) => has(x, c))).length;
   const go = (list, from) => {
     if (list.length === n) return got(list) === need.length && list.every((x) => got(list.filter((y) => y !== x)) < need.length) ? list : null;
@@ -48,14 +51,22 @@ export function keysFor(w, words, n, used = new Set()) {
   };
   return go([], 0);
 }
-/** まちがいの 絵 2つ：字の 数が おなじで、暗号と おなじ 字を ふくむ（1字だけ 読めても 決まらない ように） */
-export function foolsFor(w, words, keys) {
-  const pool = shuffle(words.filter((x) => x.k.length === w.k.length && x.k !== w.k && !keys.includes(x)));
-  const same = (x) => [...x.k].filter((c, i) => c === w.k[i]).length * 2 + letters(x).filter((c) => has(w, c)).length;
-  const first = pool.filter((x) => x.k[0] === w.k[0]), any = pool.filter((x) => same(x) > 0).sort((a, b) => same(b) - same(a));
-  const out = [];
-  for (const x of [...first.slice(0, 1), ...shuffle(any.slice(0, 4)), ...any, ...pool]) if (out.length < 2 && !out.includes(x)) out.push(x);
-  return out;
+/** 暗号の どの 字が、まちがいの ことばの 同じ 所にも あるか */
+export const mixedAt = (w, fools) => [...w.k].map((c, i) => fools.some((x) => x.k[i] === c));
+/** 暗号 w の 問題 { w, keys, fools }（ヒントの ことばと、まちがいの ことば 2つ）。作れなければ null */
+function cipherFor(w, words, { keys: n, short, mix }) {
+  if (!keysFor(w, words, n)) return null;
+  const same = shuffle(words.filter((x) => x !== w && x.k.length === w.k.length)), pairs = [];
+  same.forEach((a, i) => same.slice(i + 1).forEach((b) => {
+    const m = mixedAt(w, [a, b]), c = m.filter(Boolean).length;
+    if (c >= mix && (mix > 1 || m[0])) pairs.push({ fools: [a, b], score: m[0] ? 1 : 0 });
+  }));
+  pairs.sort((p, q) => q.score - p.score); // はじめの 字が まぎらわしい ものを 先に
+  for (const { fools } of pairs) {
+    const keys = (short && keysFor(w, words.filter((x) => x.k.length <= short), n, fools)) || keysFor(w, words, n, fools);
+    if (keys) return { w, keys, fools };
+  }
+  return null;
 }
-/** その 数の ヒントで 問題に できる ことば */
-export const solvable = (words, { len, keys }) => words.filter((w) => w.k.length === len && keysFor(w, words, keys));
+/** その 段で 出せる 暗号 ぜんぶ */
+export const ciphers = (words, step) => words.filter((w) => w.k.length === step.len).map((w) => cipherFor(w, words, step)).filter(Boolean);

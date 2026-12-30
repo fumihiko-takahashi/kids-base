@@ -73,7 +73,7 @@
 
     /* 4 のばす 音 */
     .mk-row { gap: 8px; }
-    .mk-tile { flex: 0 1 auto; min-width: min(84px, calc((100vw - 32px - (var(--n) - 1) * 8px) / var(--n))); padding: 0 4px; font-size: min(50px, calc((92vw - var(--n) * 32px) / var(--l))); white-space: nowrap; } /* --n：ますの 数、--l：しるしも 入れた 字の 数 */
+    .mk-tile { flex: 0 1 auto; min-width: min(84px, calc((100vw - 32px - (var(--n) - 1) * 8px) / var(--n) * .84)); padding: 0 5px; font-size: min(50px, calc((92vw - var(--n) * 32px) / var(--l))); white-space: nowrap; } /* --n：ますの 数、--l：しるしも 入れた 字の 数 */
     .mk-tile u { text-decoration: none; color: var(--accent); animation: stretch .4s; display: inline-block; }
     .mk-tool .lg { font-size: 34px; line-height: 1; color: var(--accent); }
     .mk-tool.on { background: #e3fafc; }
@@ -104,7 +104,7 @@
     @media (max-height: 620px) { .pr-card { height: var(--cw); } .tn-tabs b { width: 44px; height: 44px; font-size: 30px; } .pr-info { min-height: 48px; } .cp { gap: 8px; } .choices.pics .choice { min-height: 78px; } }
     /* 横むきの スマホ */
     @media (max-height: 480px) {
-      .tr-row { flex-direction: column; }
+      .tr-row { flex-direction: column; } .stage .stage { flex-direction: row-reverse; align-items: flex-end; } /* そっくりさんの 板も、ボタンを 左に */
       .tn-tabs { flex-direction: row; } .tn-cmp > div { width: 38vh; padding: 4px 8px; }
       .play:has(.tn-cmp) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; } .play:has(.tn-cmp) > .prompt { display: none; } .play:has(.tn-cmp) > .stage { grid-column: 1; grid-row: 1 / span 2; } .play:has(.tn-cmp) > :not(.stage, .prompt, .dots) { grid-column: 2; margin: 0; } .play:has(.tn-cmp) > .dock { padding: 0; }
       .pr-box { --cw: min(23vh, 104px); display: grid; grid-template-columns: auto 190px; gap: 8px 16px; } /* みつけた ペアは 右がわに */
@@ -113,11 +113,13 @@
       .cp { flex-direction: row; justify-content: center; } .cp-keys { width: auto; } .cp-key { flex: 0 0 auto; padding: 4px 8px; } .cp-key .kpic { width: 13vh; height: 13vh; } .cp.yomi .kpic { width: 9vh; height: 9vh; } .cp.yomi .cp-key { gap: 0; padding: 2px 8px; } .cl { font-size: 24px; } .cp-code .cl, .cp-code:has(.ans) .cl { font-size: 36px; }
       .choices.pics .choice { min-height: 0; display: flex; align-items: center; justify-content: center; gap: 8px; } .choices.pics .kpic { width: 13vh; height: 13vh; }
     }
+    @media (max-height: 350px) { .cp.yomi .cp-key .kpic { display: none; } } /* とても 低い 画面では、よみが かくれない ように */
+    @media (max-height: 480px) and (max-width: 700px) { .cl { font-size: 20px; } .cp-code .cl, .cp-code:has(.ans) .cl { font-size: 28px; } }
     /* タブレット */
     @media (min-width: 700px) and (min-height: 900px) {
       .pr-box { --cw: 140px; gap: 18px; } .pr-row { gap: 18px; } .pr-info { min-height: 84px; font-size: 36px; } .pr-info b, .pr-info .w, .pr-info .w b { font-size: 46px; } .tw .w, .tw .w b { font-size: 48px; }
       .ad-box { width: 230px; } .ad-row:has(.st) .ad-box { width: 200px; } .choice .gy { width: 130px; }
-      .mk-tile { min-width: 120px; font-size: min(76px, calc((660px - var(--n) * 32px) / var(--l))); } .mk-tool .lg { font-size: 44px; }
+      .mk-tile { min-width: min(120px, calc(560px / var(--n))); font-size: min(76px, calc((660px - var(--n) * 32px) / var(--l))); } .mk-tool .lg { font-size: 44px; }
       .cp { gap: 22px; } .cp-key { flex-basis: 220px; } .cp-key .kpic, .choices.pics .kpic { width: 120px; height: 120px; } .cl { font-size: 40px; } .cp-code .cl, .cp-code:has(.ans) .cl { font-size: 76px; }
       .tn-cmp > div { width: 280px; } .tn-cmp .nm { font-size: 36px; } .hc { font-size: 24px; } .hc b { width: 60px; height: 60px; font-size: 40px; }
     }

@@ -11,7 +11,7 @@ import { makeTracer } from "../../js/core/trace.js";
 import { strokePath } from "../../js/core/strokes.js";
 import { KATA_STROKES } from "../../js/data/kata-strokes.js";
 import { PLAIN_WORDS, TRACE_SETS, TWINS, ADDS, LINE_NAME, LONG_SETS, wordFor, toHira, beats } from "../../js/data/kata-words.js";
-import { pairBoards, addPicks, STEPS, keysFor, foolsFor, solvable } from "./make.js";
+import { pairBoards, addPicks, STEPS, ciphers } from "./make.js";
 
 const ic = (name) => iconHTML(`svg:${name}`);
 const pic = (w) => `<span class="kpic">${iconHTML(w.icon)}</span>`;
@@ -42,7 +42,7 @@ function board(stage, c, onDone) {
   return tracer;
 }
 function traceQ(c) {
-  const w = wordFor(c), of = w ? `${w.k}の 「${c}」` : "「を」と 同{おな}じ 音{おと}だよ";
+  const w = wordFor(c), of = w ? `${w.k}の 「${c}」` : "ひらがなの 「を」と 同{おな}じ 音{おと}だよ";
   let tracer = null;
   return {
     speech: `カタカナの 「${c}」を 書{か}こう。 ${of}`,
@@ -61,7 +61,7 @@ function traceQ(c) {
 /** そっくりさん：2つ つづけて 書いて、ならべて ちがいを 見る */
 function twinQ(t) {
   let tracer = null, area = null;
-  return {
+  const q = {
     speech: `「${t.a}」と 「${t.b}」は そっくりさん。 どこが ちがうかな？ まず 「${t.a}」を 書{か}こう`,
     prompt: `<span class="tn-tabs" data-raw><b class="now">${t.a}</b><b>${t.b}</b></span><span class="hint">そっくりさんの ちがいを 見{み}つけよう</span>`,
     choices: [],
@@ -74,6 +74,7 @@ function twinQ(t) {
         tabs[0].className = "ok"; tabs[1].className = "now";
         area.innerHTML = ""; sound.pickup();
         speak(`次{つぎ}は 「${t.b}」。 どこが ちがうかな？`);
+        q.speech = `「${t.b}」を 書{か}こう。 「${t.a}」と どこが ちがうかな？`; // 🔊で いま 書く 字を 言う
         tracer = board(area, t.b, () => later(() => { tabs[1].className = "ok"; ctx.answer("ok"); }, 350));
       }, 500));
       return () => tracer.stop();
@@ -81,11 +82,14 @@ function twinQ(t) {
     replay: () => tracer && tracer.demo(),
     onCorrect() {
       tracer.stop();
+      q.speech = t.note;
+      q.replay = null;
       area.innerHTML = `<div class="tn-cmp">${[t.a, t.b].map((c, i) => `<div>${glyph(c, { hot: t.diff[i] ?? -1 })}<span class="nm" data-raw>${toHira(c)}</span></div>`).join("")}</div>`;
     },
     correctSpeech: t.note,
     correctNote: `<div>${keep(t.note)}</div>`,
   };
+  return q;
 }
 
 // ---------- 2. ひらがなと ペア ----------
@@ -121,9 +125,10 @@ function pairQ(list, n) {
       open.fill(-1); left--; sound.pickup();
       info.innerHTML = `<span data-raw><b>${toHira(a)}</b>＝<b class="k">${a}</b></span>${pic(w)}<span class="w" data-raw style="--n:${w.k.length}">${lit(w, a)}</span>`;
       info.classList.remove("in"); void info.offsetWidth; info.classList.add("in");
-      busy = left === 0;
+      const end = left === 0; // さいごの ペア（まつ 間に つぎの ペアが そろう ことも ある）
+      busy = end;
       await Promise.all([speak(`同{おな}じ 「${a}」！ ${w.k}の 「${a}」`), wait(900)]);
-      if (alive && !left) ctx.answer("ok");
+      if (alive && end) ctx.answer("ok");
       return;
     }
     misses++;
@@ -165,7 +170,7 @@ function stick(a) {
   return `<svg class="gy stick" viewBox="-7 -7 114 114" aria-hidden="true"><path class="hot" pathLength="100" d="${strokePath(s.map(([x, y, c]) => [x - mid[0] + 50, y - mid[1] + 50, c]))}"/></svg>`;
 }
 const box = (html, cls = "") => `<span class="ad-box ${cls}">${html}</span>`;
-const became = (a) => `「${a.from}」に 線{せん}を 1本{ぽん} 足{た}すと、「${a.to}」`;
+const became = (a) => `「${a.from}」に 線{せん}を 1本{ぽん} 足{た}すと、「${a.to}」だね`;
 /** くらべて、足した 線を 見つける */
 function whichQ(a) {
   const kinds = shuffle(["h", "v", "l", "r"].filter((k) => k !== a.line)).slice(0, 2);
@@ -176,7 +181,7 @@ function whichQ(a) {
     prompt: `どの 線{せん}を 足{た}した？<span class="hint">2つの 字{じ}を よく くらべてね</span>`,
     choices: opts.map((x) => ({ value: x.line, label: stick(x) })),
     answer: a.line,
-    wrongSpeech: () => "2つの 字{じ}を よく くらべてみよう。",
+    wrongSpeech: () => `その 線{せん}を 足{た}しても、「${a.to}」には ならないよ。`,
     render(stage) {
       row = el("div", { class: "ad-row" }, `${box(glyph(a.from))}<span class="sg">➜</span>${box(glyph(a.to))}`);
       stage.appendChild(row);
@@ -197,15 +202,20 @@ function addQ(a) {
     choices: opts.map((c) => ({ value: c, label: glyph(c) + raw(capHTML(toHira(c), true)) })),
     readChoices: opts,
     answer: a.to,
-    wrongSpeech: (v) => { const x = ADDS.find((y) => y.from === a.from && y.to === v); return x ? `「${v}」は、${LINE_NAME[x.line]}を 足{た}した 形{かたち}だよ。` : `「${v}」とは、形{かたち}が ちがうみたい。`; },
+    wrongSpeech: (v) => {
+      const x = ADDS.find((y) => y.from === a.from && y.to === v);
+      if (!x) return `「${v}」には ならないみたい。`;
+      const lean = "lr".includes(x.line) && "lr".includes(a.line); // どちらも ななめ：向きの ちがいを 言う
+      return `「${v}」は、${lean ? "ななめの 向{~む}きが 反対{はんたい}の 線{せん}" : LINE_NAME[x.line]}を 足{た}した 形{かたち}だよ。`;
+    },
     render(stage) {
       row = el("div", { class: "ad-row" }, `${box(glyph(a.from))}<span class="sg">＋</span>${box(stick(a), "st")}<span class="sg">＝</span>${box("？", "q")}`);
       stage.appendChild(row);
     },
-    // 1かいめ：ことばで。2かいめ：足す 場所を 点線で 見せる
+    // 1かいめ：足す 場所を 点線で 見せる（2かいめには 答えしか のこらないので、考えなおせる うちに）
     onWrong(n) {
-      if (n < 2) return;
       row.lastElementChild.innerHTML = glyph(a.to, { dash: a.add });
+      if (n < 2) return;
       document.querySelectorAll(".choices .choice")[opts.indexOf(a.to)]?.classList.add("hint");
     },
     onCorrect() { row.lastElementChild.innerHTML = glyph(a.to, { hot: a.add }); },
@@ -226,7 +236,7 @@ function longQ(w, two) {
   let tool = two ? null : "ー", busy = false, why = "", tiles = [];
   const what = two ? "のばす 棒{~ぼう}か、小{ちい}さい 「ッ」" : "のばす 棒{~ぼう}";
   return {
-    speech: `これは ${w.k}。 でも、字{じ}が 「${word()}」に なっているよ。 ${what}を 入{い}れて 直{~なお}そう`,
+    speech: `これは ${w.k}。 でも、字{じ}が 「${word()}」に なっているよ。 ${what}を ${left() > 1 ? `${left()}つ ` : ""}入{い}れて 直{~なお}そう`,
     prompt: `ことばを 直{~なお}そう<span class="hint">${two ? "どちらかを 選{~えら}んで、字{じ}を 押{~お}してね" : "のばす 字{じ}を 押{~お}してね"}</span>`,
     choices: [],
     answer: "ok",
@@ -279,13 +289,11 @@ function longQ(w, two) {
 
 // ---------- 5. 暗号を 解こう ----------
 const INK = ["#e8364f", "#1c7ed6", "#2b8a3e", "#e8590c"]; // おなじ 字には おなじ 色
-function cipherQ(w, step) {
-  const pool = PLAIN_WORDS.filter((x) => !step.short || x.k.length <= step.short);
-  const keys = keysFor(w, pool, step.keys) || keysFor(w, PLAIN_WORDS, step.keys);
-  const opts = shuffle([w, ...foolsFor(w, PLAIN_WORDS, keys)]);
+function cipherQ({ w, keys, fools }) {
+  const opts = shuffle([w, ...fools]);
   const kinds = [...new Set(w.k)];
   const cells = (k) => [...k].map((c) => `<span class="cl${kinds.includes(c) ? " m" : ""}" data-c="${c}" style="--c:${INK[kinds.indexOf(c)] || "inherit"}">${c}<small>${toHira(c)}</small></span>`).join("");
-  let tick = 0, area, code, cards;
+  let tick = 0, misses = 0, area, code, cards;
   /** 1字ずつ ひからせて 読む */
   async function spell(node, mine) {
     for (const c of node.querySelectorAll(".cl")) {
@@ -311,11 +319,12 @@ function cipherQ(w, step) {
   }
   const q = {
     speech: "カタカナの 暗号{~あんごう}だよ。 ヒントの ことばから 同{おな}じ 字{じ}を 見{み}つけて、読{よ}んでみよう",
-    prompt: `暗号{~あんごう}を 読{よ}もう<span class="hint">ヒントを 押{~お}すと、1つずつ 読{よ}むよ</span>`,
+    prompt: `暗号{~あんごう}を 読{よ}もう<span class="hint">字{じ}を 押{~お}すと、1字{じ}ずつ 読{よ}むよ</span>`,
     choiceClass: "pics",
     choices: opts.map((x) => ({ value: x.k, label: `<span class="kpic">${iconHTML(x.icon)}</span>${raw(capHTML(toHira(x.k)))}` })),
     answer: w.k,
-    wrongSpeech: (v) => `${v}じゃ ないみたい。 同{おな}じ 色{いろ}の 字{じ}を くらべてみよう。`,
+    // 1かいめ：暗号の 字を 押すと ヒントが 光る ことを 教える
+    wrongSpeech: (v) => `${v}じゃ ないみたい。 ${misses++ ? "同{おな}じ 色{いろ}の 字{じ}を くらべてみよう" : "黄色{きいろ}い わくの 字{じ}を 押{~お}すと、ヒントが 光{ひか}るよ"}。`,
     render(stage, ctx) {
       const say = async (node, word) => { const mine = ++tick; ctx.stopReading(); sound.tap(); await spell(node, mine); if (mine === tick) speak(word); };
       cards = keys.map((k) => {
@@ -357,17 +366,18 @@ function cipherQ(w, step) {
 function cipherSet() {
   const used = [];
   return STEPS.map((step) => {
-    const [w] = drawN(`cipher${step.len}${step.keys}`, solvable(PLAIN_WORDS, step), 1, (x) => !used.includes(x));
-    used.push(w);
-    return cipherQ(w, step);
+    const [c] = drawN(`cipher${step.len}${step.keys}`, ciphers(PLAIN_WORDS, step), 1, (x) => !used.includes(x.w));
+    used.push(c.w);
+    return cipherQ(c);
   });
 }
 
 runGame("katakana", {
-  "1": { questionCount: 5, makeQuestions: () => [
-    ...TRACE_SETS.flatMap((set, i) => drawN(`kata-trace${i}`, set, 1)).map(traceQ),
-    ...drawN("twin1", TWINS.filter((t) => !t.way), 1).map(twinQ), ...drawN("twin2", TWINS.filter((t) => t.way), 1).map(twinQ),
-  ] },
+  "1": { questionCount: 5, makeQuestions: () => {
+    const twins = [...drawN("twin1", TWINS.filter((t) => !t.way), 1), ...drawN("twin2", TWINS.filter((t) => t.way), 1)];
+    const fresh = (c) => !twins.some((t) => t.a === c || t.b === c); // そっくりさんで 書く 字は、その 回の はじめの 3問に 出さない
+    return [...TRACE_SETS.flatMap((set, i) => drawN(`kata-trace${i}`, set, 1, fresh)).map(traceQ), ...twins.map(twinQ)];
+  } },
   "2": { questionCount: 5, makeQuestions: () => pairBoards().map((l) => pairQ(l, l.length)) },
   "3": { questionCount: 5, makeQuestions: addSet },
   "4": { questionCount: 5, makeQuestions: () => LONG_SETS.map((set, i) => longQ(drawN(`long${i}`, set, 1)[0], i >= 3)) },
