@@ -25,7 +25,7 @@ export const KANA_WORDS = [
   W("balloon", "ふうせん", "風船{~ふうせん}"), W("crown", "おうかん", "王冠{~おうかん}"), W("rock", "いし", "石{いし}"), W("chopsticks", "はし", "お箸{~はし}"),
   W("iron-kettle", "やかん"), W("onsen", "おふろ", "お風呂{~ふろ}"), W("moon", "つき", "月{つき}"), W("star", "ほし", "星{ほし}"), W("rainbow", "にじ", "虹{~にじ}"),
   W("sunflower", "ひまわり"), W("bamboo", "たけ", "竹{たけ}"), W("ear", "みみ", "耳{みみ}"), W("nose", "はな", "鼻{~はな}"), W("koinobori", "こいのぼり"),
-  W("ninja", "にんじゃ", "忍者{~にんじゃ}"), W("leaf", "はっぱ", "葉{~は}っぱ"), W("dandelion", "たんぽぽ"), W("fuji", "ふじさん", "富士山{~ふじさん}"),
+  W("ninja", "にんじゃ", "忍者{~にんじゃ}"), W("leaf", "はっぱ", "葉{~は}っぱ"), W("dandelion", "たんぽぽ"), W("fuji", "ふじさん", "富士山{=ふじさん}"),
 ];
 const BY = Object.fromEntries(KANA_WORDS.map((w) => [w.k, w]));
 

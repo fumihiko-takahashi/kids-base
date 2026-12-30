@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="../../css/game.css">
   <style>
     .play { gap: 10px; }
+    .prompt-text, .note-box { word-break: keep-all; overflow-wrap: anywhere; } /* ことばの とちゅうで 行を かえない */
     .stage { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .choices.pics .choice { min-height: 96px; padding: 6px; }
     .ka { display: block; width: min(21vw, 11vh, 92px); aspect-ratio: 1; margin: 0 auto 3px; }
@@ -36,9 +37,9 @@
 
     /* 2 漢字の 合体 */
     .cb-top { display: flex; align-items: center; justify-content: center; gap: 12px; }
-    .cb-scene { width: min(38vw, 21vh, 170px); aspect-ratio: 1; }
+    .cb-scene { width: min(43vw, 25vh, 210px); aspect-ratio: 1; }
     .cb-scene svg { width: 100%; height: 100%; display: block; border-radius: 20px; box-shadow: var(--shadow); }
-    .cb-frame { position: relative; width: min(38vw, 21vh, 170px); aspect-ratio: 1; padding: 8px; border-radius: 20px; background: #fff; box-shadow: var(--shadow); }
+    .cb-frame { position: relative; width: min(43vw, 25vh, 210px); aspect-ratio: 1; padding: 8px; border-radius: 20px; background: #fff; box-shadow: var(--shadow); }
     .cb-frame svg { width: 100%; height: 100%; display: block; overflow: visible; }
     .cb-frame .slot { fill: #fff9ef; stroke: #d9b98f; stroke-width: 1.6; stroke-dasharray: 4 3; }
     .cb-frame .pt path { stroke-width: 9px; vector-effect: non-scaling-stroke; }
@@ -46,12 +47,10 @@
     .cb-frame .whole { opacity: 0; font-size: 92px; font-weight: 500; fill: var(--accent); text-anchor: middle; font-family: inherit; }
     .cb-frame.done .slot, .cb-frame.done .pt { opacity: 0; transition: opacity .7s .5s; }
     .cb-frame.done .whole { opacity: 1; transition: opacity .7s .5s; }
-    .cb-word { font-size: 26px; font-weight: 800; line-height: 1.2; }
-    .cb-word b { color: var(--accent); }
     .cb-tray { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: min(100%, 420px); }
     .cb-part { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 6px; border-radius: 18px; background: var(--surface); border: 4px solid var(--line); box-shadow: 0 4px 0 rgba(74,59,42,.12); }
     .cb-part:active { transform: translateY(3px); }
-    .cb-part .ka.ink { width: min(15vw, 8vh, 62px); }
+    .cb-part .ka.ink { width: min(16vw, 9vh, 72px); }
     .cb-part .nm { font-size: 15px; font-weight: 800; line-height: 1.1; }
     .cb-part.ng { animation: shake .35s; border-color: var(--bad); }
     .cb-part.hint { border-color: var(--good); animation: pulse 1s ease-in-out infinite; }
@@ -73,11 +72,30 @@
     .sg-row.three .sg-card { grid-template-columns: 1fr; justify-items: center; }
     .sg-ask { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px 22px; border-radius: 22px; background: #fff9ef; border: 4px dashed #d9b98f; }
     .sg-ask .gl { font-size: min(20vw, 11vh, 82px); }
-    .sg-ask .q { font-size: 34px; font-weight: 800; color: var(--accent); }
+    .sg-ask .q { display: inline-flex; align-items: center; gap: 6px; font-size: 34px; font-weight: 800; color: var(--accent); }
     .sg-ask .ka { width: min(17vw, 9vh, 72px); margin: 0; }
     .sg-ask .nm { font-size: 24px; font-weight: 800; }
     .choice .gl { font-size: min(17vw, 9vh, 70px); }
     .rk { font-size: 1.15em; }
+    @media (max-height: 620px) { .stage, .play { gap: 6px; } .pc { width: 26vh; padding: 8px; } .sg-groups { gap: 5px; } .sg-row { padding: 3px 6px; } .sg-ask { padding: 2px 18px; } }
+    /* 横むきの スマホ */
+    @media (max-height: 480px) {
+      .pc { width: 31vh; padding: 5px; border-radius: 16px; }
+      .stage { flex-direction: row; justify-content: center; gap: 14px; }
+      .play:has(.pc, .sg-ask) .choices.answered { display: none; } /* 正解の あとは 絵の 変わる ようすと 説明を いっしょに 見せる */
+      .cb-scene, .cb-frame { width: 35vh; } .cb-tray { gap: 7px; }
+      .sg-groups { width: auto; } .sg-ask { align-self: center; padding: 8px 14px; }
+      .sg-card .gl { font-size: 34px; } .sg-card .ka { width: 30px; } .sg-card .nm { font-size: 13px; }
+      .choices.pics .choice { min-height: 60px; padding: 2px 6px; } .choice .gl { font-size: 42px; } .choice .ka, .choice .ka.ink { width: 40px; margin-bottom: 0; }
+      .dots { display: none; } .prompt { padding: 3px 12px; } .play { padding-top: 8px; padding-bottom: 8px; } .dock .feedback:empty { min-height: 0; }
+    }
+    /* タブレット */
+    @media (min-width: 700px) and (min-height: 900px) {
+      .pc { width: 400px; } .choice .ka, .choice .ka.ink { width: 140px; } .choice .gl { font-size: 104px; }
+      .cb-scene, .cb-frame { width: 300px; } .cb-tray { width: 620px; gap: 14px; } .cb-part .ka.ink { width: 112px; } .cb-part .ka.small { width: 54px; } .cb-part .nm { font-size: 21px; }
+      .sg-groups { width: 560px; } .sg-row { padding: 14px; } .sg-card .gl { font-size: 86px; } .sg-card .ka { width: 72px; } .sg-card .nm { font-size: 21px; }
+      .sg-ask { padding: 14px 36px; } .sg-ask .gl { font-size: 120px; } .sg-ask .ka { width: 104px; } .sg-ask .nm { font-size: 32px; } .sg-ask .q { font-size: 46px; }
+    }
   </style>
 </head>
 <body class="theme-kanji">

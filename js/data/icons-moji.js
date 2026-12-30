@@ -141,6 +141,11 @@ export const MOJI_ICONS = {
     <path d="M10 36 Q10 27 20 28 Q36 28 50 40 Q50 50 34 51 Q20 51 16 43 Q10 42 10 36Z" fill="#fff" stroke="#dee2e6" stroke-width="1.4"/>
     <path d="M11 34 L1 38 L11 40Z" fill="#fab005"/><path d="M3.6 37 L1 38 L4 38.8Z" fill="#e03131"/>
     ${eye(17, 34, 2.2)}<path d="M28 50 L26 57 M34 51 L33 58" stroke="#fab005" stroke-width="2.4" stroke-linecap="round"/>`),
+  // くも：しろい くもが 2つ
+  clouds: svg(`
+    <g fill="#dbe7f3"><circle cx="40" cy="18" r="8"/><circle cx="50" cy="15" r="9.5"/><circle cx="58" cy="21" r="6"/><rect x="33" y="18" width="30" height="9" rx="4.5"/></g>
+    <path d="M12 52 a9.6 9.6 0 0 1 0 -19 a12 12 0 0 1 16 -10 a14 14 0 0 1 21 11 a9.2 9.2 0 0 1 2 18Z" fill="#fff" stroke="#b7cde2" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M12 51 a9 9 0 0 1 -7 -6 q12 3 22 0 q12 3 30 -5 a9 9 0 0 1 -6 11Z" fill="#cfe0f0"/>`),
   // きり：山が しろく かすむ
   fog: svg(`
     <rect x="2" y="4" width="60" height="56" rx="10" fill="#cfd9e3"/>

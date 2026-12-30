@@ -4,12 +4,13 @@
 import { runGame } from "../../js/core/game.js";
 import { speak } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
-import { el, pick, shuffle, later, capHTML, glyphView, glyphSay } from "../../js/core/util.js";
+import { el, pick, shuffle, later, capHTML, GLYPH, glyphSay } from "../../js/core/util.js";
 import { iconHTML } from "../../js/core/icon.js";
 import { drawN } from "../../js/core/quizkit.js";
 import { strokePath, sampleStroke, polyPath } from "../../js/core/strokes.js";
 import { PICTO, PART_STROKES, SCENE } from "../../js/data/kanji-art.js";
 import { PICTO_CLASH, COMBOS, PARTS, SIGNS, SIGN_CLASH } from "../../js/data/kanji.js";
+import { CUTS } from "../../js/data/kanji-cuts.js";
 
 const clash = (list) => (a, b) => a !== b && list.some((g) => g.includes(a) && g.includes(b));
 const strokesOf = (k) => PICTO[k]?.to || PART_STROKES[k];
@@ -17,8 +18,10 @@ const strokesOf = (k) => PICTO[k]?.to || PART_STROKES[k];
 const ink = (k) => `<span class="ka ink"><svg viewBox="0 0 100 100">${strokesOf(k).map((s) => `<path d="${strokePath(s)}"/>`).join("")}</svg></span>`;
 const art = (ref, cls = "") => `<span class="ka ${cls}">${ref.startsWith("@") ? PICTO[ref.slice(1)].art : iconHTML(ref)}</span>`;
 const raw = (t) => `<span data-raw>${t}</span>`;
-/** せいかいの あとの せつめい */
-const noteHTML = (t) => `<div>${glyphView(t)}</div>`;
+/** 文の 中の 《字|よみ》を 漢字の まま 読ませる（よみだけに すると となりの ことばと くっついて 聞こえる：「人が 木の」→「ひとがきの」） */
+const noteSay = (t) => t.replace(GLYPH, "$1{$2}");
+/** せいかいの あとの せつめい。漢字の 形には いつも よみを つける */
+const noteHTML = (t) => `<div>${t.replace(GLYPH, '<ruby class="rk" data-raw>$1<rt>$2</rt></ruby>')}</div>`;
 
 // ---------- 1. 絵から 漢字へ ----------
 const NAME = { 日: "おひさま", 田: "たんぼ" }; // 絵の 名前（ほかは よみ）
@@ -68,7 +71,7 @@ function originQ(k) {
   let card;
   return {
     speech: "この 漢字{かんじ}は、どの 絵{え}から できたかな？ 線{せん}の 形{かたち}を よく 見{み}てね",
-    prompt: `どの 絵{え}から できた 漢字{かんじ}かな？<span class="hint">線{せん}の 形{かたち}が 似{~に}て いる 絵{え}は どれ？</span>`,
+    prompt: `もとの 絵{え}は どれ？<span class="hint">線{せん}の 形{かたち}を よく 見{み}てね</span>`,
     choiceClass: "pics",
     choices: opts.map((x) => ({ value: x, label: art(`@${x}`) + raw(capHTML(nameOf(x))) })),
     readChoices: opts.map((x) => PICTO[x].say),
@@ -91,7 +94,7 @@ function recallQ(k, seen) {
   let card;
   return {
     speech: `${PICTO[k].say}の 漢字{かんじ}は どれかな？ さっき 見{み}た 形{かたち}を 思{おも}い出{だ}そう`,
-    prompt: `${PICTO[k].say}の 漢字{かんじ}は どれ？<span class="hint">さっき 見{み}た 形{かたち}を 思{おも}い出{だ}そう</span>`,
+    prompt: `${raw(`「${PICTO[k].yomi}」`)}は どれ？<span class="hint">さっき 見{み}た 形{かたち}を 思{おも}い出{だ}そう</span>`,
     choiceClass: "pics",
     choices: opts.map((x) => ({ value: x, label: ink(x) + raw(capHTML(PICTO[x].yomi, true)) })),
     answer: k,
@@ -102,27 +105,24 @@ function recallQ(k, seen) {
   };
 }
 function pictoSet() {
-  // はじめの 3つは にて いない もの（あとの「さっきの 漢字は どれ？」で いっしょに ならぶ）
+  // 3つは にて いない もの（あとの「さっきの 漢字は どれ？」で いっしょに ならぶ）
   const no = clash(PICTO_CLASH);
-  let three = null;
-  for (let t = 0; !three && t < 60; t++) {
-    const c = drawN(`picto${t ? "-retry" : ""}`, Object.keys(PICTO), 3);
-    if (!no(c[0], c[1]) && !no(c[0], c[2]) && !no(c[1], c[2])) three = c;
-  }
-  three = three || ["山", "目", "魚"];
+  const three = drawN("picto", Object.keys(PICTO), 3, (x, got) => !got.some((y) => no(x, y)));
   return [...three.map(originQ), ...shuffle(three).slice(0, 2).map((k) => recallQ(k, three))];
 }
 
 // ---------- 2. 漢字の 合体 ----------
 function comboQ(c) {
   const kinds = [...new Set(c.parts)];
-  const tray = shuffle([...kinds, ...shuffle(Object.keys(PARTS).filter((p) => !kinds.includes(p) && !(c.k === "鳴" && p === "木"))).slice(0, 4 - kinds.length)]);
+  // まぎらわしい もの（よみが おなじ「火」と「日」・絵の 中に ある もの）は まぜない
+  const tray = shuffle([...kinds, ...shuffle(Object.keys(PARTS).filter((p) => !kinds.some((q) => q === p || PARTS[q].yomi === PARTS[p].yomi) && !(c.k === "鳴" && p === "木"))).slice(0, 4 - kinds.length)]);
   const left = [...c.parts.keys()]; // まだ 入って いない 場所
   const word = `${c.yomi}${c.okuri || ""}`;
+  const same = kinds.length < c.parts.length; // おなじ 部品を くりかえし つかう
   let why = "", frame, cards = {};
   return {
-    speech: `${c.say}の 漢字{かんじ}を 作{つく}ろう。 絵{え}の 中{なか}に ある ものを ${c.parts.length}つ 合{あ}わせてね`,
-    prompt: `${raw(`「${word}」`)}の 漢字{かんじ}を 作{つく}ろう<span class="hint">絵{え}の 中{なか}に ある ものを 押{~お}してね。同{おな}じ ものを 何回{なんかい} 押{~お}しても いいよ</span>`,
+    speech: `${c.say}の 漢字{かんじ}を 作{つく}ろう。 絵{え}の 中{なか}に ある ものを ${c.parts.length}つ 合{あ}わせてね${same ? "。 同{おな}じ ものを 何回{なんかい} 押{~お}しても いいよ" : ""}`,
+    prompt: `${raw(`「${word}」`)}を 作{つく}ろう<span class="hint">${same ? "同{おな}じ ものを 何回{なんかい} 押{~お}しても いいよ" : "絵{え}の 中{なか}に ある ものは どれ？"}</span>`,
     choices: [],
     answer: "ok",
     wrongSpeech: () => why,
@@ -144,7 +144,7 @@ function comboQ(c) {
     },
     onWrong(n) { if (n >= 2 && left.length) cards[c.parts[left[0]]].classList.add("hint"); },
     onCorrect() { frame.classList.add("done"); },
-    correctSpeech: glyphSay(c.note),
+    correctSpeech: noteSay(c.note),
     correctNote: noteHTML(c.note),
   };
   function put(p, b, ctx) {
@@ -168,10 +168,12 @@ function comboQ(c) {
 }
 
 // ---------- 3. なかまの しるし ----------
-/** 漢字。しるしの ところ（cut）だけ、あとで 色を つける */
+/** 漢字。しるしの ところ（境目は CUTS の 12だん）だけ、あとで 色を つける */
 function glyph(m, sign) {
-  const [x, y, w, h] = m.cut || sign.cut;
-  return `<span class="gl" data-raw>${m.k}<i style="clip-path: inset(${y}% ${100 - x - w}% ${100 - y - h}% ${x}%)" aria-hidden="true">${m.k}</i></span>`;
+  const row = CUTS[m.k], step = 100 / row.length;
+  const at = (v, u) => (sign.side === "T" ? `${u}% ${v}%` : `${sign.side === "R" ? 100 - v : v}% ${u}%`);
+  const edge = row.flatMap((v, i) => [at(v, +(i * step).toFixed(1)), at(v, +((i + 1) * step).toFixed(1))]);
+  return `<span class="gl" data-raw>${m.k}<i style="clip-path: polygon(${[at(0, 0), ...edge, at(0, 100)].join(",")})" aria-hidden="true">${m.k}</i></span>`;
 }
 const card = (m, sign) => `<div class="sg-card">${glyph(m, sign)}${art(m.icon)}<span class="nm" data-raw>${m.yomi}</span></div>`;
 const noSign = clash(SIGN_CLASH);
@@ -196,9 +198,9 @@ function signQ(sign, kind, two) {
   let area;
   return {
     speech: read
-      ? `${two ? "上{うえ}の 漢字{かんじ}と おなじ しるしを 探{~さが}そう。" : "3つの 漢字{かんじ}に、同{おな}じ 形{かたち}が かくれて いるよ。"} じゃあ、この 漢字{かんじ}は どれかな？`
+      ? `${two ? "上{うえ}の 漢字{かんじ}と 同{おな}じ しるしを 探{~さが}そう。" : "3つの 漢字{かんじ}に、同{おな}じ 形{かたち}が かくれて いるよ。"} じゃあ、この 漢字{かんじ}は どれかな？`
       : `${target.say}の 漢字{かんじ}は どれかな？ 上{うえ}の 漢字{かんじ}と 同{おな}じ しるしを 探{~さが}そう`,
-    prompt: `${read ? "この 漢字{かんじ}は どれかな？" : `${raw(`「${target.yomi}」`)}の 漢字{かんじ}は どれ？`}<span class="hint">上{うえ}の 漢字{かんじ}と 同{おな}じ 形{かたち}を 探{~さが}してね</span>`,
+    prompt: `${read ? "この 漢字{かんじ}は どれ？" : `${raw(`「${target.yomi}」`)}は どれ？`}<span class="hint">上{うえ}の 漢字{かんじ}と 同{おな}じ 形{かたち}は？</span>`,
     choiceClass: "pics",
     choices: opts.map(([m, s]) => ({ value: m.k, label: read ? art(m.icon) + raw(capHTML(m.yomi)) : glyph(m, s) + raw(capHTML(m.yomi, true)) })),
     readChoices: read ? opts.map(([m]) => m.say) : undefined,
@@ -214,8 +216,11 @@ function signQ(sign, kind, two) {
       show(); // 1かいめ：しるしに 色を つける。2かいめ：答えを ひからせる
       if (n >= 2) document.querySelectorAll(".choices .choice")[opts.findIndex(([m]) => m === target)]?.classList.add("hint");
     },
-    onCorrect: show,
-    correctSpeech: `${target.say}！ ${glyphSay(sign.note)}`,
+    onCorrect() {
+      show();
+      area.querySelector(".q").innerHTML = `＝${read ? `${art(target.icon)}<span class="nm" data-raw>${target.yomi}</span>` : glyph(target, sign)}`; // ？が 答えに かわる
+    },
+    correctSpeech: `${target.say}！ ${noteSay(sign.note)}`,
     correctNote: noteHTML(sign.note),
   };
   function show() { area.classList.add("signs"); document.querySelector(".choices")?.classList.add("signs"); }

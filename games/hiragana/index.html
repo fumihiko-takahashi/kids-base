@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="../../css/game.css">
   <style>
     .play { gap: 10px; }
+    .prompt-text, .note-box { word-break: keep-all; overflow-wrap: anywhere; } /* ことばの とちゅうで 行を かえない */
     .stage { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .kpic { display: inline-grid; place-items: center; width: 54px; height: 54px; vertical-align: middle; flex: none; }
     .kpic .icon-svg, .kpic svg { display: block; width: 100%; height: 100%; }
@@ -58,8 +59,8 @@
     .mk-tile:active { transform: translateY(3px); }
     .mk-tile.ok { border-color: var(--good); background: #ebfbee; color: #2b8a3e; animation: pop .45s; }
     .mk-tile.ng { border-color: var(--bad); background: #fff0f0; animation: shake .35s; }
-    .mk-tools { display: flex; justify-content: center; gap: 14px; }
-    .mk-tool { display: flex; align-items: center; gap: 8px; min-width: 128px; justify-content: center; padding: 8px 18px; border-radius: 20px; background: #fff9db; border: 4px solid #ffe066; font-size: 19px; font-weight: 800; }
+    .mk-tools { display: flex; justify-content: center; gap: 12px; }
+    .mk-tool { display: flex; align-items: center; gap: 8px; min-width: 118px; justify-content: center; padding: 8px 14px; white-space: nowrap; border-radius: 20px; background: #fff9db; border: 4px solid #ffe066; font-size: 19px; font-weight: 800; }
     .mk-tool svg { width: 42px; height: 42px; flex: none; }
     .mk-tool.on { border-color: var(--accent); background: #fff0f1; transform: scale(1.05); }
     .mk-tools.one .mk-tool { pointer-events: none; }
@@ -77,15 +78,30 @@
     .st-cell.now .nm i { background: var(--accent); color: #fff; border-radius: 6px; padding: 0 3px; }
     .st-cell .nm i { font-style: normal; }
     .st-cell.goal { border-color: #f59f00; background: #fff9db; }
-    .st-cell.goal::after { content: ""; }
-    .st-cell .flag { position: absolute; top: -12px; right: -8px; width: 38px; height: 38px; }
-    .st-cell .flag svg { width: 100%; height: 100%; }
+    .st-cell .flag { position: absolute; top: -16px; right: -10px; width: 48px; height: 48px; }
+    .st-cell .flag .icon-svg, .st-cell .flag svg { display: block; width: 100%; height: 100%; }
     .st-cell.ng { animation: shake .35s; border-color: var(--bad); }
     .st-cell.reading { border-color: var(--accent); transform: scale(1.05); }
     .st-line { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: visible; }
     .st-line polyline { fill: none; stroke: var(--accent); stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
     @keyframes nowcell { 50% { transform: scale(1.05); } }
     @media (max-height: 740px) { .st-cell { min-height: 74px; } .st-grid { gap: 9px; } .mk-tile { height: 76px; } }
+    @media (max-width: 350px) { .mk-tool { min-width: 0; padding: 8px 10px; font-size: 17px; } .mk-tool svg { width: 32px; height: 32px; } }
+    /* 横むきの スマホ */
+    @media (max-height: 480px) {
+      .tracer { width: 47vh; }
+      .stage:has(.tracer) { flex-direction: row; justify-content: center; }
+      .mk-pic { width: 15vh; height: 15vh; padding: 4px; } .mk-tile { height: 58px; font-size: 36px; } .mk-tool { padding: 2px 14px; } .mk-tool svg { width: 32px; height: 32px; }
+      .st-next { min-height: 0; } .st-next b { min-width: 32px; height: 32px; font-size: 22px; }
+      .st-grid { width: min(100%, 560px); gap: 7px; } .st-cell { flex-direction: row; gap: 6px; min-height: 48px; padding: 3px; } .st-cell .kpic { width: 36px; height: 36px; }
+    }
+    /* タブレット */
+    @media (min-width: 700px) and (min-height: 900px) {
+      .tracer { width: 560px; } .tw .w { font-size: 34px; } .tw .w b { font-size: 48px; }
+      .mk-pic { width: 230px; height: 230px; } .mk-tile { flex-basis: 120px; height: 130px; font-size: 72px; } .mk-tool { font-size: 24px; padding: 12px 26px; }
+      .st-grid { width: 620px; gap: 16px; } .st-cell { min-height: 136px; } .st-cell .kpic { width: 84px; height: 84px; } .st-cell .nm { font-size: calc(150px / var(--n)); }
+      .st-cell .flag { width: 64px; height: 64px; }
+    }
   </style>
 </head>
 <body class="theme-hiragana">

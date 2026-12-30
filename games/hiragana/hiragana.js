@@ -70,12 +70,12 @@ function markQ(w, two) {
   const odd = now.join("");
   return {
     speech: `これは ${w.say}。 でも、字{じ}が 「${odd}」に なっているよ。 ${two ? "てんてんか 丸{まる}を" : "てんてんを"} 付{~つ}けて 直{~なお}そう`,
-    prompt: `絵{え}の 名前{なまえ}に 直{~なお}そう<span class="hint">${two ? "「゛」か 「゜」を 選{~えら}んで、字{じ}を 押{~お}してね" : "「゛」を 付{~つ}ける 字{じ}を 押{~お}してね"}</span>`,
+    prompt: `絵{え}の 名前{なまえ}に 直{~なお}そう<span class="hint">${two ? "てんてんか 丸{まる}を 選{~えら}んで、字{じ}を 押{~お}してね" : "てんてんを 付{~つ}ける 字{じ}を 押{~お}してね"}</span>`,
     choices: [],
     answer: "ok",
     wrongSpeech: () => why,
     render(stage, ctx) {
-      const card = el("button", { class: "mk-pic", "aria-label": "名前を きく" }, iconHTML(w.icon));
+      const card = el("button", { class: "mk-pic", "aria-label": "なまえを きく" }, iconHTML(w.icon));
       card.addEventListener("click", () => { sound.tap(); speak(w.say); });
       const row = el("div", { class: "mk-row", "data-raw": "" });
       const tools = el("div", { class: "mk-tools" + (two ? "" : " one") });
@@ -157,7 +157,7 @@ function shiritoriQ(i, used) {
   }
   const q = {
     speech: say,
-    prompt: `しりとりで 旗{~はた}まで 行{い}こう<span class="hint">となりの マスへ。${ic("speaker")}で となりの 名前{なまえ}が 聞{き}けるよ</span>`,
+    prompt: `しりとりで 旗{~はた}まで<span class="hint">${ic("speaker")} で 名前{なまえ}が 聞{き}けるよ</span>`,
     choices: [],
     answer: "ok",
     wrongSpeech: () => why,

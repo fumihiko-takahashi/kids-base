@@ -3,15 +3,16 @@ import { shuffle, capHTML } from "./util.js";
 import { iconHTML } from "./icon.js";
 import { NAMES } from "../data/quiz-names.js";
 
-/** pool から n 問。この タブで 前に 出した 問題は なるべく 後に する（続けて 遊んでも 同じ 問題が 出にくい） */
-export function drawN(key, pool, n) {
+/** pool から n 問。この タブで 前に 出した 問題は なるべく 後に する（続けて 遊んでも 同じ 問題が 出にくい）。ok(候補, もう 選んだ もの)：いっしょに 出して よいか */
+export function drawN(key, pool, n, ok = null) {
   const sk = `kids-base:seen:${key}`;
   let seen = [];
   try { seen = JSON.parse(sessionStorage.getItem(sk) || "[]"); } catch {}
   const idx = pool.map((_, i) => i);
   const fresh = shuffle(idx.filter((i) => !seen.includes(i)));
   const old = shuffle(idx.filter((i) => seen.includes(i)));
-  const out = [...fresh, ...old].slice(0, n);
+  const out = [];
+  for (const i of [...fresh, ...old]) if (out.length < n && (!ok || ok(pool[i], out.map((j) => pool[j])))) out.push(i);
   // 出した ものを 覚える（全部 出たら また 最初から）
   let next = [...seen.filter((i) => !out.includes(i)), ...out];
   if (next.length >= pool.length) next = out;

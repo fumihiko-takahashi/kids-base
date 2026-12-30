@@ -43,7 +43,7 @@ export function el(tag, attrs = {}, html = "") {
 }
 
 // 《字|よみ》：漢字の 形 そのものを 見せる ところ（漢字の なぞなぞ・漢字の ゲーム）
-const GLYPH = /《([^|》]+)\|([^》]+)》/g;
+export const GLYPH = /《([^|》]+)\|([^》]+)》/g;
 /** 画面：表記の 設定で 変えず その 字 */
 export const glyphView = (t) => t.replace(GLYPH, '<span class="rk" data-raw>$1</span>');
 /** 読み上げ：よみ */

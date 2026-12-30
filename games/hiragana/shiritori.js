@@ -26,7 +26,7 @@ export function makeShiritori(words, { rows, len, forks = 0, used = new Set() })
   for (let tries = 0; ; tries++) {
     const path = walk(rows, len);
     const chain = path && chainOf(shuffle(pool.filter((w) => tries > 400 || !used.has(w.k))), len);
-    if (!chain) { if (tries > 5000) throw new Error("しりとりを 作れません"); continue; }
+    if (!chain) { if (tries > 5000) throw new Error("shiritori: no board"); continue; }
     const cells = Array(n).fill(null);
     path.forEach((k, i) => (cells[k] = chain[i]));
     // 道の とちゅうで ちかみち（となりの 先の ことばへ つながる）が できたら やりなおし
