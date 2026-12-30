@@ -3,7 +3,7 @@
 // - つながって いるときは いつも あたらしい ファイルを とりにいき、だめなら ほぞんした ものを つかう
 // ⚠️ ASSETS と VERSION は tools/build_sw.py が つくる。ファイルを ふやしたら うごかす。
 // BUILD:START
-const VERSION = "79e991b8e7";
+const VERSION = "5ff499479e";
 const ASSETS = [
   "./",
   "board.html",
@@ -35,6 +35,11 @@ const ASSETS = [
   "games/cubes/cubes.js",
   "games/cubes/index.html",
   "games/cubes/scene.js",
+  "games/hiragana/hiragana.js",
+  "games/hiragana/index.html",
+  "games/hiragana/shiritori.js",
+  "games/kanji/index.html",
+  "games/kanji/kanji.js",
   "games/look/index.html",
   "games/look/look.js",
   "games/maze/index.html",
@@ -85,9 +90,11 @@ const ASSETS = [
   "js/core/speech.js",
   "js/core/stickers.js",
   "js/core/storage.js",
+  "js/core/strokes.js",
   "js/core/svgmap.js",
   "js/core/text.js",
   "js/core/tokens.js",
+  "js/core/trace.js",
   "js/core/util.js",
   "js/data/alphabet.js",
   "js/data/combo-art.js",
@@ -102,6 +109,7 @@ const ASSETS = [
   "js/data/icons-flags.js",
   "js/data/icons-food.js",
   "js/data/icons-japan.js",
+  "js/data/icons-moji.js",
   "js/data/icons-riddle.js",
   "js/data/icons-sticker-extra.js",
   "js/data/icons-things.js",
@@ -114,6 +122,11 @@ const ASSETS = [
   "js/data/japan/fruit.js",
   "js/data/japan/place.js",
   "js/data/japan-map.js",
+  "js/data/kana-strokes.js",
+  "js/data/kana-words.js",
+  "js/data/kanji-art.js",
+  "js/data/kanji-cuts.js",
+  "js/data/kanji.js",
   "js/data/maze-art.js",
   "js/data/prefecture-facts.js",
   "js/data/prefectures.js",

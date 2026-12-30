@@ -29,7 +29,7 @@ export const NAMES = {
   // 体
   ear: "耳{みみ}", nose: "鼻{~はな}", eyes: "目{め}", hand: "手{て}",
   // 乗り物
-  car: "車{くるま}", bus: "バス", train: "電車{でんしゃ}", airplane: "飛行機{~ひこうき}", sailboat: "船{ふね}",
+  car: "車{くるま}", bus: "バス", densha: "電車{でんしゃ}", airplane: "飛行機{~ひこうき}", sailboat: "船{ふね}",
   bicycle: "自転車{~じてんしゃ}", "fire-truck": "消防車{~しょうぼうしゃ}", ambulance: "救急車{~きゅうきゅうしゃ}",
   "police-car": "パトカー", tractor: "トラクター", helicopter: "ヘリコプター", rocket: "ロケット",
   // 自然・季節

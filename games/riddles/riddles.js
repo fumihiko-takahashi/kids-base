@@ -5,15 +5,11 @@
 import { runGame } from "../../js/core/game.js";
 import { speak, speechSettled } from "../../js/core/speech.js";
 import { sound } from "../../js/core/sound.js";
-import { el, shuffle, later } from "../../js/core/util.js";
+import { el, shuffle, later, glyphView as view, glyphSay as say } from "../../js/core/util.js";
 import { iconHTML } from "../../js/core/icon.js";
 import { RIDDLE_TIERS, RIDDLE_SETS } from "../../js/data/riddles.js";
 
 const ic = (name) => iconHTML(`svg:${name}`);
-// 《字|よみ》：漢字の 形 そのものを 見せる（漢字の なぞなぞ）。画面は 表記の 設定で 変えず その 字、読み上げは よみ
-const RAW = /《([^|》]+)\|([^》]+)》/g;
-const view = (t) => t.replace(RAW, '<span class="rk" data-raw>$1</span>');
-const say = (t) => t.replace(RAW, "$1{=$2}");
 
 /** 選択肢・説明の 絵（"#7"・"#1と5" は 数） */
 const pic = (icon, cls = "") => (icon.startsWith("#")

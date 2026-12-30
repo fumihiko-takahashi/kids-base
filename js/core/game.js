@@ -358,7 +358,10 @@ export function runGame(gameId, logic) {
       if (!q.choices.length) choices.className = "choices hidden-empty";
       if (q.render) {
         // stopReading：せんたくしの よみあげを とめる（ほかの ことを よむ まえ）。readAll：せんたくしを よみあげる（あとから だす とき）。afterReading：せんたくしを よみおわったら resolve
-        const ctx = { ready: () => choices.classList.remove("hidden"), answer: (v) => judge(v, null), stopReading, readAll, afterReading: () => reading };
+        // tell：おしらせを 読み上げて、画面にも 出す（読み上げを 切って いても わかる）。まちがいには かぞえない。clear：「ちがうよ」などを けす（正しく すすんだ とき）
+        const clearFeedback = () => { if (!locked) { feedback.textContent = ""; feedback.className = "feedback"; } };
+        const tell = (t) => { if (locked) return; feedback.textContent = t; feedback.className = "feedback info"; speak(t); };
+        const ctx = { tell, clearFeedback, ready: () => choices.classList.remove("hidden"), answer: (v) => judge(v, null), stopReading, readAll, afterReading: () => reading };
         cleanup = q.render(stage, ctx) || null;
       }
       if (q.speech) speak(q.speech); // （みじかい れんしゅうでは まいかい よまない ことも ある）

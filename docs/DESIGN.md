@@ -522,6 +522,27 @@
 
 ---
 
+### 5.22 ✏️ ひらがな（書く・音・つながり）
+`games/hiragana/hiragana.js`、しりとりの盤は `games/hiragana/shiritori.js`、ことばは `js/data/kana-words.js`。
+
+- **字の線**（`js/data/kana-strokes.js`）：46字を画ごとの点の列で書いたもの（自作。ほかの書き順データは使っていない）。わくは100×100で、点の3つめが `1` なら角。`js/core/strokes.js` がなめらかな線（自然スプライン）にする。
+- **なぞる部品**（`js/core/trace.js`）：今の画だけを黄色い道で見せ、始まりの丸から指を追う。始まりから遠い所を押したら丸を光らせ、線から大きくはずれたらその画だけ戻す（まちがいに数えない）。はずれたかどうかは画全体との距離で決め、角を早めに曲がっても戻さない。進むのは今の所から少し先（`LOOK`）までなので、輪は飛ばせない。お手本の手は `svg:point-hand`。
+- てんてんの魔法：`bare`・`withMark` で「゛」「゜」を外す・付ける。付けられない字（「り」など）を押しても、まちがいに数えない。
+- しりとりの道：答えの道は1つだけ。行き止まりに入ったら「戻ろう」と教える。🔊を押すと、となりの絵の名前を1つずつ読む。「ん」「ー」・小さい字で終わることばは道に使わない。
+- 字1つやまちがったことばを読み上げるときは、カタカナにして渡す（`snd`）。ひらがなの「は」「へ」は「わ」「え」と読まれるため。
+- ことばを足すときは、**絵を見て名前が1つに決まるもの**だけ。画面の名前（`k`）と読み上げのよみは同じにする（`check_kana` が調べる）。
+
+### 5.23 ⛰️ 漢字（形と意味のしくみ）
+`games/kanji/kanji.js`、データは `js/data/kanji.js`、絵と線は `js/data/kanji-art.js`。
+
+- 漢字の形とそのよみは `data-raw`（表記の設定で変えない）。文の中では `《字|よみ》` で書き、正解のあとの説明ではいつもよみを付ける。漢字の表記にしたとき問題文で答えが見えないよう、問題の名前はひらがなで出す。
+- **絵から漢字へ**：`PICTO` の `from`（絵の上の線）と `to`（漢字の線）は同じ本数で、1本ずつ対応する。両方を同じ数の点にそろえて少しずつ動かす。目・魚は、絵の `turn(…)` の中だけが起き上がって漢字になる（背景は動かない）。
+- **漢字の合体**：`COMBOS` の `place` が部品の場所。部品は自分で書いた線をわくに合わせてつぶし、そろったら文字に切りかえる。よみが同じ部品（火と日）はいっしょに並べない。絵の中にも見えるものは `avoid` に書き、まちがいの札にしない。
+- **仲間のしるし**：しるしに色を付ける境目は字ごとに `js/data/kanji-cuts.js`（`tools/kanji_cuts.py` が M PLUS Rounded 1c の形から40段で計算。しるしと残りがくっついている字は、境目を `LINE` に書く）。漢字を足したら作り直し、色を目で確かめる。
+- 似ていて迷う組は `PICTO_CLASH`・`SIGN_CLASH`（仲間どうし）・`LOOKALIKE`（字ごと。猫の「艹」など）に書き、同じ問題に出さない。
+- チェック：`node tools/check_kana.mjs`（ひらがなと共通。線・絵・部品の数・しるしの境目・よみ・別の答えになる組・しりとりの盤）。
+- 絵：ひらがな・漢字のために足したアイコンは `js/data/icons-moji.js`。
+
 ## 6. ディレクトリ構成
 
 ```
@@ -546,6 +567,8 @@ kids-base/
 │   │   ├── text.js         # 文字の表記（記法 漢字{よみ} を設定の表記に変換）
 │   │   ├── svgmap.js       # 地図の共通部品
 │   │   ├── facts.js        # ものしり ずかん・くいず
+│   │   ├── strokes.js      # 字の線（点の列 → なめらかな線）
+│   │   ├── trace.js        # 字を指でなぞる部品
 │   │   ├── icon.js         # 絵文字 / オリジナルアイコンの表示
 │   │   └── util.js         # 乱数・選択肢・紙吹雪など
 │   └── data/
@@ -559,6 +582,9 @@ kids-base/
 │       ├── prefecture-facts.js  # 都道府県の ものしり
 │       ├── country-facts.js     # 国の ものしり
 │       ├── icons.js             # オリジナル アイコン（ゲームカード など）
+│       ├── icons-moji.js        # ひらがな・漢字のために足したアイコン
+│       ├── kana-strokes.js / kana-words.js            # ひらがなの線・ことば
+│       ├── kanji.js / kanji-art.js / kanji-cuts.js    # 漢字の問題・絵と線・しるしの境目（自動生成）
 │       ├── draw.js              # 日本・世界のアイコンを描く道具
 │       ├── japan/               # 日本のアイコン（fruit / food / place / culture）
 │       ├── icons-japan.js       # japan/ の4つをまとめる
@@ -576,6 +602,8 @@ kids-base/
 │   ├── robot/      (index.html, robot.js, puzzle.js。絵は js/data/robot-art.js)
 │   ├── maze/       (index.html, maze.js, puzzle.js。絵は js/data/maze-art.js)
 │   ├── combos/     (index.html, combos.js, logic.js。絵は js/data/combo-art.js)
+│   ├── hiragana/   (index.html, hiragana.js, shiritori.js)
+│   ├── kanji/      (index.html, kanji.js)
 │   ├── riddles/    (index.html, riddles.js。問題は js/data/riddles.js)
 │   ├── look/       (index.html, look.js)
 │   ├── rhythm/     (index.html, rhythm.js)
@@ -590,6 +618,8 @@ kids-base/
 │   ├── build_prints.mjs    # print/ → downloads/ の PDF（はみ出し・重なりの点検つき）
 │   ├── build_print_map.py  # 地図データ（Natural Earth 10m）→ print/map-data.js
 │   ├── build_print_world.py # 地図データ（Natural Earth 10m）→ print/world-data.js
+│   ├── check_kana.mjs      # ひらがな・漢字のデータの点検
+│   ├── kanji_cuts.py       # しるしの境目 → js/data/kanji-cuts.js（フォントの ttf を渡す）
 │   ├── build_japan_map.py  # 地図データ（Natural Earth）→ js/data/japan-map.js
 │   └── build_world_map.py  # 地図データ（Natural Earth）→ js/data/world-map.js
 └── docs/DESIGN.md
@@ -717,4 +747,4 @@ iPhone はマナーモード（サイレントスイッチ）だと、何もし�
 | M4.7 | ろぼっと（プログラミング的思考） | ✅ |
 | M5 | PWA 化（ホーム画面に追加・オフライン） | |
 
-将来の候補：ひらがな・カタカナ、いろとかたち、どうぶつの なきごえ、ひきざん
+将来の候補：カタカナ、いろとかたち、どうぶつの なきごえ、ひきざん
