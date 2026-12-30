@@ -233,7 +233,7 @@ export const GAMES = [
     levels: [
       { id: "1", name: "なぞって 書{か}こう", desc: "光{ひか}る 丸{まる}から 指{~ゆび}で なぞるよ", skills: S(["sensorimotor.visuomotor", "sensorimotor.fine_motor"], ["language.letter_recognition", "sensorimotor.motor_planning"]) },
       { id: "2", name: "てんてんの 魔法{~まほう}", desc: "「りんこ」を 「りんご」に 直{~なお}そう", skills: S(["language.phonological_awareness", "language.letter_recognition"], ["perception.auditory_discrimination", "perception.visual_discrimination"]) },
-      { id: "3", name: "しりとりの 道{みち}", desc: "しりとりで 旗{~はた}まで つなごう", skills: S(["language.phonological_awareness", "executive.planning"], ["language.letter_recognition", "executive.problem_solving", "spatial.route"]) },
+      { id: "3", name: "しりとりの 道{みち}", desc: "しりとりで、旗{~はた}まで つなごう", skills: S(["language.phonological_awareness", "language.letter_recognition"], ["executive.planning", "executive.problem_solving", "spatial.route"]) },
     ],
   },
   {
@@ -245,7 +245,7 @@ export const GAMES = [
     path: "games/kanji/index.html",
     levels: [
       { id: "1", name: "絵{え}から 漢字{かんじ}へ", desc: "どの 絵{え}が 漢字{かんじ}に なったかな？", skills: S(["reasoning.abstraction", "perception.feature_extraction"], ["language.letter_recognition", "memory.associative"]) },
-      { id: "2", name: "漢字{かんじ}の 合体{がったい}", desc: "木{き}と 木{き}を 合{あ}わせると…？", skills: S(["spatial.construction", "language.semantics"], ["language.letter_recognition", "perception.feature_extraction"]) },
+      { id: "2", name: "漢字{かんじ}の 合体{がったい}", desc: "木{き}と 木{き}を 合{あ}わせると…？", skills: S(["language.semantics", "perception.feature_extraction"], ["spatial.visualization", "language.letter_recognition"]) },
       { id: "3", name: "仲間{~なかま}の しるし", desc: "同{おな}じ 形{かたち}を 見{み}つけて 考{かんが}えよう", skills: S(["reasoning.induction", "reasoning.classification"], ["perception.feature_extraction", "language.letter_recognition", "language.semantics"]) },
     ],
   },

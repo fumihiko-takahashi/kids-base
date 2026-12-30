@@ -7,7 +7,8 @@ import { iconHTML } from "./icon.js";
 
 const NEAR = 14;   // この 中なら 線の 上に いる（100×100 の ますで）
 const STRAY = 27;  // これより はなれたら やりなおし
-const LOOK = 13;   // 先の 線を さがす 長さ（重なる ところで 先の 線へ とばない ように）
+const LOOK = 20;   // 先の 線を さがす 長さ（重なる ところで 先の 線へ とばない ように）
+const SLACK = 2;   // いちばん 近い 点と この くらいしか ちがわなければ、先の 点へ すすむ（とがった 角で とまらない ように）
 const NS = "http://www.w3.org/2000/svg";
 
 /**
@@ -23,7 +24,7 @@ export function makeTracer(strokes, { onStroke, onStray, onFar, onDone } = {}) {
     <path class="cross" d="M50 -1V101M-1 50H101"/>
     <g class="ghost">${lines.map((l) => `<path d="${l.d}"/>`).join("")}</g>
     <g class="now"><path class="road"/><path class="center"/></g>
-    <g class="ink">${lines.map((l) => `<path d="${l.d}" style="stroke-dasharray:0 999"/>`).join("")}</g>
+    <g class="ink">${lines.map((l) => `<path d="${l.d}" style="stroke-dasharray:0 999;opacity:0"/>`).join("")}</g>
     <g class="start"><circle class="ring" r="8"/><circle class="dot" r="6.4"/><text y="3.1"></text></g>
     <g class="guide" style="display:none">${iconHTML("svg:point-hand").replace(/^<span[^>]*>|<\/span>$/g, "").replace("<svg ", '<svg width="22" height="22" ')}</g>`;
   const $ = (q) => svg.querySelector(q);
@@ -67,14 +68,12 @@ export function makeTracer(strokes, { onStroke, onStray, onFar, onDone } = {}) {
   const toUnit = (e) => { const r = svg.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * 108 - 4, ((e.clientY - r.top) / r.height) * 108 - 4]; };
   /** 指が p に きた。すすめたら true、はなれすぎたら false */
   function follow(p) {
-    const l = lines[k];
-    let best = at, bd = Infinity;
-    for (let i = at; i < l.pts.length && l.len[i] - l.len[at] <= LOOK; i++) {
-      const d = Math.hypot(l.pts[i][0] - p[0], l.pts[i][1] - p[1]);
-      if (d < bd) { bd = d; best = i; }
-    }
-    if (bd <= NEAR) at = best;
-    return bd <= STRAY;
+    const l = lines[k], dist = l.pts.map((q) => Math.hypot(q[0] - p[0], q[1] - p[1]));
+    let end = at;
+    while (end + 1 < l.pts.length && l.len[end + 1] - l.len[at] <= LOOK) end++;
+    const near = Math.min(...dist.slice(at, end + 1));
+    if (near <= NEAR) { let i = end; while (dist[i] > near + SLACK) i--; at = i; }
+    return Math.min(...dist) <= STRAY; // はなれたか どうかは 線 ぜんたいで きめる（角を はやめに まがっても やりなおしに しない）
   }
   function release() { pointer = null; last = null; wait(3500); }
   function move(e) {

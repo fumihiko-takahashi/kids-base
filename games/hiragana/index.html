@@ -23,16 +23,16 @@
     .stage { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .kpic { display: inline-grid; place-items: center; width: 54px; height: 54px; vertical-align: middle; flex: none; }
     .kpic .icon-svg, .kpic svg { display: block; width: 100%; height: 100%; }
-    .mini-btn { padding: 10px 18px; border-radius: 999px; background: var(--surface); border: 2px solid var(--line); font-size: 17px; font-weight: 800; }
+    .mini-btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 999px; background: var(--surface); border: 2px solid var(--line); font-size: 17px; font-weight: 800; }
+    .mini-btn .icon-svg, .mini-btn svg { display: block; width: 26px; height: 26px; }
     .mini-btn:active { transform: translateY(2px); }
 
     /* 1 なぞって 書こう */
     .tw { display: flex; align-items: center; gap: 10px; }
-    .tw .w { font-size: 26px; line-height: 1.2; }
+    .tw .w { font-size: 26px; line-height: 1.2; white-space: nowrap; }
     .tw .w b { color: var(--accent); font-size: 38px; }
     .tracer { width: min(88vw, 52vh, 420px); height: auto; aspect-ratio: 1; display: block; border-radius: 24px; background: #fff; box-shadow: var(--shadow); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
-    .tracer path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-    .tracer .guide path { stroke-linecap: round; }
+    .tracer .cross, .tracer .ghost path, .tracer .now path, .tracer .ink path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
     .tracer .cross { stroke: #dee2e6; stroke-width: .8; stroke-dasharray: 3 3; }
     .tracer .ghost path { stroke: #e9ecef; stroke-width: 12; }
     .tracer .road { stroke: #ffe8a3; stroke-width: 12; }
@@ -43,7 +43,6 @@
     .tracer .start text { fill: #fff; font-size: 8.6px; font-weight: 800; text-anchor: middle; }
     .tracer .start.call .dot { animation: call .5s 2; }
     .tracer .guide { pointer-events: none; opacity: .92; }
-    .tracer .guide path { fill: revert-layer; }
     .tracer.done .start, .tracer.done .now, .tracer.done .ghost, .tracer.done .cross { display: none; }
     .tracer.done { animation: pop .5s; }
     .tracer.oops { animation: shake .35s; }
@@ -63,7 +62,7 @@
     .mk-tool { display: flex; align-items: center; gap: 8px; min-width: 118px; justify-content: center; padding: 8px 14px; white-space: nowrap; border-radius: 20px; background: #fff9db; border: 4px solid #ffe066; font-size: 19px; font-weight: 800; }
     .mk-tool svg { width: 42px; height: 42px; flex: none; }
     .mk-tool.on { border-color: var(--accent); background: #fff0f1; transform: scale(1.05); }
-    .mk-tools.one .mk-tool { pointer-events: none; }
+    .mk-tools.one .mk-tool { background: none; border-color: transparent; transform: none; padding: 2px 8px; } /* 1つだけの ときは ボタンでは なく しるしの 見本 */
 
     /* 3 しりとりの 道 */
     .st-next { min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 20px; font-weight: 800; }
@@ -72,7 +71,9 @@
     .st-cell { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 90px; padding: 6px 2px; border-radius: 18px; background: var(--surface); border: 4px solid var(--line); box-shadow: 0 4px 0 rgba(74,59,42,.1); }
     .st-cell .kpic { width: min(15vw, 7.4vh, 60px); height: min(15vw, 7.4vh, 60px); }
     .st-cell .nm { font-size: calc(min(24vw, 104px) / var(--n)); font-weight: 800; line-height: 1.15; white-space: nowrap; }
-    .st-cell.near { border-color: #ffc9c9; }
+    .st-cell.near { border-color: #ff8fa0; background: #fff7f8; } /* いま すすめる となりの マス */
+    .st-cell:not(.near, .went, .goal) .kpic, .st-cell:not(.near, .went, .goal) .nm { opacity: .62; }
+    .st-cell.reading .kpic, .st-cell.reading .nm { opacity: 1; }
     .st-cell.went { background: #fff0f1; border-color: var(--accent); }
     .st-cell.now { background: #ffe3e6; border-color: var(--accent); animation: nowcell 1.3s ease-in-out infinite; }
     .st-cell.now .nm i { background: var(--accent); color: #fff; border-radius: 6px; padding: 0 3px; }
@@ -80,20 +81,28 @@
     .st-cell.goal { border-color: #f59f00; background: #fff9db; }
     .st-cell .flag { position: absolute; top: -16px; right: -10px; width: 48px; height: 48px; }
     .st-cell .flag .icon-svg, .st-cell .flag svg { display: block; width: 100%; height: 100%; }
-    .st-cell.ng { animation: shake .35s; border-color: var(--bad); }
+    .st-cell.ng { animation: shake .35s; border-color: var(--bad); background: #ffe5e5; }
+    .st-cell.hint { border-color: var(--good); background: #ebfbee; animation: pulse 1s ease-in-out infinite; }
     .st-cell.reading { border-color: var(--accent); transform: scale(1.05); }
     .st-line { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: visible; }
     .st-line polyline { fill: none; stroke: var(--accent); stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
     @keyframes nowcell { 50% { transform: scale(1.05); } }
     @media (max-height: 740px) { .st-cell { min-height: 74px; } .st-grid { gap: 9px; } .mk-tile { height: 76px; } }
+    @media (max-height: 620px) { .stage { gap: 6px; } .st-next { min-height: 36px; } .st-next b { min-width: 36px; height: 36px; font-size: 25px; } .st-grid { gap: 7px; } .st-cell { min-height: 70px; padding: 4px 2px; } }
     @media (max-width: 350px) { .mk-tool { min-width: 0; padding: 8px 10px; font-size: 17px; } .mk-tool svg { width: 32px; height: 32px; } }
     /* 横むきの スマホ */
     @media (max-height: 480px) {
-      .tracer { width: 47vh; }
-      .stage:has(.tracer) { flex-direction: row; justify-content: center; }
-      .mk-pic { width: 15vh; height: 15vh; padding: 4px; } .mk-tile { height: 58px; font-size: 36px; } .mk-tool { padding: 2px 14px; } .mk-tool svg { width: 32px; height: 32px; }
-      .st-next { min-height: 0; } .st-next b { min-width: 32px; height: 32px; font-size: 22px; }
-      .st-grid { width: min(100%, 560px); gap: 7px; } .st-cell { flex-direction: row; gap: 6px; min-height: 48px; padding: 3px; } .st-cell .kpic { width: 36px; height: 36px; }
+      /* なぞる 板は 右に 大きく、もんだいの 文は 左に */
+      main { max-width: 840px; }
+      .play:has(.tracer) { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; gap: 8px 16px; }
+      .play:has(.tracer) > .stage { grid-column: 2; grid-row: 1 / span 3; flex-direction: row-reverse; align-items: flex-end; }
+      .play:has(.tracer) > .dock { margin: 0; padding: 0; }
+      .tracer { width: 74vh; }
+      .play { padding-top: 8px; padding-bottom: 8px; }
+      .mk-pic { width: 20vh; height: 20vh; padding: 4px; } .mk-tile { height: 58px; font-size: 36px; } .mk-tool { padding: 2px 14px; } .mk-tool svg { width: 32px; height: 32px; }
+      .stage:has(.st-grid) { position: relative; } .st-next { position: absolute; top: -52px; right: 18px; min-height: 0; } .st-next b { min-width: 32px; height: 32px; font-size: 22px; }
+      .st-grid { width: min(100%, 640px); gap: 6px; } .st-cell { flex-direction: row; gap: 6px; min-height: 0; height: min(58px, 14vh); padding: 2px; } .st-cell .kpic { width: 36px; height: 36px; } .st-cell .nm { font-size: 20px; }
+      .st-cell .flag { position: static; width: 34px; height: 34px; flex: none; } .dots { display: none; } .prompt { padding: 3px 12px; min-height: 0; } .dock .feedback:empty { min-height: 0; }
     }
     /* タブレット */
     @media (min-width: 700px) and (min-height: 900px) {

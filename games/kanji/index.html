@@ -21,6 +21,7 @@
     .play { gap: 10px; }
     .prompt-text, .note-box { word-break: keep-all; overflow-wrap: anywhere; } /* ことばの とちゅうで 行を かえない */
     .stage { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .stage .stage { width: 100%; }
     .choices.pics .choice { min-height: 96px; padding: 6px; }
     .ka { display: block; width: min(21vw, 11vh, 92px); aspect-ratio: 1; margin: 0 auto 3px; }
     .ka svg { width: 100%; height: 100%; display: block; }
@@ -74,18 +75,32 @@
     .sg-ask .gl { font-size: min(20vw, 11vh, 82px); }
     .sg-ask .q { display: inline-flex; align-items: center; gap: 6px; font-size: 34px; font-weight: 800; color: var(--accent); }
     .sg-ask .ka { width: min(17vw, 9vh, 72px); margin: 0; }
-    .sg-ask .nm { font-size: 24px; font-weight: 800; }
+    .sg-ask .nm { font-size: min(24px, 6vw); font-weight: 800; white-space: nowrap; }
     .choice .gl { font-size: min(17vw, 9vh, 70px); }
     .rk { font-size: 1.15em; }
+    @media (max-height: 740px) { .play:has(.note-box:not([hidden])) :is(.cb-tray.done, .choices.answered) { display: none; } } /* 小さい 画面：正解の あとは できた 漢字と 説明を いっしょに 見せる */
     @media (max-height: 620px) { .stage, .play { gap: 6px; } .pc { width: 26vh; padding: 8px; } .sg-groups { gap: 5px; } .sg-row { padding: 3px 6px; } .sg-ask { padding: 2px 18px; } }
     /* 横むきの スマホ */
     @media (max-height: 480px) {
-      .pc { width: 31vh; padding: 5px; border-radius: 16px; }
+      /* もとの 絵は 左に 大きく、もんだいと 選択肢は 右に */
+      main { max-width: 840px; }
+      .play:has(.pc) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 8px 16px; }
+      .play:has(.pc) > .stage { grid-column: 1; grid-row: 1 / span 3; }
+      .play:has(.pc) > .prompt, .play:has(.pc) > .dock, .play:has(.pc) > .note-box { grid-column: 2; margin: 0; }
+      .play:has(.pc) > .dock { position: static; padding: 0; background: none; }
+      .pc { width: 72vh; padding: 10px; border-radius: 20px; }
       .stage { flex-direction: row; justify-content: center; gap: 14px; }
-      .play:has(.pc, .sg-ask) .choices.answered { display: none; } /* 正解の あとは 絵の 変わる ようすと 説明を いっしょに 見せる */
-      .cb-scene, .cb-frame { width: 35vh; } .cb-tray { gap: 7px; }
-      .sg-groups { width: auto; } .sg-ask { align-self: center; padding: 8px 14px; }
-      .sg-card .gl { font-size: 34px; } .sg-card .ka { width: 30px; } .sg-card .nm { font-size: 13px; }
+      .play:has(.pc) .choices.pics .choice .ka, .play:has(.pc) .choices.pics .choice .ka.ink { width: 84px; } .play:has(.pc) .choices.pics .choice { min-height: 124px; }
+      /* 合体・しるし：正解の あとは、できた 漢字を 左、説明を 右に ならべる */
+      .play:has(.cb-frame, .sg-ask):has(.note-box:not([hidden])) { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 6px 16px; }
+      .play:has(.cb-frame, .sg-ask):has(.note-box:not([hidden])) > .prompt { grid-column: 1 / -1; }
+      .play:has(.cb-frame, .sg-ask):has(.note-box:not([hidden])) > .stage { grid-column: 1; grid-row: 2 / span 2; }
+      .play:has(.cb-frame, .sg-ask):has(.note-box:not([hidden])) > .dock { grid-column: 2; position: static; margin: 0; padding: 0; background: none; }
+      .play:has(.cb-frame, .sg-ask):has(.note-box:not([hidden])) > .note-box { grid-column: 2; align-self: start; padding: 8px 12px; gap: 6px; }
+      .play:has(.sg-ask):has(.note-box:not([hidden])) .stage .stage { flex-direction: column; width: 340px; } .play:has(.sg-ask):has(.note-box:not([hidden])) .sg-groups { flex: none; width: 100%; }
+      .cb-scene, .cb-frame { width: 40vh; } .cb-tray { gap: 7px; }
+      .sg-groups { flex: 1; width: auto; } .sg-ask { align-self: center; padding: 8px 14px; }
+      .sg-card .gl { font-size: 40px; } .sg-card .ka { width: 34px; } .sg-card .nm { font-size: 13px; }
       .choices.pics .choice { min-height: 60px; padding: 2px 6px; } .choice .gl { font-size: 42px; } .choice .ka, .choice .ka.ink { width: 40px; margin-bottom: 0; }
       .dots { display: none; } .prompt { padding: 3px 12px; } .play { padding-top: 8px; padding-bottom: 8px; } .dock .feedback:empty { min-height: 0; }
     }
