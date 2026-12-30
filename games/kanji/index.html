@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#8a5a2b">
+  <title>漢字{かんじ} | キッズベース</title>
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="キッズベース">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/game.css">
+  <style>
+    .play { gap: 10px; }
+    .stage { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .choices.pics .choice { min-height: 96px; padding: 6px; }
+    .ka { display: block; width: min(21vw, 11vh, 92px); aspect-ratio: 1; margin: 0 auto 3px; }
+    .ka svg { width: 100%; height: 100%; display: block; }
+    .ka.small { width: 34px; margin: 0; }
+    .ka .icon-svg { display: block; width: 100%; height: 100%; }
+    .ka.ink { width: min(23vw, 12vh, 100px); }
+    .ink path, .pc .ln path, .cb-frame .pt path { fill: none; stroke: #3b2a1a; stroke-linecap: round; stroke-linejoin: round; }
+    .ink path { stroke-width: 8; }
+    .choice.correct .ink path { stroke: #fff; }
+
+    /* 1 絵から 漢字へ */
+    .pc { width: min(64vw, 32vh, 270px); aspect-ratio: 1; padding: 12px; border-radius: 26px; background: #fff; box-shadow: var(--shadow); overflow: hidden; }
+    .pc svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+    /* 2 漢字の 合体 */
+    .cb-top { display: flex; align-items: center; justify-content: center; gap: 12px; }
+    .cb-scene { width: min(38vw, 21vh, 170px); aspect-ratio: 1; }
+    .cb-scene svg { width: 100%; height: 100%; display: block; border-radius: 20px; box-shadow: var(--shadow); }
+    .cb-frame { position: relative; width: min(38vw, 21vh, 170px); aspect-ratio: 1; padding: 8px; border-radius: 20px; background: #fff; box-shadow: var(--shadow); }
+    .cb-frame svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .cb-frame .slot { fill: #fff9ef; stroke: #d9b98f; stroke-width: 1.6; stroke-dasharray: 4 3; }
+    .cb-frame .pt path { stroke-width: 9px; vector-effect: non-scaling-stroke; }
+    .cb-frame .pt { animation: drop .4s; transform-box: fill-box; transform-origin: center; }
+    .cb-frame .whole { opacity: 0; font-size: 92px; font-weight: 500; fill: var(--accent); text-anchor: middle; font-family: inherit; }
+    .cb-frame.done .slot, .cb-frame.done .pt { opacity: 0; transition: opacity .7s .5s; }
+    .cb-frame.done .whole { opacity: 1; transition: opacity .7s .5s; }
+    .cb-word { font-size: 26px; font-weight: 800; line-height: 1.2; }
+    .cb-word b { color: var(--accent); }
+    .cb-tray { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: min(100%, 420px); }
+    .cb-part { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px 6px; border-radius: 18px; background: var(--surface); border: 4px solid var(--line); box-shadow: 0 4px 0 rgba(74,59,42,.12); }
+    .cb-part:active { transform: translateY(3px); }
+    .cb-part .ka.ink { width: min(15vw, 8vh, 62px); }
+    .cb-part .nm { font-size: 15px; font-weight: 800; line-height: 1.1; }
+    .cb-part.ng { animation: shake .35s; border-color: var(--bad); }
+    .cb-part.hint { border-color: var(--good); animation: pulse 1s ease-in-out infinite; }
+    @keyframes drop { from { transform: translateY(40px) scale(1.3); opacity: 0; } }
+    @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+    /* 3 なかまの しるし */
+    .gl { position: relative; display: inline-block; width: 1em; height: 1em; line-height: 1; font-size: 54px; font-weight: 500; color: #3b2a1a; white-space: nowrap; }
+    .gl i { position: absolute; inset: 0; font-style: normal; color: #e03131; opacity: 0; transition: opacity .4s; }
+    .signs .gl i, .choices.signs .gl i { opacity: 1; }
+    .choice.correct .gl { color: #fff; }
+    .choice.correct .gl i { color: #ffe066; opacity: 1; }
+    .sg-groups { display: flex; flex-direction: column; gap: 8px; width: min(100%, 420px); }
+    .sg-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; padding: 8px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); }
+    .sg-card { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 0 6px; }
+    .sg-card .gl { font-size: min(13vw, 7.6vh, 56px); }
+    .sg-card .ka { width: min(11vw, 6.4vh, 46px); margin: 0; }
+    .sg-card .nm { grid-column: 1 / -1; text-align: center; font-size: 15px; font-weight: 800; line-height: 1.2; }
+    .sg-row.three .sg-card { grid-template-columns: 1fr; justify-items: center; }
+    .sg-ask { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px 22px; border-radius: 22px; background: #fff9ef; border: 4px dashed #d9b98f; }
+    .sg-ask .gl { font-size: min(20vw, 11vh, 82px); }
+    .sg-ask .q { font-size: 34px; font-weight: 800; color: var(--accent); }
+    .sg-ask .ka { width: min(17vw, 9vh, 72px); margin: 0; }
+    .sg-ask .nm { font-size: 24px; font-weight: 800; }
+    .choice .gl { font-size: min(17vw, 9vh, 70px); }
+    .rk { font-size: 1.15em; }
+  </style>
+</head>
+<body class="theme-kanji">
+  <header class="bar">
+    <a id="back" class="btn-icon" href="../../index.html" aria-label="もどる">←</a>
+    <h1>漢字{かんじ}</h1>
+    <div class="star-count"><span class="s">★</span><span id="star-count">0</span></div>
+  </header>
+  <main id="app"></main>
+  <script type="module" src="kanji.js"></script>
+</body>
+</html>

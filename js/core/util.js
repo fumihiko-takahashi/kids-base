@@ -42,6 +42,13 @@ export function el(tag, attrs = {}, html = "") {
   return e;
 }
 
+// 《字|よみ》：漢字の 形 そのものを 見せる ところ（漢字の なぞなぞ・漢字の ゲーム）
+const GLYPH = /《([^|》]+)\|([^》]+)》/g;
+/** 画面：表記の 設定で 変えず その 字 */
+export const glyphView = (t) => t.replace(GLYPH, '<span class="rk" data-raw>$1</span>');
+/** 読み上げ：よみ */
+export const glyphSay = (t) => t.replace(GLYPH, "$1{=$2}");
+
 /** 画面に 出る 文字の 数（ひらがな表記の ときの おおよその 長さ） */
 const kanaLen = (t) => t.replace(/[㐀-鿿々〆ヵヶ]+\{[~=]?([^{}]+)\}/g, "$1").replace(/\s/g, "").length;
 /**

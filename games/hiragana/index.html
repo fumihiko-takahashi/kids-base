@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e8364f">
+  <title>ひらがな | キッズベース</title>
+  <link rel="icon" href="../../icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../icon-180.png">
+  <link rel="manifest" href="../../manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="キッズベース">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/game.css">
+  <style>
+    .play { gap: 10px; }
+    .stage { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .kpic { display: inline-grid; place-items: center; width: 54px; height: 54px; vertical-align: middle; flex: none; }
+    .kpic .icon-svg, .kpic svg { display: block; width: 100%; height: 100%; }
+    .mini-btn { padding: 10px 18px; border-radius: 999px; background: var(--surface); border: 2px solid var(--line); font-size: 17px; font-weight: 800; }
+    .mini-btn:active { transform: translateY(2px); }
+
+    /* 1 なぞって 書こう */
+    .tw { display: flex; align-items: center; gap: 10px; }
+    .tw .w { font-size: 26px; line-height: 1.2; }
+    .tw .w b { color: var(--accent); font-size: 38px; }
+    .tracer { width: min(88vw, 52vh, 420px); height: auto; aspect-ratio: 1; display: block; border-radius: 24px; background: #fff; box-shadow: var(--shadow); touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer; }
+    .tracer path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .tracer .guide path { stroke-linecap: round; }
+    .tracer .cross { stroke: #dee2e6; stroke-width: .8; stroke-dasharray: 3 3; }
+    .tracer .ghost path { stroke: #e9ecef; stroke-width: 12; }
+    .tracer .road { stroke: #ffe8a3; stroke-width: 12; }
+    .tracer .center { stroke: #f59f00; stroke-width: 1.3; stroke-dasharray: 2.4 3.4; }
+    .tracer .ink path { stroke: var(--accent); stroke-width: 9; }
+    .tracer .start .ring { fill: #40c057; opacity: .35; animation: ring 1.2s ease-out infinite; }
+    .tracer .start .dot { fill: #2f9e44; stroke: #fff; stroke-width: 1.4; }
+    .tracer .start text { fill: #fff; font-size: 8.6px; font-weight: 800; text-anchor: middle; }
+    .tracer .start.call .dot { animation: call .5s 2; }
+    .tracer .guide { pointer-events: none; opacity: .92; }
+    .tracer .guide path { fill: revert-layer; }
+    .tracer.done .start, .tracer.done .now, .tracer.done .ghost, .tracer.done .cross { display: none; }
+    .tracer.done { animation: pop .5s; }
+    .tracer.oops { animation: shake .35s; }
+    @keyframes ring { from { r: 6; opacity: .6; } to { r: 13; opacity: 0; } }
+    @keyframes call { 50% { r: 10; } }
+    @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+    /* 2 てんてんの 魔法 */
+    .mk-pic { width: min(38vw, 20vh, 150px); height: min(38vw, 20vh, 150px); padding: 10px; border-radius: 24px; background: var(--surface); box-shadow: var(--shadow); display: grid; place-items: center; }
+    .mk-pic .icon-svg, .mk-pic svg { display: block; width: 100%; height: 100%; }
+    .mk-row { display: flex; justify-content: center; gap: 8px; width: 100%; }
+    .mk-tile { position: relative; flex: 0 1 84px; min-width: 0; height: 92px; border-radius: 18px; background: var(--surface); border: 4px solid var(--line); font-size: clamp(34px, 12vw, 52px); font-weight: 800; line-height: 1; box-shadow: 0 5px 0 rgba(74,59,42,.12); }
+    .mk-tile:active { transform: translateY(3px); }
+    .mk-tile.ok { border-color: var(--good); background: #ebfbee; color: #2b8a3e; animation: pop .45s; }
+    .mk-tile.ng { border-color: var(--bad); background: #fff0f0; animation: shake .35s; }
+    .mk-tools { display: flex; justify-content: center; gap: 14px; }
+    .mk-tool { display: flex; align-items: center; gap: 8px; min-width: 128px; justify-content: center; padding: 8px 18px; border-radius: 20px; background: #fff9db; border: 4px solid #ffe066; font-size: 19px; font-weight: 800; }
+    .mk-tool svg { width: 42px; height: 42px; flex: none; }
+    .mk-tool.on { border-color: var(--accent); background: #fff0f1; transform: scale(1.05); }
+    .mk-tools.one .mk-tool { pointer-events: none; }
+
+    /* 3 しりとりの 道 */
+    .st-next { min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 20px; font-weight: 800; }
+    .st-next b { display: inline-grid; place-items: center; min-width: 44px; height: 44px; border-radius: 12px; background: var(--accent); color: #fff; font-size: 30px; }
+    .st-grid { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: min(100%, 420px); touch-action: manipulation; }
+    .st-cell { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 90px; padding: 6px 2px; border-radius: 18px; background: var(--surface); border: 4px solid var(--line); box-shadow: 0 4px 0 rgba(74,59,42,.1); }
+    .st-cell .kpic { width: min(15vw, 7.4vh, 60px); height: min(15vw, 7.4vh, 60px); }
+    .st-cell .nm { font-size: calc(min(24vw, 104px) / var(--n)); font-weight: 800; line-height: 1.15; white-space: nowrap; }
+    .st-cell.near { border-color: #ffc9c9; }
+    .st-cell.went { background: #fff0f1; border-color: var(--accent); }
+    .st-cell.now { background: #ffe3e6; border-color: var(--accent); animation: nowcell 1.3s ease-in-out infinite; }
+    .st-cell.now .nm i { background: var(--accent); color: #fff; border-radius: 6px; padding: 0 3px; }
+    .st-cell .nm i { font-style: normal; }
+    .st-cell.goal { border-color: #f59f00; background: #fff9db; }
+    .st-cell.goal::after { content: ""; }
+    .st-cell .flag { position: absolute; top: -12px; right: -8px; width: 38px; height: 38px; }
+    .st-cell .flag svg { width: 100%; height: 100%; }
+    .st-cell.ng { animation: shake .35s; border-color: var(--bad); }
+    .st-cell.reading { border-color: var(--accent); transform: scale(1.05); }
+    .st-line { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: visible; }
+    .st-line polyline { fill: none; stroke: var(--accent); stroke-width: 16; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
+    @keyframes nowcell { 50% { transform: scale(1.05); } }
+    @media (max-height: 740px) { .st-cell { min-height: 74px; } .st-grid { gap: 9px; } .mk-tile { height: 76px; } }
+  </style>
+</head>
+<body class="theme-hiragana">
+  <header class="bar">
+    <a id="back" class="btn-icon" href="../../index.html" aria-label="もどる">←</a>
+    <h1>ひらがな</h1>
+    <div class="star-count"><span class="s">★</span><span id="star-count">0</span></div>
+  </header>
+  <main id="app"></main>
+  <script type="module" src="hiragana.js"></script>
+</body>
+</html>
