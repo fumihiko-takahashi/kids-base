@@ -543,6 +543,17 @@
 - チェック：`node tools/check_kana.mjs`（ひらがなと共通。線・絵・部品の数・しるしの境目・よみ・別の答えになる組・しりとりの盤）。
 - 絵：ひらがな・漢字のために足したアイコンは `js/data/icons-moji.js`。
 
+### 5.24 カタカナ（書く向き・線の組み立て・のばす音・暗号）
+`games/katakana/katakana.js`、問題を選ぶ・作る所は `games/katakana/make.js`（画面なし）、ことばと問題のもとは `js/data/kata-words.js`、字の線は `js/data/kata-strokes.js`（自作。書き方は `kana-strokes.js` と同じ）。なぞる板と字のタイルの見た目は、ひらがなと共通の `css/kana.css`。
+
+- カタカナの字は画面では必ず `data-raw` の中に書く（表記が「ひらがな」のとき、`text.js` がカタカナをひらがなに変えるため）。文の中の「ア」は `keep` で包む。「ひとこと」（`ctx.tell`）や `games.js` の説明は表記に合わせて変わるので、字の形を見せる所には使わない。
+- **そっくりさん**（`TWINS`）：`diff` が、正解のあとに赤く動かして見せる線。`way` が付く組（シ・ツ、ソ・ン）は書く向きのちがいで、毎回かならず1問出す。
+- **ペア**：カードは裏返す動き（`rotateY`）。にた字は `PAIR_CLASH` に書くと、同じ盤に出ない。めくった2枚がちがっても「組の数」回まではまちがいに数えない。そのあと、もう見た場所の相手を光らせる。
+- **線を1本足すと？**（`ADDS`）：`from` の線に `to` の `add` 画目を足すと `to` になる。`line`（線の種類）が同じ選択肢は並べない。`not` は、まちがいの字。
+- **のばす音**：`beats` がことばを「字のまとまり」と、うしろの「ー」「ッ」に分ける。
+- **暗号**：`keysFor` がヒントのことば（どれも欠かせない組み合わせ）、`foolsFor` がまちがいの絵を選ぶ。ヒント → 選択肢の順に読み上げるため、`readChoices` はヒントを読み終わってから入れる（はじめから入れると、読みが混ざる）。暗号の字を押すと、その字があるヒントを光らせて1字ずつ読む。
+- チェック：`node tools/check_kana.mjs`。絵：足したアイコンは `js/data/icons-kata.js`。
+
 ## 6. ディレクトリ構成
 
 ```
@@ -554,6 +565,7 @@ kids-base/
 ├── css/
 │   ├── base.css            # 色・フォント・ヘッダー・ボタン・トップ画面
 │   ├── game.css            # れべる一覧・問題・結果画面
+│   ├── kana.css            # ひらがな・カタカナ共通（なぞる板・字のタイル）
 │   └── map.css             # 地図ゲーム共通
 ├── js/
 │   ├── core/
@@ -583,7 +595,9 @@ kids-base/
 │       ├── country-facts.js     # 国の ものしり
 │       ├── icons.js             # オリジナル アイコン（ゲームカード など）
 │       ├── icons-moji.js        # ひらがな・漢字のために足したアイコン
+│       ├── icons-kata.js        # カタカナのために足したアイコン
 │       ├── kana-strokes.js / kana-words.js            # ひらがなの線・ことば
+│       ├── kata-strokes.js / kata-words.js            # カタカナの線・ことばと問題のもと
 │       ├── kanji.js / kanji-art.js / kanji-cuts.js    # 漢字の問題・絵と線・しるしの境目（自動生成）
 │       ├── draw.js              # 日本・世界のアイコンを描く道具
 │       ├── japan/               # 日本のアイコン（fruit / food / place / culture）
@@ -603,6 +617,7 @@ kids-base/
 │   ├── maze/       (index.html, maze.js, puzzle.js。絵は js/data/maze-art.js)
 │   ├── combos/     (index.html, combos.js, logic.js。絵は js/data/combo-art.js)
 │   ├── hiragana/   (index.html, hiragana.js, shiritori.js)
+│   ├── katakana/   (index.html, katakana.js, make.js)
 │   ├── kanji/      (index.html, kanji.js)
 │   ├── riddles/    (index.html, riddles.js。問題は js/data/riddles.js)
 │   ├── look/       (index.html, look.js)
@@ -618,7 +633,7 @@ kids-base/
 │   ├── build_prints.mjs    # print/ → downloads/ の PDF（はみ出し・重なりの点検つき）
 │   ├── build_print_map.py  # 地図データ（Natural Earth 10m）→ print/map-data.js
 │   ├── build_print_world.py # 地図データ（Natural Earth 10m）→ print/world-data.js
-│   ├── check_kana.mjs      # ひらがな・漢字のデータの点検
+│   ├── check_kana.mjs      # ひらがな・カタカナ・漢字のデータの点検
 │   ├── kanji_cuts.py       # しるしの境目 → js/data/kanji-cuts.js（フォントの ttf を渡す）
 │   ├── build_japan_map.py  # 地図データ（Natural Earth）→ js/data/japan-map.js
 │   └── build_world_map.py  # 地図データ（Natural Earth）→ js/data/world-map.js

@@ -1,8 +1,9 @@
-// ひらがな・漢字の ゲームの データの 点検（node tools/check_kana.mjs）
+// ひらがな・カタカナ・漢字の ゲームの データの 点検（node tools/check_kana.mjs）
 // - 字の 線：46字 ぜんぶ ある・わくから 出て いない・絵→漢字の 線の 数が 同じ
 // - なぞる 判定：ずれたり 角を まるくしても 終わりまで 書ける・まだ なぞって いない 先へ とばない
 // - ことば：絵が ある・ひらがなだけ・「゛」「゜」の 付け外しで もとに もどる
 // - しりとりの 盤：答えの 道が 1つだけ・近道が ない・行き止まりの 数（たくさん 作って 調べる）
+// - カタカナ：そっくりさんの 線・ペアの 盤・1本 足すと 本当に その 字に なる・のばす 音が もとに もどる・暗号が 解けて 答えが 1つ
 // - 漢字：選択肢が 3つ 作れる・部品と 場所の 数・仲間の しるしの 境目・答えが 1つに きまる
 // - 名前：画面の ひらがなと 読み上げの よみが 同じ
 import { hasIcon } from "../js/core/icon.js";
@@ -11,6 +12,9 @@ import { makeFollower } from "../js/core/trace.js";
 import { KANA_STROKES } from "../js/data/kana-strokes.js";
 import { KANA_WORDS, TRACE_SETS, wordFor, bare, markOf, withMark } from "../js/data/kana-words.js";
 import { COLS, STAGES, makeShiritori, around } from "../games/hiragana/shiritori.js";
+import { KATA_STROKES } from "../js/data/kata-strokes.js";
+import * as kata from "../js/data/kata-words.js";
+import { apart, pairBoards, addPicks, STEPS, keysFor, foolsFor, solvable } from "../games/katakana/make.js";
 import { PICTO, PART_STROKES, SCENE } from "../js/data/kanji-art.js";
 import { PICTO_CLASH, COMBOS, PARTS, SIGNS, SIGN_CLASH, LOOKALIKE, mixed } from "../js/data/kanji.js";
 import { CUTS } from "../js/data/kanji-cuts.js";
@@ -78,6 +82,48 @@ for (let n = 0; n < 60; n++) {
   }
 }
 
+// ---------- カタカナ ----------
+const KATA = [...ALL].map((c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
+for (const c of KATA) { ok(KATA_STROKES[c], `${c}: 線が ない`); if (KATA_STROKES[c]) { strokes(KATA_STROKES[c], c); traceable(KATA_STROKES[c], c); } }
+for (const w of kata.KATA_WORDS) { icon(w.icon, w.k); ok(/^[ァ-ヶー]+$/.test(w.k), `${w.k}: カタカナでは ない`); ok(kata.beats(w.k).map((b) => b.t + b.mark).join("") === w.k, `${w.k}: 「ー」「ッ」を ぬくと もとに もどらない`); }
+ok(new Set(kata.KATA_WORDS.map((w) => w.k)).size === kata.KATA_WORDS.length, "カタカナの ことばが 重なって いる");
+{ // なぞる 字：46字 ぜんぶ 出る・重ならない・ことばに その 字が ある
+  const list = kata.TRACE_SETS.flat(), twins = kata.TWINS.flatMap((t) => [t.a, t.b]);
+  ok(new Set(list).size === list.length, "カタカナ: なぞる字が 重なって いる");
+  for (const c of KATA) { ok(list.includes(c) || twins.includes(c), `${c}: なぞる 問題に ない`); const w = kata.wordFor(c); ok(c === "ヲ" || w?.k.includes(c), `${c}: ことばが ない`); }
+  for (const t of kata.TWINS) { ok(t.diff.every((d, i) => d === null || KATA_STROKES[[t.a, t.b][i]][d]), `${t.a}・${t.b}: ちがう 線が ない`); }
+  ok([true, undefined].every((w) => kata.TWINS.some((t) => t.way === w)), "そっくりさんの 2問が 作れない");
+}
+{ // ペア：ひらがなと 重ならない 分けかた・どの 回も 盤が 5つ できる・にた 字が いっしょに 出ない
+  const list = kata.PAIR_SETS.flat();
+  ok(new Set(list).size === list.length, "ペア: 字が 重なって いる"); list.forEach((c) => ok(kata.wordFor(c), `ペア ${c}: ことばが ない`));
+  for (let n = 0; n < 500; n++) { const b = pairBoards(); ok(b.map((l) => l.length).join() === "2,3,3,4,4", `ペア: 盤の 数が ${b.map((l) => l.length)}`); for (const l of b) l.forEach((c, i) => ok(apart(c, l.slice(i + 1)), `ペア: にた 字が いっしょ（${l.join("")}）`)); }
+}
+{ // 1本 足すと：のこりの 線の 数と 向きが 同じ・まちがいの 字が 答えに ならない
+  const turn = (s) => { const a = s[0], b = s[s.length - 1], h = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / h, (b[1] - a[1]) / h]; };
+  for (const a of kata.ADDS) {
+    const from = KATA_STROKES[a.from], to = KATA_STROKES[a.to], who = `${a.from}→${a.to}`;
+    ok(to.length === from.length + 1 && to[a.add], `${who}: 線の 数`);
+    to.filter((_, i) => i !== a.add).forEach((s, i) => { const p = turn(s), q = turn(from[i]); ok(p[0] * q[0] + p[1] * q[1] > 0.85, `${who}: のこりの ${i + 1}本目の 向きが ちがう`); });
+    ok(kata.LINE_NAME[a.line], `${who}: 線の 名前`);
+    ok(new Set(a.not).size === a.not.length && a.not.length >= 2 && ![a.from, a.to].some((c) => a.not.includes(c)), `${who}: まちがいの 字`);
+    for (const c of a.not) { ok(KATA_STROKES[c], `${who}: ${c} の 線が ない`); ok(!kata.ADDS.some((x) => x.from === a.from && x.to === c && x.line === a.line), `${who}: ${c} も 答えに なる`); }
+  }
+  for (let n = 0; n < 500; n++) { const p = addPicks(); ok(p.which.length === 2 && p.add.length === 3, `線を 足す: ${p.which.length}＋${p.add.length}問`); }
+}
+kata.LONG_SETS.forEach((l, i) => ok(l.length >= 3, `のばす 音 ${i + 1}: ことばが ${l.length}`));
+let codes = 0;
+for (const step of STEPS) { // 暗号：ヒントに ぜんぶの 字が ある・どの ヒントも いる・選択肢は ちがう ことば 3つ
+  const list = solvable(kata.PLAIN_WORDS, step);
+  ok(list.length >= 8, `暗号 ${step.len}字・ヒント${step.keys}: ことばが ${list.length}`);
+  for (const w of list) {
+    const keys = keysFor(w, kata.PLAIN_WORDS, step.keys), all = [w, ...foolsFor(w, kata.PLAIN_WORDS, keys)]; codes++;
+    ok([...w.k].every((c) => keys.some((k) => k.k.includes(c))), `暗号 ${w.k}: ヒントに ない 字が ある`);
+    ok(all.length === 3 && new Set(all.map((x) => x.k)).size === 3 && new Set(all.map((x) => x.icon)).size === 3, `暗号 ${w.k}: 選択肢`);
+    ok(!all.some((x) => keys.some((k) => k.icon === x.icon)), `暗号 ${w.k}: ヒントの 絵が 選択肢に ある`);
+  }
+}
+
 // ---------- 漢字 ----------
 const clash = (list, a, b) => a !== b && list.some((g) => g.includes(a) && g.includes(b));
 const ks = Object.keys(PICTO);
@@ -113,4 +159,4 @@ for (const s of SIGNS) for (const t of s.members) {
 }
 
 if (bad.length) { console.log([...new Set(bad)].join("\n")); process.exit(1); }
-console.log(`OK（ひらがな ${ALL.length}字・ことば ${KANA_WORDS.length}・絵から 漢字 ${ks.length}・合体 ${COMBOS.length}・しるし ${SIGNS.length}組 ${all.length}字・しりとりの 盤 300面）`);
+console.log(`OK（ひらがな ${ALL.length}字・ことば ${KANA_WORDS.length}・絵から 漢字 ${ks.length}・合体 ${COMBOS.length}・しるし ${SIGNS.length}組 ${all.length}字・しりとりの 盤 300面・カタカナ ${KATA.length}字・ことば ${kata.KATA_WORDS.length}・線を 足す ${kata.ADDS.length}・暗号 ${codes}）`);

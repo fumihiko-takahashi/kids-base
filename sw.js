@@ -3,12 +3,13 @@
 // - つながって いるときは いつも あたらしい ファイルを とりにいき、だめなら ほぞんした ものを つかう
 // ⚠️ ASSETS と VERSION は tools/build_sw.py が つくる。ファイルを ふやしたら うごかす。
 // BUILD:START
-const VERSION = "2e94e71151";
+const VERSION = "ba7f87c6c8";
 const ASSETS = [
   "./",
   "board.html",
   "css/base.css",
   "css/game.css",
+  "css/kana.css",
   "css/map.css",
   "downloads/thumbs/americas.jpg",
   "downloads/thumbs/asia-oceania.jpg",
@@ -40,6 +41,9 @@ const ASSETS = [
   "games/hiragana/shiritori.js",
   "games/kanji/index.html",
   "games/kanji/kanji.js",
+  "games/katakana/index.html",
+  "games/katakana/katakana.js",
+  "games/katakana/make.js",
   "games/look/index.html",
   "games/look/look.js",
   "games/maze/index.html",
@@ -109,6 +113,7 @@ const ASSETS = [
   "js/data/icons-flags.js",
   "js/data/icons-food.js",
   "js/data/icons-japan.js",
+  "js/data/icons-kata.js",
   "js/data/icons-moji.js",
   "js/data/icons-riddle.js",
   "js/data/icons-sticker-extra.js",
@@ -127,6 +132,8 @@ const ASSETS = [
   "js/data/kanji-art.js",
   "js/data/kanji-cuts.js",
   "js/data/kanji.js",
+  "js/data/kata-strokes.js",
+  "js/data/kata-words.js",
   "js/data/maze-art.js",
   "js/data/prefecture-facts.js",
   "js/data/prefectures.js",
